@@ -68,7 +68,9 @@ personne précise, et la publication des projets encore « bientôt en ligne ».
   peu d'effets ; mots anglais en italique et mots-clés en gras (règle inversée sur les pages anglaises).
 - **Accessibilité** : navigation au clavier, lien d'évitement, contrastes vérifiés, animations coupées
   quand le système demande moins de mouvement, alternatives textuelles aux visuels.
-- **Vie privée** : rideau sur les coordonnées, formulaire sans service tiers, mesure d'audience sans
+- **Vie privée** : rideau sur les coordonnées et le CV complet, remis par un petit serveur (dépôt
+  privé `cv-acces-recruteurs`, fonctions Vercel) après confirmation de l'e-mail du visiteur par un code
+  (ou un lien) envoyé à cette adresse ; aucune coordonnée dans le code public, formulaire sans service tiers, mesure d'audience sans
   cookie, mention du RGPD.
 - **Outils maison** (dossier `outils/`) : génération du nuage de compétences avec le Gephi Toolkit,
   composition de la carte de la zone de recherche à partir d'OpenStreetMap.
@@ -87,7 +89,7 @@ scripts/tete.js            réglages posés avant l'affichage (thème, zoom mém
 scripts/script.js          menu, formulaire, filtres, calendrier, compteur, nuage 3D
 scripts/apparition.js      fondu des blocs au défilement
 scripts/zoom.js            bascule de zoom de la page (barre du bas)
-scripts/rideau.js          rideau sur les coordonnées
+scripts/rideau.js          rideau sur les coordonnées et le CV complet (serveur : dépôt privé cv-acces-recruteurs)
 scripts/balayage.js        balayage entre pages sur téléphone
 scripts/visite.js          visite guidée
 scripts/carte-zone.js      carte de la zone de recherche
