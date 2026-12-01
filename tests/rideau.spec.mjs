@@ -1,4 +1,4 @@
-/* Rideau sur les coordonnées et le CV complet (scripts/rideau.js) — #200, #226 */
+/* Rideau sur les coordonnées et le CV complet (scripts/rideau.js) — #200, #226, #229 */
 import { readFileSync, existsSync } from 'node:fs';
 import { test, expect, PAGES, API, COORDONNEES_ESSAI, JETON_LIEN_VALIDE, CODE_ESSAI } from './fixtures.mjs';
 
@@ -52,11 +52,14 @@ test.describe('rideau baissé', () => {
     await attendreRideauBaisse(page);
   });
 
-  test('une connexion d\'école ou de fournisseur d\'accès ne lève rien', async ({ page, reseau }) => {
-    reseau.organisation(false);
-    await page.goto('index.html');
+  test('anciens laissez-passer (QR, ?via=, LinkedIn, appareil de Marie) : rien ne se lève (#229)', async ({ page, reseau }) => {
+    await page.addInitScript(() => localStorage.setItem('portfolio-ne-pas-me-compter', '1'));
+    await page.goto('index.html?via=linkedin&cle=CLE-ESSAI', { referer: 'https://www.linkedin.com/feed/' });
     await attendreRideauBaisse(page);
-    await expect.poll(() => reseau.appels.some((a) => a.type === 'reseau')).toBe(true);
+    const adresse = new URL(page.url());
+    expect(adresse.searchParams.has('via') || adresse.searchParams.has('cle')).toBe(false);
+    await page.waitForTimeout(300);
+    expect(reseau.appels.filter((a) => a.chemin === 'passe').map((a) => a.type)).toEqual([]);
   });
 
   test('serveur injoignable : rideau baissé et CV public', async ({ page }) => {
@@ -67,39 +70,11 @@ test.describe('rideau baissé', () => {
   });
 });
 
-test.describe('laissez-passer', () => {
-  test('lien LinkedIn (?via=linkedin) : coordonnées affichées et adresse nettoyée', async ({ page }) => {
-    await page.goto('index.html?via=linkedin');
+test.describe('rideau levé par le lien reçu par e-mail', () => {
+  test('le passe suit le visiteur sur les autres pages', async ({ page, reseau }) => {
+    await page.goto(`index.html?acces=${JETON_LIEN_VALIDE}`);
     await attendreRideauLeve(page);
-    expect(new URL(page.url()).searchParams.has('via')).toBe(false);
     await expect(coordonnees(page)).toContainText(COORDONNEES_ESSAI.email);
-  });
-
-  test('arrivée depuis LinkedIn (provenance)', async ({ page }) => {
-    await page.goto('index.html', { referer: 'https://www.linkedin.com/feed/' });
-    await attendreRideauLeve(page);
-  });
-
-  test('arrivée depuis un site d\'annonces (sous-domaine)', async ({ page }) => {
-    await page.goto('index.html', { referer: 'https://fr.indeed.com/viewjob?jk=123' });
-    await attendreRideauLeve(page);
-  });
-
-  test('connexion depuis le réseau d\'une entreprise', async ({ page, reseau }) => {
-    reseau.organisation(true);
-    await page.goto('index.html');
-    await attendreRideauLeve(page);
-  });
-
-  test('code QR remis en main propre', async ({ page }) => {
-    await page.goto('index.html?cle=CLE-ESSAI');
-    await attendreRideauLeve(page);
-    expect(new URL(page.url()).searchParams.has('cle')).toBe(false);
-  });
-
-  test('le laissez-passer suit le visiteur sur les autres pages', async ({ page, reseau }) => {
-    await page.goto('index.html?via=annonce');
-    await attendreRideauLeve(page);
     await page.goto('pages/projets.html');
     await attendreRideauLeve(page);
     await page.goto('en/skills.html');
@@ -108,7 +83,7 @@ test.describe('laissez-passer', () => {
   });
 
   test('le rideau levé, les boutons CV visent le CV complet du serveur', async ({ page }) => {
-    await page.goto('en/index.html?via=linkedin');
+    await page.goto(`en/index.html?acces=${JETON_LIEN_VALIDE}`);
     await attendreRideauLeve(page);
     const telecharger = page.locator('a[data-cv="telecharger"]').first();
     await expect(telecharger).toHaveAttribute('href', `${API}/cv?langue=en&mode=telecharger&passe=passe-essai`);
