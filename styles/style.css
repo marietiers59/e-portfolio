@@ -2729,6 +2729,7 @@ a.bouton-second:hover { color: var(--encre); background: var(--gris-100); }
 .rideau-aide { font-size: 0.85rem; color: var(--encre-douce); }
 .rideau-aide:empty { display: none; }
 .rideau-aide[data-etat="erreur"] { color: var(--erreur); }
+.rideau-aide[data-etat="ok"] { color: var(--sapin-700); }
 
 /* Sous-menu « CV » de la navigation : télécharger ou ouvrir (scripts/rideau.js) */
 .nav-cv { position: relative; }
