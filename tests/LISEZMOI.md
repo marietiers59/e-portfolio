@@ -7,7 +7,7 @@ GoatCounter, ipapi.is et dns.google sont interceptés (`tests/fixtures.mjs`).
 
 | fichier | ce qui est vérifié |
 | --- | --- |
-| `rideau.spec.mjs` | coordonnées masquées par défaut et absentes du code ; laissez-passer (lien `?via=`, provenance LinkedIn ou site d'annonces, réseau d'entreprise, e-mail professionnel) ; refus des messageries personnelles, des adresses mal écrites et des domaines sans e-mail ; laissez-passer conservé d'une page à l'autre |
+| `rideau.spec.mjs` | coordonnées et CV complet absents du code ; rideau baissé par défaut et si le serveur d'accès est injoignable ; laissez-passer (lien `?via=`, provenance LinkedIn ou site d'annonces, réseau d'entreprise, QR code, lien d'accès reçu par e-mail, lien expiré) ; demande du lien avec un e-mail professionnel (refus des messageries personnelles et des adresses mal écrites, refus du serveur affiché), y compris depuis le formulaire de contact ; boutons CV vers le CV complet ; passe conservé d'une page à l'autre. Le serveur d'accès est simulé dans `fixtures.mjs`. |
 | `theme-zoom.spec.mjs` | thème selon l'appareil, posé avant l'affichage, bascule et mémorisation ; zoom : boutons, limites, mémorisation, plafond sur écran étroit |
 | `pages.spec.mjs` | chacune des 17 pages : langue, titre, liens et images internes valides, aucune erreur JavaScript ; drapeau de langue ; nuage de compétences |
 | `smartphone.spec.mjs` | actualiser ramène à l'accueil ; arrivée animée après un balayage |
