@@ -21,10 +21,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publier:
-    environment:
-      name: github-pages
-      url: ${{ steps.publication.outputs.page_url }}
+  # 1. Construire : préparer le site et envoyer le paquet « github-pages »
+  construire:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
@@ -37,5 +35,16 @@ jobs:
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa   # v3
         with:
           path: _site
+
+  # 2. Publier, dans un job à part comme le recommande deploy-pages (#231) :
+  #    le paquet est alors bien enregistré avant d'être cherché, et relancer
+  #    ce seul job réutilise le paquet au lieu d'en envoyer un second.
+  publier:
+    needs: construire
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - id: publication
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e   # v4
