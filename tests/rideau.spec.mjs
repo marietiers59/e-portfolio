@@ -1,10 +1,11 @@
 /* Rideau sur les coordonnées et le CV complet (scripts/rideau.js) — #200, #226 */
 import { readFileSync, existsSync } from 'node:fs';
-import { test, expect, PAGES, API, COORDONNEES_ESSAI, JETON_LIEN_VALIDE } from './fixtures.mjs';
+import { test, expect, PAGES, API, COORDONNEES_ESSAI, JETON_LIEN_VALIDE, CODE_ESSAI } from './fixtures.mjs';
 
 const coordonnees = (page) => page.locator('.coordonnees');
 const champRideau = (page) => page.locator('#rideau-email');
-const boutonLien = (page) => page.getByRole('button', { name: 'Recevoir le lien', exact: true });
+const boutonLien = (page) => page.getByRole('button', { name: 'Recevoir le code', exact: true });
+const champCode = (page) => page.locator('#rideau-code');
 
 async function attendreRideauBaisse(page) {
   await expect(champRideau(page)).toBeVisible();
@@ -31,7 +32,7 @@ test.describe('rideau baissé', () => {
     await page.goto('en/index.html');
     await attendreRideauBaisse(page);
     await expect(coordonnees(page)).toContainText('email address hidden');
-    await expect(page.getByRole('button', { name: 'Email me the link', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Email me a code', exact: true })).toBeVisible();
   });
 
   test('aucune coordonnée ni CV complet dans le code du site', () => {
@@ -116,21 +117,50 @@ test.describe('laissez-passer', () => {
   });
 });
 
-test.describe('e-mail professionnel et lien d\'accès', () => {
-  test('une messagerie personnelle est refusée sans appeler le serveur', async ({ page, reseau }) => {
+test.describe('e-mail, code et lien d\'accès', () => {
+  test('une adresse jetable est refusée sans appeler le serveur', async ({ page, reseau }) => {
     await page.goto('index.html');
-    await champRideau(page).fill('prenom.nom@gmail.com');
+    await champRideau(page).fill('prenom.nom@yopmail.com');
     await boutonLien(page).click();
-    await expect(page.locator('.rideau-aide')).toContainText('adresse professionnelle');
+    await expect(page.locator('.rideau-aide').first()).toContainText('jetables');
     await attendreRideauBaisse(page);
     expect(reseau.appels.some((a) => a.chemin === 'lien')).toBe(false);
+  });
+
+  test('une messagerie grand public (Gmail) reçoit un code ; le bon code lève le rideau', async ({ page, reseau }) => {
+    await page.goto('index.html');
+    await expect(champCode(page)).toBeHidden();
+    await champRideau(page).fill('association.exemple@gmail.com');
+    await boutonLien(page).click();
+    await expect(page.locator('.rideau-aide').first()).toContainText('C’est envoyé');
+    await expect(champCode(page)).toBeFocused();
+    await champCode(page).fill('AAAAAA');
+    await page.getByRole('button', { name: 'Valider', exact: true }).click();
+    await expect(page.locator('.rideau-code .rideau-aide')).toContainText('n’est pas le bon');
+    await attendreRideauBaisse(page);
+    await champCode(page).fill(` ${CODE_ESSAI.slice(0, 3).toLowerCase()}-${CODE_ESSAI.slice(3)} `);
+    await page.getByRole('button', { name: 'Valider', exact: true }).click();
+    await attendreRideauLeve(page);
+    expect(reseau.appels.find((a) => a.type === 'code')).toMatchObject({ valeur: 'defi-essai' });
+  });
+
+  test('le champ du code reste disponible après un rechargement de la page', async ({ page }) => {
+    await page.goto('index.html');
+    await champRideau(page).fill('rh@entreprise.fr');
+    await boutonLien(page).click();
+    await expect(champCode(page)).toBeVisible();
+    await page.reload();
+    await expect(champCode(page)).toBeVisible();
+    await champCode(page).fill(CODE_ESSAI);
+    await page.getByRole('button', { name: 'Valider', exact: true }).click();
+    await attendreRideauLeve(page);
   });
 
   test('une adresse mal écrite est refusée', async ({ page }) => {
     await page.goto('index.html');
     await champRideau(page).fill('recruteur@entreprise');
     await boutonLien(page).click();
-    await expect(page.locator('.rideau-aide')).toContainText('ne semble pas valide');
+    await expect(page.locator('.rideau-aide').first()).toContainText('ne semble pas valide');
   });
 
   test('le refus du serveur (domaine sans messagerie) est affiché', async ({ page, reseau }) => {
@@ -138,29 +168,19 @@ test.describe('e-mail professionnel et lien d\'accès', () => {
     await page.goto('index.html');
     await champRideau(page).fill('rh@domaine-inexistant.fr');
     await boutonLien(page).click();
-    await expect(page.locator('.rideau-aide')).toContainText('ne reçoit pas d’e-mails');
+    await expect(page.locator('.rideau-aide').first()).toContainText('ne reçoit pas d’e-mails');
     await attendreRideauBaisse(page);
   });
 
-  test('une adresse d\'entreprise reçoit le lien, sans lever le rideau tout de suite', async ({ page, reseau }) => {
+  test('une adresse d\'entreprise reçoit le code, sans lever le rideau tout de suite', async ({ page, reseau }) => {
     await page.goto('index.html');
     await champRideau(page).fill('  Recrutement@Entreprise.fr ');
     await boutonLien(page).click();
-    await expect(page.locator('.rideau-aide')).toContainText('C’est envoyé');
+    await expect(page.locator('.rideau-aide').first()).toContainText('C’est envoyé');
     await attendreRideauBaisse(page);
     const appel = reseau.appels.find((a) => a.chemin === 'lien');
     expect(appel).toMatchObject({ email: 'Recrutement@Entreprise.fr', langue: 'fr' });
     await expect(page.locator('#formulaire-contact input[type="email"]')).toHaveValue('Recrutement@Entreprise.fr');
-  });
-
-  test('orange.com (salariés) est accepté, orange.fr (particuliers) refusé', async ({ page }) => {
-    await page.goto('index.html');
-    await champRideau(page).fill('jean.dupont@orange.fr');
-    await boutonLien(page).click();
-    await expect(page.locator('.rideau-aide')).toContainText('adresse professionnelle');
-    await champRideau(page).fill('jean.dupont@orange.com');
-    await boutonLien(page).click();
-    await expect(page.locator('.rideau-aide')).toContainText('C’est envoyé');
   });
 
   test('le lien reçu par e-mail lève le rideau et se retire de l\'adresse', async ({ page }) => {
@@ -171,11 +191,11 @@ test.describe('e-mail professionnel et lien d\'accès', () => {
 
   test('un lien expiré le dit et laisse le rideau baissé', async ({ page }) => {
     await page.goto('index.html?acces=lien-expire');
-    await expect(page.locator('.rideau-aide')).toContainText('n’est plus valable');
+    await expect(page.locator('.rideau-aide').first()).toContainText('n’est plus valable');
     await attendreRideauBaisse(page);
   });
 
-  test('formulaire de contact, rideau baissé : il envoie le lien d\'accès', async ({ page, reseau }) => {
+  test('formulaire de contact, rideau baissé : il envoie le code d\'accès', async ({ page, reseau }) => {
     await page.goto('index.html');
     const formulaire = page.locator('#formulaire-contact');
     await formulaire.locator('input[type="email"]').fill('rh@entreprise.fr');
@@ -183,6 +203,7 @@ test.describe('e-mail professionnel et lien d\'accès', () => {
     await formulaire.locator('textarea').fill('Bonjour, votre profil nous intéresse.');
     await formulaire.locator('button[type="submit"]').click();
     await expect(formulaire.locator('.formulaire-statut')).toContainText('répondre directement');
+    await expect(champCode(page)).toBeVisible();
     expect(reseau.appels.some((a) => a.chemin === 'lien' && a.email === 'rh@entreprise.fr')).toBe(true);
   });
 });

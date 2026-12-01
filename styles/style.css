@@ -2626,6 +2626,7 @@ a.bouton-second:hover { color: var(--encre); background: var(--gris-100); }
   .pied-coordonnees { align-self: stretch; display: flex; flex-direction: column; }
   .pied-coordonnees .coordonnees { margin-bottom: 1rem; }
   .pied-coordonnees .rideau { margin-top: auto; }
+  .pied-coordonnees .rideau-code { margin-top: 0.6rem; }
 }
 
 /* Lien discret du pied de page */
@@ -2730,6 +2731,10 @@ a.bouton-second:hover { color: var(--encre); background: var(--gris-100); }
 .rideau-aide:empty { display: none; }
 .rideau-aide[data-etat="erreur"] { color: var(--erreur); }
 .rideau-aide[data-etat="ok"] { color: var(--sapin-700); }
+.rideau[hidden] { display: none; }
+.rideau-code { margin-top: 0.6rem; border-style: solid; }
+.rideau-code label { font-weight: 600; }
+.rideau-code input { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.2em; text-transform: uppercase; max-width: 11ch; }
 
 /* Sous-menu « CV » de la navigation : télécharger ou ouvrir (scripts/rideau.js) */
 .nav-cv { position: relative; }
