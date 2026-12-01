@@ -3,15 +3,12 @@
    ---------------------------------------------------------------------
    Un « rideau » cache l'e-mail, le téléphone et le CV complet. Ils ne sont
    plus dans ce code : un petit serveur (dépôt privé cv-acces-recruteurs,
-   hébergé sur Vercel) les remet à qui présente un laissez-passer :
-     1. code ou lien personnel reçu par e-mail (?acces=…), demandé dans la
-        partie Contact avec un e-mail professionnel ou grand public (pas
-        une adresse jetable) : il prouve que l'adresse est au visiteur ;
-     2. code QR remis en main propre (?cle=…) ;
-     3. lien marqué que Marie diffuse (?via=linkedin, ?via=annonce…) ;
-     4. arrivée depuis LinkedIn, France Travail ou un site d'annonces ;
-     5. réseau d'entreprise ou d'administration (adresse IP, vue par le serveur) ;
-     6. appareil de Marie (case « ne pas me compter » de son espace).
+   hébergé sur Vercel) les remet à qui prouve son adresse e-mail : code ou
+   lien personnel reçu par e-mail (?acces=…), demandé dans la partie Contact
+   avec un e-mail professionnel ou grand public (pas une adresse jetable).
+   C'est la seule porte, pour tout le monde, Marie comprise (#229) : les
+   anciens laissez-passer (QR code, ?via=…, provenance LinkedIn, réseau
+   d'entreprise, appareil de Marie) se présentaient en une simple requête.
    Le serveur rend un passe signé (gardé jusqu'à la fermeture du navigateur),
    les coordonnées et l'adresse du CV complet. Sans serveur joignable,
    le rideau reste baissé et le CV public reste en place.
@@ -30,10 +27,8 @@
   const API = 'https://cv-acces-recruteurs.vercel.app/api';
   // Nom du fichier téléchargé par le visiteur (CV public ; le serveur nomme lui-même le CV complet)
   const NOM_CV = t('CV_TIERS_MARIE_BUT_IT.pdf', 'CV_TIERS_MARIE_BUT_IT_EN.pdf');
-  // Le rideau reste levé jusqu'à la fermeture du navigateur (cookie de session), sauf sur l'appareil
-  // de Marie, reconnu par la case « ne pas me compter » de son espace personnel : toujours levé.
+  // Le rideau reste levé jusqu'à la fermeture du navigateur (cookie de session).
   const CLE_STOCKAGE = 'portfolio-rideau';
-  const CLE_APPAREIL_MARIE = 'portfolio-ne-pas-me-compter';
   const MESSAGE_MERCI = t('Merci de votre intérêt ! Mes coordonnées et mon CV complet sont maintenant disponibles.',
                           'Thank you for your interest! My contact details and full CV are now available.');
   const DUREE_MERCI = 6000;                       // la fenêtre de remerciement disparaît après 6 s
@@ -46,7 +41,6 @@
   const CLE_DEFI = 'portfolio-defi';   // défi du dernier code envoyé (onglet courant : sessionStorage)
 
   /* ---------- 2. Outils ---------- */
-  const appareilDeMarie = () => { try { return localStorage.getItem(CLE_APPAREIL_MARIE) === '1'; } catch { return false; } };
   try { localStorage.removeItem(CLE_STOCKAGE); } catch { /* ancienne mémorisation de 30 jours : effacée */ }
 
   const RACINE_SITE = new URL('../', document.currentScript.src).pathname;   // /e-portfolio/ en ligne
@@ -99,19 +93,10 @@
   /* ---------- 3. Laissez-passer portés par l'adresse de la page ---------- */
   const adresse = new URL(location.href);
   const jetonLien = adresse.searchParams.get('acces');
-  const cleQr = adresse.searchParams.get('cle');
-  const via = (adresse.searchParams.get('via') || '').toLowerCase();
-  if (jetonLien || cleQr || via) {                 // on retire les marqueurs de la barre d'adresse
+  // Les anciens marqueurs (?cle= des QR codes, ?via= des liens LinkedIn) ne lèvent plus rien : on les retire aussi
+  if (['acces', 'cle', 'via'].some((p) => adresse.searchParams.has(p))) {
     ['acces', 'cle', 'via'].forEach((p) => adresse.searchParams.delete(p));
     history.replaceState(history.state, '', adresse.pathname + adresse.search + adresse.hash);
-  }
-
-  function hoteProvenance() {
-    try {
-      const origine = new URL(document.referrer);
-      const hote = origine.hostname.toLowerCase() || origine.href.replace(/^android-app:\/\//, '').split('/')[0];
-      return hote && hote !== location.hostname ? hote : null;
-    } catch { return null; }
   }
 
   /* ---------- 4. E-mail du visiteur (contrôle immédiat ; le serveur vérifie aussi le domaine) ---------- */
@@ -559,19 +544,11 @@
       if (acces) { lever(acces, false); return; }
       effacerStockage();                              // passe expiré : on repart de zéro
     }
-    const hote = hoteProvenance();
-    const essais = [
-      jetonLien && ['lien', jetonLien],
-      appareilDeMarie() && ['appareil'],
-      via && ['via', via],
-      hote && ['origine', hote],
-      cleQr && ['qr', cleQr],
-      ['reseau'],
-    ].filter(Boolean);
-    for (const [type, valeur] of essais) {
-      const acces = await demanderPasse(type, valeur);
-      if (acces) { lever(acces, type !== 'appareil'); return; }
-      if (type === 'lien') signalerLienExpire();
+    // Lien reçu par e-mail : seule porte avec le code saisi dans le rideau
+    if (jetonLien) {
+      const acces = await demanderPasse('lien', jetonLien);
+      if (acces) { lever(acces, true); return; }
+      signalerLienExpire();
     }
   })();
 })();

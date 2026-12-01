@@ -4,10 +4,10 @@
    · Aucun appel réseau extérieur : polices, GoatCounter, dns.google et
      le serveur d'accès au CV (cv-acces-recruteurs, voir rideau.js) sont
      interceptés. Le faux serveur applique les mêmes règles que le vrai :
-     par défaut, le visiteur est chez un fournisseur d'accès grand public
-     (le rideau reste baissé) et l'envoi du lien réussit ; chaque test peut
-     changer ces réponses avec reseau.organisation(…), reseau.lien(…) ou
-     reseau.mx(…). reseau.appels garde la trace des appels au serveur.
+     seuls le code et le lien reçus par e-mail, et le passe qu'ils donnent,
+     lèvent le rideau (#229) ; l'envoi du lien réussit par défaut. Chaque
+     test peut changer ces réponses avec reseau.lien(…) ou reseau.mx(…).
+     reseau.appels garde la trace des appels au serveur.
    · Les erreurs JavaScript de la page font échouer le test.
    · Couverture des scripts du site (Chromium), réunie par monocart-reporter.
    ===================================================================== */
@@ -25,29 +25,20 @@ export const API = 'https://cv-acces-recruteurs.vercel.app/api';
 export const COORDONNEES_ESSAI = { email: 'marie.essai@exemple.fr', tel: '07 00 00 00 00', telLien: '+33700000000' };
 export const JETON_LIEN_VALIDE = 'lien-valide';
 export const CODE_ESSAI = 'K7P2QX';
-const VIA = ['linkedin', 'annonce', 'francetravail', 'candidature'];
-const ORIGINES = ['linkedin.com', 'indeed.com', 'indeed.fr', 'welcometothejungle.com', 'francetravail.fr'];
 
 export const test = base.extend({
   reseau: [async ({ context }, use) => {
     const reglages = {
-      organisation: false,                                      // box à la maison
       lien: { status: 200, json: { ok: true, defi: 'defi-essai' } },
       mx: { Status: 0, Answer: [{ type: 15, data: '10 mx.exemple.fr.' }] },
     };
     const appels = [];
     /** Faux serveur d'accès : mêmes règles que api/passe.js, sans signature. */
     const passe = ({ type, valeur = '', code }) => {
-      const hote = String(valeur).toLowerCase();
       const etiquette = {
         jeton: valeur === 'passe-essai' && 'email-pro',
         lien: valeur === JETON_LIEN_VALIDE && 'email-pro',
         code: valeur === 'defi-essai' && String(code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '') === CODE_ESSAI && 'email-generique',
-        via: VIA.includes(hote) && `via-${hote}`,
-        origine: ORIGINES.some((d) => hote === d || hote.endsWith(`.${d}`)) && `origine-${hote}`,
-        qr: valeur === 'CLE-ESSAI' && 'qr-essai',
-        reseau: reglages.organisation && 'reseau-organisation',
-        appareil: 'appareil-de-marie',
       }[type];
       return etiquette
         ? { status: 200, json: { ok: true, passe: 'passe-essai', etiquette, coordonnees: COORDONNEES_ESSAI } }
@@ -72,7 +63,6 @@ export const test = base.extend({
       }
     });
     await use({
-      organisation: (oui) => { reglages.organisation = oui; },
       lien: (reponse) => { reglages.lien = reponse; },
       mx: (reponse) => { reglages.mx = reponse; },
       appels,

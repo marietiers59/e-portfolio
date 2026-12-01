@@ -42,8 +42,8 @@ quelques *easter eggs* pour les curieux. Le dépôt lui-même est outillé : tic
 chaque *merge request*, licence stricte, ce README, relecture et convention de commits.
 
 **v5 — après le job-dating** (jusqu'au 18 décembre 2026). Au programme : le **CV vidéo** (sous-titré
-et transcrit), le calendrier d'alternance, des **QR codes nominatifs** pour lever le rideau devant une
-personne précise, et la publication des projets encore « bientôt en ligne ».
+et transcrit), le calendrier d'alternance, un **rideau** qui ne se lève plus qu'après confirmation de l'e-mail du
+visiteur par un code, et la publication des projets encore « bientôt en ligne ».
 
 ## le site
 
@@ -121,7 +121,7 @@ ouvrir <http://localhost:8000>.
 - **Pages bilingues** : on modifie le modèle dans `modeles/`, jamais la page publiée, puis on régénère
   avec `node outils/pages/construire.mjs`. Une page publiée qui ne correspond plus à son modèle est
   refusée par le *hook* `pre-commit` et par la vérification GitHub de chaque *merge request*.
-- **Tests automatisés** : 53 tests de bout en bout avec Playwright (rideau, thème, zoom, liens des
+- **Tests automatisés** : 55 tests de bout en bout avec Playwright (rideau, thème, zoom, liens des
   17 pages, smartphone), lancés par `npm test` et sur chaque *merge request* ; couverture des scripts
   dans `couverture/lcov.info`, lisible par SonarQube (`sonar-project.properties`).
 - **Relecture** : Marie Tiers est l'unique relectrice et propriétaire du code (`.github/CODEOWNERS`).
