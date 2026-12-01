@@ -69,8 +69,8 @@ personne précise, et la publication des projets encore « bientôt en ligne ».
 - **Accessibilité** : navigation au clavier, lien d'évitement, contrastes vérifiés, animations coupées
   quand le système demande moins de mouvement, alternatives textuelles aux visuels.
 - **Vie privée** : rideau sur les coordonnées et le CV complet, remis par un petit serveur (dépôt
-  privé `cv-acces-recruteurs`, fonctions Vercel) après validation d'un e-mail professionnel par un lien
-  envoyé à cette adresse ; aucune coordonnée dans le code public, formulaire sans service tiers, mesure d'audience sans
+  privé `cv-acces-recruteurs`, fonctions Vercel) après confirmation de l'e-mail du visiteur par un code
+  (ou un lien) envoyé à cette adresse ; aucune coordonnée dans le code public, formulaire sans service tiers, mesure d'audience sans
   cookie, mention du RGPD.
 - **Outils maison** (dossier `outils/`) : génération du nuage de compétences avec le Gephi Toolkit,
   composition de la carte de la zone de recherche à partir d'OpenStreetMap.

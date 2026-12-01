@@ -24,6 +24,7 @@ export const PAGES = {
 export const API = 'https://cv-acces-recruteurs.vercel.app/api';
 export const COORDONNEES_ESSAI = { email: 'marie.essai@exemple.fr', tel: '07 00 00 00 00', telLien: '+33700000000' };
 export const JETON_LIEN_VALIDE = 'lien-valide';
+export const CODE_ESSAI = 'K7P2QX';
 const VIA = ['linkedin', 'annonce', 'francetravail', 'candidature'];
 const ORIGINES = ['linkedin.com', 'indeed.com', 'indeed.fr', 'welcometothejungle.com', 'francetravail.fr'];
 
@@ -31,16 +32,17 @@ export const test = base.extend({
   reseau: [async ({ context }, use) => {
     const reglages = {
       organisation: false,                                      // box à la maison
-      lien: { status: 200, json: { ok: true } },
+      lien: { status: 200, json: { ok: true, defi: 'defi-essai' } },
       mx: { Status: 0, Answer: [{ type: 15, data: '10 mx.exemple.fr.' }] },
     };
     const appels = [];
     /** Faux serveur d'accès : mêmes règles que api/passe.js, sans signature. */
-    const passe = ({ type, valeur = '' }) => {
+    const passe = ({ type, valeur = '', code }) => {
       const hote = String(valeur).toLowerCase();
       const etiquette = {
         jeton: valeur === 'passe-essai' && 'email-pro',
         lien: valeur === JETON_LIEN_VALIDE && 'email-pro',
+        code: valeur === 'defi-essai' && String(code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '') === CODE_ESSAI && 'email-generique',
         via: VIA.includes(hote) && `via-${hote}`,
         origine: ORIGINES.some((d) => hote === d || hote.endsWith(`.${d}`)) && `origine-${hote}`,
         qr: valeur === 'CLE-ESSAI' && 'qr-essai',
