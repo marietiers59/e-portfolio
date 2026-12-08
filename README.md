@@ -43,7 +43,9 @@ chaque *merge request*, licence stricte, ce README, relecture et convention de c
 
 **v5 — après le job-dating** (jusqu'au 18 décembre 2026). Au programme : le **CV vidéo** (sous-titré
 et transcrit), le calendrier d'alternance, un **rideau** qui ne se lève plus qu'après confirmation de l'e-mail du
-visiteur par un code, et la publication des projets encore « bientôt en ligne ».
+visiteur par un code, et la publication des projets encore « bientôt en ligne ». En prime, le **3615 TIERS** : le portfolio
+consultable sur un vrai **Minitel**, grâce à la passerelle MiniPavi, et sur une page du site qui
+imite l'écran et le clavier d'époque.
 
 ## le site
 
@@ -54,6 +56,7 @@ visiteur par un code, et la publication des projets encore « bientôt en ligne 
 | compétences | [pages/competences.html](https://marietiers59.github.io/e-portfolio/pages/competences.html) | [en/skills.html](https://marietiers59.github.io/e-portfolio/en/skills.html) | compétences par catégories, nuage Gephi en 3D et sa version texte |
 | CV vidéo | [pages/cv-video.html](https://marietiers59.github.io/e-portfolio/pages/cv-video.html) | [en/video-cv.html](https://marietiers59.github.io/e-portfolio/en/video-cv.html) | en construction |
 | accessibilité | [pages/accessibilite.html](https://marietiers59.github.io/e-portfolio/pages/accessibilite.html) | [en/accessibility.html](https://marietiers59.github.io/e-portfolio/en/accessibility.html) | déclaration et grille RGAA |
+| 3615 TIERS | [pages/minitel.html](https://marietiers59.github.io/e-portfolio/pages/minitel.html) | [en/minitel.html](https://marietiers59.github.io/e-portfolio/en/minitel.html) | le portfolio sur Minitel, ici ou sur un vrai Minitel via [MiniPavi](https://www.minipavi.fr) |
 | CV | [cv-marie-tiers.pdf](https://marietiers59.github.io/e-portfolio/cv-marie-tiers.pdf) | [cv-marie-tiers-en.pdf](https://marietiers59.github.io/e-portfolio/cv-marie-tiers-en.pdf) | CV au format PDF |
 
 ## choix de réalisation
@@ -73,7 +76,11 @@ visiteur par un code, et la publication des projets encore « bientôt en ligne 
   (ou un lien) envoyé à cette adresse ; aucune coordonnée dans le code public, formulaire sans service tiers, mesure d'audience sans
   cookie, mention du RGPD.
 - **Outils maison** (dossier `outils/`) : génération du nuage de compétences avec le Gephi Toolkit,
-  composition de la carte de la zone de recherche à partir d'OpenStreetMap.
+  composition de la carte de la zone de recherche à partir d'OpenStreetMap, écriture du service
+  Minitel « 3615 TIERS ».
+- **3615 TIERS** : le portfolio en service Minitel, un simple fichier XML (format XMLint) relayé aux
+  vrais Minitel par la passerelle bénévole **MiniPavi** ; une page du site lit le même fichier et le
+  dessine en vidéotex dans un `<canvas>` (`outils/minitel/LISEZMOI.md`).
 
 ## structure
 
@@ -85,6 +92,7 @@ pages/                     pages françaises, générées : projets, compétence
                            aperçus du calendrier d'alternance et du formulaire de convention
 styles/style.css           feuille de styles commune (thèmes clair et sombre)
 styles/apercu.css          pages d'aperçu de documents (bandeau d'alerte réductible)
+styles/minitel.css         page « 3615 TIERS » (le Minitel)
 scripts/tete.js            réglages posés avant l'affichage (thème, zoom mémorisé, apparition)
 scripts/script.js          menu, formulaire, filtres, calendrier, compteur, nuage 3D
 scripts/apparition.js      fondu des blocs au défilement
@@ -95,11 +103,14 @@ scripts/visite.js          visite guidée
 scripts/carte-zone.js      carte de la zone de recherche
 scripts/contact-eggs.js    surprises du champ Message
 scripts/bug-egg.js         surprise de la frise
+scripts/minitel.js         page « 3615 TIERS » : interpréteur XMLint, terminal vidéotex, touches du Minitel
+minitel/                   service Minitel 3615 TIERS (XML généré par outils/minitel/), lu par MiniPavi et par le site
 scripts/vendor/            Matter.js (licence MIT)
 medias/                    images, drapeaux, nuage de compétences, CV masqués, documents de stage
 outils/pages/              génération des pages à partir des modèles (Node, sans dépendance)
 outils/nuage-competences/  construction du nuage (Python, Java, Gephi)
 outils/carte-zone/         composition de la carte (Python)
+outils/minitel/            écriture du service Minitel (Node, sans dépendance)
 tests/                     tests de bout en bout (Playwright), mode d'emploi dans tests/LISEZMOI.md
 .github/                   modèles de tickets et de merge requests, CODEOWNERS, vérifications
 .githooks/                 contrôles locaux : messages de commit, pages à jour
@@ -121,8 +132,8 @@ ouvrir <http://localhost:8000>.
 - **Pages bilingues** : on modifie le modèle dans `modeles/`, jamais la page publiée, puis on régénère
   avec `node outils/pages/construire.mjs`. Une page publiée qui ne correspond plus à son modèle est
   refusée par le *hook* `pre-commit` et par la vérification GitHub de chaque *merge request*.
-- **Tests automatisés** : 55 tests de bout en bout avec Playwright (rideau, thème, zoom, liens des
-  17 pages, smartphone), lancés par `npm test` et sur chaque *merge request* ; couverture des scripts
+- **Tests automatisés** : 69 tests de bout en bout avec Playwright (rideau, thème, zoom, liens des
+  19 pages, smartphone), lancés par `npm test` et sur chaque *merge request* ; couverture des scripts
   dans `couverture/lcov.info`, lisible par SonarQube (`sonar-project.properties`).
 - **Relecture** : Marie Tiers est l'unique relectrice et propriétaire du code (`.github/CODEOWNERS`).
 

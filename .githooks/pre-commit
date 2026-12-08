@@ -14,3 +14,9 @@ if ! node "$racine/outils/pages/construire.mjs" --verifier; then
   echo "Commit refusé : régénérer les pages (node outils/pages/construire.mjs), puis les ajouter au commit." >&2
   exit 1
 fi
+
+if ! node "$racine/outils/minitel/construire.mjs" --verifier; then
+  echo >&2
+  echo "Commit refusé : régénérer le service Minitel (node outils/minitel/construire.mjs), puis l'ajouter au commit." >&2
+  exit 1
+fi

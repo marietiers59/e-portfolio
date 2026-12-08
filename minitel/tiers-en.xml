@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  3615 TIERS (English) : le portfolio de Marie Tiers sur Minitel.
+  Service XMLint pour la passerelle MiniPavi (www.minipavi.fr, Jean-Arthur Silve).
+  Fichier GENERE par outils/minitel/construire.mjs : modifier ce script, pas ce fichier.
+  Tous droits reserves (voir LICENSE).
+-->
+<service>
+<interpreteur url="http://www.minipavi.fr/XMLint/?xurl="/>
+<debut nom="sommaire"/>
+<page nom="sommaire">
+<ecran>
+<efface/>
+<rectangle ligne="1" col="1" largeur="40" hauteur="5" couleur="bleu"/>
+<position ligne="3" col="9"/><couleur texte="jaune" fond="bleu"/><doubletaille/><ecrit texte=" 3615 TIERS "/>
+<position ligne="4" col="6"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" the portfolio of Marie TIERS "/>
+<position ligne="5" col="4"/><couleur texte="cyan" fond="bleu"/><ecrit texte=" software development and testing "/>
+<position ligne="6" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
+<position ligne="8" col="3"/><couleur texte="blanc"/><ecrit texte="Hello, I am Marie: I design, develop"/>
+<position ligne="9" col="3"/><couleur texte="blanc"/><ecrit texte="and test applications."/>
+<position ligne="11" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 1 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" Who am I?"/>
+<position ligne="12" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 2 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" What I am looking for"/>
+<position ligne="13" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 3 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" My skills"/>
+<position ligne="14" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 4 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" My journey"/>
+<position ligne="15" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 5 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" My projects"/>
+<position ligne="16" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 6 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" Contact me"/>
+<position ligne="17" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 7 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" About this service"/>
+<position ligne="19" col="3"/><couleur texte="cyan"/><ecrit texte="Suite: read it all, page by page"/>
+<position ligne="20" col="3"/><couleur texte="cyan"/><ecrit texte="Guide: how to use the keys"/>
+<position ligne="23" col="1"/><graphique/><couleur texte="cyan"/><repete caractere="," nombre="40"/><texte/>
+<position ligne="24" col="2"/><couleur texte="blanc"/><ecrit texte="Your choice:"/>
+<position ligne="24" col="18"/>
+<couleur texte="blanc"/>
+<ecrit texte="then"/>
+<ecrit texte=" "/>
+<inversion mode="actif"/>
+<ecrit texte=" Envoi "/>
+<inversion mode="inactif"/>
+</ecran>
+<entree>
+<zonesaisie ligne="24" col="15" longueur="1" curseur="visible"/>
+<validation touche="envoi"/>
+<validation touche="suite"/>
+<validation touche="retour"/>
+<validation touche="sommaire"/>
+<validation touche="repetition"/>
+<validation touche="guide"/>
+</entree>
+<action defaut="Type a number from 1 to 7, then Envoi">
+<saisie choix="1" touche="envoi" suivant="profil"/>
+<saisie choix="2" touche="envoi" suivant="recherche"/>
+<saisie choix="3" touche="envoi" suivant="competences"/>
+<saisie choix="4" touche="envoi" suivant="parcours"/>
+<saisie choix="5" touche="envoi" suivant="projets1"/>
+<saisie choix="6" touche="envoi" suivant="contact"/>
+<saisie choix="7" touche="envoi" suivant="apropos"/>
+<saisie touche="suite" suivant="profil"/>
+<saisie touche="retour" suivant="apropos"/>
+<saisie touche="guide" suivant="guide"/>
+<saisie touche="sommaire" suivant="sommaire"/>
+<saisie touche="repetition" suivant="sommaire"/>
+</action>
+</page>
+<page nom="profil">
+<ecran>
+<efface/>
+<rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
+<position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
+<position ligne="2" col="30"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Who am I? "/>
+<position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
+<position ligne="6" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="Quality grows from the"/>
+<position ligne="8" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="very first line of code."/>
+<position ligne="10" col="2"/><couleur texte="blanc"/><ecrit texte="A second-year Computer Science"/>
+<position ligne="11" col="2"/><couleur texte="blanc"/><ecrit texte="student (BUT) at IUT de Lens, France,"/>
+<position ligne="12" col="2"/><couleur texte="blanc"/><ecrit texte="I am a full-stack developer, from the"/>
+<position ligne="13" col="2"/><couleur texte="blanc"/><ecrit texte="database to the interface, with the"/>
+<position ligne="14" col="2"/><couleur texte="blanc"/><ecrit texte="quality reflex of an ISTQB Foundation"/>
+<position ligne="15" col="2"/><couleur texte="blanc"/><ecrit texte="certified tester."/>
+<position ligne="17" col="2"/><couleur texte="cyan"/><ecrit texte="- understand the need before coding"/>
+<position ligne="18" col="2"/><couleur texte="cyan"/><ecrit texte="- reliable, maintainable applications"/>
+<position ligne="19" col="2"/><couleur texte="cyan"/><ecrit texte="  that are accessible to all (WCAG)"/>
+<position ligne="20" col="2"/><couleur texte="cyan"/><ecrit texte="- document, move forward as a team"/>
+<position ligne="23" col="1"/><graphique/><couleur texte="cyan"/><repete caractere="," nombre="40"/><texte/><position ligne="24" col="1"/><couleur texte="cyan"/><ecrit texte="Keys:"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Suite "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Retour "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Sommaire "/><inversion mode="inactif"/>
+</ecran>
+<entree>
+<zonesaisie ligne="24" col="40" longueur="1" curseur="invisible"/>
+<validation touche="envoi"/>
+<validation touche="suite"/>
+<validation touche="retour"/>
+<validation touche="sommaire"/>
+<validation touche="repetition"/>
+<validation touche="guide"/>
+</entree>
+<action defaut="Suite, Retour or Sommaire">
+<saisie touche="suite" suivant="recherche"/>
+<saisie touche="envoi" suivant="recherche"/>
+<saisie touche="retour" suivant="sommaire"/>
+<saisie touche="sommaire" suivant="sommaire"/>
+<saisie touche="repetition" suivant="profil"/>
+<saisie touche="guide" suivant="guide"/>
+</action>
+</page>
+<page nom="recherche">
+<ecran>
+<efface/>
+<rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
+<position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
+<position ligne="2" col="28"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Looking for "/>
+<position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
+<position ligne="5" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="An internship"/>
+<position ligne="6" col="2"/><couleur texte="blanc"/><ecrit texte="of 8 to 10 weeks from 26 April 2027,"/>
+<position ligne="7" col="2"/><couleur texte="blanc"/><ecrit texte="in full-stack development (web or"/>
+<position ligne="8" col="2"/><couleur texte="blanc"/><ecrit texte="mobile web) or automated testing."/>
+<position ligne="11" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="Then a work-study contract"/>
+<position ligne="12" col="2"/><couleur texte="blanc"/><ecrit texte="(contrat de professionnalisation),"/>
+<position ligne="13" col="2"/><couleur texte="blanc"/><ecrit texte="and a permanent job in the same firm."/>
+<position ligne="15" col="2"/><couleur texte="cyan"/><ecrit texte="This internship will be our mutual"/>
+<position ligne="16" col="2"/><couleur texte="cyan"/><ecrit texte="trial period: a tester by training,"/>
+<position ligne="17" col="2"/><couleur texte="cyan"/><ecrit texte="I know how to test... and I am not"/>
+<position ligne="18" col="2"/><couleur texte="cyan"/><ecrit texte="afraid of being tested."/>
+<position ligne="20" col="2"/><couleur texte="vert"/><ecrit texte="Able to work in Lille, Lens, Douai,"/>
+<position ligne="21" col="2"/><couleur texte="vert"/><ecrit texte="and Arras."/>
+<position ligne="23" col="1"/><graphique/><couleur texte="cyan"/><repete caractere="," nombre="40"/><texte/><position ligne="24" col="1"/><couleur texte="cyan"/><ecrit texte="Keys:"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Suite "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Retour "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Sommaire "/><inversion mode="inactif"/>
+</ecran>
+<entree>
+<zonesaisie ligne="24" col="40" longueur="1" curseur="invisible"/>
+<validation touche="envoi"/>
+<validation touche="suite"/>
+<validation touche="retour"/>
+<validation touche="sommaire"/>
+<validation touche="repetition"/>
+<validation touche="guide"/>
+</entree>
+<action defaut="Suite, Retour or Sommaire">
+<saisie touche="suite" suivant="competences"/>
+<saisie touche="envoi" suivant="competences"/>
+<saisie touche="retour" suivant="profil"/>
+<saisie touche="sommaire" suivant="sommaire"/>
+<saisie touche="repetition" suivant="recherche"/>
+<saisie touche="guide" suivant="guide"/>
+</action>
+</page>
+<page nom="competences">
+<ecran>
+<efface/>
+<rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
+<position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
+<position ligne="2" col="33"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Skills "/>
+<position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
+<position ligne="5" col="2"/><couleur texte="jaune"/><ecrit texte="Programming"/>
+<position ligne="6" col="4"/><couleur texte="blanc"/><ecrit texte="Java, Python, Bash"/>
+<position ligne="8" col="2"/><couleur texte="jaune"/><ecrit texte="Web development"/>
+<position ligne="9" col="4"/><couleur texte="blanc"/><ecrit texte="HTML, CSS, JavaScript, PHP, Laravel"/>
+<position ligne="11" col="2"/><couleur texte="jaune"/><ecrit texte="Databases"/>
+<position ligne="12" col="4"/><couleur texte="blanc"/><ecrit texte="SQL, PL/pgSQL"/>
+<position ligne="14" col="2"/><couleur texte="jaune"/><ecrit texte="Software testing"/>
+<position ligne="15" col="4"/><couleur texte="blanc"/><ecrit texte="ISTQB Foundation, JUnit, Mockito,"/>
+<position ligne="16" col="4"/><couleur texte="blanc"/><ecrit texte="PHPUnit, Selenium, Cypress, Postman,"/>
+<position ligne="17" col="4"/><couleur texte="blanc"/><ecrit texte="Jira and Xray"/>
+<position ligne="19" col="2"/><couleur texte="jaune"/><ecrit texte="Methods and tools"/>
+<position ligne="20" col="4"/><couleur texte="blanc"/><ecrit texte="Git, UML, Linux, Scrum, WCAG"/>
+<position ligne="23" col="1"/><graphique/><couleur texte="cyan"/><repete caractere="," nombre="40"/><texte/><position ligne="24" col="1"/><couleur texte="cyan"/><ecrit texte="Keys:"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Suite "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Retour "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Sommaire "/><inversion mode="inactif"/>
+</ecran>
+<entree>
+<zonesaisie ligne="24" col="40" longueur="1" curseur="invisible"/>
+<validation touche="envoi"/>
+<validation touche="suite"/>
+<validation touche="retour"/>
+<validation touche="sommaire"/>
+<validation touche="repetition"/>
+<validation touche="guide"/>
+</entree>
+<action defaut="Suite, Retour or Sommaire">
+<saisie touche="suite" suivant="parcours"/>
+<saisie touche="envoi" suivant="parcours"/>
+<saisie touche="retour" suivant="recherche"/>
+<saisie touche="sommaire" suivant="sommaire"/>
+<saisie touche="repetition" suivant="competences"/>
+<saisie touche="guide" suivant="guide"/>
+</action>
+</page>
+<page nom="parcours">
+<ecran>
+<efface/>
+<rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
+<position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
+<position ligne="2" col="32"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Journey "/>
+<position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
+<position ligne="5" col="2"/><couleur texte="jaune"/><ecrit texte="2025-2028"/><couleur texte="blanc"/><ecrit texte=" BUT in Computer Science"/>
+<position ligne="6" col="4"/><couleur texte="cyan"/><ecrit texte="IUT de Lens, Artois University,"/>
+<position ligne="7" col="4"/><couleur texte="cyan"/><ecrit texte="application development track"/>
+<position ligne="9" col="2"/><couleur texte="jaune"/><ecrit texte="2025"/><couleur texte="blanc"/><ecrit texte=" Tester at Worldline"/>
+<position ligne="10" col="4"/><couleur texte="cyan"/><ecrit texte="two internships: functional and"/>
+<position ligne="11" col="4"/><couleur texte="cyan"/><ecrit texte="performance testing of banking apps,"/>
+<position ligne="12" col="4"/><couleur texte="cyan"/><ecrit texte="accessibility audits, daily meetings"/>
+<position ligne="13" col="4"/><couleur texte="cyan"/><ecrit texte="in English"/>
+<position ligne="15" col="2"/><couleur texte="jaune"/><ecrit texte="2025"/><couleur texte="blanc"/><ecrit texte=" Software tester, AFPA Roubaix"/>
+<position ligne="16" col="4"/><couleur texte="cyan"/><ecrit texte="ISTQB Foundation certification"/>
+<position ligne="17" col="4"/><couleur texte="cyan"/><ecrit texte="(CTFL v4.0)"/>
+<position ligne="19" col="2"/><couleur texte="jaune"/><ecrit texte="Before"/><couleur texte="blanc"/><ecrit texte=" coordinating international"/>
+<position ligne="20" col="4"/><couleur texte="cyan"/><ecrit texte="teams"/>
+<position ligne="23" col="1"/><graphique/><couleur texte="cyan"/><repete caractere="," nombre="40"/><texte/><position ligne="24" col="1"/><couleur texte="cyan"/><ecrit texte="Keys:"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Suite "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Retour "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Sommaire "/><inversion mode="inactif"/>
+</ecran>
+<entree>
+<zonesaisie ligne="24" col="40" longueur="1" curseur="invisible"/>
+<validation touche="envoi"/>
+<validation touche="suite"/>
+<validation touche="retour"/>
+<validation touche="sommaire"/>
+<validation touche="repetition"/>
+<validation touche="guide"/>
+</entree>
+<action defaut="Suite, Retour or Sommaire">
+<saisie touche="suite" suivant="projets1"/>
+<saisie touche="envoi" suivant="projets1"/>
+<saisie touche="retour" suivant="competences"/>
+<saisie touche="sommaire" suivant="sommaire"/>
+<saisie touche="repetition" suivant="parcours"/>
+<saisie touche="guide" suivant="guide"/>
+</action>
+</page>
+<page nom="projets1">
+<ecran>
+<efface/>
+<rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
+<position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
+<position ligne="2" col="27"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Projects 1/2 "/>
+<position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
+<position ligne="5" col="2"/><couleur texte="jaune"/><ecrit texte="Otaku List"/><couleur texte="vert"/><ecrit texte=" Laravel, team work"/>
+<position ligne="6" col="3"/><couleur texte="blanc"/><ecrit texte="web app for fans to keep their anime"/>
+<position ligne="7" col="3"/><couleur texte="blanc"/><ecrit texte="and manga lists up to date"/>
+<position ligne="9" col="2"/><couleur texte="jaune"/><ecrit texte="FractaLens"/><couleur texte="vert"/><ecrit texte=" Java, six sprints"/>
+<position ligne="10" col="3"/><couleur texte="blanc"/><ecrit texte="library turning complex numbers"/>
+<position ligne="11" col="3"/><couleur texte="blanc"/><ecrit texte="into animated fractals"/>
+<position ligne="13" col="2"/><couleur texte="jaune"/><ecrit texte="Food-truck till"/><couleur texte="vert"/><ecrit texte=" Android"/>
+<position ligne="14" col="3"/><couleur texte="blanc"/><ecrit texte="Flask API and PostgreSQL: each sale"/>
+<position ligne="15" col="3"/><couleur texte="blanc"/><ecrit texte="tracked down to the ingredient"/>
+<position ligne="17" col="2"/><couleur texte="jaune"/><ecrit texte="BycloWatt"/><couleur texte="vert"/><ecrit texte=" university project"/>
+<position ligne="18" col="3"/><couleur texte="blanc"/><ecrit texte="fictional social-economy company:"/>
+<position ligne="19" col="3"/><couleur texte="blanc"/><ecrit texte="survey, Figma mock-ups, website"/>
+<position ligne="21" col="2"/><couleur texte="cyan"/><ecrit texte="Suite: more projects"/>
+<position ligne="23" col="1"/><graphique/><couleur texte="cyan"/><repete caractere="," nombre="40"/><texte/><position ligne="24" col="1"/><couleur texte="cyan"/><ecrit texte="Keys:"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Suite "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Retour "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Sommaire "/><inversion mode="inactif"/>
+</ecran>
+<entree>
+<zonesaisie ligne="24" col="40" longueur="1" curseur="invisible"/>
+<validation touche="envoi"/>
+<validation touche="suite"/>
+<validation touche="retour"/>
+<validation touche="sommaire"/>
+<validation touche="repetition"/>
+<validation touche="guide"/>
+</entree>
+<action defaut="Suite, Retour or Sommaire">
+<saisie touche="suite" suivant="projets2"/>
+<saisie touche="envoi" suivant="projets2"/>
+<saisie touche="retour" suivant="parcours"/>
+<saisie touche="sommaire" suivant="sommaire"/>
+<saisie touche="repetition" suivant="projets1"/>
+<saisie touche="guide" suivant="guide"/>
+</action>
+</page>
+<page nom="projets2">
+<ecran>
+<efface/>
+<rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
+<position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
+<position ligne="2" col="27"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Projects 2/2 "/>
+<position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
+<position ligne="5" col="2"/><couleur texte="jaune"/><ecrit texte="Space Invaders"/><couleur texte="vert"/><ecrit texte=" Java, team work"/>
+<position ligne="6" col="3"/><couleur texte="blanc"/><ecrit texte="the classic recoded, with code"/>
+<position ligne="7" col="3"/><couleur texte="blanc"/><ecrit texte="quality as our compass"/>
+<position ligne="9" col="2"/><couleur texte="jaune"/><ecrit texte="Grade manager"/><couleur texte="vert"/><ecrit texte=" Java"/>
+<position ligne="10" col="3"/><couleur texte="blanc"/><ecrit texte="weighted averages, ranking and CSV"/>
+<position ligne="11" col="3"/><couleur texte="blanc"/><ecrit texte="export for a whole class"/>
+<position ligne="13" col="2"/><couleur texte="jaune"/><ecrit texte="This portfolio"/><couleur texte="vert"/><ecrit texte=" HTML, CSS, JS"/>
+<position ligne="14" col="3"/><couleur texte="blanc"/><ecrit texte="bilingual, tested with Playwright,"/>
+<position ligne="15" col="3"/><couleur texte="blanc"/><ecrit texte="accessible... and on Minitel!"/>
+<position ligne="18" col="2"/><couleur texte="cyan"/><ecrit texte="And some fifteen more projects"/>
+<position ligne="19" col="2"/><couleur texte="cyan"/><ecrit texte="(Python, JavaFX, networks, databases)"/>
+<position ligne="20" col="2"/><couleur texte="cyan"/><ecrit texte="on the website, with their code."/>
+<position ligne="23" col="1"/><graphique/><couleur texte="cyan"/><repete caractere="," nombre="40"/><texte/><position ligne="24" col="1"/><couleur texte="cyan"/><ecrit texte="Keys:"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Suite "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Retour "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Sommaire "/><inversion mode="inactif"/>
+</ecran>
+<entree>
+<zonesaisie ligne="24" col="40" longueur="1" curseur="invisible"/>
+<validation touche="envoi"/>
+<validation touche="suite"/>
+<validation touche="retour"/>
+<validation touche="sommaire"/>
+<validation touche="repetition"/>
+<validation touche="guide"/>
+</entree>
+<action defaut="Suite, Retour or Sommaire">
+<saisie touche="suite" suivant="contact"/>
+<saisie touche="envoi" suivant="contact"/>
+<saisie touche="retour" suivant="projets1"/>
+<saisie touche="sommaire" suivant="sommaire"/>
+<saisie touche="repetition" suivant="projets2"/>
+<saisie touche="guide" suivant="guide"/>
+</action>
+</page>
+<page nom="contact">
+<ecran>
+<efface/>
+<rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
+<position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
+<position ligne="2" col="32"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Contact "/>
+<position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
+<position ligne="5" col="2"/><couleur texte="blanc"/><ecrit texte="A Minitel cannot send e-mails: write"/>
+<position ligne="6" col="2"/><couleur texte="blanc"/><ecrit texte="to me through the form on my"/>
+<position ligne="7" col="2"/><couleur texte="blanc"/><ecrit texte="portfolio."/>
+<position ligne="9" col="2"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" Website "/>
+<position ligne="10" col="3"/><couleur texte="cyan"/><ecrit texte="marietiers59.github.io/e-portfolio"/>
+<position ligne="12" col="2"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" LinkedIn "/>
+<position ligne="13" col="3"/><couleur texte="cyan"/><ecrit texte="linkedin.com/in/"/>
+<position ligne="14" col="3"/><couleur texte="cyan"/><ecrit texte="marie-tiers-1991-59-France"/>
+<position ligne="16" col="2"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" GitHub "/>
+<position ligne="17" col="3"/><couleur texte="cyan"/><ecrit texte="github.com/marietiers59"/>
+<position ligne="19" col="2"/><couleur texte="blanc"/><ecrit texte="My contact details stay behind a"/>
+<position ligne="20" col="2"/><couleur texte="blanc"/><ecrit texte="curtain: a code sent by e-mail"/>
+<position ligne="21" col="2"/><couleur texte="blanc"/><ecrit texte="raises it for recruiters."/>
+<position ligne="23" col="1"/><graphique/><couleur texte="cyan"/><repete caractere="," nombre="40"/><texte/><position ligne="24" col="1"/><couleur texte="cyan"/><ecrit texte="Keys:"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Suite "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Retour "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Sommaire "/><inversion mode="inactif"/>
+</ecran>
+<entree>
+<zonesaisie ligne="24" col="40" longueur="1" curseur="invisible"/>
+<validation touche="envoi"/>
+<validation touche="suite"/>
+<validation touche="retour"/>
+<validation touche="sommaire"/>
+<validation touche="repetition"/>
+<validation touche="guide"/>
+</entree>
+<action defaut="Suite, Retour or Sommaire">
+<saisie touche="suite" suivant="apropos"/>
+<saisie touche="envoi" suivant="apropos"/>
+<saisie touche="retour" suivant="projets2"/>
+<saisie touche="sommaire" suivant="sommaire"/>
+<saisie touche="repetition" suivant="contact"/>
+<saisie touche="guide" suivant="guide"/>
+</action>
+</page>
+<page nom="apropos">
+<ecran>
+<efface/>
+<rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
+<position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
+<position ligne="2" col="34"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" About "/>
+<position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
+<position ligne="5" col="2"/><couleur texte="blanc"/><ecrit texte="Minitel was France's online network"/>
+<position ligne="6" col="2"/><couleur texte="blanc"/><ecrit texte="before the web; it went dark on"/>
+<position ligne="7" col="2"/><couleur texte="blanc"/><ecrit texte="30 June 2012. This service lives on"/>
+<position ligne="8" col="2"/><couleur texte="blanc"/><ecrit texte="thanks to MiniPavi, Jean-Arthur"/>
+<position ligne="9" col="2"/><couleur texte="blanc"/><ecrit texte="Silve's volunteer gateway, which"/>
+<position ligne="10" col="2"/><couleur texte="blanc"/><ecrit texte="still serves real Minitels."/>
+<position ligne="12" col="2"/><couleur texte="cyan"/><ecrit texte="These pages are a plain XML file,"/>
+<position ligne="13" col="2"/><couleur texte="cyan"/><ecrit texte="hosted with my portfolio and read by"/>
+<position ligne="14" col="2"/><couleur texte="cyan"/><ecrit texte="MiniPavi's XMLint interpreter. On"/>
+<position ligne="15" col="2"/><couleur texte="cyan"/><ecrit texte="the website, a page reads the same"/>
+<position ligne="16" col="2"/><couleur texte="cyan"/><ecrit texte="file in JavaScript."/>
+<position ligne="18" col="2"/><couleur texte="jaune"/><ecrit texte="From France: dial 09 72 10 17 21"/>
+<position ligne="19" col="2"/><couleur texte="jaune"/><ecrit texte="or visit www.minipavi.fr"/>
+<position ligne="21" col="2"/><couleur texte="vert"/><ecrit texte="Thank you, MiniPavi!"/>
+<position ligne="23" col="1"/><graphique/><couleur texte="cyan"/><repete caractere="," nombre="40"/><texte/><position ligne="24" col="1"/><couleur texte="cyan"/><ecrit texte="Keys:"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Suite "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Retour "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Sommaire "/><inversion mode="inactif"/>
+</ecran>
+<entree>
+<zonesaisie ligne="24" col="40" longueur="1" curseur="invisible"/>
+<validation touche="envoi"/>
+<validation touche="suite"/>
+<validation touche="retour"/>
+<validation touche="sommaire"/>
+<validation touche="repetition"/>
+<validation touche="guide"/>
+</entree>
+<action defaut="Suite, Retour or Sommaire">
+<saisie touche="suite" suivant="sommaire"/>
+<saisie touche="envoi" suivant="sommaire"/>
+<saisie touche="retour" suivant="contact"/>
+<saisie touche="sommaire" suivant="sommaire"/>
+<saisie touche="repetition" suivant="apropos"/>
+<saisie touche="guide" suivant="guide"/>
+</action>
+</page>
+<page nom="guide">
+<ecran>
+<efface/>
+<rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
+<position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
+<position ligne="2" col="34"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Guide "/>
+<position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
+<position ligne="5" col="2"/><couleur texte="blanc"/><ecrit texte="No mouse on a Minitel: everything is"/>
+<position ligne="6" col="2"/><couleur texte="blanc"/><ecrit texte="done with the function keys."/>
+<position ligne="8" col="2"/><couleur texte="blanc"/><inversion mode="actif"/><ecrit texte=" Suite "/><inversion mode="inactif"/><ecrit texte=" next page"/>
+<position ligne="10" col="2"/><couleur texte="blanc"/><inversion mode="actif"/><ecrit texte=" Retour "/><inversion mode="inactif"/><ecrit texte=" previous page"/>
+<position ligne="12" col="2"/><couleur texte="blanc"/><inversion mode="actif"/><ecrit texte=" Sommaire "/><inversion mode="inactif"/><ecrit texte=" back to the menu"/>
+<position ligne="14" col="2"/><couleur texte="blanc"/><inversion mode="actif"/><ecrit texte=" Répétition "/><inversion mode="inactif"/><ecrit texte=" show the page again"/>
+<position ligne="16" col="2"/><couleur texte="blanc"/><inversion mode="actif"/><ecrit texte=" Envoi "/><inversion mode="inactif"/><ecrit texte=" confirm a menu choice"/>
+<position ligne="18" col="2"/><couleur texte="blanc"/><inversion mode="actif"/><ecrit texte=" Connexion/Fin "/><inversion mode="inactif"/><ecrit texte=" hang up"/>
+<position ligne="20" col="2"/><couleur texte="cyan"/><ecrit texte="Shortcut: *** then Sommaire also hangs"/>
+<position ligne="21" col="2"/><couleur texte="cyan"/><ecrit texte="up on the MiniPavi gateway."/>
+<position ligne="23" col="1"/><graphique/><couleur texte="cyan"/><repete caractere="," nombre="40"/><texte/><position ligne="24" col="1"/><couleur texte="cyan"/><ecrit texte="Keys:"/><couleur texte="blanc"/><ecrit texte=" "/><inversion mode="actif"/><ecrit texte=" Sommaire "/><inversion mode="inactif"/>
+</ecran>
+<entree>
+<zonesaisie ligne="24" col="40" longueur="1" curseur="invisible"/>
+<validation touche="envoi"/>
+<validation touche="suite"/>
+<validation touche="retour"/>
+<validation touche="sommaire"/>
+<validation touche="repetition"/>
+<validation touche="guide"/>
+</entree>
+<action defaut="Suite, Retour or Sommaire">
+<saisie touche="suite" suivant="sommaire"/>
+<saisie touche="envoi" suivant="sommaire"/>
+<saisie touche="retour" suivant="sommaire"/>
+<saisie touche="sommaire" suivant="sommaire"/>
+<saisie touche="repetition" suivant="guide"/>
+<saisie touche="guide" suivant="guide"/>
+</action>
+</page>
+</service>

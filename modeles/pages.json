@@ -8,5 +8,6 @@
   "accessibilite": { "fr": "pages/accessibilite.html", "en": "en/accessibility.html" },
   "calendrier-alternance": { "fr": "pages/calendrier-alternance.html", "en": "en/work-study-calendar.html" },
   "formulaire-convention": { "fr": "pages/formulaire-convention.html", "en": "en/internship-form.html" },
+  "minitel": { "fr": "pages/minitel.html", "en": "en/minitel.html" },
   "espace": { "fr": "pages/espace.html" }
 }
