@@ -1,5 +1,6 @@
 # Vérifications de chaque merge request (#199, #200)
-# 1. Les pages publiées doivent correspondre à leur modèle bilingue (modeles/, outils/pages/LISEZMOI.md).
+# 1. Les pages publiées doivent correspondre à leur modèle bilingue (modeles/, outils/pages/LISEZMOI.md),
+#    et le service Minitel (minitel/*.xml) à son générateur (outils/minitel/LISEZMOI.md).
 # 2. Les tests de bout en bout passent (tests/LISEZMOI.md) ; rapport et couverture gardés 14 jours.
 name: vérifications
 
@@ -22,6 +23,8 @@ jobs:
           node-version: 22
       - name: Comparer les pages publiées aux modèles
         run: node outils/pages/construire.mjs --verifier
+      - name: Comparer le service Minitel à son générateur (#233)
+        run: node outils/minitel/construire.mjs --verifier
 
   tests:
     name: tests de bout en bout (Playwright)
