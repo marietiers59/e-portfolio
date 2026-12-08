@@ -1,0 +1,209 @@
+/* =====================================================================
+   Page « 3615 TIERS » : le portfolio sur un Minitel (#234)
+   Autour de l'écran, la charte du site (pastels, Trebuchet, ombres légères) ;
+   l'écran lui-même garde les 8 couleurs franches du vidéotex.
+   ===================================================================== */
+:root {
+  --fond: hsl(42 42% 98%);
+  --encre: hsl(220 18% 20%);
+  --encre-douce: hsl(220 9% 38%);
+  --trait: hsl(34 14% 87%);
+  --lien: hsl(205 60% 30%);
+  --carte: hsl(0 0% 100%);
+  --kw: hsl(235 35% 38%);
+  --boitier-1: hsl(38 32% 88%);          /* plastique beige du Minitel 1 */
+  --boitier-2: hsl(34 22% 80%);
+  --cadre-ecran: hsl(30 8% 20%);
+  --touche: hsl(40 30% 97%);
+  --touche-ombre: hsl(30 14% 62%);
+  --touche-envoi: hsl(197 52% 82%);      /* bleu-cyan des boutons du site */
+  --touche-connexion: hsl(325 58% 87%);  /* rose pastel */
+  --focus: hsl(205 58% 45%);
+  --ombre: 0 0.25rem 0.75rem hsl(30 20% 25% / 0.13);
+  --police-texte: "Trebuchet MS", "Lucida Grande", "Segoe UI", sans-serif;
+  --police-titre: "Nunito", "Trebuchet MS", sans-serif;
+  --police-interface: "Atkinson Hyperlegible", Verdana, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="sombre"] {
+  --fond: hsl(228 18% 12%);
+  --encre: hsl(40 24% 90%);
+  --encre-douce: hsl(220 13% 73%);
+  --trait: hsl(228 12% 26%);
+  --lien: hsl(205 80% 82%);
+  --carte: hsl(228 16% 16.5%);
+  --kw: hsl(235 60% 82%);
+  --boitier-1: hsl(34 12% 30%);
+  --boitier-2: hsl(30 10% 23%);
+  --cadre-ecran: hsl(30 8% 9%);
+  --touche: hsl(36 10% 38%);
+  --touche-ombre: hsl(30 10% 14%);
+  --touche-envoi: hsl(197 34% 38%);
+  --touche-connexion: hsl(325 26% 40%);
+  --focus: hsl(205 80% 72%);
+  --ombre: 0 0.25rem 0.75rem hsl(0 0% 0% / 0.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font: 1rem/1.55 var(--police-texte);
+}
+a { color: var(--lien); font-weight: 700; text-underline-offset: 0.15em; }
+strong { color: var(--kw); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.evitement {
+  position: fixed; top: 0.5rem; left: 0.5rem; z-index: 10;
+  padding: 0.5rem 1rem; border-radius: 0.5rem;
+  background: var(--carte); box-shadow: var(--ombre);
+  font-family: var(--police-interface);
+  transform: translateY(-200%);
+}
+.evitement:focus { transform: none; }
+
+/* ---------- En-tête : retour au portfolio, langue ---------- */
+.minitel-entete {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  width: min(100% - 2rem, 50rem); margin: 0 auto;
+  padding: max(0.9rem, env(safe-area-inset-top, 0px)) 0 0.4rem;
+  font-family: var(--police-interface);
+}
+
+.minitel-page { display: block; width: min(100% - 2rem, 50rem); margin: 0 auto; }
+.minitel-page:focus { outline: none; }
+.minitel-titre {
+  margin: 0.6rem 0 0.2rem;
+  font: 800 clamp(1.6rem, 1.1rem + 2.4vw, 2.5rem)/1.15 var(--police-titre);
+}
+.minitel-titre span { display: block; font-size: 0.5em; font-weight: 600; color: var(--encre-douce); }
+.minitel-intro { margin: 0 0 1.2rem; max-width: 44rem; }
+
+/* ---------- Le Minitel ---------- */
+.minitel {
+  padding: clamp(0.6rem, 2.5vw, 1.4rem);
+  border-radius: 1.25rem;
+  background: linear-gradient(170deg, var(--boitier-1), var(--boitier-2));
+  box-shadow: var(--ombre);
+}
+.minitel-cadre {
+  padding: clamp(0.5rem, 2.4vw, 1.3rem);
+  border-radius: 1rem;
+  background: var(--cadre-ecran);
+  box-shadow: inset 0 0.15rem 0.6rem hsl(0 0% 0% / 0.55);
+}
+.minitel-ecran {
+  display: block;
+  width: 100%; height: auto;
+  aspect-ratio: 640 / 500;
+  border-radius: 0.6rem / 0.8rem;            /* écran cathodique légèrement bombé */
+  background: #000;
+  box-shadow: 0 0 1.2rem hsl(200 60% 60% / 0.12);
+}
+
+/* Touches : rangée de fonctions, pavé numérique, Connexion/Fin */
+.minitel-clavier {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+.minitel-fonctions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; }
+.minitel-pave { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.45rem; }
+.touche {
+  min-height: 2.75rem;                     /* cible tactile confortable */
+  padding: 0.35rem 0.3rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: var(--touche);
+  color: var(--encre);
+  box-shadow: 0 0.2rem 0 var(--touche-ombre);
+  font: 700 0.92rem/1.1 var(--police-interface);
+  cursor: pointer;
+  transition: transform 80ms, box-shadow 80ms;
+}
+.touche:active { transform: translateY(0.15rem); box-shadow: 0 0.05rem 0 var(--touche-ombre); }
+.touche-chiffre { font-size: 1.1rem; }
+.touche-envoi { background: var(--touche-envoi); }
+.touche-connexion { background: var(--touche-connexion); }
+:lang(en) .touche[lang="fr"], :lang(en) dd[lang="fr"] { font-style: italic; }
+
+@media (min-width: 40rem) {
+  .minitel-clavier { grid-template-columns: 1fr auto; align-items: start; }
+  .minitel-pave { grid-template-columns: repeat(3, 3rem); }
+  .touche-connexion { grid-column: 1 / -1; justify-self: end; padding-inline: 1.2rem; }
+}
+
+/* ---------- Réglages, texte de l'écran, mode d'emploi ---------- */
+.minitel-reglages {
+  display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem;
+  margin: 1rem 0 0.6rem;
+  font-family: var(--police-interface);
+}
+.minitel-reglages label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.minitel-reglages select {
+  min-height: 2.5rem; padding: 0.3rem 0.5rem;
+  border: 1px solid var(--encre-douce); border-radius: 0.5rem;
+  background: var(--carte); color: var(--encre);
+  font: inherit;
+}
+
+.minitel-bouton {
+  min-height: 2.5rem; padding: 0.3rem 1rem;
+  border: 0; border-radius: 0.6rem;
+  background: var(--touche-envoi); color: var(--encre);
+  box-shadow: 0 0.15rem 0 var(--touche-ombre);
+  font: 700 0.95rem/1.2 var(--police-interface);
+  cursor: pointer;
+}
+/* Plein écran : le Minitel occupe tout l'écran, l'écran garde ses proportions */
+.minitel:fullscreen {
+  display: flex; flex-direction: column; justify-content: center;
+  overflow: auto; border-radius: 0;
+}
+.minitel:fullscreen .minitel-ecran { width: auto; max-width: 100%; max-height: 72vh; margin: 0 auto; }
+.minitel:fullscreen .minitel-cadre { align-self: center; max-width: 100%; }
+
+.minitel-texte { margin: 0.4rem 0 1rem; }
+.minitel-texte summary { cursor: pointer; font-family: var(--police-interface); font-weight: 700; color: var(--lien); }
+.minitel-texte-ecran {
+  margin: 0.5rem 0 0; padding: 0.8rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--carte); box-shadow: var(--ombre);
+  font: 0.95rem/1.45 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+.minitel-infos { margin: 1.4rem 0; }
+.minitel-infos h2 { margin: 0 0 0.5rem; font: 800 1.25rem/1.2 var(--police-titre); }
+.minitel-raccourcis {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+.minitel-raccourcis div { display: flex; gap: 0.5rem; align-items: baseline; }
+.minitel-raccourcis dt { min-width: 8.5rem; }
+.minitel-raccourcis dd { margin: 0; font-weight: 700; }
+kbd {
+  display: inline-block; padding: 0 0.35rem;
+  border: 1px solid var(--trait); border-bottom-width: 2px; border-radius: 0.3rem;
+  background: var(--carte);
+  font: 0.85rem/1.5 var(--police-interface);
+}
+.minitel-acces { padding-left: 1.2rem; }
+.minitel-acces li { margin-bottom: 0.35rem; }
+code { overflow-wrap: anywhere; font-size: 0.9em; }
+
+.minitel-pied {
+  width: min(100% - 2rem, 50rem); margin: 2rem auto 0;
+  padding: 1rem 0 max(1.5rem, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--trait);
+  color: var(--encre-douce);
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touche { transition: none; }
+}

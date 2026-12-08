@@ -16,9 +16,9 @@ import { addCoverageReport } from 'monocart-reporter';
 
 export const PAGES = {
   fr: ['index.html', 'pages/projets.html', 'pages/competences.html', 'pages/univers.html', 'pages/cv-video.html',
-    'pages/accessibilite.html', 'pages/calendrier-alternance.html', 'pages/formulaire-convention.html', 'pages/espace.html'],
+    'pages/accessibilite.html', 'pages/calendrier-alternance.html', 'pages/formulaire-convention.html', 'pages/espace.html', 'pages/minitel.html'],
   en: ['en/index.html', 'en/projects.html', 'en/skills.html', 'en/my-world.html', 'en/video-cv.html',
-    'en/accessibility.html', 'en/work-study-calendar.html', 'en/internship-form.html'],
+    'en/accessibility.html', 'en/work-study-calendar.html', 'en/internship-form.html', 'en/minitel.html'],
 };
 
 export const API = 'https://cv-acces-recruteurs.vercel.app/api';

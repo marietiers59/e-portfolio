@@ -25,10 +25,26 @@
   10. « let it snow » (ou « neige », « qu'il neige ») : la neige tombe et le givre gagne l'écran, comme sur
       Google ; on l'essuie à la souris ou au doigt, « Dégivrer » le retire. En plus : des stalactites poussent
       sous les cartes, boutons et titres, et une couche de neige se pose sur leur bord supérieur.
-   Intégration : <script src="scripts/contact-eggs.js?v=15" defer></script> dans le <head>.
+  11. « 3615 » tapé au clavier n'importe où hors d'un champ, ou un message réduit à « 3615 tiers »,
+      « 3615 » ou « minitel » : le Minitel compose le 3615 TIERS (pages/minitel.html, #234),
+      le portfolio sur Minitel. L'adresse est celle du lien du pied de page (a[data-minitel]).
+   Intégration : <script src="scripts/contact-eggs.js?v=16" defer></script> dans le <head>.
    Mode test : ajouter ?bug-test à l'adresse (rien n'est compté dans GoatCounter). */
 (() => {
   const DOSSIER_SCRIPTS = document.currentScript ? new URL('.', document.currentScript.src) : new URL('scripts/', location.href);
+
+  /* ---------- 11. 3615 TIERS : « 3615 » tapé au clavier, sur toutes les pages ---------- */
+  const allerAuMinitel = () => {
+    const lien = document.querySelector('a[data-minitel]');
+    if (lien) location.href = lien.href;
+  };
+  let frappe = '';
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    frappe = (frappe + e.key).slice(-4);
+    if (frappe === '3615') allerAuMinitel();
+  });
+
   const champ = document.querySelector('#formulaire-contact textarea[name="message"]');
   if (!champ) return;
 
@@ -89,6 +105,9 @@
     'stranger things', 'strangerthings', 'stranger thing', 'upside down', 'the upside down',
     'monde a l\'envers', 'le monde a l\'envers', 'monde a l’envers', 'le monde a l’envers',
   ];
+
+  // Les messages qui font composer le 3615 TIERS sur le Minitel.
+  const MINITEL = ['3615 tiers', '3615tiers', '3615', 'minitel', '3615 minitel'];
 
   /* ---------- Outils ---------- */
   // Ponctuation et espaces finaux ignorés : une boucle plutôt qu'une expression régulière
@@ -250,6 +269,7 @@
       verifierMagies(message);
       verifierGravite(message);
       verifierNeige(message);
+      verifierMinitel(message);
       for (const anim of ANIMATIONS) {
         const demande = anim.phrases.includes(message);
         if (demande && demandes.get(anim) !== message) animerPage(anim); // nouvelle phrase, ou retapée
@@ -1229,6 +1249,16 @@
     const demande = NEIGE.includes(message);
     if (demande && derniereNeige !== message) lancerNeige();
     derniereNeige = demande ? message : null;
+  };
+
+  /* ---------- 11. 3615 TIERS : le message « 3615 tiers » ou « minitel » ---------- */
+  let minuteurMinitel = null;
+  const verifierMinitel = (message) => {
+    clearTimeout(minuteurMinitel);
+    if (!MINITEL.includes(message) || !document.querySelector('a[data-minitel]')) return;
+    annoncer('Connexion au 3615 TIERS… le Minitel compose le numéro.', 'Dialling 3615 TIERS… the Minitel is connecting.');
+    compter('easter-egg-minitel', '3615 TIERS : le portfolio sur Minitel');
+    minuteurMinitel = setTimeout(allerAuMinitel, 1200);
   };
 
   // « 42 » apparaît après un temps de réflexion : la phrase reste lisible un instant.

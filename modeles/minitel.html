@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="<!--fr-->fr<!--en-->en-GB<!--/-->">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3615 TIERS · <!--fr-->le portfolio de Marie Tiers sur Minitel<!--en-->Marie Tiers's portfolio on Minitel<!--/--></title>
+  <!--fr-->
+  <meta name="description" content="3615 TIERS : le portfolio de Marie Tiers, étudiante en BUT informatique, consultable comme un service Minitel des années 80, ici ou sur un vrai Minitel grâce à la passerelle MiniPavi.">
+  <!--en-->
+  <meta name="description" content="3615 TIERS: the portfolio of Marie Tiers, Computer Science student, as a 1980s French Minitel service, here or on a real Minitel through the MiniPavi gateway.">
+  <!--/-->
+  <link rel="alternate" hreflang="fr" href="https://marietiers59.github.io/e-portfolio/pages/minitel.html">
+  <link rel="alternate" hreflang="en-GB" href="https://marietiers59.github.io/e-portfolio/en/minitel.html">
+  <link rel="alternate" hreflang="x-default" href="https://marietiers59.github.io/e-portfolio/pages/minitel.html">
+  <meta name="theme-color" content="#ddedf8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Nunito:wght@600;800&amp;display=swap">
+  <!-- Réglages posés avant l'affichage : thème clair ou sombre (scripts/tete.js) -->
+  <script src="{{racine}}scripts/tete.js?v=1"></script>
+  <link rel="stylesheet" href="{{racine}}styles/minitel.css?v=1">
+  <script src="{{racine}}scripts/minitel.js?v=1" defer></script>
+</head>
+
+<body>
+  <a class="evitement" href="#minitel"><!--fr-->Aller au Minitel<!--en-->Skip to the Minitel<!--/--></a>
+
+  <header class="minitel-entete">
+    <a class="minitel-retour" href="{{page:index}}"><span aria-hidden="true">←</span> <!--fr-->Retour au portfolio<!--en-->Back to the portfolio<!--/--></a>
+    <a class="minitel-langue" href="{{traduction}}" hreflang="<!--fr-->en-GB<!--en-->fr<!--/-->" lang="<!--fr-->en-GB<!--en-->fr<!--/-->"><!--fr-->English<!--en-->Français<!--/--></a>
+  </header>
+
+  <main class="minitel-page" id="minitel" tabindex="-1">
+    <h1 class="minitel-titre">3615 TIERS <span><!--fr-->mon portfolio sur Minitel<!--en-->my portfolio on a Minitel<!--/--></span></h1>
+    <p class="minitel-intro">
+      <!--fr-->
+      Avant le web, la France surfait sur le <strong>Minitel</strong> : 40 colonnes, 25 lignes, 8 couleurs.
+      Ce terminal lit <strong>le même fichier</strong> que le vrai service, toujours joignable depuis un Minitel.
+      Tapez un chiffre puis <strong>Envoi</strong>, ou feuilletez avec <strong>Suite</strong>.
+      <!--en-->
+      Before the web, France went online with the <strong><i lang="fr">Minitel</i></strong>: 40 columns, 25 rows, 8 colours.
+      This terminal reads <strong>the very file</strong> used by the real service, still reachable from a <i lang="fr">Minitel</i>.
+      Type a number then <strong><i lang="fr">Envoi</i></strong>, or leaf through with <strong><i lang="fr">Suite</i></strong>.
+      <!--/-->
+    </p>
+
+    <!-- ===== Le Minitel : écran, touches de fonction, pavé numérique ===== -->
+    <div class="minitel" data-xml="{{racine}}minitel/tiers<!--en-->-en<!--/-->.xml">
+      <div class="minitel-cadre">
+        <canvas class="minitel-ecran" width="1280" height="1000" role="img" aria-label="<!--fr-->Écran du Minitel<!--en-->Minitel screen<!--/-->"></canvas>
+      </div>
+      <div class="minitel-clavier">
+        <div class="minitel-fonctions" role="group" aria-label="<!--fr-->Touches de fonction<!--en-->Function keys<!--/-->">
+          <button type="button" class="touche" data-touche="sommaire" lang="fr">Sommaire</button>
+          <button type="button" class="touche" data-touche="annulation" lang="fr">Annulation</button>
+          <button type="button" class="touche" data-touche="retour" lang="fr">Retour</button>
+          <button type="button" class="touche" data-touche="repetition" lang="fr">Répétition</button>
+          <button type="button" class="touche" data-touche="guide" lang="fr">Guide</button>
+          <button type="button" class="touche" data-touche="correction" lang="fr">Correction</button>
+          <button type="button" class="touche" data-touche="suite" lang="fr">Suite</button>
+          <button type="button" class="touche touche-envoi" data-touche="envoi" lang="fr">Envoi</button>
+        </div>
+        <div class="minitel-pave" role="group" aria-label="<!--fr-->Pavé numérique<!--en-->Number pad<!--/-->">
+          <button type="button" class="touche touche-chiffre" data-car="1">1</button>
+          <button type="button" class="touche touche-chiffre" data-car="2">2</button>
+          <button type="button" class="touche touche-chiffre" data-car="3">3</button>
+          <button type="button" class="touche touche-chiffre" data-car="4">4</button>
+          <button type="button" class="touche touche-chiffre" data-car="5">5</button>
+          <button type="button" class="touche touche-chiffre" data-car="6">6</button>
+          <button type="button" class="touche touche-chiffre" data-car="7">7</button>
+          <button type="button" class="touche touche-chiffre" data-car="8">8</button>
+          <button type="button" class="touche touche-chiffre" data-car="9">9</button>
+          <button type="button" class="touche touche-chiffre" data-car="*">*</button>
+          <button type="button" class="touche touche-chiffre" data-car="0">0</button>
+          <button type="button" class="touche touche-chiffre" data-car="#">#</button>
+        </div>
+        <button type="button" class="touche touche-connexion" data-touche="connexion" lang="fr">Connexion/Fin</button>
+      </div>
+    </div>
+
+    <!-- ===== Réglages ===== -->
+    <form class="minitel-reglages" aria-label="<!--fr-->Réglages du Minitel<!--en-->Minitel settings<!--/-->">
+      <label><!--fr-->Vitesse d'affichage<!--en-->Display speed<!--/-->
+        <select data-minitel-reglage="vitesse">
+          <option value="1200"><!--fr-->1200 bauds, comme en 1985<!--en-->1200 baud, as in 1985<!--/--></option>
+          <option value="9600"><!--fr-->9600 bauds, plus rapide<!--en-->9600 baud, faster<!--/--></option>
+          <option value="0"><!--fr-->instantané<!--en-->instant<!--/--></option>
+        </select>
+      </label>
+      <label><!--fr-->Écran<!--en-->Screen<!--/-->
+        <select data-minitel-reglage="ecran">
+          <option value="couleur"><!--fr-->couleur<!--en-->colour<!--/--></option>
+          <option value="gris"><!--fr-->noir et blanc (Minitel 1)<!--en-->black and white (Minitel 1)<!--/--></option>
+        </select>
+      </label>
+      <button type="button" class="minitel-bouton" data-minitel-plein-ecran hidden><!--fr-->Plein écran<!--en-->Full screen<!--/--></button>
+    </form>
+
+    <details class="minitel-texte">
+      <summary><!--fr-->Lire le texte de l'écran<!--en-->Read the screen as text<!--/--></summary>
+      <pre class="minitel-texte-ecran"></pre>
+    </details>
+    <p class="sr" aria-live="polite" data-minitel-annonce></p>
+
+    <!-- ===== Mode d'emploi ===== -->
+    <section class="minitel-infos" aria-labelledby="titre-raccourcis">
+      <h2 id="titre-raccourcis"><!--fr-->Au clavier<!--en-->With a keyboard<!--/--></h2>
+      <dl class="minitel-raccourcis">
+        <div><dt><kbd><!--fr-->Entrée<!--en-->Enter<!--/--></kbd></dt><dd lang="fr">Envoi</dd></div>
+        <div><dt><kbd>→</kbd> <kbd><!--fr-->Pg suiv<!--en-->Page Down<!--/--></kbd></dt><dd lang="fr">Suite</dd></div>
+        <div><dt><kbd>←</kbd> <kbd><!--fr-->Pg préc<!--en-->Page Up<!--/--></kbd></dt><dd lang="fr">Retour</dd></div>
+        <div><dt><kbd><!--fr-->Échap<!--en-->Esc<!--/--></kbd> <kbd><!--fr-->Début<!--en-->Home<!--/--></kbd></dt><dd lang="fr">Sommaire</dd></div>
+        <div><dt><kbd><!--fr-->Fin<!--en-->End<!--/--></kbd></dt><dd lang="fr">Répétition</dd></div>
+        <div><dt><kbd>?</kbd> <kbd>F1</kbd></dt><dd lang="fr">Guide</dd></div>
+        <div><dt><kbd>⌫</kbd></dt><dd lang="fr">Correction</dd></div>
+        <div><dt><kbd><!--fr-->Suppr<!--en-->Delete<!--/--></kbd></dt><dd lang="fr">Annulation</dd></div>
+      </dl>
+    </section>
+
+    <section class="minitel-infos" aria-labelledby="titre-vrai">
+      <h2 id="titre-vrai"><!--fr-->Sur un vrai Minitel<!--en-->On a real Minitel<!--/--></h2>
+      <p>
+        <!--fr-->
+        Le réseau Télétel s'est éteint le 30 juin 2012, mais la passerelle bénévole <strong>MiniPavi</strong> relaie encore des services aux Minitel.
+        Ce service est un simple <strong>fichier XML</strong> hébergé avec mon portfolio, que lit son interpréteur XMLint.
+        <!--en-->
+        The <i lang="fr">Télétel</i> network went dark on 30 June 2012, but the volunteer <strong>MiniPavi</strong> gateway still serves real <i lang="fr">Minitels</i>.
+        This service is a plain <strong>XML file</strong> hosted with my portfolio and read by its XMLint interpreter.
+        <!--/-->
+      </p>
+      <ul class="minitel-acces">
+        <li><!--fr-->Dans l'émulateur en ligne de MiniPavi<!--en-->In MiniPavi's online emulator<!--/--> : <a href="https://www.minipavi.fr/emulminitel/index.php?url=https://marietiers59.github.io/e-portfolio/minitel/tiers<!--en-->-en<!--/-->.xml" target="_blank" rel="noopener"><!--fr-->ouvrir 3615 TIERS<!--en-->open 3615 TIERS<!--/--><span class="sr"> (<!--fr-->nouvel onglet<!--en-->new tab<!--/-->)</span></a></li>
+        <li><!--fr-->Depuis un Minitel branché sur une ligne fixe : composer le <strong>09 72 10 17 21</strong>, appuyer sur Connexion/Fin, puis saisir l'adresse du fichier ci-dessous et Envoi.<!--en-->From a <i lang="fr">Minitel</i> on a French landline: dial <strong>+33 9 72 10 17 21</strong>, press <i lang="fr">Connexion/Fin</i>, then type the file address below and <i lang="fr">Envoi</i>.<!--/--></li>
+        <li><!--fr-->Adresse du service<!--en-->Service address<!--/--> : <code>https://marietiers59.github.io/e-portfolio/minitel/tiers<!--en-->-en<!--/-->.xml</code></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="minitel-pied">
+    <p>
+      <!--fr-->
+      © 2026 Marie Tiers · tous droits réservés · <a href="https://github.com/marietiers59/e-portfolio/blob/main/LICENSE">licence</a><br>
+      Passerelle et interpréteur : <a href="https://www.minipavi.fr">MiniPavi et XMLint</a> (Jean-Arthur Silve, licence GNU GPL) ; terminal du site écrit en JavaScript d'après XMLint, avec l'assistance de l'IA <a href="https://www.anthropic.com/claude">Claude</a> (Anthropic) · Minitel et Télétel : marques de leurs propriétaires
+      <!--en-->
+      © 2026 Marie Tiers · all rights reserved · <a href="https://github.com/marietiers59/e-portfolio/blob/main/LICENSE">licence</a><br>
+      Gateway and interpreter: <a href="https://www.minipavi.fr">MiniPavi and XMLint</a> (Jean-Arthur Silve, GNU GPL licence); the website's terminal is written in JavaScript after XMLint, with the help of the AI <a href="https://www.anthropic.com/claude">Claude</a> (Anthropic) · <i lang="fr">Minitel</i> and <i lang="fr">Télétel</i>: trademarks of their owners
+      <!--/-->
+    </p>
+  </footer>
+</body>
+</html>

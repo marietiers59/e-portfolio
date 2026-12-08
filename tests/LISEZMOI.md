@@ -9,7 +9,8 @@ GoatCounter, ipapi.is et dns.google sont interceptés (`tests/fixtures.mjs`).
 | --- | --- |
 | `rideau.spec.mjs` | coordonnées et CV complet absents du code ; rideau baissé par défaut et si le serveur d'accès est injoignable ; laissez-passer (lien `?via=`, provenance LinkedIn ou site d'annonces, réseau d'entreprise, QR code, lien d'accès reçu par e-mail, lien expiré) ; demande d'un code par e-mail (messageries grand public acceptées, adresses jetables et mal écrites refusées, refus du serveur affiché), bon et mauvais code, champ du code conservé au rechargement, y compris depuis le formulaire de contact ; boutons CV vers le CV complet ; passe conservé d'une page à l'autre. Le serveur d'accès est simulé dans `fixtures.mjs`. |
 | `theme-zoom.spec.mjs` | thème selon l'appareil, posé avant l'affichage, bascule et mémorisation ; zoom : boutons, limites, mémorisation, plafond sur écran étroit |
-| `pages.spec.mjs` | chacune des 17 pages : langue, titre, liens et images internes valides, aucune erreur JavaScript ; drapeau de langue ; nuage de compétences |
+| `pages.spec.mjs` | chacune des 19 pages : langue, titre, liens et images internes valides, aucune erreur JavaScript ; drapeau de langue ; nuage de compétences |
+| `minitel.spec.mjs` | 3615 TIERS : connexion et sommaire dans les deux langues, Suite et Retour d'un bout à l'autre du service, chiffre + Envoi, erreur en ligne 0, Correction, Guide, Connexion/Fin, affichage progressif à 1200 bauds, accès par « 3615 » au clavier et par le formulaire de contact, taille des XML et absence de coordonnées |
 | `smartphone.spec.mjs` | actualiser ramène à l'accueil ; arrivée animée après un balayage |
 
 Chaque test échoue aussi si la page déclenche une erreur JavaScript.
