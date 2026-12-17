@@ -1,0 +1,99 @@
+# Veille des APK (#247)
+# Chaque vendredi à 18 h, heure de Paris, regarde si une nouvelle version de Timer, Trouve-moi
+# ou Rempart est parue dans le dépôt marietiers59/APK (fichier sur main ou « release »).
+# S'il y a du nouveau : ticket, branche, PR fusionnée, puis publication du site.
+# Rattrapage si le vendredi a été manqué : outils/apk/rattrapage.sh, lancé par le PC de Marie.
+name: veille des APK
+
+on:
+  schedule:
+    # GitHub ne connaît que l'heure UTC : 16 h UTC = 18 h l'été, 17 h UTC = 18 h l'hiver.
+    # Le premier pas ci-dessous écarte le lancement qui tombe avant 18 h à Paris.
+    - cron: '0 16 * * 5'
+    - cron: '0 17 * * 5'
+  workflow_dispatch:
+    inputs:
+      motif:
+        description: 'Pourquoi cette veille est lancée à la main'
+        required: false
+        default: 'à la demande'
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: veille-apk
+  cancel-in-progress: false
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Heure de Paris
+        id: heure
+        run: |
+          h=$(TZ=Europe/Paris date +%H)
+          echo "Il est ${h} h à Paris."
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$h" -lt 18 ]; then
+            echo "Trop tôt (changement d'heure) : l'autre lancement prendra le relais."
+            echo "lancer=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "lancer=oui" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        if: steps.heure.outputs.lancer == 'oui'
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4
+        if: steps.heure.outputs.lancer == 'oui'
+        with:
+          node-version: 22
+
+      - name: Chercher les nouvelles versions
+        id: veille
+        if: steps.heure.outputs.lancer == 'oui'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node outils/apk/veille.mjs
+          node outils/pages/construire.mjs --verifier
+
+      - name: Publier la mise à jour
+        if: steps.veille.outputs.nouveau == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME: ${{ steps.veille.outputs.resume }}
+          MOTIF: ${{ github.event.inputs.motif || 'veille du vendredi' }}
+        run: |
+          set -euo pipefail
+          printf '### besoin\n\nNouvelle(s) version(s) parue(s) dans le dépôt APK (%s) :\n\n%s\n\nMise à jour automatique des cartes de la page Projets (lien de téléchargement, taille, numéro de version).\n\n### zones\n\nprojets\n\n### priorité\n\nmoyenne\n\n### taille estimée\n\nxs\n\n### bloqué par\n\nrien (veille #247)\n' "$MOTIF" "$RESUME" > ticket.md
+          url=$(gh issue create --title "Veille des APK : nouvelle version à publier" --body-file ticket.md \
+                  --milestone "v5 — après le job-dating" --label "type/tâche" --label "zone/projets" \
+                  --label "priorité/moyenne" --label "taille/xs" 2>/dev/null \
+                || gh issue create --title "Veille des APK : nouvelle version à publier" --body-file ticket.md --label "type/tâche")
+          n=${url##*/}
+          branche="${n}-veille-apk"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branche"
+          git add modeles/projets.html pages/projets.html en/projects.html
+          printf 'Projets : nouvelle version des applis Android (#%s)\n\n%s\n\nVeille automatique des APK (#247).\n' "$n" "$RESUME" > message.txt
+          git commit -q -F message.txt
+          git push -q origin "$branche"
+          printf 'Closes #%s\n\n%s\n\nOuverte et fusionnée par la veille des APK (#247).\n' "$n" "$RESUME" > pr.md
+          if pr=$(gh pr create --base main --head "$branche" --title "Veille des APK : nouvelle version (#${n})" --body-file pr.md); then
+            gh pr merge "$pr" --merge
+          else
+            # Réglage « Allow GitHub Actions to create pull requests » désactivé : fusion directe, ticket fermé à la main.
+            git switch -q main
+            git merge --no-ff -q -m "Fusion de ${branche} : nouvelle version des applis Android (#${n})" "$branche"
+            git push -q origin main
+            gh issue close "$n" --comment "Fusionné directement dans main par la veille des APK (#247) : GitHub Actions n'a pas le droit d'ouvrir de pull request dans ce dépôt."
+            pr="fusion directe de ${branche}"
+          fi
+          # Une fusion faite avec le jeton du workflow ne relance pas la publication : on la demande.
+          gh workflow run pages.yml --ref main
+          echo "Publié : $pr"

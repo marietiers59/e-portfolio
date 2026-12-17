@@ -1,0 +1,7 @@
+# Rattrapage de la veille des APK (#247) : voir outils/apk/rattrapage.sh
+[Unit]
+Description=Veille des APK du portfolio : vérifier celle du vendredi, sinon la lancer
+
+[Service]
+Type=oneshot
+ExecStart=%h/projets/e-portfolio/outils/apk/rattrapage.sh
