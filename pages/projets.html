@@ -84,7 +84,7 @@
             et voyez mon code rajeunir à chaque projet.
           </p>
           <p class="section-intro section-intro-pratique">
-            Les <strong class="kw">applications</strong> se récupèrent en archive <strong>.zip</strong> ;
+            Les <strong class="kw">applications</strong> se récupèrent en archive <strong>.zip</strong>, les applis Android en fichier <strong>.apk</strong> ;
             la pastille <strong>bientôt en ligne</strong> signale un dépôt encore en préparation.
           </p>
         </div>
@@ -122,6 +122,142 @@
         -->
         <h2 class="sr">Liste des projets</h2>
         <ul class="cartes">
+
+          <li class="emplacement carte-emplacement" id="moving-frame" data-cadre="but2" data-annee-projet="2026">
+            <article class="carte carte-appli">
+              <div class="carte-face">
+                <div class="carte-visuel">
+                  <img class="carte-image" src="../medias/carte-moving-frame.jpg" alt="" width="800" height="800" loading="lazy">
+                  <ul class="carte-tags carte-tags-repere" aria-label="Année et cadre">
+                    <li class="tag tag-annee"><time datetime="2026">2026</time></li>
+                    <li class="tag tag-cadre"><span class="cadre-long">BUT info · 2<sup>e</sup> année</span><span class="cadre-court" aria-hidden="true">BUT 2</span></li>
+                  </ul>
+                </div>
+                <h3 class="carte-titre"><a class="carte-lien" href="https://github.com/marietiers59/moving-frame"><i lang="en">Moving Frame</i></a></h3>
+              </div>
+              <div class="carte-deploiement">
+                <div class="carte-deploiement-interieur">
+                  <div class="carte-texte">
+                    <ul class="carte-tags" aria-label="Technologies"><li class="tag tag-techno">Laravel</li><li class="tag tag-techno">PHP</li><li class="tag tag-techno">Alpine.js</li><li class="tag tag-techno">Tailwind CSS</li><li class="tag tag-techno">Pest</li></ul>
+                    <p class="carte-resume"><strong class="kw">Marathon du web</strong> 2026 : un musée virtuel de l'animation, conçu en <strong>trois jours</strong> avec <strong class="kw">Laravel</strong> par une équipe de sept étudiants d'informatique et de MMI.</p>
+                    <details class="cas">
+                      <summary class="cas-titre">Étude de cas</summary>
+                      <ol class="cas-etapes">
+                        <li class="cas-etape cas-besoin"><strong class="cas-etiquette">Besoin</strong> Un musée dessiné où l'on passe le guichet, puis parcourt cinq salles sur l'évolution de l'animation, du <i lang="en">pixel art</i> aux créations par IA.</li>
+                        <li class="cas-etape cas-role"><strong class="cas-etiquette">Mon rôle</strong> Tags, <strong>recherche et filtres</strong> des œuvres, œuvres similaires, statistiques, plan interactif de la salle, placement des œuvres au glisser-déposer, page 404, lecteur audio.</li>
+                        <li class="cas-etape cas-demarche"><strong class="cas-etiquette">Démarche</strong> <strong>Audit d'accessibilité</strong> RGAA / WCAG, tests automatisés (Pest) et analyse statique ; relecture et fusion des <i lang="en">merge requests</i>, jalons et wiki sur GitLab.</li>
+                        <li class="cas-etape cas-resultat"><strong class="cas-etiquette">Résultat</strong> Visite guidée de salle en salle, fiches d'œuvres (image, vidéo ou son, avis, mentions « j'aime »), espace d'administration et trois rôles, rendus en trois jours.</li>
+                      </ol>
+                    </details>
+                    <p class="carte-actions"><a class="carte-action" href="https://github.com/marietiers59/moving-frame">Voir le code</a></p>
+                  </div>
+                </div>
+              </div>
+              <span class="carte-type">code · Laravel</span>
+            </article>
+          </li>
+
+          <li class="emplacement carte-emplacement" id="timer" data-cadre="perso" data-annee-projet="2026">
+            <article class="carte carte-appli">
+              <div class="carte-face">
+                <div class="carte-visuel">
+                  <img class="carte-image" src="../medias/carte-timer.jpg" alt="" width="800" height="800" loading="lazy">
+                  <ul class="carte-tags carte-tags-repere" aria-label="Année et cadre">
+                    <li class="tag tag-annee"><time datetime="2026">2026</time></li>
+                    <li class="tag tag-cadre"><span class="cadre-long">projet personnel</span><span class="cadre-court" aria-hidden="true">perso</span></li>
+                  </ul>
+                </div>
+                <h3 class="carte-titre"><a class="carte-lien" href="https://github.com/marietiers59/APK#timer--minuteur-de-sport">Timer</a></h3>
+              </div>
+              <div class="carte-deploiement">
+                <div class="carte-deploiement-interieur">
+                  <div class="carte-texte">
+                    <ul class="carte-tags" aria-label="Technologies"><li class="tag tag-techno">Kotlin</li><li class="tag tag-techno">Compose</li><li class="tag tag-techno">Android</li></ul>
+                    <p class="carte-resume">Minuteur de sport pour <strong class="kw">Android</strong> : séries et pauses, chiffres géants lisibles de loin, bips, voix de repère et musique, même écran éteint.</p>
+                    <details class="cas">
+                      <summary class="cas-titre">Étude de cas</summary>
+                      <ol class="cas-etapes">
+                        <li class="cas-etape cas-besoin"><strong class="cas-etiquette">Besoin</strong> Suivre une séance de sport sans regarder son téléphone : savoir de loin où l'on en est, et être prévenue à chaque changement.</li>
+                        <li class="cas-etape cas-role"><strong class="cas-etiquette">Mon rôle</strong> Projet personnel, de l'idée à l'appli signée : écrans, minuteur, sons et voix, notification « séance en cours ».</li>
+                        <li class="cas-etape cas-demarche"><strong class="cas-etiquette">Démarche</strong> Interface <strong>Jetpack Compose</strong>, jauge sur le pourtour de l'écran ; pilotage de Spotify ou Deezer, ou musique du téléphone ; <strong>aucune permission Internet</strong>.</li>
+                        <li class="cas-etape cas-resultat"><strong class="cas-etiquette">Résultat</strong> Version 0.2 signée, à installer en deux gestes ; une nouvelle version s'installe par-dessus l'ancienne en gardant les réglages.</li>
+                      </ol>
+                    </details>
+                    <p class="carte-actions"><a class="carte-action" href="https://github.com/marietiers59/APK/raw/main/Timer-0.2.apk" type="application/vnd.android.package-archive">Télécharger l'appli <span class="sr">(APK, 2,7 Mo)</span></a> <a class="carte-action" href="https://github.com/marietiers59/APK#timer--minuteur-de-sport">Mode d'emploi</a></p>
+                  </div>
+                </div>
+              </div>
+              <span class="carte-type">appli Android</span>
+            </article>
+          </li>
+
+          <li class="emplacement carte-emplacement" id="trouve-moi" data-cadre="perso" data-annee-projet="2026">
+            <article class="carte carte-appli">
+              <div class="carte-face">
+                <div class="carte-visuel">
+                  <img class="carte-image" src="../medias/carte-trouve-moi.jpg" alt="" width="800" height="800" loading="lazy">
+                  <ul class="carte-tags carte-tags-repere" aria-label="Année et cadre">
+                    <li class="tag tag-annee"><time datetime="2026">2026</time></li>
+                    <li class="tag tag-cadre"><span class="cadre-long">projet personnel</span><span class="cadre-court" aria-hidden="true">perso</span></li>
+                  </ul>
+                </div>
+                <h3 class="carte-titre"><a class="carte-lien" href="https://github.com/marietiers59/APK#trouve-moi--retrouver-son-t%C3%A9l%C3%A9phone-%C3%A0-la-voix-prototype">Trouve-moi</a></h3>
+              </div>
+              <div class="carte-deploiement">
+                <div class="carte-deploiement-interieur">
+                  <div class="carte-texte">
+                    <ul class="carte-tags" aria-label="Technologies"><li class="tag tag-techno">Kotlin</li><li class="tag tag-techno">Compose</li><li class="tag tag-techno">Vosk</li><li class="tag tag-techno">Android</li></ul>
+                    <p class="carte-resume">Prototype <strong class="kw">Android</strong> : le téléphone égaré sonne quand il entend une phrase enregistrée, dite par une voix qu'il reconnaît, même en mode silencieux.</p>
+                    <details class="cas">
+                      <summary class="cas-titre">Étude de cas</summary>
+                      <ol class="cas-etapes">
+                        <li class="cas-etape cas-besoin"><strong class="cas-etiquette">Besoin</strong> Retrouver son téléphone à la voix, sans Internet ; et, avec le mémo d'objets, se souvenir de l'endroit où l'on a posé ses clés.</li>
+                        <li class="cas-etape cas-role"><strong class="cas-etiquette">Mon rôle</strong> Projet personnel : enregistrement des voix (trois prises par phrase), écoute écran éteint, alarme, mémo d'objets.</li>
+                        <li class="cas-etape cas-demarche"><strong class="cas-etiquette">Démarche</strong> <strong>Reconnaissance vocale hors ligne</strong> (Vosk) calculée sur le téléphone ; lieux des objets <strong>chiffrés</strong>, relus avec l'empreinte puis un code de double authentification.</li>
+                        <li class="cas-etape cas-resultat"><strong class="cas-etiquette">Résultat</strong> Version 0.3 signée : sonne sur le canal « alarme », même en mode avion ; aucune permission Internet.</li>
+                      </ol>
+                    </details>
+                    <p class="carte-actions"><a class="carte-action" href="https://github.com/marietiers59/APK/raw/main/TrouveMoi-0.3.apk" type="application/vnd.android.package-archive">Télécharger l'appli <span class="sr">(APK, 68,5 Mo)</span></a> <a class="carte-action" href="https://github.com/marietiers59/APK#trouve-moi--retrouver-son-t%C3%A9l%C3%A9phone-%C3%A0-la-voix-prototype">Mode d'emploi</a></p>
+                  </div>
+                </div>
+              </div>
+              <span class="carte-type">appli Android</span>
+            </article>
+          </li>
+
+          <li class="emplacement carte-emplacement" id="rempart" data-cadre="perso" data-annee-projet="2026">
+            <article class="carte carte-appli">
+              <div class="carte-face">
+                <div class="carte-visuel">
+                  <img class="carte-image" src="../medias/carte-rempart.jpg" alt="" width="800" height="800" loading="lazy">
+                  <ul class="carte-tags carte-tags-repere" aria-label="Année et cadre">
+                    <li class="tag tag-annee"><time datetime="2026">2026</time></li>
+                    <li class="tag tag-cadre"><span class="cadre-long">projet personnel</span><span class="cadre-court" aria-hidden="true">perso</span></li>
+                  </ul>
+                </div>
+                <h3 class="carte-titre"><a class="carte-lien" href="https://github.com/marietiers59/APK#rempart--filtre-dappels">Rempart</a></h3>
+              </div>
+              <div class="carte-deploiement">
+                <div class="carte-deploiement-interieur">
+                  <div class="carte-texte">
+                    <ul class="carte-tags" aria-label="Technologies"><li class="tag tag-techno">Flutter</li><li class="tag tag-techno">Dart</li><li class="tag tag-techno">Android</li></ul>
+                    <p class="carte-resume">Filtre d'appels pour <strong class="kw">Android</strong> : liste noire, liste blanche, numéros de démarchage de l'ARCEP et numéros masqués, sans connexion Internet.</p>
+                    <details class="cas">
+                      <summary class="cas-titre">Étude de cas</summary>
+                      <ol class="cas-etapes">
+                        <li class="cas-etape cas-besoin"><strong class="cas-etiquette">Besoin</strong> Ne plus être dérangée par le démarchage, sans laisser une appli tierce envoyer ses appels sur Internet.</li>
+                        <li class="cas-etape cas-role"><strong class="cas-etiquette">Mon rôle</strong> Projet personnel : règles de filtrage des appels entrants et sortants, listes, réglages.</li>
+                        <li class="cas-etape cas-demarche"><strong class="cas-etiquette">Démarche</strong> Appli <strong>Flutter</strong> ; plages de numéros de démarchage publiées par l'ARCEP ; <strong>aucune permission Internet</strong>.</li>
+                        <li class="cas-etape cas-resultat"><strong class="cas-etiquette">Résultat</strong> Version 1.0.3 signée ; les mises à jour s'installent par-dessus en gardant listes et réglages.</li>
+                      </ol>
+                    </details>
+                    <p class="carte-actions"><a class="carte-action" href="https://github.com/marietiers59/APK/raw/main/Rempart-1.0.3.apk" type="application/vnd.android.package-archive">Télécharger l'appli <span class="sr">(APK, 17,9 Mo)</span></a> <a class="carte-action" href="https://github.com/marietiers59/APK#rempart--filtre-dappels">Mode d'emploi</a></p>
+                  </div>
+                </div>
+              </div>
+              <span class="carte-type">appli Android</span>
+            </article>
+          </li>
 
           <li class="emplacement carte-emplacement" id="fractalens-concours" data-cadre="but2" data-annee-projet="2026">
             <article class="carte carte-web">
@@ -222,6 +358,78 @@
                 </div>
               </div>
               <span class="carte-type">code · Java</span>
+            </article>
+          </li>
+
+          <li class="emplacement carte-emplacement" id="gitbridge-desktop" data-cadre="perso" data-annee-projet="2026">
+            <article class="carte carte-bientot" tabindex="0">
+              <div class="carte-face">
+                <div class="carte-visuel">
+                  <img class="carte-image" src="../medias/carte-gitbridge-desktop.jpg" alt="" width="800" height="800" loading="lazy">
+                  <ul class="carte-tags carte-tags-repere" aria-label="Année et cadre">
+                    <li class="tag tag-annee"><time datetime="2026">2026</time></li>
+                    <li class="tag tag-cadre"><span class="cadre-long">projet personnel</span><span class="cadre-court" aria-hidden="true">perso</span></li>
+                  </ul>
+                </div>
+                <h3 class="carte-titre"><i lang="en">GitBridge Desktop</i></h3>
+              </div>
+              <div class="carte-deploiement">
+                <div class="carte-deploiement-interieur">
+                  <div class="carte-texte">
+                    <ul class="carte-tags" aria-label="Technologies"><li class="tag tag-techno">Python</li><li class="tag tag-techno">MCP</li><li class="tag tag-techno">Linux</li></ul>
+                    <p class="carte-resume">Pont <strong>sécurisé</strong> entre les IA et mes dépôts GitHub et GitLab : chaque modification proposée par une IA attend ma validation et un <strong class="kw">code de double authentification</strong>.</p>
+                  </div>
+                </div>
+              </div>
+              <span class="carte-type">bientôt en ligne</span>
+            </article>
+          </li>
+
+          <li class="emplacement carte-emplacement" id="gitbridge-web" data-cadre="perso" data-annee-projet="2026">
+            <article class="carte carte-bientot" tabindex="0">
+              <div class="carte-face">
+                <div class="carte-visuel">
+                  <img class="carte-image" src="../medias/carte-gitbridge-web.jpg" alt="" width="800" height="800" loading="lazy">
+                  <ul class="carte-tags carte-tags-repere" aria-label="Année et cadre">
+                    <li class="tag tag-annee"><time datetime="2026">2026</time></li>
+                    <li class="tag tag-cadre"><span class="cadre-long">projet personnel</span><span class="cadre-court" aria-hidden="true">perso</span></li>
+                  </ul>
+                </div>
+                <h3 class="carte-titre"><i lang="en">GitBridge Web</i></h3>
+              </div>
+              <div class="carte-deploiement">
+                <div class="carte-deploiement-interieur">
+                  <div class="carte-texte">
+                    <ul class="carte-tags" aria-label="Technologies"><li class="tag tag-techno">GitBridge</li><li class="tag tag-techno">web</li></ul>
+                    <p class="carte-resume">La version web de <i lang="en">GitBridge</i> : le même pont sécurisé entre IA et dépôts, depuis un <strong class="kw">navigateur</strong>.</p>
+                  </div>
+                </div>
+              </div>
+              <span class="carte-type">bientôt en ligne</span>
+            </article>
+          </li>
+
+          <li class="emplacement carte-emplacement" id="minigb" data-cadre="perso" data-annee-projet="2026">
+            <article class="carte carte-bientot" tabindex="0">
+              <div class="carte-face">
+                <div class="carte-visuel">
+                  <img class="carte-image" src="../medias/carte-minigb.jpg" alt="" width="800" height="800" loading="lazy">
+                  <ul class="carte-tags carte-tags-repere" aria-label="Année et cadre">
+                    <li class="tag tag-annee"><time datetime="2026">2026</time></li>
+                    <li class="tag tag-cadre"><span class="cadre-long">projet personnel</span><span class="cadre-court" aria-hidden="true">perso</span></li>
+                  </ul>
+                </div>
+                <h3 class="carte-titre">MiniGB</h3>
+              </div>
+              <div class="carte-deploiement">
+                <div class="carte-deploiement-interieur">
+                  <div class="carte-texte">
+                    <ul class="carte-tags" aria-label="Technologies"><li class="tag tag-techno">Kotlin</li><li class="tag tag-techno">Android</li><li class="tag tag-techno">TOTP</li></ul>
+                    <p class="carte-resume">Petit navigateur <strong class="kw">Android</strong> de la famille <i lang="en">GitBridge</i>, que Claude Code peut piloter depuis le PC : chaque nouveau site demande mon accord, et un arrêt d'urgence coupe tout.</p>
+                  </div>
+                </div>
+              </div>
+              <span class="carte-type">bientôt en ligne</span>
             </article>
           </li>
 
