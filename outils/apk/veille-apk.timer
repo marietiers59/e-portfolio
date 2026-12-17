@@ -1,0 +1,10 @@
+# Chaque vendredi à 18 h (heure de Paris) ; si le PC était éteint, au premier démarrage qui suit (Persistent).
+[Unit]
+Description=Veille des APK du portfolio, chaque vendredi à 18 h
+
+[Timer]
+OnCalendar=Fri *-*-* 18:00:00 Europe/Paris
+Persistent=true
+
+[Install]
+WantedBy=timers.target
