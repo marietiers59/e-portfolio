@@ -56,12 +56,31 @@
   function mesurer() {
     const largeur = maison.querySelector('.maison-pieces .piece').offsetWidth;   // une pièce d'étage (le grenier est plus large)
     maison.style.setProperty('--p', `${(largeur * 0.32).toFixed(1)}px`);
-    if (neige) poserPentes();
+    if (neige) {
+      poserPentes();
+      poserFondMurs();
+    }
     const grenier = maison.querySelector('.piece-grenier');           // grenier bas de plafond : moins profond
     if (grenier) grenier.style.setProperty('--p', `${Math.min(largeur * 0.32, grenier.offsetHeight * 0.45).toFixed(1)}px`);
   }
 
   /* ----- Chalet enneigé (#255) ----- */
+  // Fond « couleur des murs » derrière les pièces, en arrière-plan de la scène : si le téléphone
+  // peint une pièce en retard, on voit un instant cette teinte, et non le ciel étoilé (#265).
+  // Un peu en retrait des bords, pour ne jamais dépasser de la façade quand la maison se balance.
+  function poserFondMurs() {
+    // les étages, puis le grenier (logé dans le toit)
+    for (const [zone, prefixe] of [[maison.querySelector('.maison-pieces'), 'mur'], [maison.querySelector('.piece-grenier'), 'grenier']]) {
+      if (!zone) continue;
+      let x = 0, y = 0;
+      for (let e = zone; e && e !== scene; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+      const retrait = Math.min(16, zone.offsetWidth * 0.04);
+      scene.style.setProperty(`--${prefixe}-x`, `${(x + retrait).toFixed(0)}px`);
+      scene.style.setProperty(`--${prefixe}-y`, `${(y + retrait).toFixed(0)}px`);
+      scene.style.setProperty(`--${prefixe}-l`, `${Math.max(0, zone.offsetWidth - 2 * retrait).toFixed(0)}px`);
+      scene.style.setProperty(`--${prefixe}-h`, `${Math.max(0, zone.offsetHeight - 2 * retrait).toFixed(0)}px`);
+    }
+  }
   // Pentes du toit : angle et longueur du pignon, pour y poser les lauzes et la neige
   const toit = maison.querySelector('.maison-toit');
   function poserPentes() {

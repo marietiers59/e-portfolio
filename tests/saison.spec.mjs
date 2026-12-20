@@ -261,5 +261,30 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.goto('pages/univers.html');
     await expect(page.locator('.chalet-ciel')).toHaveCount(0);
   });
+
+  test('fond couleur des murs derrière les pièces : un mur peint en retard ne montre pas le ciel (#265)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    await expect(page.locator('.chalet-lampe')).toBeAttached();
+    const zones = await page.evaluate(() => {
+      const scene = document.querySelector('.univers-scene');
+      const v = (n) => parseFloat(scene.style.getPropertyValue(n));
+      const rel = (e) => { let x = 0, y = 0; for (let n = e; n && n !== scene; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x, y, l: e.offsetWidth, h: e.offsetHeight }; };
+      return {
+        mur: { x: v('--mur-x'), y: v('--mur-y'), l: v('--mur-l'), h: v('--mur-h') },
+        pieces: rel(document.querySelector('.maison-pieces')),
+        grenier: { x: v('--grenier-x'), l: v('--grenier-l') },
+        fond: getComputedStyle(scene).backgroundImage,
+      };
+    });
+    // la teinte couvre presque toute la zone des étages, sans en dépasser
+    expect(zones.mur.x).toBeGreaterThanOrEqual(zones.pieces.x);
+    expect(zones.mur.x + zones.mur.l).toBeLessThanOrEqual(zones.pieces.x + zones.pieces.l);
+    expect(zones.mur.l).toBeGreaterThan(zones.pieces.l * 0.85);
+    expect(zones.mur.h).toBeGreaterThan(zones.pieces.h * 0.9);
+    expect(zones.grenier.l).toBeGreaterThan(0);
+    expect(zones.fond.match(/linear-gradient/g).length).toBeGreaterThanOrEqual(3);   // murs, grenier, ciel
+  });
 });
 
