@@ -201,10 +201,21 @@
     s.setProperty('--oy', `${vue.oy.toFixed(2)}px`);
   }
 
+  // Sur écran étroit, le balancement est suspendu pendant le défilement : le téléphone peint alors
+  // les pièces qui entrent à l'écran au lieu de redessiner la maison inclinée, et elles ne
+  // s'affichent plus vides un instant (#261). Il reprend en douceur 0,4 s après l'arrêt.
+  let dernierDefilement = -Infinity;
+  addEventListener('scroll', () => { dernierDefilement = performance.now(); }, { passive: true });
+  const defile = () => !large.matches && performance.now() - dernierDefilement < 400;
+
   function image(temps) {
     idImage = null;
     const dt = Math.min(64, temps - (derniere || temps));
     derniere = temps;
+    if (defile() && ouverte < 0) {               // vue d'ensemble pendant le défilement : on attend
+      idImage = requestAnimationFrame(image);
+      return;
+    }
     angles(temps);
     const k = reduit.matches ? 1 : 1 - Math.exp(-dt / 160);
     let ecart = 0;
