@@ -592,6 +592,7 @@
   --paysage-h: min(72%, 46rem);                                   /* hauteur du paysage, au bas de la scène */
   --nuit-etoiles: none;
   --mur-derriere: hsl(36 28% 84%);
+  --neige-sol: rgb(212 224 237);                                  /* bas du paysage, le jour */
   --ciel: linear-gradient(180deg, hsl(212 72% 50%) 0%, hsl(206 70% 64%) 40%, hsl(200 62% 82%) 72%, hsl(198 55% 90%) 100%);
   --nuit-murs: linear-gradient(transparent, transparent);       /* voile du soir sur le bois : aucun le jour */
 }
@@ -600,13 +601,17 @@
   --nuit-murs: linear-gradient(hsl(228 45% 8% / 0.42), hsl(228 45% 8% / 0.42));
   --paysage: url("../medias/univers/paysage-nuit.svg");
   --mur-derriere: hsl(245 14% 24%);
+  --neige-sol: rgb(59 77 128);                                    /* le même, sous les étoiles */
 }
 /* posé sur la scène même : --etoiles y est défini par scripts/univers.js */
 :root[data-saison="neige"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); }
 :root[data-saison="neige"] .univers-scene {
+  /* --monde-x, --monde-y : effet drone, le décor glisse avec la maison (#271) ; sous le paysage, de la
+     neige continue le sol quand il remonte */
   background:
-    var(--paysage) center bottom / auto var(--paysage-h) no-repeat,
-    var(--nuit-etoiles) 0 0 / 600px 600px repeat,
+    var(--paysage) calc(50% + var(--monde-x, 0px)) calc(100% + var(--monde-y, 0px)) / auto var(--paysage-h) no-repeat,
+    linear-gradient(var(--neige-sol), var(--neige-sol)) 0 100% / 100% calc(var(--paysage-h) * 0.3) no-repeat,
+    var(--nuit-etoiles) var(--monde-x, 0px) var(--monde-y, 0px) / 600px 600px repeat,
     var(--ciel);
 }
 :root[data-saison="neige"] .maison { --cloison: clamp(0.6rem, 1.6vw, 1rem); --rondin: var(--cloison); --pente-e: clamp(1.1rem, 2.6vw, 1.9rem); }
@@ -815,16 +820,21 @@
   pointer-events: none;
 }
 .chalet-ferme svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.chalet-ferme .ferme-bois { stroke: hsl(26 42% 26%); stroke-width: clamp(5px, 1.3vw, 9px); }
-.chalet-ferme .ferme-clair { stroke: hsl(32 50% 48%); stroke-width: clamp(2px, 0.55vw, 4px); }
+.chalet-ferme .ferme-bois { stroke: hsl(26 42% 26%); stroke-width: clamp(3.5px, 0.9vw, 6px); }
+.chalet-ferme .ferme-clair { stroke: hsl(32 50% 48%); stroke-width: clamp(1.4px, 0.35vw, 2.5px); }
 :root[data-theme="sombre"] .chalet-ferme { filter: brightness(0.7); }
 
-/* Ouverture du grenier en pointe, à la forme des combles : le pignon en rondins cache les coins
-   au-dessus des rampants (genou à 62 % de la hauteur du grenier, comme dans poserCombles) */
+/* Combles (#269, #271) : le grenier remplit le pignon, juste sous le toit ; l'ouverture épouse les
+   rampants (genou calculé par scripts/univers.js), les murs ne montent que jusqu'au genou, le mur
+   du fond est taillé en pignon. L'enseigne est fixée sur la ferme du faîte. */
+:root[data-saison="neige"] .maison { --ga: 94%; --gh: calc(100% - var(--pente-e) * 0.55); }
 :root[data-saison="neige"] .toit-pignon {
   clip-path: polygon(0 100%, 50% 0, 100% 100%,
-    calc(50% + var(--ga) / 2) 100%, calc(50% + var(--ga) / 2) calc(100% - var(--gh) * 0.38),
+    calc(50% + var(--ga) / 2) 100%, calc(50% + var(--ga) / 2) calc(100% - var(--gh) + var(--genou-toit, 0px)),
     50% calc(100% - var(--gh)),
-    calc(50% - var(--ga) / 2) calc(100% - var(--gh) * 0.38), calc(50% - var(--ga) / 2) 100%);
+    calc(50% - var(--ga) / 2) calc(100% - var(--gh) + var(--genou-toit, 0px)), calc(50% - var(--ga) / 2) 100%);
 }
+:root[data-saison="neige"] .piece-grenier :is(.face-gauche, .face-droite) { top: var(--genou, 0px); }
+:root[data-saison="neige"] .piece-grenier :is(.face-fond, .chalet-fond-murs) { clip-path: polygon(0 100%, 0 var(--genou, 0px), 50% 0, 100% var(--genou, 0px), 100% 100%); }
+:root[data-saison="neige"] .toit-enseigne { bottom: auto; top: calc(100% - var(--gh) + var(--gh) * 0.2); }
 :root[data-saison="neige"] .piece-grenier::before { display: none; }
