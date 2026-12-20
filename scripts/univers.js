@@ -8,6 +8,10 @@
    · Mouvement réduit : ni balancement ni suivi de la souris, changements de vue instantanés.
    · Grenier sous le toit, trois étages de 3 pièces, salle commune sur tout le rez-de-chaussée (11 pièces).
    · Carte de mes voyages (#179) : SVG chargé à la première ouverture, puis affiché dans un dialogue.
+   · Chalet enneigé (#255), pendant la neige saisonnière seulement (html[data-saison="neige"], posé par
+     tete.js) : vrai paysage de montagne, ciel étoilé la nuit (thème sombre), toit en lauzes enneigé,
+     lampadaire à halo chaud. Sans table ni socle : les indices liés à la maquette ([data-maquette])
+     sortent du jeu, qui compte ceux qui restent.
    ========================================================= */
 'use strict';
 
@@ -25,7 +29,8 @@
   const contenu = cartel.querySelector('.cartel-contenu');
   const position = cartel.querySelector('.cartel-position');
   const message = racine.querySelector('.univers-message');
-  const indices = [...maison.querySelectorAll('.indice')];
+  const neige = document.documentElement.dataset.saison === 'neige';
+  const indices = [...maison.querySelectorAll('.indice')].filter((b) => !(neige && 'maquette' in b.dataset));
   const compteur = racine.querySelector('[data-trouves]');
 
   const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,9 +54,119 @@
   function mesurer() {
     const largeur = maison.querySelector('.maison-pieces .piece').offsetWidth;   // une pièce d'étage (le grenier est plus large)
     maison.style.setProperty('--p', `${(largeur * 0.32).toFixed(1)}px`);
+    if (neige) poserPentes();
     const grenier = maison.querySelector('.piece-grenier');           // grenier bas de plafond : moins profond
     if (grenier) grenier.style.setProperty('--p', `${Math.min(largeur * 0.32, grenier.offsetHeight * 0.45).toFixed(1)}px`);
   }
+
+  /* ----- Chalet enneigé (#255) ----- */
+  // Pentes du toit : angle et longueur du pignon, pour y poser les lauzes et la neige
+  const toit = maison.querySelector('.maison-toit');
+  function poserPentes() {
+    const l = toit.offsetWidth / 2, h = toit.offsetHeight;
+    toit.style.setProperty('--pente-angle', `${(Math.atan2(h, l) * 180 / Math.PI).toFixed(2)}deg`);
+    toit.style.setProperty('--pente-long', `${Math.hypot(l, h).toFixed(1)}px`);
+  }
+
+  // Ciel étoilé : des points, presque tous minuscules et pâles, quelques-uns plus vifs ;
+  // une Voie lactée très discrète en écharpe. Tirage fixe : le ciel ne change pas d'une visite à l'autre.
+  let etoiles = null;
+  function dessinerEtoiles() {
+    if (!etoiles) return;
+    const w = scene.clientWidth, h = scene.clientHeight;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    etoiles.width = Math.round(w * dpr);
+    etoiles.height = Math.round(h * dpr);
+    const ctx = etoiles.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let n = 20261220;
+    const hasard = () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; };
+    const gauss = () => (hasard() + hasard() + hasard() - 1.5) / 1.5;
+    const angle = -0.35, cx = w / 2, cy = Math.min(h * 0.25, 360);
+    ctx.save();                                     // lueur de la Voie lactée
+    ctx.translate(cx, cy); ctx.rotate(angle); ctx.scale(1, 0.14);
+    const lueur = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.75);
+    lueur.addColorStop(0, 'hsl(220 35% 80% / 0.07)');
+    lueur.addColorStop(1, 'hsl(220 35% 80% / 0)');
+    ctx.fillStyle = lueur;
+    ctx.beginPath(); ctx.arc(0, 0, w * 0.75, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    const nombre = Math.round((w * h) / 900);
+    for (let i = 0; i < nombre; i++) {
+      let x, y;
+      if (i % 3 === 0) {                           // un tiers le long de la Voie lactée
+        const t = (hasard() - 0.5) * w * 1.5, d = gauss() * w * 0.05;
+        x = cx + t * Math.cos(angle) - d * Math.sin(angle);
+        y = cy + t * Math.sin(angle) + d * Math.cos(angle);
+      } else {
+        x = hasard() * w; y = hasard() * h;
+      }
+      const u = hasard();
+      const r = 0.3 + 0.95 * u ** 9;                  // rayon en pixels CSS : des points
+      const a = 0.12 + 0.88 * hasard() ** 3 * (0.5 + u);
+      const chaude = hasard() < 0.22;
+      ctx.fillStyle = `hsl(${chaude ? 40 : 215} ${chaude ? 70 : 45}% ${chaude ? 88 : 94}% / ${Math.min(1, a).toFixed(3)})`;
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowBlur = r > 0.9 ? 2.5 : 0;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Lampadaire façon becs de gaz parisiens des années 1920 : fonte vert sombre, lanterne vitrée, couronne
+  const LAMPADAIRE = `<svg class="chalet-lampadaire" viewBox="0 0 64 280" aria-hidden="true" focusable="false">
+    <defs><radialGradient id="chalet-verre" cx="50%" cy="45%" r="60%"><stop offset="0" class="verre-coeur"/><stop offset="1" class="verre-bord"/></radialGradient></defs>
+    <g class="fonte">
+      <path d="M32 8c-2 0-3 2-3 4v4h6v-4c0-2-1-4-3-4z"/><circle cx="32" cy="6" r="2.6"/>
+      <path d="M17 30l7-12h16l7 12z"/><rect x="15" y="29" width="34" height="3.4" rx="1.2"/>
+      <path d="M18 33h28l-4 40H22z"/>
+      <rect x="20" y="72" width="24" height="3.4" rx="1.2"/>
+      <path d="M24 75h16l-3 8H27z"/>
+      <circle cx="13" cy="96" r="2"/><circle cx="51" cy="96" r="2"/>
+      <rect x="28.5" y="83" width="7" height="12" rx="1"/>
+      <rect x="26" y="94" width="12" height="4" rx="1.4"/>
+      <path d="M29 98h6l1 112h-8z"/>
+      <rect x="25.5" y="128" width="13" height="3.6" rx="1.4"/><rect x="25" y="168" width="14" height="3.6" rx="1.4"/>
+      <path d="M28 210h8l5 14H23z"/><rect x="19" y="223" width="26" height="5" rx="1.6"/>
+      <path d="M21 228h22l3 30H18z"/><path d="M14 258h36l3 8H11z"/><rect x="9" y="265" width="46" height="7" rx="1.5"/>
+    </g>
+    <path class="volute" d="M27 84c-8 2-13 6-14 12M37 84c8 2 13 6 14 12" fill="none"/>
+    <path class="verre" d="M21.4 35.5h21.2l-3.4 35H24.8z" fill="url(#chalet-verre)"/>
+    <path class="cannelures" d="M30.6 100v108M33.4 100v108M22.6 232l-1.6 24M27.6 232l-.6 24M32 232v24M36.4 232l.6 24M41.4 232l1.6 24M32 35.5v35" fill="none"/>
+  </svg>`;
+
+  function installerChalet() {
+    const etoile = document.createElement('canvas');
+    etoile.className = 'chalet-etoiles';
+    etoile.setAttribute('aria-hidden', 'true');
+    const paysage = document.createElement('div');
+    paysage.className = 'chalet-paysage';
+    paysage.setAttribute('aria-hidden', 'true');
+    const lampe = document.createElement('div');
+    lampe.className = 'chalet-lampe';
+    lampe.setAttribute('aria-hidden', 'true');
+    lampe.innerHTML = `<span class="chalet-flaque"></span>${LAMPADAIRE}<span class="chalet-halo"></span>`;
+    scene.prepend(etoile, paysage);
+    scene.append(lampe);
+    for (const cote of ['g', 'd']) {
+      const pente = document.createElement('span');
+      pente.className = `chalet-pente chalet-pente-${cote}`;
+      pente.setAttribute('aria-hidden', 'true');
+      toit.append(pente);
+    }
+    const faite = document.createElement('span');
+    faite.className = 'chalet-faite';
+    faite.setAttribute('aria-hidden', 'true');
+    toit.append(faite);
+    etoiles = etoile;
+    dessinerEtoiles();
+  }
+
+  // Total des indices du jeu, en chiffres et en lettres
+  const LETTRES = { 11: ['onze', 'eleven'], 14: ['quatorze', 'fourteen'] };
+  const totalLettres = (LETTRES[indices.length] || [String(indices.length), String(indices.length)])[anglais ? 1 : 0];
+  racine.querySelectorAll('[data-total]').forEach((el) => { el.textContent = String(indices.length); });
+  racine.querySelectorAll('[data-total-lettres]').forEach((el) => { el.textContent = totalLettres; });
+  if (neige) installerChalet();
 
   /* ----- État de la caméra : valeurs visées et valeurs affichées (rapprochées à chaque image) ----- */
   const REPOS_X = 6;
@@ -213,8 +328,9 @@
   let trouves = new Set();
   try { trouves = new Set(JSON.parse(sessionStorage.getItem(CLE) || '[]')); } catch { /* stockage indisponible */ }
   function enregistrer() { try { sessionStorage.setItem(CLE, JSON.stringify([...trouves])); } catch { /* stockage indisponible : tant pis */ } }
+  const nombreTrouves = () => indices.filter((b) => trouves.has(b.dataset.indice)).length;
   function afficherCompte() {
-    compteur.textContent = String(trouves.size);
+    compteur.textContent = String(nombreTrouves());
     indices.forEach((b) => b.classList.toggle('trouve', trouves.has(b.dataset.indice)));
   }
   afficherCompte();
@@ -229,7 +345,7 @@
     enregistrer();
     afficherCompte();
     let texte = b.dataset.texte;
-    if (nouveau && trouves.size === indices.length) texte += t(' Bravo, les quatorze indices sont trouvés !', ' Well done, you found all fourteen clues!');
+    if (nouveau && nombreTrouves() === indices.length) texte += t(` Bravo, les ${totalLettres} indices sont trouvés !`, ` Well done, you found all ${totalLettres} clues!`);
     annoncer(texte);
   });
 
@@ -326,6 +442,7 @@
   /* ----- Redimensionnement, visibilité, préférences ----- */
   new ResizeObserver(() => {
     mesurer();
+    dessinerEtoiles();
     if (ouverte >= 0) viser(ouverte);
     demarrer();
   }).observe(scene);

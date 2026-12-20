@@ -149,3 +149,38 @@ test.describe('thème sombre par défaut pendant la neige (#253)', () => {
     await expect(theme(page)).not.toHaveAttribute('data-theme-saison', /.*/);
   });
 });
+
+test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
+  test('en saison : paysage, toit en lauzes, lampadaire, sans table ; le jeu compte onze indices', async ({ page }) => {
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    for (const decor of ['.chalet-paysage', '.chalet-lampe', '.chalet-pente-g', '.chalet-pente-d', '.chalet-faite']) {
+      await expect(page.locator(decor), decor).toBeAttached();
+    }
+    await expect(page.locator('.chalet-etoiles')).toBeVisible();                 // thème sombre d'hiver : nuit étoilée
+    await expect(page.locator('.maison-socle')).toBeHidden();
+    await expect(page.locator('.toit-ficelle')).toBeHidden();
+    await expect(page.locator('[data-total]')).toHaveText('11');
+    await expect(page.locator('[data-total-lettres]')).toHaveText('onze');
+    expect(await page.locator('.chalet-lampe').evaluate((e) => getComputedStyle(e).pointerEvents)).toBe('none');
+  });
+
+  test('en thème clair : ciel de jour, sans étoiles ni halo', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('theme', 'clair'));
+    await fixerDate(page, '2026-12-26T12:00:00');
+    await page.goto('en/my-world.html');
+    await expect(page.locator('.chalet-paysage')).toBeAttached();
+    await expect(page.locator('.chalet-etoiles')).toBeHidden();
+    await expect(page.locator('.chalet-halo')).toBeHidden();
+    await expect(page.locator('[data-total-lettres]')).toHaveText('eleven');
+  });
+
+  test('hors saison : la maquette sur sa table, quatorze indices', async ({ page }) => {
+    await fixerDate(page, '2027-02-10T12:00:00');
+    await page.goto('pages/univers.html');
+    await expect(page.locator('.chalet-paysage')).toHaveCount(0);
+    await expect(page.locator('.maison-socle')).toBeVisible();
+    await expect(page.locator('[data-total]')).toHaveText('14');
+    await expect(page.locator('[data-total-lettres]')).toHaveText('quatorze');
+  });
+});
