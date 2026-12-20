@@ -1,19 +1,23 @@
 /* =====================================================================
-   saison.js — neige saisonnière (#251)
+   saison.js — neige saisonnière (#251, #257)
    ---------------------------------------------------------------------
    Chargé par tete.js seulement du 20 décembre au 3 janvier inclus
    (calendrier civil, heure locale du visiteur) : hors saison, ce fichier
    n'est même pas téléchargé.
-   · Quelques flocons translucides, en 4 tailles, aux formes réalistes à
-     symétrie d'ordre 6 (étoile simple, plaque étoilée, plaque à secteurs,
-     dendrite, fougère), tombent en surcouche sur toute la page.
-   · Animation CSS cyclique infinie : chute, balancement, dérive, rotation
-     et bascule ont chacune leur durée, sans multiple commun proche ; le
-     motif d'ensemble ne se répète qu'au bout de très longtemps.
+   · Flocons translucides, en 4 tailles, aux formes réalistes à symétrie
+     d'ordre 6 (étoile simple, plaque étoilée, plaque à secteurs, dendrite,
+     fougère), en surcouche sur toute la page.
+   · Les petits tombent plus vite (moins de portance) et presque droit ;
+     plus un flocon est grand, plus il descend en zigzag ou en spirale,
+     comme une feuille morte. Un vent doux et changeant les fait dériver.
+   · Collisions entre les flocons du premier plan (les deux plus grandes
+     tailles) : les plaques à secteurs (hexagones) rebondissent légèrement ;
+     les formes dentées peuvent s'accrocher, en amas de trois au plus.
+   · Simulation image par image (requestAnimationFrame), sans fin et sans
+     répétition : chaque flocon repart en haut, ailleurs, avec un autre rythme.
    · Seule interaction : le déplacement de la souris crée des turbulences
-     qui font légèrement tourbillonner les flocons proches, puis ils
-     reprennent leur chute. Aucun clic n'est intercepté (pointer-events: none) :
-     il atteint l'élément de la page situé dessous.
+     qui font tourbillonner les flocons proches. Aucun clic n'est intercepté
+     (pointer-events: none) : il atteint l'élément de la page situé dessous.
    · Distinct de l'easter egg « Let it snow » (contact-eggs.js) : ni givre,
      ni congères, et ni Échap ni « Arrêter la neige » ne l'arrêtent.
    · Rien ne s'affiche à l'impression ni si l'appareil demande moins d'animations.
@@ -109,14 +113,19 @@
     return `<path fill="none" d="${lignes}"/><path d="${plaques}"/>`;
   }
 
-  /* ---------- 2. Tailles : du plus lointain (petit, lent, pâle) au plus proche ---------- */
+  /* ---------- 2. Tailles : vitesse, sinuosité et place dans les collisions ---------- */
+  // vitesse : chute en px/s (les petits, moins portés par l'air, tombent plus vite) ;
+  // ampli et pulsation : balancement latéral (feuille morte pour les grands) ;
+  // proche : premier plan, seul concerné par les rebonds et les amas.
   const TAILLES = [
-    { px: 9, trait: 8, contour: 15, opacite: 0.5, chute: [30, 40], effet: 0.45, formes: ['etoile', 'plaque'] },
-    { px: 14, trait: 6, contour: 11, opacite: 0.6, chute: [22, 29], effet: 0.65, formes: ['etoile', 'plaque', 'secteurs'] },
-    { px: 21, trait: 4.4, contour: 8, opacite: 0.7, chute: [16, 21], effet: 0.85, formes: ['dendrite', 'secteurs', 'plaque'] },
-    { px: 30, trait: 3.4, contour: 6.2, opacite: 0.78, chute: [12, 15.5], effet: 1, formes: ['dendrite', 'fougere', 'secteurs'] },
+    { px: 9, trait: 8, contour: 15, opacite: 0.5, vitesse: [96, 122], ampli: [1, 3], puls: [1.6, 2.6], effet: 0.45, proche: false, formes: ['etoile', 'plaque'] },
+    { px: 13, trait: 6.2, contour: 11.4, opacite: 0.6, vitesse: [74, 94], ampli: [4, 8], puls: [1.3, 2], effet: 0.65, proche: false, formes: ['etoile', 'plaque', 'secteurs'] },
+    { px: 18, trait: 4.8, contour: 8.8, opacite: 0.7, vitesse: [54, 68], ampli: [14, 24], puls: [0.9, 1.4], effet: 0.85, proche: true, formes: ['dendrite', 'secteurs', 'plaque'] },
+    { px: 24, trait: 3.8, contour: 7, opacite: 0.78, vitesse: [40, 52], ampli: [24, 40], puls: [0.65, 1.05], effet: 1, proche: true, formes: ['dendrite', 'fougere', 'secteurs'] },
   ];
-  const REPARTITION = [0.36, 0.3, 0.2, 0.14];    // part de chaque taille : surtout des petits flocons
+  const REPARTITION = [0.34, 0.3, 0.21, 0.15];   // surtout des petits flocons
+  const DENTEES = new Set(['etoile', 'plaque', 'dendrite', 'fougere']);   // peuvent s'accrocher
+  const AMAS_MAXI = 3;
 
   /* ---------- 3. Styles ---------- */
   const style = document.createElement('style');
@@ -125,163 +134,261 @@
       --sn-blanc: #fff; --sn-plaque: rgb(255 255 255 / 0.5); --sn-contour: hsl(210 32% 46% / 0.5); }
     html[data-theme="sombre"] .saison-neige { --sn-contour: hsl(210 45% 78% / 0.3); --sn-plaque: rgb(255 255 255 / 0.42); }
     .saison-neige * { pointer-events: none; }
-    .sn-derive { position: absolute; top: 0; left: calc(var(--x) - var(--taille) / 2);
-      animation: sn-derive var(--d-derive) ease-in-out var(--r-derive) infinite; }
-    .sn-balance { animation: sn-balance var(--d-balance) ease-in-out var(--r-balance) infinite alternate; }
-    .sn-chute { animation: sn-chute var(--d-chute) linear var(--r-chute) infinite; }
-    .sn-flocon { display: block; width: var(--taille); height: var(--taille); opacity: var(--opacite); overflow: visible; will-change: transform;
-      animation: sn-tourne var(--d-tourne) linear var(--r-tourne) infinite,
-                 sn-bascule var(--d-bascule) ease-in-out var(--r-bascule) infinite alternate; }
+    .sn-flocon { position: absolute; left: 0; top: 0; display: block; width: var(--taille); height: var(--taille);
+      opacity: var(--opacite); overflow: visible; will-change: transform; transform: translate3d(-100px, -100px, 0); }
     .sn-flocon use { stroke-linecap: round; stroke-linejoin: round; }
     .sn-flocon .sn-contour { fill: none; stroke: var(--sn-contour); stroke-width: var(--contour); }
     .sn-flocon .sn-corps { fill: var(--sn-plaque); stroke: var(--sn-blanc); stroke-width: var(--trait); }
-    @keyframes sn-chute { from { translate: 0 calc(-1 * var(--taille) - 12px); } to { translate: 0 calc(100vh + 12px); } }
-    @keyframes sn-balance { from { translate: calc(-1 * var(--balance)) 0; } to { translate: var(--balance) 0; } }
-    @keyframes sn-derive { 0%, 100% { translate: 0 0; } 25% { translate: var(--a1) 0; } 50% { translate: var(--a2) 0; } 75% { translate: var(--a3) 0; } }
-    @keyframes sn-tourne { from { rotate: 0deg; } to { rotate: var(--sens); } }
-    @keyframes sn-bascule { from { scale: 1 1; } to { scale: var(--bascule) 1; } }
     @media (prefers-reduced-motion: reduce) { .saison-neige { display: none; } }
-    @media print { .saison-neige { display: none; } }
-    @supports not (translate: 0) { .saison-neige { display: none; } }`;
+    @media print { .saison-neige { display: none; } }`;
   document.head.append(style);
 
   /* ---------- 4. Les flocons ---------- */
-  const nombre = Math.max(6, Math.min(16, Math.round(window.innerWidth / 90)));
+  let largeur = window.innerWidth;
+  let hauteur = window.innerHeight;
+  const nombre = Math.max(8, Math.min(22, Math.round(largeur / 68)));
 
-  // Tailles selon la répartition, mélangées ; positions réparties en colonnes avec un peu de hasard.
-  const tailles = REPARTITION.flatMap((part, i) => Array(Math.round(part * nombre)).fill(i));
-  while (tailles.length < nombre) tailles.push(0);
-  tailles.length = nombre;
-  for (let i = tailles.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [tailles[i], tailles[j]] = [tailles[j], tailles[i]];
-  }
+  const indicesTailles = REPARTITION.flatMap((part, i) => Array(Math.round(part * nombre)).fill(i));
+  while (indicesTailles.length < nombre) indicesTailles.push(0);
+  indicesTailles.length = nombre;
 
   const formesUtiles = new Set();
-  const flocons = tailles.map((indice, i) => {
+  const flocons = indicesTailles.map((indice) => {
     const taille = TAILLES[indice];
     const forme = choisir(taille.formes);
     formesUtiles.add(forme);
-    const chute = hasard(...taille.chute);
-    const derive = hasard(47, 113);
-    const tourne = hasard(18, 46);
-    const bascule = hasard(3.1, 6.9);
-    const balance = hasard(3.7, 8.3);
-    const vw = (min, max) => `${fixe(hasard(min, max) * (Math.random() < 0.5 ? -1 : 1))}vw`;
-    const variables = {
-      '--x': `${fixe(((i + hasard(0.1, 0.9)) / nombre) * 100)}%`,
-      '--taille': `${taille.px}px`, '--opacite': taille.opacite,
-      '--trait': taille.trait, '--contour': taille.contour,
-      '--d-chute': `${fixe(chute)}s`, '--r-chute': `-${fixe(hasard(0, chute))}s`,
-      '--d-derive': `${fixe(derive)}s`, '--r-derive': `-${fixe(hasard(0, derive))}s`,
-      '--a1': vw(2, 7), '--a2': vw(1, 9), '--a3': vw(2, 6),
-      '--d-balance': `${fixe(balance)}s`, '--r-balance': `-${fixe(hasard(0, balance))}s`,
-      '--balance': `${fixe(hasard(5, 14))}px`,
-      '--d-tourne': `${fixe(tourne)}s`, '--r-tourne': `-${fixe(hasard(0, tourne))}s`,
-      '--sens': Math.random() < 0.5 ? '360deg' : '-360deg',
-      '--d-bascule': `${fixe(bascule)}s`, '--r-bascule': `-${fixe(hasard(0, bascule))}s`,
-      '--bascule': fixe(hasard(0.72, 0.92)),
-    };
-    const css = Object.entries(variables).map(([nom, valeur]) => `${nom}: ${valeur}`).join('; ');
-    return `<div class="sn-derive" style="${css}"><div class="sn-balance"><div class="sn-chute"><div class="sn-remous">`
-      + `<svg class="sn-flocon" data-effet="${taille.effet}" viewBox="0 0 100 100" focusable="false">`
-      + `<use class="sn-contour" href="#sn-${forme}"/><use class="sn-corps" href="#sn-${forme}"/></svg>`
-      + '</div></div></div></div>';
+    return { taille, forme, dentee: DENTEES.has(forme), r: taille.px * 0.46, amas: null };
   });
 
   const symboles = [...formesUtiles]
     .map((nom) => `<symbol id="sn-${nom}" viewBox="-50 -50 100 100" overflow="visible">${traces(FORMES[nom])}</symbol>`)
     .join('');
-
   const calque = document.createElement('div');
   calque.className = 'saison-neige';
   calque.setAttribute('aria-hidden', 'true');
-  calque.innerHTML = `<svg width="0" height="0" style="position: absolute"><defs>${symboles}</defs></svg>${flocons.join('')}`;
+  calque.innerHTML = `<svg width="0" height="0" style="position: absolute"><defs>${symboles}</defs></svg>`
+    + flocons.map((f) => `<svg class="sn-flocon" viewBox="0 0 100 100" focusable="false" style="--taille: ${f.taille.px}px; `
+      + `--opacite: ${f.taille.opacite}; --trait: ${f.taille.trait}; --contour: ${f.taille.contour}">`
+      + `<use class="sn-contour" href="#sn-${f.forme}"/><use class="sn-corps" href="#sn-${f.forme}"/></svg>`).join('');
 
-  /* ---------- 5. Turbulences au passage de la souris ---------- */
-  // Chaque flocon a un petit écart (position et rotation) ajouté à sa chute, rappelé vers zéro
-  // par un ressort amorti : un coup de souris le fait tourbillonner, puis il reprend sa route.
-  const RAYON = 150;                             // portée de la turbulence autour du pointeur (px)
-  const RAIDEUR = 5.5;                           // rappel vers la trajectoire normale
-  const AMORTI = 1.9;                            // amortissement (sous-critique : il décrit une boucle)
-  const ECART_MAXI = 70;                         // écart maximal (px), pour rester « léger »
-  const etats = [];
-  let pointeur = null;                           // dernière position et vitesse de la souris
-  let boucle = null;
-  let avant = null;                             // instant de l'image précédente
+  /** (Re)lance un flocon : en haut de l'écran, ou n'importe où au premier affichage. */
+  function lancer(f, partout) {
+    const t = f.taille;
+    Object.assign(f, {
+      bx: hasard(-0.05, 1.05) * largeur,                     // abscisse de base (sans le balancement)
+      y: partout ? hasard(-0.1, 1) * hauteur : -t.px - hasard(0, hauteur * 0.25),
+      vitesse: hasard(...t.vitesse),
+      ampli: hasard(...t.ampli),
+      puls: hasard(...t.puls) * (Math.random() < 0.5 ? -1 : 1),
+      phase: hasard(0, 6.28),
+      // les grands : zigzag (feuille qui se balance) ou spirale (hélice qui s'éloigne et revient)
+      mode: t.proche && Math.random() < 0.45 ? 'spirale' : 'zigzag',
+      angle: hasard(0, 360),
+      rotation: hasard(8, 40) * (Math.random() < 0.5 ? -1 : 1),   // degrés par seconde
+      vx: 0, vy: 0, w: 0,                                       // vitesses ajoutées (turbulences, rebonds), amorties
+      amas: null, decalX: 0, decalY: 0, decalA: 0, repos: 0,
+    });
+    // Près d’un grand flocon sur deux repart juste au-dessus d'un autre grand, un peu plus vite :
+    // il le rattrape, et ils se heurtent (rebond ou accroche) quelques secondes plus tard.
+    if (!partout && t.proche && Math.random() < 0.45) {
+      const cible = choisirCible(f);
+      if (cible) {
+        f.bx = cible.bx + hasard(-0.6, 0.6) * (f.r + cible.r);
+        f.y = cible.y - hasard(60, 160);
+        f.vitesse = cible.vitesse * hasard(1.2, 1.4);
+        f.mode = 'zigzag';
+        f.ampli = Math.min(f.ampli, cible.ampli);
+        f.puls = cible.puls;
+        f.phase = cible.phase;
+      }
+    }
+  }
+  function choisirCible(f) {
+    const libres = flocons.filter((g) => g !== f && g.taille.proche && !g.amas && g.y > 0 && g.y < hauteur * 0.35);
+    return libres.length ? choisir(libres) : null;
+  }
+  flocons.forEach((f) => lancer(f, true));
 
-  function animerRemous(t) {
-    const dt = avant === null ? 0.016 : Math.max(0.001, Math.min(0.05, (t - avant) / 1000));
-    avant = t;
-    let actif = false;
-    const souffle = pointeur;
-    pointeur = null;
-    for (const e of etats) {
-      if (souffle) {
-        const boite = e.flocon.getBoundingClientRect();
-        const rx = boite.left + boite.width / 2 - souffle.x;
-        const ry = boite.top + boite.height / 2 - souffle.y;
-        const d = Math.hypot(rx, ry);
-        if (d < RAYON) {
-          const f = (1 - d / RAYON) ** 2 * e.effet;
-          const vitesse = Math.hypot(souffle.vx, souffle.vy);
-          // Sens du tourbillon : de quel côté de la trajectoire de la souris se trouve le flocon
-          const sens = Math.sign(rx * souffle.vy - ry * souffle.vx) || 1;
-          const ux = d ? rx / d : 0;
-          const uy = d ? ry / d : 0;
-          e.vx += (souffle.vx * 0.05 - uy * sens * vitesse * 0.04) * f;
-          e.vy += (souffle.vy * 0.05 + ux * sens * vitesse * 0.04) * f;
-          e.w += sens * vitesse * 0.35 * f;
+  /* ---------- 5. Mouvement ---------- */
+  const amas = new Set();                        // { membres, x, y, angle, rotation, vitesse, vx, vy, w, phase, puls }
+  let temps = 0;
+
+  /** Position et orientation affichées d'un flocon libre (balancement compris). */
+  function poseLibre(f) {
+    const s = Math.sin(f.phase), c = Math.cos(f.phase);
+    let echelle = 1, bascule = 0, ecrase = 1;
+    if (f.mode === 'spirale') {
+      echelle = 1 + 0.12 * c;                    // il s'éloigne puis revient
+    } else {
+      bascule = 22 * c * Math.min(1, f.ampli / 20);   // la feuille penche dans le sens où elle glisse
+      ecrase = 1 - 0.22 * Math.abs(s) * Math.min(1, f.ampli / 20);
+    }
+    return { x: f.bx + f.ampli * s, y: f.y, a: f.angle + bascule, echelle, ecrase };
+  }
+
+  /** Position absolue d'un membre d'amas. */
+  function poseMembre(f) {
+    const g = f.amas, rad = (g.angle * Math.PI) / 180, cs = Math.cos(rad), sn = Math.sin(rad);
+    return { x: g.x + f.decalX * cs - f.decalY * sn + g.ampli * Math.sin(g.phase), y: g.y + f.decalX * sn + f.decalY * cs, a: g.angle + f.decalA, echelle: 1, ecrase: 1 };
+  }
+  const pose = (f) => (f.amas ? poseMembre(f) : poseLibre(f));
+
+  const vent = (t) => 9 * Math.sin(t / 23) + 6 * Math.sin(t / 61 + 1.3) + 3 * Math.sin(t / 7.7);   // px/s, doux et changeant
+  const freiner = (v, dt, k) => v * Math.exp(-k * dt);
+
+  function avancer(dt) {
+    temps += dt;
+    const brise = vent(temps);
+    for (const f of flocons) {
+      if (f.amas) continue;
+      // à mi-balancement le flocon glisse plus vite ; aux extrémités, il plane (feuille morte)
+      const plane = f.mode === 'zigzag' && f.ampli > 10 ? 0.62 + 0.62 * Math.cos(f.phase) ** 2 : 1;
+      f.phase += f.puls * dt;
+      f.y += (f.vitesse * plane + f.vy) * dt;
+      f.bx += (brise * (0.5 + f.taille.effet * 0.5) + f.vx) * dt;
+      f.angle += (f.rotation + f.w) * dt;
+      f.vx = freiner(f.vx, dt, 1.4); f.vy = freiner(f.vy, dt, 1.4); f.w = freiner(f.w, dt, 1.2);
+      if (f.y - f.taille.px > hauteur + 10) lancer(f, false);
+      if (f.bx < -60) f.bx += largeur + 100; else if (f.bx > largeur + 60) f.bx -= largeur + 100;
+    }
+    for (const g of amas) {
+      g.phase += g.puls * dt;
+      g.y += (g.vitesse + g.vy) * dt;
+      g.x += (brise * 0.8 + g.vx) * dt;
+      g.angle += (g.rotation + g.w) * dt;
+      g.vx = freiner(g.vx, dt, 1.4); g.vy = freiner(g.vy, dt, 1.4); g.w = freiner(g.w, dt, 1.2);
+      if (g.membres.every((f) => poseMembre(f).y - f.taille.px > hauteur + 10)) {
+        amas.delete(g);                          // sorti de l'écran : chacun repart seul, en haut
+        g.membres.forEach((f) => lancer(f, false));
+      }
+    }
+    heurter();
+  }
+
+  /* Collisions, entre flocons du premier plan seulement */
+  function corps(f) {
+    return f.amas ? f.amas : f;                  // ce qui reçoit l'élan : le flocon ou son amas
+  }
+  function rebondir(a, b, nx, ny, chevauche) {
+    const ca = corps(a), cb = corps(b);
+    const pousse = 16 + chevauche * 6;           // rebond léger
+    ca.vx -= nx * pousse; ca.vy -= ny * pousse * 0.5;
+    cb.vx += nx * pousse; cb.vy += ny * pousse * 0.5;
+    ca.w += hasard(-30, 30); cb.w += hasard(-30, 30);
+    a.repos = b.repos = temps + 0.5;             // pas de nouveau choc tout de suite
+    compterChoc('rebonds');
+  }
+  /** Compteurs lisibles sur le calque (data-rebonds, data-accroches) : utiles aux tests. */
+  function compterChoc(cle) {
+    calque.dataset[cle] = String(Number(calque.dataset[cle] || 0) + 1);
+  }
+  function accrocher(a, b) {
+    const membres = [...new Set([...(a.amas?.membres ?? [a]), ...(b.amas?.membres ?? [b])])];
+    const poses = membres.map((f) => [f, pose(f)]);
+    [a.amas, b.amas].forEach((g) => g && amas.delete(g));
+    const cx = poses.reduce((s, [, p]) => s + p.x, 0) / poses.length;
+    const cy = poses.reduce((s, [, p]) => s + p.y, 0) / poses.length;
+    const g = {
+      membres, x: cx, y: cy, angle: 0, ampli: 6, phase: 0, puls: hasard(0.6, 1),
+      rotation: hasard(10, 24) * (Math.random() < 0.5 ? -1 : 1),
+      // un amas, plus lourd, tombe un peu plus vite que la moyenne de ses flocons
+      vitesse: membres.reduce((s, f) => s + f.vitesse, 0) / membres.length * 1.12,
+      vx: 0, vy: 0, w: 0,
+    };
+    for (const [f, p] of poses) {
+      // on resserre un peu : les branches s'emmêlent
+      Object.assign(f, { amas: g, decalX: (p.x - cx) * 0.88, decalY: (p.y - cy) * 0.88, decalA: p.a });
+    }
+    amas.add(g);
+    compterChoc('accroches');
+  }
+  function heurter() {
+    const proches = flocons.filter((f) => f.taille.proche);
+    const poses = new Map(proches.map((f) => [f, pose(f)]));
+    for (let i = 0; i < proches.length; i++) {
+      for (let j = i + 1; j < proches.length; j++) {
+        const a = proches[i], b = proches[j];
+        if (a.amas && a.amas === b.amas) continue;
+        if (a.repos > temps || b.repos > temps) continue;
+        const pa = poses.get(a), pb = poses.get(b);
+        const dx = pb.x - pa.x, dy = pb.y - pa.y, d = Math.hypot(dx, dy), contact = a.r + b.r;
+        if (d >= contact || d === 0) continue;
+        const taille = (a.amas?.membres.length ?? 1) + (b.amas?.membres.length ?? 1);
+        if (a.dentee && b.dentee && taille <= AMAS_MAXI && Math.random() < 0.8) {
+          accrocher(a, b);
+        } else {
+          rebondir(a, b, dx / d, dy / d, 1 - d / contact);
         }
       }
-      e.vx += (-RAIDEUR * e.x - AMORTI * e.vx) * dt;
-      e.vy += (-RAIDEUR * e.y - AMORTI * e.vy) * dt;
-      e.w += (-RAIDEUR * e.a - AMORTI * e.w) * dt;
-      e.x = Math.max(-ECART_MAXI, Math.min(ECART_MAXI, e.x + e.vx * dt));
-      e.y = Math.max(-ECART_MAXI, Math.min(ECART_MAXI, e.y + e.vy * dt));
-      e.a = Math.max(-120, Math.min(120, e.a + e.w * dt));
-      const energie = Math.abs(e.x) + Math.abs(e.y) + Math.abs(e.vx) + Math.abs(e.vy) + Math.abs(e.a) + Math.abs(e.w);
-      if (energie > 0.05) {
-        actif = true;
-        e.remous.style.translate = `${e.x.toFixed(2)}px ${e.y.toFixed(2)}px`;
-        e.remous.style.rotate = `${e.a.toFixed(2)}deg`;
-      } else if (e.remous.style.translate) {
-        Object.assign(e, { x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0 });
-        e.remous.style.translate = '';
-        e.remous.style.rotate = '';
-      }
     }
-    boucle = actif || pointeur ? requestAnimationFrame(animerRemous) : null;
   }
 
-  let precedent = null;
-  function souffler(evenement) {
-    if (evenement.pointerType !== 'mouse') {
-      return;                                    // seule la souris crée des turbulences
+  /* ---------- 6. Turbulences au passage de la souris ---------- */
+  const RAYON = 150;                             // portée de la turbulence autour du pointeur (px)
+  let souffle = null;
+  function turbulence() {
+    if (!souffle) return;
+    const { x, y, vx, vy } = souffle;
+    souffle = null;
+    const vitesse = Math.hypot(vx, vy);
+    const vus = new Set();
+    for (const f of flocons) {
+      const p = pose(f);
+      const rx = p.x - x, ry = p.y - y, d = Math.hypot(rx, ry);
+      if (d >= RAYON) continue;
+      const c = corps(f);
+      if (vus.has(c)) continue;
+      vus.add(c);
+      const k = (1 - d / RAYON) ** 2 * f.taille.effet / (c.membres ? 1.6 : 1);
+      const sens = Math.sign(rx * vy - ry * vx) || 1;           // de quel côté du geste se trouve le flocon
+      const ux = d ? rx / d : 0, uy = d ? ry / d : 0;
+      c.vx += (vx * 0.25 - uy * sens * vitesse * 0.2) * k;
+      c.vy += (vy * 0.25 + ux * sens * vitesse * 0.2) * k;
+      c.w += sens * vitesse * 0.35 * k;
+      calque.dataset.remous = 'actif';
+      clearTimeout(finRemous);
+      finRemous = setTimeout(() => { delete calque.dataset.remous; }, 2500);
     }
-    const t = evenement.timeStamp;
-    if (precedent && t > precedent.t) {
-      const dt = Math.max(0.008, (t - precedent.t) / 1000);
-      const borne = (v) => Math.max(-2500, Math.min(2500, v));
-      pointeur = {
-        x: evenement.clientX, y: evenement.clientY,
-        vx: borne((evenement.clientX - precedent.x) / dt), vy: borne((evenement.clientY - precedent.y) / dt),
-      };
-      if (!boucle) {
-        avant = null;
-        boucle = requestAnimationFrame(animerRemous);
-      }
-    }
-    precedent = { x: evenement.clientX, y: evenement.clientY, t };
   }
+  let finRemous = 0;
+  let precedent = null;
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;       // seule la souris crée des turbulences
+    if (precedent && e.timeStamp > precedent.t) {
+      const dt = Math.max(0.008, (e.timeStamp - precedent.t) / 1000);
+      const borne = (v) => Math.max(-2500, Math.min(2500, v));
+      souffle = { x: e.clientX, y: e.clientY, vx: borne((e.clientX - precedent.x) / dt), vy: borne((e.clientY - precedent.y) / dt) };
+    }
+    precedent = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+  }, { passive: true });
+
+  /* ---------- 7. Affichage ---------- */
+  const elements = [...calque.querySelectorAll('.sn-flocon')];
+  function dessiner() {
+    flocons.forEach((f, i) => {
+      const p = pose(f), demi = f.taille.px / 2;
+      elements[i].style.transform = `translate3d(${(p.x - demi).toFixed(1)}px, ${(p.y - demi).toFixed(1)}px, 0) `
+        + `rotate(${p.a.toFixed(1)}deg) scale(${(p.echelle * p.ecrase).toFixed(3)}, ${p.echelle.toFixed(3)})`;
+    });
+    calque.dataset.amas = String(amas.size);
+  }
+
+  let avant = null;
+  function image(t) {
+    const dt = avant === null ? 0.016 : Math.max(0.001, Math.min(0.05, (t - avant) / 1000));
+    avant = t;
+    turbulence();
+    avancer(dt);
+    dessiner();
+    requestAnimationFrame(image);
+  }
+  document.addEventListener('visibilitychange', () => { avant = null; });   // retour sur l'onglet : pas de saut
+  addEventListener('resize', () => { largeur = window.innerWidth; hauteur = window.innerHeight; });
 
   function installer() {
     document.body.append(calque);
-    for (const remous of calque.querySelectorAll('.sn-remous')) {
-      const flocon = remous.firstElementChild;
-      etats.push({ remous, flocon, effet: Number(flocon.dataset.effet), x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0 });
-    }
-    addEventListener('pointermove', souffler, { passive: true });
+    dessiner();
+    requestAnimationFrame(image);
   }
 
   if (document.body) {
