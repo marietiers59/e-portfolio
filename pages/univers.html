@@ -19,10 +19,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Nunito:wght@600;800&amp;display=swap">
 
   <!-- Réglages posés avant l'affichage : thème, zoom mémorisé, apparition, retour à l'accueil (scripts/tete.js) -->
-  <script src="../scripts/tete.js?v=3" data-zoom data-apparition data-balayage="../index.html"></script>
+  <script src="../scripts/tete.js?v=4" data-zoom data-apparition data-balayage="../index.html"></script>
 
   <link rel="stylesheet" href="../styles/style.css?v=63">
-  <link rel="stylesheet" href="../styles/univers.css?v=5">
+  <link rel="stylesheet" href="../styles/univers.css?v=6">
   <script src="../scripts/rideau.js?v=8" defer></script>
   <script src="../scripts/script.js?v=28" defer></script>
   <script src="../scripts/apparition.js?v=4" defer></script>
@@ -30,7 +30,7 @@
   <script src="../scripts/carte-zone.js?v=5" defer></script>
   <script src="../scripts/balayage.js?v=6" defer></script>
   <script src="../scripts/contact-eggs.js?v=16" defer></script>
-  <script src="../scripts/univers.js?v=6" defer></script>
+  <script src="../scripts/univers.js?v=7" defer></script>
 </head>
 
 <body id="haut">
@@ -114,7 +114,7 @@
                   <span class="toit-ficelle" aria-hidden="true"></span>
                   <span class="toit-pignon" aria-hidden="true"></span>
                   <span class="toit-enseigne" aria-hidden="true">Mon univers</span>
-                  <button class="indice indice-global" type="button" data-indice="ficelle" data-texte="Une ficelle retient le toit, comme une marionnette : la maison tient dans la main !" style="--x:50%;--y:-3rem;--r:2.5rem"><span class="sr">Examiner ce détail</span></button>
+                  <button class="indice indice-global" type="button" data-indice="ficelle" data-maquette data-texte="Une ficelle retient le toit, comme une marionnette : la maison tient dans la main !" style="--x:50%;--y:-3rem;--r:2.5rem"><span class="sr">Examiner ce détail</span></button>
                   <!-- Grenier : septième pièce, sous le toit (le pignon est découpé à sa taille, styles/univers.css) -->
                   <ol class="maison-grenier">
                     <li class="piece piece-grenier piece-grenier" data-piece="grenier" data-image="" style="--teinte-100:var(--turquoise-100);--teinte-200:var(--turquoise-200);--teinte-400:var(--cyan-trait)">
@@ -413,8 +413,8 @@
                   <span class="socle-face">
                     <span class="socle-regle" aria-hidden="true"></span>
                     <span class="socle-etiquette" aria-hidden="true">Maquette · échelle 1/24<br>M. T. · 2026</span>
-                    <button class="indice indice-global" type="button" data-indice="regle" data-texte="Une règle graduée borde le socle : tout ici se mesure en centimètres." style="--x:22%;--y:22%;--r:2.5rem"><span class="sr">Examiner ce détail</span></button>
-                    <button class="indice indice-global" type="button" data-indice="etiquette" data-texte="L’étiquette l’avoue sans détour : maquette au 1/24e." style="--x:84%;--y:55%;--r:2.5rem"><span class="sr">Examiner ce détail</span></button>
+                    <button class="indice indice-global" type="button" data-indice="regle" data-maquette data-texte="Une règle graduée borde le socle : tout ici se mesure en centimètres." style="--x:22%;--y:22%;--r:2.5rem"><span class="sr">Examiner ce détail</span></button>
+                    <button class="indice indice-global" type="button" data-indice="etiquette" data-maquette data-texte="L’étiquette l’avoue sans détour : maquette au 1/24e." style="--x:84%;--y:55%;--r:2.5rem"><span class="sr">Examiner ce détail</span></button>
                   </span>
                 </div>
               </div>
@@ -437,7 +437,7 @@
               <button class="univers-bouton" type="button" data-action="pause" aria-pressed="false"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg><span>Pause</span></button>
             </div>
             <div class="univers-groupe univers-jeu" role="group" aria-labelledby="jeu-titre">
-              <p class="univers-jeu-texte" id="jeu-titre"><strong>Le jeu des indices</strong> : ce décor est une maquette, quatorze détails la trahissent. <span class="univers-compteur"><span data-trouves>0</span> / 14 trouvés</span></p>
+              <p class="univers-jeu-texte" id="jeu-titre"><strong>Le jeu des indices</strong> : ce décor est une maquette, <span data-total-lettres>quatorze</span> détails la trahissent. <span class="univers-compteur"><span data-trouves>0</span> / <span data-total>14</span> trouvés</span></p>
               <button class="univers-bouton" type="button" data-action="indice"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Un indice</span></button>
               <button class="univers-bouton" type="button" data-action="reponses"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Les réponses</span></button>
               <button class="univers-bouton" type="button" data-action="zero"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v6h6"/><path d="M4.8 15a8 8 0 1 0 1.6-8.4L4 10"/></svg><span>Tout remettre à zéro</span></button>

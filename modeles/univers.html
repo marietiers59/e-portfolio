@@ -22,10 +22,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Nunito:wght@600;800&amp;display=swap">
 
   <!-- Réglages posés avant l'affichage : thème, zoom mémorisé, apparition, retour à l'accueil (scripts/tete.js) -->
-  <script src="{{racine}}scripts/tete.js?v=3" data-zoom data-apparition data-balayage="{{page:index}}"></script>
+  <script src="{{racine}}scripts/tete.js?v=4" data-zoom data-apparition data-balayage="{{page:index}}"></script>
 
   <link rel="stylesheet" href="{{racine}}styles/style.css?v=63">
-  <link rel="stylesheet" href="{{racine}}styles/univers.css?v=5">
+  <link rel="stylesheet" href="{{racine}}styles/univers.css?v=6">
   <script src="{{racine}}scripts/rideau.js?v=8" defer></script>
   <script src="{{racine}}scripts/script.js?v=28" defer></script>
   <script src="{{racine}}scripts/apparition.js?v=4" defer></script>
@@ -33,7 +33,7 @@
   <script src="{{racine}}scripts/carte-zone.js?v=5" defer></script>
   <script src="{{racine}}scripts/balayage.js?v=6" defer></script>
   <script src="{{racine}}scripts/contact-eggs.js?v=16" defer></script>
-  <script src="{{racine}}scripts/univers.js?v=6" defer></script>
+  <script src="{{racine}}scripts/univers.js?v=7" defer></script>
 </head>
 
 <body id="haut">
@@ -134,7 +134,7 @@
                   <span class="toit-ficelle" aria-hidden="true"></span>
                   <span class="toit-pignon" aria-hidden="true"></span>
                   <span class="toit-enseigne" aria-hidden="true"><!--fr-->Mon univers<!--en-->My world<!--/--></span>
-                  <button class="indice indice-global" type="button" data-indice="ficelle" data-texte="<!--fr-->Une ficelle retient le toit, comme une marionnette : la maison tient dans la main <!--en-->A string holds up the roof like a puppet: the whole house fits in a hand<!--/-->!" style="--x:50%;--y:-3rem;--r:2.5rem"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
+                  <button class="indice indice-global" type="button" data-indice="ficelle" data-maquette data-texte="<!--fr-->Une ficelle retient le toit, comme une marionnette : la maison tient dans la main <!--en-->A string holds up the roof like a puppet: the whole house fits in a hand<!--/-->!" style="--x:50%;--y:-3rem;--r:2.5rem"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
                   <!--fr-->
                   <!-- Grenier : septième pièce, sous le toit (le pignon est découpé à sa taille, styles/univers.css) -->
                   <!--en-->
@@ -483,8 +483,8 @@
                   <span class="socle-face">
                     <span class="socle-regle" aria-hidden="true"></span>
                     <span class="socle-etiquette" aria-hidden="true"><!--fr-->Maquette · échelle 1/<!--en-->Model · scale 1:<!--/-->24<br>M. T. · 2026</span>
-                    <button class="indice indice-global" type="button" data-indice="regle" data-texte="<!--fr-->Une règle graduée borde le socle : tout ici se mesure en centimètres<!--en-->A ruler runs along the base: everything here is measured in centimetres<!--/-->." style="--x:22%;--y:22%;--r:2.5rem"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
-                    <button class="indice indice-global" type="button" data-indice="etiquette" data-texte="<!--fr-->L’étiquette l’avoue sans détour : maquette au 1/24e<!--en-->The label says it plainly: a 1:24 scale model<!--/-->." style="--x:84%;--y:55%;--r:2.5rem"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
+                    <button class="indice indice-global" type="button" data-indice="regle" data-maquette data-texte="<!--fr-->Une règle graduée borde le socle : tout ici se mesure en centimètres<!--en-->A ruler runs along the base: everything here is measured in centimetres<!--/-->." style="--x:22%;--y:22%;--r:2.5rem"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
+                    <button class="indice indice-global" type="button" data-indice="etiquette" data-maquette data-texte="<!--fr-->L’étiquette l’avoue sans détour : maquette au 1/24e<!--en-->The label says it plainly: a 1:24 scale model<!--/-->." style="--x:84%;--y:55%;--r:2.5rem"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
                   </span>
                 </div>
               </div>
@@ -511,7 +511,7 @@
               <button class="univers-bouton" type="button" data-action="pause" aria-pressed="false"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg><span>Pause</span></button>
             </div>
             <div class="univers-groupe univers-jeu" role="group" aria-labelledby="jeu-titre">
-              <p class="univers-jeu-texte" id="jeu-titre"><strong><!--fr-->Le jeu des indices</strong> : ce décor est une maquette, quatorze détails la trahissent. <span class="univers-compteur"><span data-trouves>0</span> / 14 trouvés<!--en-->The clue game</strong>: this set is a model, and fourteen details give it away. <span class="univers-compteur"><span data-trouves>0</span> / 14 found<!--/--></span></p>
+              <p class="univers-jeu-texte" id="jeu-titre"><strong><!--fr-->Le jeu des indices</strong> : ce décor est une maquette, <span data-total-lettres>quatorze</span> détails la trahissent. <span class="univers-compteur"><span data-trouves>0</span> / <span data-total>14</span> trouvés<!--en-->The clue game</strong>: this set is a model, and <span data-total-lettres>fourteen</span> details give it away. <span class="univers-compteur"><span data-trouves>0</span> / <span data-total>14</span> found<!--/--></span></p>
               <button class="univers-bouton" type="button" data-action="indice"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span><!--fr-->Un indice<!--en-->A clue<!--/--></span></button>
               <button class="univers-bouton" type="button" data-action="reponses"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span><!--fr-->Les réponses<!--en-->The answers<!--/--></span></button>
               <button class="univers-bouton" type="button" data-action="zero"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v6h6"/><path d="M4.8 15a8 8 0 1 0 1.6-8.4L4 10"/></svg><span><!--fr-->Tout remettre à zéro<!--en-->Reset everything<!--/--></span></button>

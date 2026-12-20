@@ -15,7 +15,7 @@
                       ou, sur l'accueil (valeur « accueil »), repart du haut de la page ;
                       arrivée animée après un balayage (scripts/balayage.js) ;
    - (toujours)       décor de saison : neige du 20 décembre au 3 janvier (scripts/saison.js, #251),
-                      avec le thème sombre par défaut (#253) ; html[data-theme-saison] le signale à script.js.
+                      avec le thème sombre par défaut (#253) ; html[data-saison] et html[data-theme-saison] le signalent.
    ===================================================================== */
 (() => {
   'use strict';
@@ -38,7 +38,7 @@
   // Pendant la saison : thème par défaut (un choix fait au bouton l'emporte toujours) et décor animé.
   // Le décor n'est téléchargé qu'en saison, et seulement si l'appareil accepte les animations.
   const SAISONS = [
-    { du: [12, 20], au: [1, 3], theme: 'sombre', script: 'saison.js?v=1' },   // neige : du 20 décembre au 3 janvier
+    { nom: 'neige', du: [12, 20], au: [1, 3], theme: 'sombre', script: 'saison.js?v=1' },   // neige : du 20 décembre au 3 janvier
   ];
 
   function saisonEnCours() {
@@ -56,6 +56,9 @@
     saison = saisonEnCours();
   } catch {
     saison = null;                               // sans saison, la page reste la même
+  }
+  if (saison) {
+    racine.dataset.saison = saison.nom;          // décors de saison des pages (Mon univers : chalet enneigé, #255)
   }
   if (saison?.theme) {
     racine.dataset.themeSaison = saison.theme;   // lu par script.js (bascule, soleil, infobulle)
