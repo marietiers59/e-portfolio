@@ -151,6 +151,10 @@
   const indicesTailles = REPARTITION.flatMap((part, i) => Array(Math.round(part * nombre)).fill(i));
   while (indicesTailles.length < nombre) indicesTailles.push(0);
   indicesTailles.length = nombre;
+  // Au moins 4 flocons au premier plan, même sur un écran étroit : sinon les rencontres sont trop rares (#261)
+  for (let i = 0; indicesTailles.filter((t) => t >= 2).length < 4 && i < nombre; i++) {
+    if (indicesTailles[i] === 0) indicesTailles[i] = 2;
+  }
 
   const formesUtiles = new Set();
   const flocons = indicesTailles.map((indice) => {
@@ -188,9 +192,9 @@
       vx: 0, vy: 0, w: 0,                                       // vitesses ajoutées (turbulences, rebonds), amorties
       amas: null, decalX: 0, decalY: 0, decalA: 0, repos: 0,
     });
-    // Près d’un grand flocon sur deux repart juste au-dessus d'un autre grand, un peu plus vite :
+    // Plus d’un grand flocon sur deux repart juste au-dessus d'un autre grand, un peu plus vite :
     // il le rattrape, et ils se heurtent (rebond ou accroche) quelques secondes plus tard.
-    if (!partout && t.proche && Math.random() < 0.45) {
+    if (!partout && t.proche && Math.random() < 0.6) {
       const cible = choisirCible(f);
       if (cible) {
         f.bx = cible.bx + hasard(-0.6, 0.6) * (f.r + cible.r);
@@ -314,7 +318,7 @@
         const dx = pb.x - pa.x, dy = pb.y - pa.y, d = Math.hypot(dx, dy), contact = a.r + b.r;
         if (d >= contact || d === 0) continue;
         const taille = (a.amas?.membres.length ?? 1) + (b.amas?.membres.length ?? 1);
-        if (a.dentee && b.dentee && taille <= AMAS_MAXI && Math.random() < 0.8) {
+        if (a.dentee && b.dentee && taille <= AMAS_MAXI && Math.random() < 0.92) {
           accrocher(a, b);
         } else {
           rebondir(a, b, dx / d, dy / d, 1 - d / contact);

@@ -214,4 +214,25 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(mesures.bas).toBeGreaterThan(16);
     expect(mesures.chevauche).toBe(false);
   });
+
+  test('sur téléphone : balancement suspendu pendant le défilement, murs du fond sans grain (#261)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    await page.locator('.univers-scene').scrollIntoViewIfNeeded();
+    const angle = () => page.locator('.maison').evaluate((e) => e.style.getPropertyValue('--ry'));
+    await page.waitForTimeout(300);
+    const releves = [];
+    for (let i = 0; i < 8; i++) {                  // défilement continu : l'angle ne bouge plus
+      await page.mouse.wheel(0, 60);
+      await page.waitForTimeout(90);
+      if (i >= 2) releves.push(await angle());
+    }
+    expect(new Set(releves).size).toBe(1);
+    await page.waitForTimeout(1200);               // défilement fini : le balancement reprend
+    expect(await angle()).not.toBe(releves[0]);
+    const fond = await page.locator('.face-fond').first().evaluate((e) => getComputedStyle(e).backgroundImage);
+    expect(fond).not.toContain('svg');
+  });
 });
+
