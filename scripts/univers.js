@@ -62,6 +62,7 @@
     if (neige) {
       poserPentes();
       poserCombles();
+      poserSolEtDecor();
     }
     const grenier = maison.querySelector('.piece-grenier');           // grenier bas de plafond : moins profond
     if (grenier) grenier.style.setProperty('--p', `${Math.min(largeur * 0.32, grenier.offsetHeight * 0.45).toFixed(1)}px`);
@@ -88,6 +89,42 @@
     const d = `M50 0L${kx.toFixed(1)} ${ky.toFixed(1)}M50 0L${(100 - kx).toFixed(1)} ${ky.toFixed(1)}`
       + `M${ex.toFixed(1)} ${ey.toFixed(1)}H${(100 - ex).toFixed(1)}M50 0V${ey.toFixed(1)}`;
     g.querySelectorAll('.chalet-ferme path').forEach((p) => p.setAttribute('d', d));
+  }
+
+  /* Sol, paysage et sapins solidaires de la maison (#275) : un seul bloc qui tourne avec elle.
+     · Sol de neige : plan horizontal au pied de la maison, de l'avant jusqu'au paysage, ombre au pied.
+     · Paysage : décor vertical loin derrière la maison, agrandi pour compenser l'éloignement ; sa ligne
+       de sol est à la hauteur du pied de la maison (vue d'en haut, elle paraît donc plus haute, au bout
+       du sol de neige, comme vue d'un drone).
+     · Sapins : quelques arbres plantés dans la neige autour du chalet. */
+  const PERSPECTIVE = 1400;                     // = perspective de .univers-scene
+  function poserSolEtDecor() {
+    const sol = maison.querySelector('.chalet-sol');
+    const decor = maison.querySelector('.chalet-decor');
+    if (!sol || !decor) return;
+    const p = parseFloat(maison.style.getPropertyValue('--p')) || 80;
+    const L = maison.offsetWidth;
+    const loin = Math.max(220, p * 3.2);                         // profondeur du paysage derrière la façade
+    const f = PERSPECTIVE / (PERSPECTIVE + loin);                // réduction due à l'éloignement
+    const large_ = scene.clientWidth >= 640;
+    const hauteurVue = large_ ? Math.min(scene.clientHeight * 0.72, 736) : 512;
+    const H = hauteurVue / f, W = (scene.clientWidth * (large_ ? 1.7 : 2.6)) / f;   // large : ses bords restent cachés quand la maison tourne
+    // ligne de sol de l'image (86 % de sa hauteur) à la hauteur du pied de la maison
+    decor.style.cssText = `width:${W.toFixed(0)}px;height:${H.toFixed(0)}px;`
+      + `left:${(scene.clientWidth / 2 - maison.offsetLeft - W / 2).toFixed(0)}px;`
+      + `top:${(maison.offsetHeight - H * 0.86).toFixed(0)}px;transform:translateZ(${(-loin).toFixed(0)}px)`;
+    // sol : de l'avant (devant = 1,6 p) jusqu'au pied du paysage
+    const devant = p * 1.6, prof = devant + loin + p;
+    sol.style.cssText = `width:${(L * 3).toFixed(0)}px;height:${prof.toFixed(0)}px;left:${(-L).toFixed(0)}px;`
+      + `transform:translateZ(${devant.toFixed(0)}px) rotateX(90deg);`
+      + `--pied:${((devant + p / 2) / prof * 100).toFixed(1)}%;--pied-l:${(L / 3 / 2 * 1.15).toFixed(0)}px;--pied-p:${(p * 0.75).toFixed(0)}px`;
+    // sapins : position en fractions de la largeur de la maison, profondeur en multiples de p
+    maison.querySelectorAll('.chalet-sapin').forEach((a) => {
+      const [fx, fz, fh] = a.dataset.place.split(' ').map(Number);
+      const h = L * fh;
+      a.style.cssText = `height:${h.toFixed(0)}px;width:${(h / 2).toFixed(0)}px;`
+        + `left:${(L * fx - h / 4).toFixed(0)}px;transform:translateZ(${(p * fz).toFixed(0)}px)`;
+    });
   }
 
   // Pentes du toit : angle et longueur du pignon, pour y poser les lauzes et la neige
@@ -158,6 +195,24 @@
 
   function installerChalet() {
     scene.style.setProperty('--etoiles', `url("${motifEtoiles()}")`);
+    // Sol de neige, paysage et sapins en 3D, attachés à la maison (#275)
+    for (const nom of ['chalet-decor', 'chalet-sol']) {
+      const e = document.createElement('span');
+      e.className = nom;
+      e.setAttribute('aria-hidden', 'true');
+      maison.prepend(e);
+    }
+    // [abscisse (en largeurs de maison, 0 = bord gauche), profondeur (en p, + = devant), hauteur (en largeurs)]
+    const SAPINS = large.matches
+      ? [[-0.42, -1.2, 0.34], [-0.22, -2.4, 0.28], [-0.12, 0.6, 0.22], [1.4, 0.5, 0.2], [1.3, -1.6, 0.32], [1.5, -2.6, 0.26]]
+      : [[-0.06, -1.6, 0.42], [1.08, 0.5, 0.3], [1.12, -2.2, 0.46]];
+    for (const place of SAPINS) {
+      const a = document.createElement('span');
+      a.className = 'chalet-sapin';
+      a.dataset.place = place.join(' ');
+      a.setAttribute('aria-hidden', 'true');
+      maison.append(a);
+    }
     // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259)
     const lampe = document.createElement('div');
     lampe.className = 'chalet-lampe';
@@ -206,6 +261,7 @@
       }
     }
     poserCombles();
+    poserSolEtDecor();
     for (const zone of [maison.querySelector('.maison-pieces'), maison.querySelector('.piece-grenier')]) {
       if (!zone) continue;
       const plan = document.createElement('span');
@@ -305,7 +361,7 @@
     const largeurScene = scene.clientWidth;
     const l = traineau.offsetWidth, h = traineau.offsetHeight;
     const sommet = toit.getBoundingClientRect().top - scene.getBoundingClientRect().top;
-    const y = Math.max(6, sommet - h - 40 - Math.random() * 24);   // au-dessus du toit et de sa neige
+    const y = Math.max(6, Math.min(sommet - h - 40, 10 + Math.random() * 30));   // haut dans le ciel
     traineau.style.top = `${y.toFixed(0)}px`;
     const duree = Math.max(9000, largeurScene * 13);           // environ 75 px par seconde
     const vol = traineau.animate(
@@ -314,10 +370,10 @@
     // Traînée d'étoiles dorées, semées derrière le traîneau (à droite, puisqu'il va vers la gauche)
     const semis = setInterval(() => {
       const x = traineau.getBoundingClientRect().left - scene.getBoundingClientRect().left;
-      for (let k = 0; k < 2; k++) {
+      for (let k = 0; k < 1; k++) {
         const e = document.createElement('span');
         e.className = 'chalet-etincelle';
-        const taille = 4 + Math.random() * 7;
+        const taille = 3 + Math.random() * 4;
         Object.assign(e.style, {
           left: `${(x + l * (0.9 + Math.random() * 0.12)).toFixed(0)}px`,
           top: `${(y + h * (0.55 + Math.random() * 0.35)).toFixed(0)}px`,
@@ -330,9 +386,9 @@
           { opacity: 1, transform: `translate(${dx * 0.3}px, ${dy * 0.2}px) scale(1) rotate(${tour / 3}deg)`, offset: 0.2 },
           { opacity: 0.9, transform: `translate(${dx * 0.6}px, ${dy * 0.5}px) scale(.7) rotate(${tour / 1.5}deg)`, offset: 0.55 },
           { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(.2) rotate(${tour}deg)` },
-        ], { duration: 1300 + Math.random() * 1100, easing: 'ease-out' }).finished.then(() => e.remove(), () => e.remove());
+        ], { duration: 900 + Math.random() * 700, easing: 'ease-out' }).finished.then(() => e.remove(), () => e.remove());
       }
-    }, 90);
+    }, 140);
     vol.finished.then(() => { clearInterval(semis); traineau.remove(); }, () => { clearInterval(semis); traineau.remove(); });
   }
   // Passages espacés et irréguliers ; seulement si la scène est visible, la page au premier plan,
@@ -341,7 +397,7 @@
     setTimeout(() => {
       if (visible && !document.hidden && ouverte < 0 && !reduit.matches) {
         passerTraineau();
-        programmerTraineau(45000 + Math.random() * 45000);
+        programmerTraineau(180000 + Math.random() * 120000);   // toutes les 3 à 5 minutes (#275)
       } else {
         programmerTraineau(5000);
       }
@@ -352,7 +408,7 @@
     ciel.className = 'chalet-ciel';
     ciel.setAttribute('aria-hidden', 'true');
     scene.prepend(ciel);                         // avant la maison : le traîneau passe derrière elle
-    programmerTraineau(4000);
+    programmerTraineau(20000 + Math.random() * 20000);
   }
 
   // Total des indices du jeu, en chiffres et en lettres
@@ -399,7 +455,7 @@
   /* Téléphone (#267) : inclinaison selon l'endroit lu. Grenier au milieu de l'écran : penchée vers
      l'arrière (on voit les combles) ; étage du milieu : droite ; rez-de-chaussée : penchée vers l'avant
      (on voit le plancher). Calculée sur la mise en page, sans les transformations. */
-  const PENTE_TELEPHONE = 3;        // degrés, aux deux extrêmes : léger (la maison pivote sur son centre)
+  const PENTE_TELEPHONE = 2.5;      // degrés, aux deux extrêmes : léger (la maison pivote sur son centre)
   function hautPage(e) { let y = 0; for (let n = e; n; n = n.offsetParent) y += n.offsetTop; return y; }
   function penteTelephone() {
     const haut = maison.querySelector('.piece-grenier') || pieces[0];
@@ -463,9 +519,9 @@
   addEventListener('scroll', () => {
     dernierDefilement = performance.now();
     clearTimeout(finDefilement);                 // défilement fini : la maison prend la pente du nouvel endroit
-    finDefilement = setTimeout(demarrer, 420);
+    finDefilement = setTimeout(demarrer, 260);
   }, { passive: true });
-  const defile = () => !large.matches && performance.now() - dernierDefilement < 400;
+  const defile = () => !large.matches && performance.now() - dernierDefilement < 240;
 
   function image(temps) {
     idImage = null;
@@ -476,7 +532,9 @@
       return;
     }
     angles(temps);
-    const k = reduit.matches ? 1 : 1 - Math.exp(-dt / 160);
+    // sur téléphone, la pente prise à l'arrêt du défilement s'installe lentement, sans à-coup (#275)
+    const lent = !large.matches && ouverte < 0 && doigt === null && Math.abs(cible.ry - vue.ry) < 0.5;
+    const k = reduit.matches ? 1 : 1 - Math.exp(-dt / (lent ? 650 : 160));
     let ecart = 0;
     for (const cle of Object.keys(cible)) {
       const d = cible[cle] - vue[cle];
@@ -588,42 +646,35 @@
     }
     if (Math.abs(voulu - gyro) > 0.2) { gyro = voulu; demarrer(); }
   });
-  // Doigt (#267, #273) : un appui MAINTENU (0,35 s sans bouger), puis un glissé, fait tourner la
-  // maison ; au lâcher, elle revient. Un glissé rapide reste un changement de page (balayage.js) :
-  // pendant la rotation, html[data-geste-maison] le suspend, et la page ne défile pas.
-  const TENIR = 350;                           // ms
+  // Doigt (#267, #275) : un glissé qui part de la maison la fait tourner légèrement ; au lâcher, elle
+  // revient. Un glissé qui part d'ailleurs (marges, ciel, sol) change de page : balayage.js ignore la
+  // zone de la maison ([data-zone-geste]). Le défilement vertical reste libre (touch-action: pan-y).
+  maison.dataset.zoneGeste = '';
   let appui = null;
   let glisse = false;
-  let minuterieAppui = 0;
-  const racineDoc = document.documentElement;
+  const surMaison = (x, y) => {
+    const r = maison.querySelector('.maison-pieces').getBoundingClientRect();
+    const t = toit.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= Math.min(r.top, t.top) && y <= r.bottom;
+  };
   scene.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' || large.matches || ouverte >= 0 || !e.isPrimary) return;
-    appui = { x: e.clientX, y: e.clientY, depart: cible.ry, tenu: false };
+    if (!surMaison(e.clientX, e.clientY)) return;
+    appui = { x: e.clientX, y: e.clientY, depart: cible.ry };
     glisse = false;
-    clearTimeout(minuterieAppui);
-    minuterieAppui = setTimeout(() => {
-      if (!appui) return;
-      appui.tenu = true;
-      racineDoc.dataset.gesteMaison = 'tourne';
-    }, TENIR);
   });
   scene.addEventListener('pointermove', (e) => {
     if (!appui || e.pointerType === 'mouse') return;
-    if (!appui.tenu) {                            // le doigt bouge avant la fin de l'appui : balayage ou défilement
-      if (Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) { clearTimeout(minuterieAppui); appui = null; }
-      return;
+    const dx = e.clientX - appui.x, dy = e.clientY - appui.y;
+    if (!glisse) {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.2) { appui = null; return; }   // geste vertical : défilement
     }
-    const dx = e.clientX - appui.x;
-    if (!glisse && Math.abs(dx) < 6) return;
     glisse = true;
     doigt = Math.max(-16, Math.min(16, appui.depart + dx * 0.12));
     demarrer();
   });
-  // pendant la rotation, le doigt ne fait pas défiler la page
-  scene.addEventListener('touchmove', (e) => { if (appui?.tenu) e.preventDefault(); }, { passive: false });
   const lacher = () => {
-    clearTimeout(minuterieAppui);
-    delete racineDoc.dataset.gesteMaison;
     if (!appui) return;
     appui = null;
     doigt = null;
