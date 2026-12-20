@@ -94,6 +94,7 @@ styles/style.css           feuille de styles commune (thèmes clair et sombre)
 styles/apercu.css          pages d'aperçu de documents (bandeau d'alerte réductible)
 styles/minitel.css         page « 3615 TIERS » (le Minitel)
 scripts/tete.js            réglages posés avant l'affichage (thème, zoom mémorisé, apparition)
+scripts/saison.js          neige saisonnière du 20 décembre au 3 janvier, chargée par tete.js
 scripts/script.js          menu, formulaire, filtres, calendrier, compteur, nuage 3D
 scripts/apparition.js      fondu des blocs au défilement
 scripts/zoom.js            bascule de zoom de la page (barre du bas)

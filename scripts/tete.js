@@ -12,13 +12,15 @@
    - data-apparition  blocs cachés le temps que scripts/apparition.js prenne le relais ;
    - data-balayage    smartphone : actualiser ramène à l'accueil (adresse de l'accueil),
                       ou, sur l'accueil (valeur « accueil »), repart du haut de la page ;
-                      arrivée animée après un balayage (scripts/balayage.js).
+                      arrivée animée après un balayage (scripts/balayage.js) ;
+   - (toujours)       décor de saison : neige du 20 décembre au 3 janvier (scripts/saison.js, #251).
    ===================================================================== */
 (() => {
   'use strict';
 
   const racine = document.documentElement;
-  const reglages = document.currentScript ? document.currentScript.dataset : {};
+  const balise = document.currentScript;
+  const reglages = balise ? balise.dataset : {};
 
   /** Lit le stockage du navigateur sans planter s'il est bloqué (navigation privée stricte, cookies refusés). */
   function lire(stockage, cle) {
@@ -119,7 +121,38 @@
     }
   }
 
+  /* ---------- Décor de saison (#251) ---------- */
+  // Calendrier civil, heure locale du visiteur, bornes incluses, chaque année.
+  // Hors saison, ou si l'appareil demande moins d'animations, le script n'est pas téléchargé.
+  const SAISONS = [
+    { du: [12, 20], au: [1, 3], script: 'saison.js?v=1' },   // neige : du 20 décembre au 3 janvier
+  ];
+
+  function decorDeSaison() {
+    if (!balise?.src || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const aujourdhui = new Date();
+    const jour = (aujourdhui.getMonth() + 1) * 100 + aujourdhui.getDate();   // 20 décembre → 1220
+    for (const { du, au, script } of SAISONS) {
+      const debut = du[0] * 100 + du[1];
+      const fin = au[0] * 100 + au[1];
+      const enSaison = debut <= fin ? jour >= debut && jour <= fin : jour >= debut || jour <= fin;   // à cheval sur deux années
+      if (enSaison) {
+        const element = document.createElement('script');
+        element.src = new URL(script, balise.src).href;
+        element.async = true;
+        document.head.append(element);
+      }
+    }
+  }
+
   poserTheme();
+  try {
+    decorDeSaison();
+  } catch {
+    // sans décor, la page reste la même
+  }
   if ('zoom' in reglages) {
     try {
       poserZoom();
