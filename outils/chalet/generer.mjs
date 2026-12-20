@@ -9,6 +9,7 @@
      neige-toit.svg  neige accumulée, bord supérieur bosselé (motif répété)
      paysage.svg     montagnes, conifères épars et sol enneigé, ciel transparent :
                      paysage provisoire, remplacé par l'image IA quand elle arrive
+     paysage-nuit.svg le même, sous la lumière des étoiles (thème sombre, #259)
    Tirage au hasard à graine fixe : relancer redonne exactement les mêmes fichiers.
      node outils/chalet/generer.mjs
    ===================================================================== */
@@ -222,4 +223,9 @@ const ecrire = (nom, svg) => {
     corps += sapin(x + (h() - 0.5) * 30, 572 + h() * 18, haut, false);
   }
   ecrire('paysage.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}">${corps}</svg>`);
+  // Nuit : même paysage, assombri et bleui (neige sous les étoiles) ; une image de fond CSS
+  // ne peut pas recevoir de filtre, d'où ce second fichier (#259)
+  ecrire('paysage-nuit.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}">
+    <filter id="nuit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".26 0 0 0 .015  0 .31 0 0 .03  0 0 .46 0 .075  0 0 0 1 0"/></filter>
+    <g filter="url(#nuit)">${corps}</g></svg>`);
 }

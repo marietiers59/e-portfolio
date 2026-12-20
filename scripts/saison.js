@@ -120,8 +120,8 @@
   const TAILLES = [
     { px: 9, trait: 8, contour: 15, opacite: 0.5, vitesse: [96, 122], ampli: [1, 3], puls: [1.6, 2.6], effet: 0.45, proche: false, formes: ['etoile', 'plaque'] },
     { px: 13, trait: 6.2, contour: 11.4, opacite: 0.6, vitesse: [74, 94], ampli: [4, 8], puls: [1.3, 2], effet: 0.65, proche: false, formes: ['etoile', 'plaque', 'secteurs'] },
-    { px: 18, trait: 4.8, contour: 8.8, opacite: 0.7, vitesse: [54, 68], ampli: [14, 24], puls: [0.9, 1.4], effet: 0.85, proche: true, formes: ['dendrite', 'secteurs', 'plaque'] },
-    { px: 24, trait: 3.8, contour: 7, opacite: 0.78, vitesse: [40, 52], ampli: [24, 40], puls: [0.65, 1.05], effet: 1, proche: true, formes: ['dendrite', 'fougere', 'secteurs'] },
+    { px: 18, trait: 4.8, contour: 8.8, opacite: 0.7, vitesse: [50, 62], ampli: [26, 42], puls: [1.7, 2.4], effet: 0.85, proche: true, formes: ['dendrite', 'secteurs', 'plaque'] },
+    { px: 24, trait: 3.8, contour: 7, opacite: 0.78, vitesse: [36, 46], ampli: [42, 68], puls: [1.4, 2], effet: 1, proche: true, formes: ['dendrite', 'fougere', 'secteurs'] },
   ];
   const REPARTITION = [0.34, 0.3, 0.21, 0.15];   // surtout des petits flocons
   const DENTEES = new Set(['etoile', 'plaque', 'dendrite', 'fougere']);   // peuvent s'accrocher
@@ -218,10 +218,10 @@
     const s = Math.sin(f.phase), c = Math.cos(f.phase);
     let echelle = 1, bascule = 0, ecrase = 1;
     if (f.mode === 'spirale') {
-      echelle = 1 + 0.12 * c;                    // il s'éloigne puis revient
+      echelle = 1 + 0.16 * c;                    // il s'éloigne puis revient
     } else {
-      bascule = 22 * c * Math.min(1, f.ampli / 20);   // la feuille penche dans le sens où elle glisse
-      ecrase = 1 - 0.22 * Math.abs(s) * Math.min(1, f.ampli / 20);
+      bascule = 38 * c * Math.min(1, f.ampli / 30);   // la feuille penche dans le sens où elle glisse
+      ecrase = 1 - 0.35 * Math.abs(s) * Math.min(1, f.ampli / 30);   // et se présente de profil aux extrémités
     }
     return { x: f.bx + f.ampli * s, y: f.y, a: f.angle + bascule, echelle, ecrase };
   }
@@ -242,7 +242,7 @@
     for (const f of flocons) {
       if (f.amas) continue;
       // à mi-balancement le flocon glisse plus vite ; aux extrémités, il plane (feuille morte)
-      const plane = f.mode === 'zigzag' && f.ampli > 10 ? 0.62 + 0.62 * Math.cos(f.phase) ** 2 : 1;
+      const plane = f.mode === 'zigzag' && f.ampli > 20 ? 0.45 + 0.9 * Math.cos(f.phase) ** 2 : 1;
       f.phase += f.puls * dt;
       f.y += (f.vitesse * plane + f.vy) * dt;
       f.bx += (brise * (0.5 + f.taille.effet * 0.5) + f.vx) * dt;
