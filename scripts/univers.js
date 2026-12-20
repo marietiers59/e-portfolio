@@ -12,6 +12,8 @@
      tete.js) : vrai paysage de montagne, ciel étoilé la nuit (thème sombre), toit en lauzes enneigé,
      lampadaire à halo chaud. Sans table ni socle : les indices liés à la maquette ([data-maquette])
      sortent du jeu, qui compte ceux qui restent.
+   · Easter egg saisonnier (#263) : de temps en temps, le traîneau du Père Noël passe dans le ciel,
+     derrière le chalet et au-dessus du toit, suivi d'une traînée d'étoiles dorées.
    ========================================================= */
 'use strict';
 
@@ -141,12 +143,155 @@
     toit.append(faite);
   }
 
+  /* ----- Easter egg : le traîneau du Père Noël (#263) ----- */
+  // De profil, à l'horizontale, de droite à gauche ; rennes au galop (deux poses alternées).
+  const TRAINEAU = `
+    <svg class="traineau-dessin" viewBox="0 0 540 170" aria-hidden="true" focusable="false">
+    <defs>
+    <linearGradient id="tr-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d77a"/><stop offset=".5" stop-color="#d9a334"/><stop offset="1" stop-color="#9c6b1c"/></linearGradient>
+    <linearGradient id="tr-rouge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d23a35"/><stop offset="1" stop-color="#8e1d22"/></linearGradient>
+    <linearGradient id="tr-pelage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a42"/><stop offset="1" stop-color="#6e4628"/></linearGradient>
+    <g id="tr-corps">
+    
+    
+    
+    <path d="M-24 -2q-2 -12 10 -14q14 -3 30 -1q12 2 13 11q0 10 -14 11q-18 2 -32 0q-7 -1 -7 -7z" fill="url(#tr-pelage)"/>
+    <path d="M-20 4q12 4 34 1q-14 6 -34 -1z" fill="#d9c3a3" opacity=".8"/>
+    <path d="M-22 -6q-8 -10 -12 -20l9 -5q5 9 11 16z" fill="url(#tr-pelage)"/>
+    <path d="M-26 -8q-6 -6 -9 -13q4 6 13 9z" fill="#efe3cf"/>
+    <path d="M-34 -28q-6 -2 -12 2q-4 3 -1 6q5 3 11 0q5 -2 6 -5z" fill="#8a5a35"/>
+    <circle cx="-47" cy="-22" r="1.8" fill="#2b1a10"/>
+    <circle cx="-38" cy="-27" r="1.1" fill="#1a1008"/>
+    <path d="M-31 -30q2 -5 6 -5q-1 4 -6 5z" fill="#8a5a35"/>
+    <g stroke="#6b4a2b" stroke-width="2.1" stroke-linecap="round" fill="none">
+    <path d="M-34 -31q-1 -10 6 -18q4 -5 9 -6"/><path d="M-32 -40l-7 -6"/><path d="M-28 -47l-3 -7"/><path d="M-22 -53l2 -6"/>
+    <path d="M-36 -31q-6 -8 -4 -17"/><path d="M-39 -42l-6 -3"/>
+    </g>
+    <path d="M-22 -13q-4 4 -2 9" stroke="#b3262b" stroke-width="3" fill="none"/>
+    <circle cx="-22" cy="-6" r="1.8" fill="#f2c94c"/>
+    <path d="M-4 -14v26" stroke="#b3262b" stroke-width="3.2"/>
+    <circle cx="-4" cy="-9" r="1.5" fill="#f2c94c"/><circle cx="-4" cy="-2" r="1.5" fill="#f2c94c"/><circle cx="-4" cy="5" r="1.5" fill="#f2c94c"/>
+    </g>
+    <g id="tr-renne-a"><path class="queue" d="M24 -8q6 -2 7 3q-4 3 -8 1z" fill="#f3eadb"/><g class="pattes" stroke="#4a2f1a" stroke-width="3.4" stroke-linecap="round" fill="none">
+    <path d="M-17 5l-10 7l-12 2"/><path d="M-12 6l-6 9l-10 5"/>
+    <path d="M16 4l12 6l12 -1"/><path d="M20 3l11 3l11 -5"/>
+    </g><use href="#tr-corps"/></g>
+    <g id="tr-renne-b"><path class="queue" d="M24 -8q6 -2 7 3q-4 3 -8 1z" fill="#f3eadb"/><g class="pattes" stroke="#4a2f1a" stroke-width="3.4" stroke-linecap="round" fill="none">
+    <path d="M-17 5l-3 9l4 8"/><path d="M-12 6l1 8l6 6"/>
+    <path d="M16 4l-4 9l-8 6"/><path d="M20 3l-2 10l-7 7"/>
+    </g><use href="#tr-corps"/></g>
+    </defs>
+    <g stroke="#c9963a" stroke-width="1.4" fill="none" opacity=".9">
+    <path d="M60 92Q200 98 365 104"/><path d="M80 78Q220 84 365 98"/>
+    </g>
+    <g class="rennes-loin" opacity=".82"><g class="pose pose-a"><use href="#tr-renne-a" x="100" y="80"/><use href="#tr-renne-a" x="185" y="80"/><use href="#tr-renne-a" x="270" y="80"/></g><g class="pose pose-b"><use href="#tr-renne-b" x="100" y="80"/><use href="#tr-renne-b" x="185" y="80"/><use href="#tr-renne-b" x="270" y="80"/></g></g>
+    <g class="rennes-pres"><g class="pose pose-a"><use href="#tr-renne-a" x="70" y="94"/><use href="#tr-renne-a" x="155" y="94"/><use href="#tr-renne-a" x="240" y="94"/></g><g class="pose pose-b"><use href="#tr-renne-b" x="70" y="94"/><use href="#tr-renne-b" x="155" y="94"/><use href="#tr-renne-b" x="240" y="94"/></g></g>
+    <g class="traineau-corps">
+    <path d="M352 140Q336 138 338 126Q341 116 352 120" fill="none" stroke="url(#tr-or)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M352 140H492Q508 140 510 128" fill="none" stroke="url(#tr-or)" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M378 140v-16M430 140v-16M478 140v-18" stroke="url(#tr-or)" stroke-width="3"/>
+    <path d="M360 96Q352 84 362 78Q372 74 376 86L386 112H500Q512 110 512 92Q512 66 498 56L504 52Q522 66 520 98Q518 124 498 126H380Q366 124 360 96Z" fill="url(#tr-rouge)" stroke="#6e1518" stroke-width="1.2"/>
+    <path d="M382 118H496" stroke="url(#tr-or)" stroke-width="2.4"/>
+    <path d="M370 92q6 -6 12 0q6 6 12 0" fill="none" stroke="url(#tr-or)" stroke-width="2"/>
+    <path d="M440 110q8 -8 16 0q8 8 16 0" fill="none" stroke="url(#tr-or)" stroke-width="1.6"/>
+    <circle cx="364" cy="83" r="3.5" fill="url(#tr-or)"/>
+    </g>
+    <g class="hotte">
+    <path d="M466 92Q458 60 474 44Q484 36 498 42Q514 52 508 92Z" fill="#a0703f" stroke="#6b4626" stroke-width="1.2"/>
+    <path d="M472 46q10 -6 24 0" stroke="#6b4626" stroke-width="2" fill="none"/>
+    <rect x="470" y="28" width="15" height="13" rx="1.5" fill="#2f7d4f"/><path d="M477.5 28v13M470 34.5h15" stroke="#f2c94c" stroke-width="1.6"/>
+    <rect x="486" y="22" width="13" height="17" rx="1.5" fill="#3d6fd0"/><path d="M492.5 22v17M486 30h13" stroke="#e85d5d" stroke-width="1.6"/>
+    <rect x="497" y="32" width="11" height="10" rx="1.5" fill="#d23a35"/><path d="M502.5 32v10" stroke="#fff" stroke-width="1.4"/>
+    </g>
+    <g class="pere-noel">
+    <path d="M412 112Q404 88 418 74Q430 64 446 70Q460 78 458 112Z" fill="url(#tr-rouge)"/>
+    <path d="M414 100H458" stroke="#2a1a12" stroke-width="5"/>
+    <rect x="431" y="97" width="7" height="6" rx="1" fill="none" stroke="#f2c94c" stroke-width="1.6"/>
+    <path d="M436 72v40" stroke="#f6f1e7" stroke-width="4"/>
+    <path d="M420 78Q406 64 398 46" stroke="#c42f2f" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M405 60l-6 3" stroke="#f6f1e7" stroke-width="4" stroke-linecap="round"/>
+    <path d="M396 44q-4 -6 0 -10q3 -3 5 2l1 -5q3 -1 3 3q1 5 -2 9z" fill="#5a3a22"/>
+    <path d="M440 84Q428 92 404 100" stroke="#c42f2f" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <circle cx="403" cy="100" r="3.6" fill="#5a3a22"/>
+    <path d="M403 100Q300 96 250 96" stroke="#c9963a" stroke-width="1.2" fill="none"/>
+    <circle cx="430" cy="58" r="10" fill="#f2c9a6"/>
+    <path d="M419 58q-2 14 6 20q6 4 12 0q6 -6 4 -18q-6 6 -11 6q-6 0 -11 -8z" fill="#f6f1e7"/>
+    <path d="M424 61q6 3 12 0" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="426" cy="56" r="1.2" fill="#2a1a12"/>
+    <circle cx="422" cy="60" r="2.3" fill="#e79a8c"/>
+    <path d="M418 50Q424 34 444 38Q458 42 462 56" fill="#c42f2f"/>
+    <circle cx="463" cy="57" r="4" fill="#f6f1e7"/>
+    <path d="M417 51Q430 46 443 50" stroke="#f6f1e7" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    </svg>`;
+  let ciel = null;
+  function passerTraineau() {
+    const traineau = document.createElement('div');
+    traineau.className = 'chalet-traineau';
+    traineau.innerHTML = TRAINEAU;
+    ciel.append(traineau);
+    const largeurScene = scene.clientWidth;
+    const l = traineau.offsetWidth, h = traineau.offsetHeight;
+    const sommet = toit.getBoundingClientRect().top - scene.getBoundingClientRect().top;
+    const y = Math.max(6, sommet - h - 40 - Math.random() * 24);   // au-dessus du toit et de sa neige
+    traineau.style.top = `${y.toFixed(0)}px`;
+    const duree = Math.max(9000, largeurScene * 13);           // environ 75 px par seconde
+    const vol = traineau.animate(
+      [{ transform: `translateX(${largeurScene + 20}px)` }, { transform: `translateX(${-l - 40}px)` }],
+      { duration: duree, easing: 'linear' });
+    // Traînée d'étoiles dorées, semées derrière le traîneau (à droite, puisqu'il va vers la gauche)
+    const semis = setInterval(() => {
+      const x = traineau.getBoundingClientRect().left - scene.getBoundingClientRect().left;
+      for (let k = 0; k < 2; k++) {
+        const e = document.createElement('span');
+        e.className = 'chalet-etincelle';
+        const taille = 4 + Math.random() * 7;
+        Object.assign(e.style, {
+          left: `${(x + l * (0.9 + Math.random() * 0.12)).toFixed(0)}px`,
+          top: `${(y + h * (0.55 + Math.random() * 0.35)).toFixed(0)}px`,
+          width: `${taille.toFixed(1)}px`, height: `${taille.toFixed(1)}px`,
+        });
+        ciel.append(e);
+        const dx = 8 + Math.random() * 30, dy = 6 + Math.random() * 22, tour = (Math.random() < 0.5 ? -1 : 1) * 90;
+        e.animate([
+          { opacity: 0, transform: 'scale(.3) rotate(0deg)' },
+          { opacity: 1, transform: `translate(${dx * 0.3}px, ${dy * 0.2}px) scale(1) rotate(${tour / 3}deg)`, offset: 0.2 },
+          { opacity: 0.9, transform: `translate(${dx * 0.6}px, ${dy * 0.5}px) scale(.7) rotate(${tour / 1.5}deg)`, offset: 0.55 },
+          { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(.2) rotate(${tour}deg)` },
+        ], { duration: 1300 + Math.random() * 1100, easing: 'ease-out' }).finished.then(() => e.remove(), () => e.remove());
+      }
+    }, 90);
+    vol.finished.then(() => { clearInterval(semis); traineau.remove(); }, () => { clearInterval(semis); traineau.remove(); });
+  }
+  // Passages espacés et irréguliers ; seulement si la scène est visible, la page au premier plan,
+  // aucune pièce ouverte et le mouvement accepté
+  function programmerTraineau(attente) {
+    setTimeout(() => {
+      if (visible && !document.hidden && ouverte < 0 && !reduit.matches) {
+        passerTraineau();
+        programmerTraineau(45000 + Math.random() * 45000);
+      } else {
+        programmerTraineau(5000);
+      }
+    }, attente);
+  }
+  function installerTraineau() {
+    ciel = document.createElement('div');
+    ciel.className = 'chalet-ciel';
+    ciel.setAttribute('aria-hidden', 'true');
+    scene.prepend(ciel);                         // avant la maison : le traîneau passe derrière elle
+    programmerTraineau(4000);
+  }
+
   // Total des indices du jeu, en chiffres et en lettres
   const LETTRES = { 11: ['onze', 'eleven'], 14: ['quatorze', 'fourteen'] };
   const totalLettres = (LETTRES[indices.length] || [String(indices.length), String(indices.length)])[anglais ? 1 : 0];
   racine.querySelectorAll('[data-total]').forEach((el) => { el.textContent = String(indices.length); });
   racine.querySelectorAll('[data-total-lettres]').forEach((el) => { el.textContent = totalLettres; });
-  if (neige) installerChalet();
+  if (neige) {
+    installerChalet();
+    installerTraineau();
+  }
 
   /* ----- État de la caméra : valeurs visées et valeurs affichées (rapprochées à chaque image) ----- */
   // Inclinaison au repos. Sur téléphone pendant la neige, presque nulle : sur la haute colonne
