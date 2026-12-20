@@ -5,6 +5,9 @@ const racine = (page) => page.locator('html');
 const zoomPage = (page) => page.evaluate(() => document.documentElement.style.getPropertyValue('--zoom-page'));
 
 test.describe('thème', () => {
+  // Hors de la saison de neige, où le sombre est le thème par défaut (#253, voir tests/saison.spec.mjs)
+  test.beforeEach(({ page }) => page.clock.setFixedTime(new Date('2026-06-15T12:00:00')));
+
   test('suit le réglage clair de l\'appareil', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('index.html');

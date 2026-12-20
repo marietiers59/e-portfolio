@@ -7,13 +7,15 @@
    Chaque page choisit ce qu'elle active par des attributs de la balise :
      <script src="../scripts/tete.js?v=1"
              data-zoom data-apparition data-balayage="../index.html"></script>
-   - (toujours)       thème clair ou sombre : choix mémorisé, sinon réglage de l'appareil ;
+   - (toujours)       thème clair ou sombre : choix mémorisé, sinon thème de saison,
+                      sinon thème du soleil, sinon réglage de l'appareil ;
    - data-zoom        zoom mémorisé (scripts/zoom.js) ;
    - data-apparition  blocs cachés le temps que scripts/apparition.js prenne le relais ;
    - data-balayage    smartphone : actualiser ramène à l'accueil (adresse de l'accueil),
                       ou, sur l'accueil (valeur « accueil »), repart du haut de la page ;
                       arrivée animée après un balayage (scripts/balayage.js) ;
-   - (toujours)       décor de saison : neige du 20 décembre au 3 janvier (scripts/saison.js, #251).
+   - (toujours)       décor de saison : neige du 20 décembre au 3 janvier (scripts/saison.js, #251),
+                      avec le thème sombre par défaut (#253) ; html[data-theme-saison] le signale à script.js.
    ===================================================================== */
 (() => {
   'use strict';
@@ -31,9 +33,48 @@
     }
   }
 
+  /* ---------- Saison (#251, #253) ---------- */
+  // Calendrier civil, heure locale du visiteur, bornes incluses, chaque année.
+  // Pendant la saison : thème par défaut (un choix fait au bouton l'emporte toujours) et décor animé.
+  // Le décor n'est téléchargé qu'en saison, et seulement si l'appareil accepte les animations.
+  const SAISONS = [
+    { du: [12, 20], au: [1, 3], theme: 'sombre', script: 'saison.js?v=1' },   // neige : du 20 décembre au 3 janvier
+  ];
+
+  function saisonEnCours() {
+    const aujourdhui = new Date();
+    const jour = (aujourdhui.getMonth() + 1) * 100 + aujourdhui.getDate();   // 20 décembre → 1220
+    return SAISONS.find(({ du, au }) => {
+      const debut = du[0] * 100 + du[1];
+      const fin = au[0] * 100 + au[1];
+      return debut <= fin ? jour >= debut && jour <= fin : jour >= debut || jour <= fin;   // à cheval sur deux années
+    }) ?? null;
+  }
+
+  let saison = null;
+  try {
+    saison = saisonEnCours();
+  } catch {
+    saison = null;                               // sans saison, la page reste la même
+  }
+  if (saison?.theme) {
+    racine.dataset.themeSaison = saison.theme;   // lu par script.js (bascule, soleil, infobulle)
+  }
+
+  function decorDeSaison() {
+    if (!saison?.script || !balise?.src || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const element = document.createElement('script');
+    element.src = new URL(saison.script, balise.src).href;
+    element.async = true;
+    document.head.append(element);
+  }
+
   /* ---------- Thème clair ou sombre ---------- */
-  // Ordre de priorité : choix fait sur le site (s'il n'a pas expiré), sinon thème calculé
-  // d'après le lever et le coucher du soleil (s'il est encore valable), sinon réglage de l'appareil.
+  // Ordre de priorité : choix fait sur le site (s'il n'a pas expiré), sinon thème de la saison (#253),
+  // sinon thème calculé d'après le lever et le coucher du soleil (s'il est encore valable),
+  // sinon réglage de l'appareil.
   function choixValable(theme) {
     return theme === 'clair' || theme === 'sombre';
   }
@@ -48,11 +89,14 @@
         localStorage.removeItem('theme-jusqua');
       }
       theme = localStorage.getItem('theme');
+      if (!choixValable(theme) && saison?.theme) {
+        theme = saison.theme;
+      }
       if (!choixValable(theme) && Number(localStorage.getItem('theme-soleil-jusqua')) > maintenant) {
         theme = localStorage.getItem('theme-soleil');
       }
     } catch {
-      theme = null;                              // stockage inaccessible : réglage de l'appareil
+      theme = saison?.theme ?? null;             // stockage inaccessible : saison, sinon réglage de l'appareil
     }
     if (!choixValable(theme)) {
       const sombre = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
@@ -118,32 +162,6 @@
       }
     } catch {
       // stockage ou API de navigation indisponibles : la page s'affiche simplement sans animation
-    }
-  }
-
-  /* ---------- Décor de saison (#251) ---------- */
-  // Calendrier civil, heure locale du visiteur, bornes incluses, chaque année.
-  // Hors saison, ou si l'appareil demande moins d'animations, le script n'est pas téléchargé.
-  const SAISONS = [
-    { du: [12, 20], au: [1, 3], script: 'saison.js?v=1' },   // neige : du 20 décembre au 3 janvier
-  ];
-
-  function decorDeSaison() {
-    if (!balise?.src || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-    const aujourdhui = new Date();
-    const jour = (aujourdhui.getMonth() + 1) * 100 + aujourdhui.getDate();   // 20 décembre → 1220
-    for (const { du, au, script } of SAISONS) {
-      const debut = du[0] * 100 + du[1];
-      const fin = au[0] * 100 + au[1];
-      const enSaison = debut <= fin ? jour >= debut && jour <= fin : jour >= debut || jour <= fin;   // à cheval sur deux années
-      if (enSaison) {
-        const element = document.createElement('script');
-        element.src = new URL(script, balise.src).href;
-        element.async = true;
-        document.head.append(element);
-      }
     }
   }
 

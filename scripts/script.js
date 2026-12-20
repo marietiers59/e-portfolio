@@ -785,7 +785,9 @@ document.querySelectorAll('time[data-calendrier]').forEach((date, rang) => {
 
 /* ---------- 7. Thème clair / sombre ---------- */
 // Le thème est déjà posé avant l'affichage par scripts/tete.js, chargé dans le <head> de chaque page
-// (choix encore valable, sinon thème du soleil encore valable, sinon réglage de l'appareil). Ici :
+// (choix encore valable, sinon thème de saison, sinon thème du soleil encore valable, sinon réglage
+// de l'appareil). Pendant la neige saisonnière (#251), le thème par défaut est sombre (#253) :
+// tete.js le signale par html[data-theme-saison] ; le choix au bouton l'emporte toujours. Ici :
 //  · le bouton soleil ⇄ lune de la barre du haut (caché sans JavaScript) ;
 //  · la mémorisation du choix sur cet appareil (localStorage, clé « theme ») ;
 //  · le thème au rythme du soleil (#208) : si le visiteur autorise sa localisation, clair entre le lever
@@ -804,6 +806,7 @@ document.querySelectorAll('time[data-calendrier]').forEach((date, rang) => {
     try { if (valeur == null) localStorage.removeItem(cle); else localStorage.setItem(cle, valeur); } catch { /* stockage bloqué */ }
   };
   const THEMES = ['clair', 'sombre'];
+  const themeSaison = THEMES.includes(racine.dataset.themeSaison) ? racine.dataset.themeSaison : null;   // #253
 
   // Choix fait au bouton, s'il est encore valable (avec le soleil, il expire au prochain lever ou coucher)
   const choixMemorise = () => {
@@ -882,7 +885,7 @@ document.querySelectorAll('time[data-calendrier]').forEach((date, rang) => {
     ecrire('theme-soleil-jusqua', String(jusqua));          // lu par le script du <head> des autres pages
     // Un ancien choix au bouton, fait sans le soleil (donc sans date de fin), cède la place au soleil (#210)
     if (lire('theme') && !lire('theme-jusqua')) ecrire('theme', null);
-    const cible = choixMemorise() ?? themeSoleil;
+    const cible = choixMemorise() ?? themeSaison ?? themeSoleil;   // en saison, le sombre d'hiver passe avant le soleil
     if (racine.dataset.theme !== cible) appliquer(cible, true);
     expliquer();
     // setTimeout plafonné à 6 h ; à la sortie de veille, « visibilitychange » relance le calcul
@@ -908,13 +911,17 @@ document.querySelectorAll('time[data-calendrier]').forEach((date, rang) => {
     if (!bouton) return;
     const sombre = racine.dataset.theme === 'sombre';
     let texte = anglais ? 'Light or dark theme' : 'Thème clair ou sombre';
-    if (position) {
+    if (themeSaison && !choixMemorise()) {
+      texte = anglais ? 'Winter: dark theme while it snows' : 'Hiver : thème sombre pendant la neige';
+    } else if (position) {
       const manuel = choixMemorise();
       const jusqua = Number(lire(manuel ? 'theme-jusqua' : 'theme-soleil-jusqua'));
       const nom = anglais ? (sombre ? 'dark' : 'light') : (sombre ? 'sombre' : 'clair');
       if (jusqua) {
         texte = manuel
-          ? (anglais ? `Your choice: ${nom} until ${heure(jusqua)}, then the sun takes over` : `Votre choix : ${nom} jusqu'à ${heure(jusqua)}, puis le soleil reprend la main`)
+          ? (themeSaison
+            ? (anglais ? `Your choice: ${nom} until ${heure(jusqua)}, then back to the winter dark theme` : `Votre choix : ${nom} jusqu'à ${heure(jusqua)}, puis retour au sombre d'hiver`)
+            : (anglais ? `Your choice: ${nom} until ${heure(jusqua)}, then the sun takes over` : `Votre choix : ${nom} jusqu'à ${heure(jusqua)}, puis le soleil reprend la main`))
           : (anglais ? `Follows the sun: ${nom} until ${heure(jusqua)}` : `Au rythme du soleil : ${nom} jusqu'à ${heure(jusqua)}`);
         if (position.estime) texte += anglais ? ' (position estimated from your time zone)' : ' (position estimée d’après votre fuseau horaire)';
       }
@@ -979,7 +986,7 @@ document.querySelectorAll('time[data-calendrier]').forEach((date, rang) => {
   }
 
   systeme.addEventListener('change', (e) => {
-    if (!choixMemorise() && !position) appliquer(e.matches ? 'sombre' : 'clair', true);
+    if (!choixMemorise() && !position && !themeSaison) appliquer(e.matches ? 'sombre' : 'clair', true);
   });
 })();
 
