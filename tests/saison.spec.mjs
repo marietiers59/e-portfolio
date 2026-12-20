@@ -159,10 +159,13 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
   test('en saison : paysage, toit en lauzes, lampadaire, sans table ; le jeu compte onze indices', async ({ page }) => {
     await fixerDate(page, '2026-12-26T18:00:00');
     await page.goto('pages/univers.html');
-    for (const decor of ['.chalet-paysage', '.chalet-lampe', '.chalet-pente-g', '.chalet-pente-d', '.chalet-faite']) {
+    for (const decor of ['.maison .chalet-lampe', '.chalet-pente-g', '.chalet-pente-d', '.chalet-faite']) {
       await expect(page.locator(decor), decor).toBeAttached();
     }
-    await expect(page.locator('.chalet-etoiles')).toBeVisible();                 // thème sombre d'hiver : nuit étoilée
+    // Thème sombre d'hiver : paysage de nuit et motif d'étoiles en arrière-plans de la scène (#259)
+    const fond = await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage);
+    expect(fond).toContain('paysage-nuit.svg');
+    expect(fond).toContain('data:image/png');
     await expect(page.locator('.maison-socle')).toBeHidden();
     await expect(page.locator('.toit-ficelle')).toBeHidden();
     await expect(page.locator('[data-total]')).toHaveText('11');
@@ -174,8 +177,10 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.addInitScript(() => localStorage.setItem('theme', 'clair'));
     await fixerDate(page, '2026-12-26T12:00:00');
     await page.goto('en/my-world.html');
-    await expect(page.locator('.chalet-paysage')).toBeAttached();
-    await expect(page.locator('.chalet-etoiles')).toBeHidden();
+    await expect(page.locator('.chalet-lampe')).toBeAttached();
+    const fond = await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage);
+    expect(fond).toContain('paysage.svg');
+    expect(fond).not.toContain('data:image/png');                                 // pas d'étoiles le jour
     await expect(page.locator('.chalet-halo')).toBeHidden();
     await expect(page.locator('[data-total-lettres]')).toHaveText('eleven');
   });
@@ -183,9 +188,30 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
   test('hors saison : la maquette sur sa table, quatorze indices', async ({ page }) => {
     await fixerDate(page, '2027-02-10T12:00:00');
     await page.goto('pages/univers.html');
-    await expect(page.locator('.chalet-paysage')).toHaveCount(0);
+    await expect(page.locator('.chalet-lampe')).toHaveCount(0);
+    expect(await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage)).not.toContain('paysage');
     await expect(page.locator('.maison-socle')).toBeVisible();
     await expect(page.locator('[data-total]')).toHaveText('14');
     await expect(page.locator('[data-total-lettres]')).toHaveText('quatorze');
+  });
+
+  test('sur téléphone : marges autour du chalet, lampadaire hors des pièces, bas non coupé (#259)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    await expect(page.locator('.chalet-lampe')).toBeAttached();
+    const mesures = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      const scene = r('.univers-scene'), pieces = r('.maison-pieces'), lampe = r('.chalet-lampe');
+      const chevauche = [...document.querySelectorAll('.piece')].some((p) => {
+        const b = p.getBoundingClientRect();
+        return lampe.left < b.right - 1 && lampe.right > b.left + 1 && lampe.top < b.bottom && lampe.bottom > b.top;
+      });
+      return { gauche: pieces.left - scene.left, droite: scene.right - pieces.right, bas: scene.bottom - pieces.bottom, chevauche };
+    });
+    expect(mesures.gauche).toBeGreaterThan(16);
+    expect(mesures.droite).toBeGreaterThan(16);
+    expect(mesures.bas).toBeGreaterThan(16);
+    expect(mesures.chevauche).toBe(false);
   });
 });

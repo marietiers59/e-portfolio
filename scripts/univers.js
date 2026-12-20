@@ -68,48 +68,35 @@
     toit.style.setProperty('--pente-long', `${Math.hypot(l, h).toFixed(1)}px`);
   }
 
-  // Ciel étoilé : des points, presque tous minuscules et pâles, quelques-uns plus vifs ;
-  // une Voie lactée très discrète en écharpe. Tirage fixe : le ciel ne change pas d'une visite à l'autre.
-  let etoiles = null;
-  function dessinerEtoiles() {
-    if (!etoiles) return;
-    const w = scene.clientWidth, h = scene.clientHeight;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    etoiles.width = Math.round(w * dpr);
-    etoiles.height = Math.round(h * dpr);
-    const ctx = etoiles.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Ciel étoilé : des points, presque tous minuscules et pâles, quelques-uns plus vifs.
+  // Un motif de 600 px répété en arrière-plan de la scène, et non un canevas de toute sa hauteur :
+  // sur téléphone, la scène dépasse 5 000 px en haute densité, au-delà de ce que la carte
+  // graphique accepte, et la maison 3D clignotait (#259). Tirage fixe : même ciel à chaque visite.
+  function motifEtoiles() {
+    const cote = 600, dpr = 2;
+    const toile = document.createElement('canvas');
+    toile.width = toile.height = cote * dpr;
+    const ctx = toile.getContext('2d');
+    ctx.scale(dpr, dpr);
     let n = 20261220;
     const hasard = () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; };
-    const gauss = () => (hasard() + hasard() + hasard() - 1.5) / 1.5;
-    const angle = -0.35, cx = w / 2, cy = Math.min(h * 0.25, 360);
-    ctx.save();                                     // lueur de la Voie lactée
-    ctx.translate(cx, cy); ctx.rotate(angle); ctx.scale(1, 0.14);
-    const lueur = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.75);
-    lueur.addColorStop(0, 'hsl(220 35% 80% / 0.07)');
-    lueur.addColorStop(1, 'hsl(220 35% 80% / 0)');
-    ctx.fillStyle = lueur;
-    ctx.beginPath(); ctx.arc(0, 0, w * 0.75, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    const nombre = Math.round((w * h) / 900);
-    for (let i = 0; i < nombre; i++) {
-      let x, y;
-      if (i % 3 === 0) {                           // un tiers le long de la Voie lactée
-        const t = (hasard() - 0.5) * w * 1.5, d = gauss() * w * 0.05;
-        x = cx + t * Math.cos(angle) - d * Math.sin(angle);
-        y = cy + t * Math.sin(angle) + d * Math.cos(angle);
-      } else {
-        x = hasard() * w; y = hasard() * h;
-      }
+    for (let i = 0; i < (cote * cote) / 1000; i++) {
+      const x = hasard() * cote, y = hasard() * cote;
       const u = hasard();
       const r = 0.3 + 0.95 * u ** 9;                  // rayon en pixels CSS : des points
-      const a = 0.12 + 0.88 * hasard() ** 3 * (0.5 + u);
+      const a = Math.min(1, 0.12 + 0.88 * hasard() ** 3 * (0.5 + u));
       const chaude = hasard() < 0.22;
-      ctx.fillStyle = `hsl(${chaude ? 40 : 215} ${chaude ? 70 : 45}% ${chaude ? 88 : 94}% / ${Math.min(1, a).toFixed(3)})`;
+      ctx.fillStyle = `hsl(${chaude ? 40 : 215} ${chaude ? 70 : 45}% ${chaude ? 88 : 94}% / ${a.toFixed(3)})`;
       ctx.shadowColor = ctx.fillStyle;
       ctx.shadowBlur = r > 0.9 ? 2.5 : 0;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      for (const dx of [0, -cote, cote]) {           // raccord des bords du motif
+        for (const dy of [0, -cote, cote]) {
+          if (x + dx < -3 || x + dx > cote + 3 || y + dy < -3 || y + dy > cote + 3) continue;
+          ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
     }
+    return toile.toDataURL('image/png');
   }
 
   // Lampadaire façon becs de gaz parisiens des années 1920 : fonte vert sombre, lanterne vitrée, couronne
@@ -135,18 +122,13 @@
   </svg>`;
 
   function installerChalet() {
-    const etoile = document.createElement('canvas');
-    etoile.className = 'chalet-etoiles';
-    etoile.setAttribute('aria-hidden', 'true');
-    const paysage = document.createElement('div');
-    paysage.className = 'chalet-paysage';
-    paysage.setAttribute('aria-hidden', 'true');
+    scene.style.setProperty('--etoiles', `url("${motifEtoiles()}")`);
+    // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259)
     const lampe = document.createElement('div');
     lampe.className = 'chalet-lampe';
     lampe.setAttribute('aria-hidden', 'true');
     lampe.innerHTML = `<span class="chalet-flaque"></span>${LAMPADAIRE}<span class="chalet-halo"></span>`;
-    scene.prepend(etoile, paysage);
-    scene.append(lampe);
+    maison.append(lampe);
     for (const cote of ['g', 'd']) {
       const pente = document.createElement('span');
       pente.className = `chalet-pente chalet-pente-${cote}`;
@@ -157,8 +139,6 @@
     faite.className = 'chalet-faite';
     faite.setAttribute('aria-hidden', 'true');
     toit.append(faite);
-    etoiles = etoile;
-    dessinerEtoiles();
   }
 
   // Total des indices du jeu, en chiffres et en lettres
@@ -169,7 +149,10 @@
   if (neige) installerChalet();
 
   /* ----- État de la caméra : valeurs visées et valeurs affichées (rapprochées à chaque image) ----- */
-  const REPOS_X = 6;
+  // Inclinaison au repos. Sur téléphone pendant la neige, presque nulle : sur la haute colonne
+  // de pièces, 6° faisaient grossir et déborder le bas, sans marge pour le paysage (#259).
+  const reposX = () => (neige && !large.matches ? 0.5 : 6);
+  const REPOS_X = reposX();
   const cible = { rx: REPOS_X, ry: 0, zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 };
   const vue = { ...cible };
   let ouverte = -1;
@@ -195,7 +178,7 @@
   }
 
   function angles(temps) {
-    const base = ouverte >= 0 && large.matches ? 1.5 : REPOS_X;
+    const base = ouverte >= 0 && large.matches ? 1.5 : reposX();
     const ampleur = ouverte >= 0 && large.matches ? 0.5 : 1;
     if (reduit.matches || pause) { cible.rx = base; cible.ry = 0; return; }
     if (pointeur) {
@@ -442,7 +425,6 @@
   /* ----- Redimensionnement, visibilité, préférences ----- */
   new ResizeObserver(() => {
     mesurer();
-    dessinerEtoiles();
     if (ouverte >= 0) viser(ouverte);
     demarrer();
   }).observe(scene);
