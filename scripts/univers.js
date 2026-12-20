@@ -59,12 +59,26 @@
   function mesurer() {
     const largeur = maison.querySelector('.maison-pieces .piece').offsetWidth;   // une pièce d'étage (le grenier est plus large)
     maison.style.setProperty('--p', `${(largeur * 0.32).toFixed(1)}px`);
-    if (neige) poserPentes();
+    if (neige) {
+      poserPentes();
+      poserCombles();
+    }
     const grenier = maison.querySelector('.piece-grenier');           // grenier bas de plafond : moins profond
     if (grenier) grenier.style.setProperty('--p', `${Math.min(largeur * 0.32, grenier.offsetHeight * 0.45).toFixed(1)}px`);
   }
 
   /* ----- Chalet enneigé (#255) ----- */
+  // Combles du grenier (#269) : deux rampants qui partent du faîtage (en haut au milieu) et
+  // rejoignent les murs à mi-hauteur ; angle et longueur calculés sur la taille du grenier.
+  function poserCombles() {
+    const g = maison.querySelector('.piece-grenier');
+    if (!g) return;
+    const demi = g.offsetWidth / 2, genou = g.offsetHeight * 0.62;
+    g.style.setProperty('--rampant-a', `${(Math.atan2(genou, demi) * 180 / Math.PI).toFixed(2)}deg`);
+    g.style.setProperty('--rampant-l', `${Math.hypot(demi, genou).toFixed(1)}px`);
+    g.style.setProperty('--genou', `${genou.toFixed(1)}px`);
+  }
+
   // Pentes du toit : angle et longueur du pignon, pour y poser les lauzes et la neige
   const toit = maison.querySelector('.maison-toit');
   function poserPentes() {
@@ -126,6 +140,14 @@
     <path class="cannelures" d="M30.6 100v108M33.4 100v108M22.6 232l-1.6 24M27.6 232l-.6 24M32 232v24M36.4 232l.6 24M41.4 232l1.6 24M32 35.5v35" fill="none"/>
   </svg>`;
 
+  // Ferme de charpente (#269) : arbalétriers, entrait, poinçon et jambes de force, à l'échelle du grenier
+  // (les rampants rejoignent les murs à 62 % de la hauteur, comme dans poserCombles)
+  const FERME = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <g fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke">
+      <path class="ferme-bois" d="M50 1L1 62M50 1L99 62M3 60H97M50 2V60M50 40L27 33M50 40L73 33" vector-effect="non-scaling-stroke"/>
+      <path class="ferme-clair" d="M50 1L1 62M50 1L99 62M3 60H97M50 2V60" vector-effect="non-scaling-stroke"/>
+    </g></svg>`;
+
   function installerChalet() {
     scene.style.setProperty('--etoiles', `url("${motifEtoiles()}")`);
     // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259)
@@ -147,6 +169,34 @@
     // Plans de couleur unie derrière les murs du fond (étages, grenier) : si le téléphone peint une
     // pièce en retard, on voit cette teinte et non le ciel. Placés dans la maison, ils la suivent
     // quand elle s'incline ; une couleur unie est dessinée d'emblée, sans tuiles à peindre (#265, #267).
+    // Flancs extérieurs en rondins (#269) : visibles quand la maison pivote
+    const etages = maison.querySelector('.maison-pieces');
+    for (const cote of ['g', 'd']) {
+      const flanc = document.createElement('span');
+      flanc.className = `chalet-flanc chalet-flanc-${cote}`;
+      flanc.setAttribute('aria-hidden', 'true');
+      etages.prepend(flanc);
+      const pan = document.createElement('span');                     // pan de toit qui part en profondeur
+      pan.className = `chalet-pan chalet-pan-${cote}`;
+      pan.setAttribute('aria-hidden', 'true');
+      toit.append(pan);
+    }
+    // Combles du grenier (#269) : rampants lambrissés et fermes de charpente triangulaires
+    const grenier = maison.querySelector('.piece-grenier .piece-boite');
+    if (grenier) {
+      for (const cote of ['g', 'd']) {
+        const rampant = document.createElement('span');
+        rampant.className = `chalet-rampant chalet-rampant-${cote}`;
+        grenier.append(rampant);
+      }
+      for (const profondeur of [0.12, 0.5, 0.88]) {
+        const ferme = document.createElement('span');
+        ferme.className = 'chalet-ferme';
+        ferme.style.setProperty('--z', profondeur);
+        ferme.innerHTML = FERME;
+        grenier.append(ferme);
+      }
+    }
     for (const zone of [maison.querySelector('.maison-pieces'), maison.querySelector('.piece-grenier')]) {
       if (!zone) continue;
       const plan = document.createElement('span');

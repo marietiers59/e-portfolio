@@ -317,5 +317,27 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       expect(st.tr).toContain('matrix3d');                            // derrière les murs du fond
     }
   });
+
+  test('flancs en rondins, pans de toit en profondeur, combles et charpente du grenier (#269)', async ({ page }) => {
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    await expect(page.locator('.maison-pieces > .chalet-flanc')).toHaveCount(2);
+    await expect(page.locator('.maison-toit > .chalet-pan')).toHaveCount(2);
+    await expect(page.locator('.piece-grenier .chalet-rampant')).toHaveCount(2);
+    await expect(page.locator('.piece-grenier .chalet-ferme svg')).toHaveCount(3);
+    await expect(page.locator('.piece-grenier .face-plafond')).toBeHidden();       // plafond plat remplacé par les rampants
+    const flanc = await page.locator('.chalet-flanc-g').evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, tr: getComputedStyle(e).transform }));
+    expect(flanc.img).toContain('rondins.svg');
+    expect(flanc.tr).toContain('matrix3d');
+    expect(await page.locator('.piece-grenier').evaluate((e) => parseFloat(e.style.getPropertyValue('--rampant-l')))).toBeGreaterThan(0);
+  });
+
+  test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
+    await fixerDate(page, '2027-02-10T12:00:00');
+    await page.goto('pages/univers.html');
+    await expect(page.locator('.chalet-flanc, .chalet-rampant, .chalet-ferme')).toHaveCount(0);
+    await expect(page.locator('.piece-grenier .face-plafond')).toBeAttached();
+    expect(await page.locator('.piece-grenier .face-plafond').evaluate((e) => getComputedStyle(e).display)).not.toBe('none');
+  });
 });
 
