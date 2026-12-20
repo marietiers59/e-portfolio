@@ -10,10 +10,14 @@
      paysage.svg     montagnes, conifères épars et sol enneigé, ciel transparent :
                      paysage provisoire, remplacé par l'image IA quand elle arrive
      paysage-nuit.svg le même, sous la lumière des étoiles (thème sombre, #259)
+     rondins-nuit.svg, bouts-nuit.svg  versions du soir, précalculées : plus de voile ni de masque
+                     à recalculer sur le téléphone (#275)
+     sapin.svg, sapin-nuit.svg  sapin enneigé isolé, planté en 3D autour du chalet (#275)
+     neige-toit-nuit.svg  neige du toit sous les étoiles, précalculée (#275)
    Tirage au hasard à graine fixe : relancer redonne exactement les mêmes fichiers.
      node outils/chalet/generer.mjs
    ===================================================================== */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +34,9 @@ function graine(n) {
   };
 }
 const f = (n) => (Math.round(n * 10) / 10).toString();
+// Soir : bois assombri et bleui, comme sous l'ancien voile hsl(228 45% 8% / 0.42) (#275)
+const FILTRE_SOIR = '<filter id="soir" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".58 0 0 0 .018  0 .58 0 0 .025  0 0 .58 0 .049  0 0 0 1 0"/></filter>';
+const deSoir = (svg) => svg.replace(/(<svg[^>]*>)([\s\S]*)<\/svg>/, (m, debut, corps) => `${debut}${FILTRE_SOIR}<g filter="url(#soir)">${corps}</g></svg>`);
 const ecrire = (nom, svg) => {
   writeFileSync(join(SORTIE, nom), svg.replace(/\n\s*/g, '\n').trim() + '\n');
   console.log(`medias/univers/${nom}`);
@@ -69,7 +76,9 @@ const ecrire = (nom, svg) => {
     }
     corps += `<rect y="${y0 + R - 1.4}" width="${L}" height="1.4" fill="hsl(24 40% 12% / .75)"/>`;   // joint entre deux rondins
   }
-  ecrire('rondins.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${R * 4}" viewBox="0 0 ${L} ${R * 4}"><defs>${defs}</defs>${corps}</svg>`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${R * 4}" viewBox="0 0 ${L} ${R * 4}"><defs>${defs}</defs>${corps}</svg>`;
+  ecrire('rondins.svg', svg);
+  ecrire('rondins-nuit.svg', deSoir(svg));
 }
 
 /* ---------- 2. Bouts de rondins sciés (angles), un par 24 px de haut ---------- */
@@ -84,7 +93,9 @@ const ecrire = (nom, svg) => {
     }
     corps += `<path d="M13 ${cy}l${f(4 + h() * 4)} ${f(-3 - h() * 4)}" stroke="hsl(24 40% 26% / .5)" stroke-width=".7"/>`;   // fente de séchage
   }
-  ecrire('bouts.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="96" viewBox="0 0 26 96">${corps}</svg>`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="96" viewBox="0 0 26 96">${corps}</svg>`;
+  ecrire('bouts.svg', svg);
+  ecrire('bouts-nuit.svg', deSoir(svg));
 }
 
 /* ---------- 3. Lauzes : 5 rangs de 20 px, motif de 420 × 100 ---------- */
@@ -139,6 +150,9 @@ const ecrire = (nom, svg) => {
       <stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="hsl(210 45% 97%)"/><stop offset=".85" stop-color="hsl(212 35% 88%)"/><stop offset="1" stop-color="hsl(214 30% 78%)"/>
     </linearGradient></defs>
     <path d="${d}" fill="url(#n)"/><path d="${haut}" fill="none" stroke="hsl(212 30% 82% / .55)" stroke-width="1"/></svg>`);
+  // la même, sous les étoiles : précalculée plutôt que filtrée dans la page (#275)
+  const svgNeige = readFileSync(join(SORTIE, 'neige-toit.svg'), 'utf8');
+  ecrire('neige-toit-nuit.svg', svgNeige.replace(/(<svg[^>]*>)([\s\S]*)<\/svg>/, (m, debut, c) => `${debut}<filter id="nuit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".6 0 0 0 0  0 .64 0 0 .01  0 0 .74 0 .04  0 0 0 1 0"/></filter><g filter="url(#nuit)">${c}</g></svg>`));
 }
 
 /* ---------- 5. Paysage provisoire : 1600 × 640, ciel transparent ---------- */
@@ -171,7 +185,7 @@ const ecrire = (nom, svg) => {
     for (let e = 0; e < etages; e++) {
       const t = e / etages;
       const yb = yBas - haut * 0.08 - t * haut * 0.78, lb = larg * (1 - t * 0.78), ht = haut * 0.3;
-      s += `<path d="M${f(x)} ${f(yb - ht)}L${f(x + lb / 2)} ${f(yb)}Q${f(x)} ${f(yb - ht * 0.18)} ${f(x - lb / 2)} ${f(yb)}Z" fill="hsl(${f(150 + h() * 15)} ${f(22 + h() * 10)}% ${f(sombre ? 12 : 17 + h() * 5)}%)"/>`;
+      s += `<path d="M${f(x)} ${f(yb - ht)}L${f(x + lb / 2)} ${f(yb)}Q${f(x)} ${f(yb - ht * 0.18)} ${f(x - lb / 2)} ${f(yb)}Z" fill="hsl(${f(150 + h() * 15)} ${f(28 + h() * 10)}% ${f(sombre ? 10 : 13 + h() * 4)}%)"/>`;
       s += `<path d="M${f(x)} ${f(yb - ht)}L${f(x + lb * 0.3)} ${f(yb - ht * 0.42)}Q${f(x)} ${f(yb - ht * 0.6)} ${f(x - lb * 0.34)} ${f(yb - ht * 0.38)}Z" fill="hsl(210 40% ${sombre ? 88 : 96}%)"/>`;
     }
     return s;
@@ -210,19 +224,24 @@ const ecrire = (nom, svg) => {
   // Colline proche avec la lisière, puis le sol enneigé du premier plan
   const colline = crete([[-20, 470], [400, 452], [800, 476], [1200, 450], [1620, 468]], 0.5, 18);
   corps += `<path d="${chemin(colline)}L${L} ${H}L0 ${H}Z" fill="hsl(212 30% 90%)"/>`;
-  for (let k = 0; k < 26; k++) {
+  for (let k = 0; k < 36; k++) {
     const x = h() * L;
-    if (x > L * 0.33 && x < L * 0.67) continue;                       // la maison se tient au milieu
+    if (x > L * 0.38 && x < L * 0.62) continue;                       // la maison se tient au milieu
     const proche = colline.reduce((m, p) => (Math.abs(p[0] - x) < Math.abs(m[0] - x) ? p : m));
-    corps += sapin(x, proche[1] + 6 + h() * 14, 22 + h() * 20, true);
+    corps += sapin(x, proche[1] + 6 + h() * 14, 34 + h() * 32, true);   // plus grands (#275)
   }
   const sol = `M0 560Q260 535 520 552T1080 548T1600 556L${L} ${H}L0 ${H}Z`;
   corps += `<defs><linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="hsl(212 35% 88%)"/></linearGradient></defs>
     <path d="${sol}" fill="url(#sol)"/>`;
-  for (const [x, haut] of [[70, 130], [190, 96], [300, 70], [1290, 76], [1420, 120], [1540, 92]]) {
+  for (const [x, haut] of [[60, 190], [170, 150], [280, 112], [390, 84], [1210, 90], [1320, 120], [1430, 176], [1550, 140]]) {
     corps += sapin(x + (h() - 0.5) * 30, 572 + h() * 18, haut, false);
   }
   ecrire('paysage.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}">${corps}</svg>`);
+  // Sapin isolé, planté en 3D autour du chalet (#275)
+  const unSapin = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="240" viewBox="0 0 120 240">${sapin(60, 236, 226, false)}</svg>`;
+  ecrire('sapin.svg', unSapin);
+  ecrire('sapin-nuit.svg', unSapin.replace(/(<svg[^>]*>)([\s\S]*)<\/svg>/, (m, debut, c) => `${debut}<filter id="nuit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".26 0 0 0 .015  0 .31 0 0 .03  0 0 .46 0 .075  0 0 0 1 0"/></filter><g filter="url(#nuit)">${c}</g></svg>`));
+
   // Nuit : même paysage, assombri et bleui (neige sous les étoiles) ; une image de fond CSS
   // ne peut pas recevoir de filtre, d'où ce second fichier (#259)
   ecrire('paysage-nuit.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}">

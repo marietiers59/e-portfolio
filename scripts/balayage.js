@@ -7,7 +7,7 @@
   · Le menu reste le moyen principal de navigation ; le balayage est un raccourci (RGAA 13.10).
   · Pas de balayage quand le geste part d'un champ de formulaire, d'un tableau qui défile en largeur,
     du nuage de compétences, du cartel de « Mon univers », d'une vue agrandie, ou des bords de l'écran (gestes du navigateur).
-  · « Mon univers » : un appui maintenu sur la maison la fait tourner ; le balayage s'efface alors (#273).
+  · « Mon univers » : un glissé qui part de la maison la fait tourner ; le balayage n'y réagit pas (#275).
   · Avec « animations réduites », la page change sans glissement.
   · Zoom à deux doigts toujours possible : un pincement n'est jamais pris pour un balayage,
     et une page agrandie se parcourt au doigt sans changer de page.
@@ -81,6 +81,14 @@
   const EXCLUS = 'input, textarea, select, button, canvas, dialog, .nuage, .tableau-defilant, .calendrier, .cartel, [data-pas-de-balayage]';
   let x0 = 0, y0 = 0, t0 = 0, dx = 0, etat = null;     // etat : null | 'attente' | 'horizontal'
 
+  // Zones réservées à un geste de la page (maison de « Mon univers », qui tourne au doigt, #275)
+  function dansZoneGeste(x, y) {
+    return [...document.querySelectorAll('[data-zone-geste]')].some((z) => {
+      const r = z.getBoundingClientRect();
+      return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    });
+  }
+
   function defileEnLargeur(el) {
     for (let n = el; n && n !== document.body; n = n.parentElement) {
       if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true;
@@ -128,7 +136,7 @@
     if (document.querySelector('dialog[open]')) return;
     const t = e.touches[0];
     if (t.clientX < 18 || t.clientX > window.innerWidth - 18) return;
-    if (e.target.closest(EXCLUS) || defileEnLargeur(e.target)) return;
+    if (e.target.closest(EXCLUS) || defileEnLargeur(e.target) || dansZoneGeste(t.clientX, t.clientY)) return;
     x0 = t.clientX; y0 = t.clientY; t0 = performance.now(); dx = 0;
     etat = 'attente';
   }, { passive: true });
@@ -136,11 +144,6 @@
   document.addEventListener('touchmove', (e) => {
     if (!etat) return;
     if (e.touches.length > 1) {                         // pincement commencé en cours de geste : annulé
-      if (etat === 'horizontal') suivre(0, 'transform 180ms ease-out');
-      etat = null;
-      return;
-    }
-    if (document.documentElement.dataset.gesteMaison) {   // la maison de « Mon univers » tourne au doigt (#273)
       if (etat === 'horizontal') suivre(0, 'transform 180ms ease-out');
       etat = null;
       return;

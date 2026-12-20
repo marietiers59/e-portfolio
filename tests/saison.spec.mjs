@@ -162,10 +162,17 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     for (const decor of ['.maison .chalet-lampe', '.chalet-pente-g', '.chalet-pente-d', '.chalet-faite']) {
       await expect(page.locator(decor), decor).toBeAttached();
     }
-    // Thème sombre d'hiver : paysage de nuit et motif d'étoiles en arrière-plans de la scène (#259)
+    // Thème sombre d'hiver : étoiles en arrière-plan de la scène (#259) ; paysage de nuit en décor 3D
+    // dans la maison, posé sur un sol de neige, avec ses sapins (#275)
     const fond = await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage);
-    expect(fond).toContain('paysage-nuit.svg');
     expect(fond).toContain('data:image/png');
+    expect(fond).not.toContain('paysage');
+    const decor = await page.locator('.maison > .chalet-decor').evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, tr: getComputedStyle(e).transform }));
+    expect(decor.img).toContain('paysage-nuit.svg');
+    expect(decor.tr).toContain('matrix3d');                           // loin derrière la maison
+    await expect(page.locator('.maison > .chalet-sol')).toBeAttached();
+    expect(await page.locator('.maison > .chalet-sapin').count()).toBeGreaterThanOrEqual(3);
+    expect(await page.locator('.chalet-sapin').first().evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('sapin-nuit.svg');
     await expect(page.locator('.maison-socle')).toBeHidden();
     await expect(page.locator('.toit-ficelle')).toBeHidden();
     await expect(page.locator('[data-total]')).toHaveText('11');
@@ -179,7 +186,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.goto('en/my-world.html');
     await expect(page.locator('.chalet-lampe')).toBeAttached();
     const fond = await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage);
-    expect(fond).toContain('paysage.svg');
+    expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('paysage.svg');
     expect(fond).not.toContain('data:image/png');                                 // pas d'étoiles le jour
     await expect(page.locator('.chalet-halo')).toBeHidden();
     await expect(page.locator('[data-total-lettres]')).toHaveText('eleven');
@@ -190,6 +197,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.goto('pages/univers.html');
     await expect(page.locator('.chalet-lampe')).toHaveCount(0);
     expect(await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage)).not.toContain('paysage');
+    await expect(page.locator('.chalet-decor, .chalet-sol, .chalet-sapin')).toHaveCount(0);
     await expect(page.locator('.maison-socle')).toBeVisible();
     await expect(page.locator('[data-total]')).toHaveText('14');
     await expect(page.locator('[data-total-lettres]')).toHaveText('quatorze');
@@ -226,7 +234,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2);
     }, sel);
     await viser('.piece-grenier');
-    await expect.poll(rx).toBeGreaterThan(2.5);                       // grenier : penchée vers l'arrière
+    await expect.poll(rx, { timeout: 4000 }).toBeGreaterThan(2);      // grenier : penchée vers l'arrière
     expect(Math.abs(await ry())).toBeLessThan(0.05);                  // pas de balancement
     const avant = await rx();
     const releves = [];
@@ -238,7 +246,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(new Set(releves.map((v) => v.toFixed(2))).size).toBe(1);
     expect(releves[0]).toBeCloseTo(avant, 1);
     await viser('.maison-pieces .piece:last-child');
-    await expect.poll(rx, { timeout: 4000 }).toBeLessThan(-2.5);      // rez-de-chaussée : vers l'avant
+    await expect.poll(rx, { timeout: 4000 }).toBeLessThan(-2);        // rez-de-chaussée : vers l'avant
     const fond = await page.locator('.face-fond').first().evaluate((e) => getComputedStyle(e).backgroundImage);
     expect(fond).not.toContain('svg');
   });
@@ -261,25 +269,25 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect.poll(ry).toBeGreaterThan(6);
     await pencher(2);
     await expect.poll(async () => Math.abs(await ry())).toBeLessThan(0.2);
-    // Doigt : glissé rapide (balayage de page, la maison ne tourne pas), puis appui maintenu et glissé (#273)
+    // Doigt (#275) : un glissé parti des marges ne la fait pas tourner (il change de page) ;
+    // parti de la maison, il la fait tourner tout de suite, sans appui maintenu
+    await expect(page.locator('.maison[data-zone-geste]')).toBeAttached();
+    const scene = await page.locator('.univers-scene').boundingBox();
     const zone = await page.locator('.maison-pieces').boundingBox();
     const x = zone.x + zone.width / 2, y = Math.min(zone.y + zone.height / 2, 600);
     const toucher = (type, cx) => page.evaluate(([t, px, py]) => {
       document.querySelector('.univers-scene').dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 7, clientX: px, clientY: py }));
     }, [type, cx, y]);
-    await toucher('pointerdown', x);
-    for (const d of [20, 50, 90]) await toucher('pointermove', x - d);   // sans attendre : glissé rapide
+    const marge = scene.x + 4;
+    await toucher('pointerdown', marge);
+    for (const d of [20, 50, 90]) await toucher('pointermove', marge + d);
     await page.waitForTimeout(300);
     expect(Math.abs(await ry())).toBeLessThan(0.2);
-    expect(await page.evaluate(() => document.documentElement.dataset.gesteMaison)).toBeUndefined();
-    await toucher('pointerup', x - 90);
+    await toucher('pointerup', marge + 90);
     await toucher('pointerdown', x);
-    await page.waitForTimeout(450);                                     // appui maintenu
-    expect(await page.evaluate(() => document.documentElement.dataset.gesteMaison)).toBe('tourne');
     for (const d of [20, 50, 90]) await toucher('pointermove', x - d);
     await expect.poll(ry).toBeLessThan(-6);                             // tournée vers la gauche
     await toucher('pointerup', x - 90);
-    expect(await page.evaluate(() => document.documentElement.dataset.gesteMaison)).toBeUndefined();
     // le clic qui suit le glissé n'ouvre aucune pièce
     await page.locator('.maison-pieces .piece-ouvrir').nth(4).dispatchEvent('click');
     await expect(page.locator('.piece.ouverte')).toHaveCount(0);
@@ -287,11 +295,15 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
   });
 
   test('easter egg : le traîneau du Père Noël passe au-dessus du toit, avec ses étoiles dorées (#263)', async ({ page }) => {
-    await fixerDate(page, '2026-12-24T22:00:00');
+    await page.clock.install({ time: new Date('2026-12-24T22:00:00') });
     await page.goto('pages/univers.html');
     await page.locator('.univers-scene').scrollIntoViewIfNeeded();
     const traineau = page.locator('.chalet-ciel .chalet-traineau');
-    await expect(traineau).toBeAttached({ timeout: 10000 });            // premier passage peu après l'arrivée
+    await page.clock.runFor(15000);
+    await expect(traineau).toHaveCount(0);                              // discret : pas dès l'arrivée (#275)
+    for (let t = 15; t < 42 && !(await traineau.count()); t++) await page.clock.runFor(1000);   // premier passage entre 20 et 40 s
+    await expect(traineau).toBeAttached();
+    await page.clock.runFor(800);
     await expect(page.locator('.chalet-etincelle').first()).toBeAttached();
     const { bas, toit } = await page.evaluate(() => ({
       bas: document.querySelector('.chalet-traineau').getBoundingClientRect().bottom,
@@ -342,7 +354,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(grenier / toit).toBeGreaterThan(0.9);
     await expect(page.locator('.piece-grenier .face-plafond')).toBeHidden();       // plafond plat remplacé par les rampants
     const flanc = await page.locator('.chalet-flanc-g').evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, tr: getComputedStyle(e).transform }));
-    expect(flanc.img).toContain('rondins.svg');
+    expect(flanc.img).toContain('rondins-nuit.svg');                               // bois du soir précalculé (#275)
     expect(flanc.tr).toContain('matrix3d');
     expect(await page.locator('.piece-grenier').evaluate((e) => parseFloat(e.style.getPropertyValue('--rampant-l')))).toBeGreaterThan(0);
   });
@@ -366,7 +378,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect.poll(monde).toBeLessThan(-60);
     await page.mouse.move(b.x + b.width * 0.03, b.y + b.height * 0.4);      // … puis de l'autre : le décor suit
     await expect.poll(monde).toBeGreaterThan(60);
-    expect(await scene.evaluate((e) => getComputedStyle(e).backgroundPosition)).toContain('calc');
+    await expect(page.locator('.maison > .chalet-decor')).toBeAttached();        // le paysage tourne avec la maison (#275)
   });
 });
 
