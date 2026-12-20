@@ -591,6 +591,7 @@
   --paysage: url("../medias/univers/paysage.svg");
   --paysage-h: min(72%, 46rem);                                   /* hauteur du paysage, au bas de la scène */
   --nuit-etoiles: none;
+  --mur-derriere: hsl(36 28% 84%);
   --ciel: linear-gradient(180deg, hsl(212 72% 50%) 0%, hsl(206 70% 64%) 40%, hsl(200 62% 82%) 72%, hsl(198 55% 90%) 100%);
   --nuit-murs: linear-gradient(transparent, transparent);       /* voile du soir sur le bois : aucun le jour */
 }
@@ -598,11 +599,15 @@
   --ciel: linear-gradient(180deg, hsl(230 55% 3%) 0%, hsl(226 50% 6%) 35%, hsl(222 45% 11%) 70%, hsl(218 40% 17%) 100%);
   --nuit-murs: linear-gradient(hsl(228 45% 8% / 0.42), hsl(228 45% 8% / 0.42));
   --paysage: url("../medias/univers/paysage-nuit.svg");
+  --mur-derriere: hsl(245 14% 24%);
 }
 /* posé sur la scène même : --etoiles y est défini par scripts/univers.js */
 :root[data-saison="neige"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); }
 :root[data-saison="neige"] .univers-scene {
   background:
+    /* fond couleur des murs derrière les pièces : un mur peint en retard ne montre pas le ciel (#265) */
+    linear-gradient(var(--mur-derriere), var(--mur-derriere)) var(--mur-x, 0) var(--mur-y, 0) / var(--mur-l, 0) var(--mur-h, 0) no-repeat,
+    linear-gradient(var(--mur-derriere), var(--mur-derriere)) var(--grenier-x, 0) var(--grenier-y, 0) / var(--grenier-l, 0) var(--grenier-h, 0) no-repeat,
     var(--paysage) center bottom / auto var(--paysage-h) no-repeat,
     var(--nuit-etoiles) 0 0 / 600px 600px repeat,
     var(--ciel);
