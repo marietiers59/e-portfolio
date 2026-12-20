@@ -7,6 +7,7 @@
   · Le menu reste le moyen principal de navigation ; le balayage est un raccourci (RGAA 13.10).
   · Pas de balayage quand le geste part d'un champ de formulaire, d'un tableau qui défile en largeur,
     du nuage de compétences, du cartel de « Mon univers », d'une vue agrandie, ou des bords de l'écran (gestes du navigateur).
+  · « Mon univers » : un appui maintenu sur la maison la fait tourner ; le balayage s'efface alors (#273).
   · Avec « animations réduites », la page change sans glissement.
   · Zoom à deux doigts toujours possible : un pincement n'est jamais pris pour un balayage,
     et une page agrandie se parcourt au doigt sans changer de page.
@@ -135,6 +136,11 @@
   document.addEventListener('touchmove', (e) => {
     if (!etat) return;
     if (e.touches.length > 1) {                         // pincement commencé en cours de geste : annulé
+      if (etat === 'horizontal') suivre(0, 'transform 180ms ease-out');
+      etat = null;
+      return;
+    }
+    if (document.documentElement.dataset.gesteMaison) {   // la maison de « Mon univers » tourne au doigt (#273)
       if (etat === 'horizontal') suivre(0, 'transform 180ms ease-out');
       etat = null;
       return;
