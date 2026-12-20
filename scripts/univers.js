@@ -588,24 +588,42 @@
     }
     if (Math.abs(voulu - gyro) > 0.2) { gyro = voulu; demarrer(); }
   });
-  // Doigt : un appui qui glisse de gauche à droite fait tourner la maison (le défilement vertical
-  // reste libre : touch-action: pan-y) ; au lâcher, elle revient. Un glissé n'ouvre pas de pièce.
+  // Doigt (#267, #273) : un appui MAINTENU (0,35 s sans bouger), puis un glissé, fait tourner la
+  // maison ; au lâcher, elle revient. Un glissé rapide reste un changement de page (balayage.js) :
+  // pendant la rotation, html[data-geste-maison] le suspend, et la page ne défile pas.
+  const TENIR = 350;                           // ms
   let appui = null;
   let glisse = false;
+  let minuterieAppui = 0;
+  const racineDoc = document.documentElement;
   scene.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' || large.matches || ouverte >= 0) return;
-    appui = { x: e.clientX, depart: cible.ry };
+    if (e.pointerType === 'mouse' || large.matches || ouverte >= 0 || !e.isPrimary) return;
+    appui = { x: e.clientX, y: e.clientY, depart: cible.ry, tenu: false };
     glisse = false;
+    clearTimeout(minuterieAppui);
+    minuterieAppui = setTimeout(() => {
+      if (!appui) return;
+      appui.tenu = true;
+      racineDoc.dataset.gesteMaison = 'tourne';
+    }, TENIR);
   });
   scene.addEventListener('pointermove', (e) => {
     if (!appui || e.pointerType === 'mouse') return;
+    if (!appui.tenu) {                            // le doigt bouge avant la fin de l'appui : balayage ou défilement
+      if (Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) { clearTimeout(minuterieAppui); appui = null; }
+      return;
+    }
     const dx = e.clientX - appui.x;
-    if (!glisse && Math.abs(dx) < 10) return;
+    if (!glisse && Math.abs(dx) < 6) return;
     glisse = true;
     doigt = Math.max(-16, Math.min(16, appui.depart + dx * 0.12));
     demarrer();
   });
+  // pendant la rotation, le doigt ne fait pas défiler la page
+  scene.addEventListener('touchmove', (e) => { if (appui?.tenu) e.preventDefault(); }, { passive: false });
   const lacher = () => {
+    clearTimeout(minuterieAppui);
+    delete racineDoc.dataset.gesteMaison;
     if (!appui) return;
     appui = null;
     doigt = null;

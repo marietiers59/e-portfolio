@@ -261,16 +261,25 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect.poll(ry).toBeGreaterThan(6);
     await pencher(2);
     await expect.poll(async () => Math.abs(await ry())).toBeLessThan(0.2);
-    // Doigt : appui puis glissé horizontal sur la maison
+    // Doigt : glissé rapide (balayage de page, la maison ne tourne pas), puis appui maintenu et glissé (#273)
     const zone = await page.locator('.maison-pieces').boundingBox();
     const x = zone.x + zone.width / 2, y = Math.min(zone.y + zone.height / 2, 600);
     const toucher = (type, cx) => page.evaluate(([t, px, py]) => {
       document.querySelector('.univers-scene').dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 7, clientX: px, clientY: py }));
     }, [type, cx, y]);
     await toucher('pointerdown', x);
-    for (const d of [20, 50, 90]) await toucher('pointermove', x - d);
-    await expect.poll(ry).toBeLessThan(-6);                           // tournée vers la gauche
+    for (const d of [20, 50, 90]) await toucher('pointermove', x - d);   // sans attendre : glissé rapide
+    await page.waitForTimeout(300);
+    expect(Math.abs(await ry())).toBeLessThan(0.2);
+    expect(await page.evaluate(() => document.documentElement.dataset.gesteMaison)).toBeUndefined();
     await toucher('pointerup', x - 90);
+    await toucher('pointerdown', x);
+    await page.waitForTimeout(450);                                     // appui maintenu
+    expect(await page.evaluate(() => document.documentElement.dataset.gesteMaison)).toBe('tourne');
+    for (const d of [20, 50, 90]) await toucher('pointermove', x - d);
+    await expect.poll(ry).toBeLessThan(-6);                             // tournée vers la gauche
+    await toucher('pointerup', x - 90);
+    expect(await page.evaluate(() => document.documentElement.dataset.gesteMaison)).toBeUndefined();
     // le clic qui suit le glissé n'ouvre aucune pièce
     await page.locator('.maison-pieces .piece-ouvrir').nth(4).dispatchEvent('click');
     await expect(page.locator('.piece.ouverte')).toHaveCount(0);

@@ -838,3 +838,8 @@
 :root[data-saison="neige"] .piece-grenier :is(.face-fond, .chalet-fond-murs) { clip-path: polygon(0 100%, 0 var(--genou, 0px), 50% 0, 100% var(--genou, 0px), 100% 100%); }
 :root[data-saison="neige"] .toit-enseigne { bottom: auto; top: calc(100% - var(--gh) + var(--gh) * 0.2); }
 :root[data-saison="neige"] .piece-grenier::before { display: none; }
+
+/* Appui maintenu sur la maison = la faire tourner (#273) : ni menu contextuel ni sélection de texte
+   (le cartel, lui, reste sélectionnable) */
+.univers-scene .maison { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
