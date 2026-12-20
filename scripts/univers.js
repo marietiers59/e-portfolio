@@ -68,15 +68,26 @@
   }
 
   /* ----- Chalet enneigé (#255) ----- */
-  // Combles du grenier (#269) : deux rampants qui partent du faîtage (en haut au milieu) et
-  // rejoignent les murs à mi-hauteur ; angle et longueur calculés sur la taille du grenier.
+  // Combles du grenier (#269, #271) : le grenier remplit le pignon ; ses rampants sont parallèles
+  // au toit, juste dessous (écart minimal). Ils rejoignent les murs au « genou » (ou le plancher si
+  // le toit descend plus bas). Les fermes sont redessinées à ces proportions.
   function poserCombles() {
     const g = maison.querySelector('.piece-grenier');
     if (!g) return;
-    const demi = g.offsetWidth / 2, genou = g.offsetHeight * 0.62;
-    g.style.setProperty('--rampant-a', `${(Math.atan2(genou, demi) * 180 / Math.PI).toFixed(2)}deg`);
-    g.style.setProperty('--rampant-l', `${Math.hypot(demi, genou).toFixed(1)}px`);
+    const l = g.offsetWidth, h = g.offsetHeight, demi = l / 2;
+    const pente = Math.atan2(toit.offsetHeight, toit.offsetWidth / 2);            // pente du toit
+    const genou = Math.min(h * 0.97, demi * Math.tan(pente));
+    const long = genou / Math.sin(pente);
+    g.style.setProperty('--rampant-a', `${(pente * 180 / Math.PI).toFixed(2)}deg`);
+    g.style.setProperty('--rampant-l', `${long.toFixed(1)}px`);
     g.style.setProperty('--genou', `${genou.toFixed(1)}px`);
+    toit.style.setProperty('--genou-toit', `${genou.toFixed(1)}px`);
+    // Ferme (en % du grenier) : arbalétriers jusqu'au genou, entrait haut (combles aménagés), poinçon court
+    const ky = (genou / h) * 100, kx = 50 - ((long * Math.cos(pente)) / l) * 100;
+    const ey = ky * 0.36, ex = 50 - (50 - kx) * 0.36;
+    const d = `M50 0L${kx.toFixed(1)} ${ky.toFixed(1)}M50 0L${(100 - kx).toFixed(1)} ${ky.toFixed(1)}`
+      + `M${ex.toFixed(1)} ${ey.toFixed(1)}H${(100 - ex).toFixed(1)}M50 0V${ey.toFixed(1)}`;
+    g.querySelectorAll('.chalet-ferme path').forEach((p) => p.setAttribute('d', d));
   }
 
   // Pentes du toit : angle et longueur du pignon, pour y poser les lauzes et la neige
@@ -140,13 +151,10 @@
     <path class="cannelures" d="M30.6 100v108M33.4 100v108M22.6 232l-1.6 24M27.6 232l-.6 24M32 232v24M36.4 232l.6 24M41.4 232l1.6 24M32 35.5v35" fill="none"/>
   </svg>`;
 
-  // Ferme de charpente (#269) : arbalétriers, entrait, poinçon et jambes de force, à l'échelle du grenier
-  // (les rampants rejoignent les murs à 62 % de la hauteur, comme dans poserCombles)
+  // Ferme de charpente (#269, #271) : tracé posé par poserCombles, aux proportions du grenier
   const FERME = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <g fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke">
-      <path class="ferme-bois" d="M50 1L1 62M50 1L99 62M3 60H97M50 2V60M50 40L27 33M50 40L73 33" vector-effect="non-scaling-stroke"/>
-      <path class="ferme-clair" d="M50 1L1 62M50 1L99 62M3 60H97M50 2V60" vector-effect="non-scaling-stroke"/>
-    </g></svg>`;
+    <path class="ferme-bois" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <path class="ferme-clair" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
 
   function installerChalet() {
     scene.style.setProperty('--etoiles', `url("${motifEtoiles()}")`);
@@ -189,7 +197,7 @@
         rampant.className = `chalet-rampant chalet-rampant-${cote}`;
         grenier.append(rampant);
       }
-      for (const profondeur of [0.12, 0.5, 0.88]) {
+      for (const profondeur of [0.45, 0.9]) {              // rien devant l'ouverture : la vue reste dégagée
         const ferme = document.createElement('span');
         ferme.className = 'chalet-ferme';
         ferme.style.setProperty('--z', profondeur);
@@ -197,6 +205,7 @@
         grenier.append(ferme);
       }
     }
+    poserCombles();
     for (const zone of [maison.querySelector('.maison-pieces'), maison.querySelector('.piece-grenier')]) {
       if (!zone) continue;
       const plan = document.createElement('span');
@@ -430,6 +439,20 @@
     s.setProperty('--dy', `${vue.dy.toFixed(2)}px`);
     s.setProperty('--ox', `${vue.ox.toFixed(2)}px`);
     s.setProperty('--oy', `${vue.oy.toFixed(2)}px`);
+    if (neige) deplacerMonde();
+  }
+
+  // Effet drone (#271) : la maison et le paysage ne font qu'un bloc filmé par une caméra embarquée.
+  // Quand la maison pivote ou s'incline, montagnes, neige et étoiles glissent du même mouvement
+  // (décalage des arrière-plans de la scène, sans calque supplémentaire).
+  function deplacerMonde() {
+    const k = scene.clientWidth * 0.9;            // distance apparente du décor
+    const base = large.matches && ouverte < 0 ? reposX() : 0;
+    const rad = Math.PI / 180;
+    const x = -k * Math.tan(vue.ry * rad);
+    const y = k * (Math.tan(vue.rx * rad) - Math.tan(base * rad));
+    scene.style.setProperty('--monde-x', `${x.toFixed(1)}px`);
+    scene.style.setProperty('--monde-y', `${y.toFixed(1)}px`);
   }
 
   // Sur écran étroit, le balancement est suspendu pendant le défilement : le téléphone peint alors

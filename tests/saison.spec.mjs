@@ -324,7 +324,13 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('.maison-pieces > .chalet-flanc')).toHaveCount(2);
     await expect(page.locator('.maison-toit > .chalet-pan')).toHaveCount(2);
     await expect(page.locator('.piece-grenier .chalet-rampant')).toHaveCount(2);
-    await expect(page.locator('.piece-grenier .chalet-ferme svg')).toHaveCount(3);
+    await expect(page.locator('.piece-grenier .chalet-ferme svg')).toHaveCount(2);              // aucune devant l'ouverture (#271)
+    // Le grenier remplit le pignon (#271)
+    const { grenier, toit } = await page.evaluate(() => ({
+      grenier: document.querySelector('.piece-grenier').offsetWidth,
+      toit: document.querySelector('.maison-toit').offsetWidth,
+    }));
+    expect(grenier / toit).toBeGreaterThan(0.9);
     await expect(page.locator('.piece-grenier .face-plafond')).toBeHidden();       // plafond plat remplacé par les rampants
     const flanc = await page.locator('.chalet-flanc-g').evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, tr: getComputedStyle(e).transform }));
     expect(flanc.img).toContain('rondins.svg');
@@ -338,6 +344,20 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('.chalet-flanc, .chalet-rampant, .chalet-ferme')).toHaveCount(0);
     await expect(page.locator('.piece-grenier .face-plafond')).toBeAttached();
     expect(await page.locator('.piece-grenier .face-plafond').evaluate((e) => getComputedStyle(e).display)).not.toBe('none');
+  });
+
+  test('effet drone : le paysage glisse avec la maison quand elle pivote (#271)', async ({ page }) => {
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    const scene = page.locator('.univers-scene');
+    await scene.scrollIntoViewIfNeeded();
+    const b = await scene.boundingBox();
+    const monde = () => scene.evaluate((e) => parseFloat(e.style.getPropertyValue('--monde-x')));
+    await page.mouse.move(b.x + b.width * 0.97, b.y + b.height * 0.4);      // maison tournée d'un côté…
+    await expect.poll(monde).toBeLessThan(-60);
+    await page.mouse.move(b.x + b.width * 0.03, b.y + b.height * 0.4);      // … puis de l'autre : le décor suit
+    await expect.poll(monde).toBeGreaterThan(60);
+    expect(await scene.evaluate((e) => getComputedStyle(e).backgroundPosition)).toContain('calc');
   });
 });
 
