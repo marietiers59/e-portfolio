@@ -234,5 +234,32 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     const fond = await page.locator('.face-fond').first().evaluate((e) => getComputedStyle(e).backgroundImage);
     expect(fond).not.toContain('svg');
   });
+
+  test('easter egg : le traîneau du Père Noël passe au-dessus du toit, avec ses étoiles dorées (#263)', async ({ page }) => {
+    await fixerDate(page, '2026-12-24T22:00:00');
+    await page.goto('pages/univers.html');
+    await page.locator('.univers-scene').scrollIntoViewIfNeeded();
+    const traineau = page.locator('.chalet-ciel .chalet-traineau');
+    await expect(traineau).toBeAttached({ timeout: 10000 });            // premier passage peu après l'arrivée
+    await expect(page.locator('.chalet-etincelle').first()).toBeAttached();
+    const { bas, toit } = await page.evaluate(() => ({
+      bas: document.querySelector('.chalet-traineau').getBoundingClientRect().bottom,
+      toit: document.querySelector('.chalet-faite').getBoundingClientRect().top,
+    }));
+    expect(bas).toBeLessThan(toit);                                     // au-dessus du toit
+    expect(await page.locator('.chalet-ciel').evaluate((e) => getComputedStyle(e).pointerEvents)).toBe('none');
+  });
+
+  test('pas de traîneau hors saison ni en mouvement réduit (#263)', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await fixerDate(page, '2026-12-24T22:00:00');
+    await page.goto('pages/univers.html');
+    await page.waitForTimeout(5000);
+    await expect(page.locator('.chalet-traineau')).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await fixerDate(page, '2027-03-01T12:00:00');
+    await page.goto('pages/univers.html');
+    await expect(page.locator('.chalet-ciel')).toHaveCount(0);
+  });
 });
 
