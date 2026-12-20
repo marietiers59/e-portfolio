@@ -215,24 +215,66 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(mesures.chevauche).toBe(false);
   });
 
-  test('sur téléphone : balancement suspendu pendant le défilement, murs du fond sans grain (#261)', async ({ page }) => {
+  test('sur téléphone : inclinaison selon l\'endroit lu, figée pendant le défilement ; murs sans grain (#261, #267)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await fixerDate(page, '2026-12-26T18:00:00');
     await page.goto('pages/univers.html');
-    await page.locator('.univers-scene').scrollIntoViewIfNeeded();
-    const angle = () => page.locator('.maison').evaluate((e) => e.style.getPropertyValue('--ry'));
-    await page.waitForTimeout(300);
+    const rx = () => page.locator('.maison').evaluate((e) => parseFloat(e.style.getPropertyValue('--rx')));
+    const ry = () => page.locator('.maison').evaluate((e) => parseFloat(e.style.getPropertyValue('--ry')));
+    const viser = (sel) => page.evaluate((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2);
+    }, sel);
+    await viser('.piece-grenier');
+    await expect.poll(rx).toBeGreaterThan(2.5);                       // grenier : penchée vers l'arrière
+    expect(Math.abs(await ry())).toBeLessThan(0.05);                  // pas de balancement
+    const avant = await rx();
     const releves = [];
-    for (let i = 0; i < 8; i++) {                  // défilement continu : l'angle ne bouge plus
-      await page.mouse.wheel(0, 60);
+    for (let i = 0; i < 6; i++) {                                     // défilement continu : rien ne bouge
+      await page.mouse.wheel(0, 120);
       await page.waitForTimeout(90);
-      if (i >= 2) releves.push(await angle());
+      releves.push(await rx());
     }
-    expect(new Set(releves).size).toBe(1);
-    await page.waitForTimeout(1200);               // défilement fini : le balancement reprend
-    expect(await angle()).not.toBe(releves[0]);
+    expect(new Set(releves.map((v) => v.toFixed(2))).size).toBe(1);
+    expect(releves[0]).toBeCloseTo(avant, 1);
+    await viser('.maison-pieces .piece:last-child');
+    await expect.poll(rx, { timeout: 4000 }).toBeLessThan(-2.5);      // rez-de-chaussée : vers l'avant
     const fond = await page.locator('.face-fond').first().evaluate((e) => getComputedStyle(e).backgroundImage);
     expect(fond).not.toContain('svg');
+  });
+
+  test('sur téléphone : rotation au gyroscope (bascule franche seulement) et au doigt, sans ouvrir de pièce (#267)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    await page.evaluate(() => {
+      const r = document.querySelector('.maison-pieces').getBoundingClientRect();
+      window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2);
+    });
+    const ry = () => page.locator('.maison').evaluate((e) => parseFloat(e.style.getPropertyValue('--ry')));
+    const pencher = (gamma) => page.evaluate((g) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 60, gamma: g })), gamma);
+    await pencher(2);                                                 // position habituelle
+    await pencher(10);                                                // léger mouvement de la main : rien
+    await page.waitForTimeout(600);
+    expect(Math.abs(await ry())).toBeLessThan(0.05);
+    await pencher(40);                                                // bascule franche à droite
+    await expect.poll(ry).toBeGreaterThan(6);
+    await pencher(2);
+    await expect.poll(async () => Math.abs(await ry())).toBeLessThan(0.2);
+    // Doigt : appui puis glissé horizontal sur la maison
+    const zone = await page.locator('.maison-pieces').boundingBox();
+    const x = zone.x + zone.width / 2, y = Math.min(zone.y + zone.height / 2, 600);
+    const toucher = (type, cx) => page.evaluate(([t, px, py]) => {
+      document.querySelector('.univers-scene').dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 7, clientX: px, clientY: py }));
+    }, [type, cx, y]);
+    await toucher('pointerdown', x);
+    for (const d of [20, 50, 90]) await toucher('pointermove', x - d);
+    await expect.poll(ry).toBeLessThan(-6);                           // tournée vers la gauche
+    await toucher('pointerup', x - 90);
+    // le clic qui suit le glissé n'ouvre aucune pièce
+    await page.locator('.maison-pieces .piece-ouvrir').nth(4).dispatchEvent('click');
+    await expect(page.locator('.piece.ouverte')).toHaveCount(0);
+    await expect.poll(async () => Math.abs(await ry())).toBeLessThan(0.2);   // au lâcher, elle revient
   });
 
   test('easter egg : le traîneau du Père Noël passe au-dessus du toit, avec ses étoiles dorées (#263)', async ({ page }) => {
@@ -262,29 +304,18 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('.chalet-ciel')).toHaveCount(0);
   });
 
-  test('fond couleur des murs derrière les pièces : un mur peint en retard ne montre pas le ciel (#265)', async ({ page }) => {
+  test('plans de couleur unie derrière les murs du fond, dans la maison (#265, #267)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await fixerDate(page, '2026-12-26T18:00:00');
     await page.goto('pages/univers.html');
-    await expect(page.locator('.chalet-lampe')).toBeAttached();
-    const zones = await page.evaluate(() => {
-      const scene = document.querySelector('.univers-scene');
-      const v = (n) => parseFloat(scene.style.getPropertyValue(n));
-      const rel = (e) => { let x = 0, y = 0; for (let n = e; n && n !== scene; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x, y, l: e.offsetWidth, h: e.offsetHeight }; };
-      return {
-        mur: { x: v('--mur-x'), y: v('--mur-y'), l: v('--mur-l'), h: v('--mur-h') },
-        pieces: rel(document.querySelector('.maison-pieces')),
-        grenier: { x: v('--grenier-x'), l: v('--grenier-l') },
-        fond: getComputedStyle(scene).backgroundImage,
-      };
-    });
-    // la teinte couvre presque toute la zone des étages, sans en dépasser
-    expect(zones.mur.x).toBeGreaterThanOrEqual(zones.pieces.x);
-    expect(zones.mur.x + zones.mur.l).toBeLessThanOrEqual(zones.pieces.x + zones.pieces.l);
-    expect(zones.mur.l).toBeGreaterThan(zones.pieces.l * 0.85);
-    expect(zones.mur.h).toBeGreaterThan(zones.pieces.h * 0.9);
-    expect(zones.grenier.l).toBeGreaterThan(0);
-    expect(zones.fond.match(/linear-gradient/g).length).toBeGreaterThanOrEqual(3);   // murs, grenier, ciel
+    const plans = page.locator('.chalet-fond-murs');
+    await expect(plans).toHaveCount(2);                               // étages et grenier
+    for (const plan of await plans.all()) {
+      const st = await plan.evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, coul: getComputedStyle(e).backgroundColor, tr: getComputedStyle(e).transform }));
+      expect(st.img).toBe('none');                                    // couleur unie seulement
+      expect(st.coul).not.toBe('rgba(0, 0, 0, 0)');
+      expect(st.tr).toContain('matrix3d');                            // derrière les murs du fond
+    }
   });
 });
 

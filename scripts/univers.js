@@ -1,6 +1,9 @@
 /* =========================================================
    Mon univers (#173, #174) — maison de poupée en 3D CSS
    · Inclinaison : suit la souris sur la scène ; sinon léger balancement (bouton « pause » pour l'arrêter).
+     Sur téléphone (#267), pas de balancement : la maison se penche selon l'endroit lu (vers l'arrière
+     au grenier, droite au milieu, vers l'avant au rez-de-chaussée) et ne pivote que si l'on bascule
+     franchement le téléphone (gyroscope) ou si l'on fait tourner la maison du doigt.
    · Zoom « caméra » sur une pièce (écrans ≥ 40em) ; sur téléphone, la pièce vient en haut de l'écran
      et son cartel monte du bas.
    · Cartel : texte recopié depuis .piece-texte ; pastilles d'objets ⇄ liste du cartel.
@@ -56,31 +59,12 @@
   function mesurer() {
     const largeur = maison.querySelector('.maison-pieces .piece').offsetWidth;   // une pièce d'étage (le grenier est plus large)
     maison.style.setProperty('--p', `${(largeur * 0.32).toFixed(1)}px`);
-    if (neige) {
-      poserPentes();
-      poserFondMurs();
-    }
+    if (neige) poserPentes();
     const grenier = maison.querySelector('.piece-grenier');           // grenier bas de plafond : moins profond
     if (grenier) grenier.style.setProperty('--p', `${Math.min(largeur * 0.32, grenier.offsetHeight * 0.45).toFixed(1)}px`);
   }
 
   /* ----- Chalet enneigé (#255) ----- */
-  // Fond « couleur des murs » derrière les pièces, en arrière-plan de la scène : si le téléphone
-  // peint une pièce en retard, on voit un instant cette teinte, et non le ciel étoilé (#265).
-  // Un peu en retrait des bords, pour ne jamais dépasser de la façade quand la maison se balance.
-  function poserFondMurs() {
-    // les étages, puis le grenier (logé dans le toit)
-    for (const [zone, prefixe] of [[maison.querySelector('.maison-pieces'), 'mur'], [maison.querySelector('.piece-grenier'), 'grenier']]) {
-      if (!zone) continue;
-      let x = 0, y = 0;
-      for (let e = zone; e && e !== scene; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
-      const retrait = Math.min(16, zone.offsetWidth * 0.04);
-      scene.style.setProperty(`--${prefixe}-x`, `${(x + retrait).toFixed(0)}px`);
-      scene.style.setProperty(`--${prefixe}-y`, `${(y + retrait).toFixed(0)}px`);
-      scene.style.setProperty(`--${prefixe}-l`, `${Math.max(0, zone.offsetWidth - 2 * retrait).toFixed(0)}px`);
-      scene.style.setProperty(`--${prefixe}-h`, `${Math.max(0, zone.offsetHeight - 2 * retrait).toFixed(0)}px`);
-    }
-  }
   // Pentes du toit : angle et longueur du pignon, pour y poser les lauzes et la neige
   const toit = maison.querySelector('.maison-toit');
   function poserPentes() {
@@ -160,6 +144,16 @@
     faite.className = 'chalet-faite';
     faite.setAttribute('aria-hidden', 'true');
     toit.append(faite);
+    // Plans de couleur unie derrière les murs du fond (étages, grenier) : si le téléphone peint une
+    // pièce en retard, on voit cette teinte et non le ciel. Placés dans la maison, ils la suivent
+    // quand elle s'incline ; une couleur unie est dessinée d'emblée, sans tuiles à peindre (#265, #267).
+    for (const zone of [maison.querySelector('.maison-pieces'), maison.querySelector('.piece-grenier')]) {
+      if (!zone) continue;
+      const plan = document.createElement('span');
+      plan.className = 'chalet-fond-murs';
+      plan.setAttribute('aria-hidden', 'true');
+      zone.prepend(plan);
+    }
   }
 
   /* ----- Easter egg : le traîneau du Père Noël (#263) ----- */
@@ -315,13 +309,15 @@
   /* ----- État de la caméra : valeurs visées et valeurs affichées (rapprochées à chaque image) ----- */
   // Inclinaison au repos. Sur téléphone pendant la neige, presque nulle : sur la haute colonne
   // de pièces, 6° faisaient grossir et déborder le bas, sans marge pour le paysage (#259).
-  const reposX = () => (neige && !large.matches ? 0.5 : 6);
+  const reposX = () => 6;
   const REPOS_X = reposX();
   const cible = { rx: REPOS_X, ry: 0, zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 };
   const vue = { ...cible };
   let ouverte = -1;
   let pause = false;
   let pointeur = null;              // position de la souris sur la scène, de -1 à 1
+  let doigt = null;                 // rotation imposée du doigt sur téléphone, en degrés (#267)
+  let gyro = 0;                     // rotation demandée par le gyroscope, en degrés (#267)
   let visible = true;
   let idImage = null;
   let derniere = 0;
@@ -341,7 +337,28 @@
     Object.assign(cible, { zoom, dx: -cx, dy: -cy, ox: marge + libre / 2 - hx, oy: sh / 2 - hy });
   }
 
+  /* Téléphone (#267) : inclinaison selon l'endroit lu. Grenier au milieu de l'écran : penchée vers
+     l'arrière (on voit les combles) ; étage du milieu : droite ; rez-de-chaussée : penchée vers l'avant
+     (on voit le plancher). Calculée sur la mise en page, sans les transformations. */
+  const PENTE_TELEPHONE = 3;        // degrés, aux deux extrêmes : léger (la maison pivote sur son centre)
+  function hautPage(e) { let y = 0; for (let n = e; n; n = n.offsetParent) y += n.offsetTop; return y; }
+  function penteTelephone() {
+    const haut = maison.querySelector('.piece-grenier') || pieces[0];
+    const bas = pieces[pieces.length - 1];
+    const ya = hautPage(haut) + haut.offsetHeight / 2;
+    const yb = hautPage(bas) + bas.offsetHeight / 2;
+    const milieu = window.scrollY + window.innerHeight / 2;
+    const t = Math.max(0, Math.min(1, (milieu - ya) / Math.max(1, yb - ya)));
+    return PENTE_TELEPHONE * (1 - 2 * t);       // + : vers l'arrière ; − : vers l'avant
+  }
+
   function angles(temps) {
+    if (!large.matches && ouverte < 0) {         // téléphone, vue d'ensemble : ni balancement ni souris
+      if (reduit.matches || pause) { cible.rx = 0; cible.ry = 0; return; }
+      cible.rx = penteTelephone();
+      cible.ry = doigt ?? gyro;
+      return;
+    }
     const base = ouverte >= 0 && large.matches ? 1.5 : reposX();
     const ampleur = ouverte >= 0 && large.matches ? 0.5 : 1;
     if (reduit.matches || pause) { cible.rx = base; cible.ry = 0; return; }
@@ -369,7 +386,12 @@
   // les pièces qui entrent à l'écran au lieu de redessiner la maison inclinée, et elles ne
   // s'affichent plus vides un instant (#261). Il reprend en douceur 0,4 s après l'arrêt.
   let dernierDefilement = -Infinity;
-  addEventListener('scroll', () => { dernierDefilement = performance.now(); }, { passive: true });
+  let finDefilement = 0;
+  addEventListener('scroll', () => {
+    dernierDefilement = performance.now();
+    clearTimeout(finDefilement);                 // défilement fini : la maison prend la pente du nouvel endroit
+    finDefilement = setTimeout(demarrer, 420);
+  }, { passive: true });
   const defile = () => !large.matches && performance.now() - dernierDefilement < 400;
 
   function image(temps) {
@@ -389,8 +411,9 @@
       ecart = Math.max(ecart, Math.abs(d));
     }
     appliquer();
-    const immobile = reduit.matches || pause;
-    if (visible && (!immobile || pointeur || ecart > 0.01)) idImage = requestAnimationFrame(image);
+    // sur téléphone, la maison ne bouge que pour rejoindre sa cible (défilement, gyroscope, doigt)
+    const immobile = reduit.matches || pause || (!large.matches && ouverte < 0);
+    if (visible && (!immobile || pointeur || doigt !== null || ecart > 0.01)) idImage = requestAnimationFrame(image);
   }
   function demarrer() {
     if (idImage === null && visible) { derniere = 0; idImage = requestAnimationFrame(image); }
@@ -472,6 +495,57 @@
     demarrer();
   });
   scene.addEventListener('pointerleave', () => { pointeur = null; demarrer(); });
+
+  /* ----- Téléphone : rotation au gyroscope ou au doigt (#267) ----- */
+  // Gyroscope : seule une bascule franche (au-delà de 14° par rapport à la position habituelle,
+  // qui se recale doucement) fait pivoter la maison, jusqu'à 12°. Sans demande d'autorisation :
+  // là où le navigateur en exige une (iPhone), il n'y a que le doigt.
+  const ZONE_MORTE = 14, BASCULE_MAXI = 36, ROTATION_MAXI = 12;
+  let repere = null;
+  addEventListener('deviceorientation', (e) => {
+    if (large.matches || typeof e.gamma !== 'number') return;
+    const g = e.gamma * (screen.orientation?.angle === 180 ? -1 : 1);
+    if (repere === null) repere = g;
+    const ecart = g - repere;
+    let voulu = 0;
+    if (Math.abs(ecart) > ZONE_MORTE) {
+      voulu = Math.sign(ecart) * Math.min(1, (Math.abs(ecart) - ZONE_MORTE) / (BASCULE_MAXI - ZONE_MORTE)) * ROTATION_MAXI;
+    } else {
+      repere += ecart * 0.02;                    // la position de repos suit la façon de tenir le téléphone
+    }
+    if (Math.abs(voulu - gyro) > 0.2) { gyro = voulu; demarrer(); }
+  });
+  // Doigt : un appui qui glisse de gauche à droite fait tourner la maison (le défilement vertical
+  // reste libre : touch-action: pan-y) ; au lâcher, elle revient. Un glissé n'ouvre pas de pièce.
+  let appui = null;
+  let glisse = false;
+  scene.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || large.matches || ouverte >= 0) return;
+    appui = { x: e.clientX, depart: cible.ry };
+    glisse = false;
+  });
+  scene.addEventListener('pointermove', (e) => {
+    if (!appui || e.pointerType === 'mouse') return;
+    const dx = e.clientX - appui.x;
+    if (!glisse && Math.abs(dx) < 10) return;
+    glisse = true;
+    doigt = Math.max(-16, Math.min(16, appui.depart + dx * 0.12));
+    demarrer();
+  });
+  const lacher = () => {
+    if (!appui) return;
+    appui = null;
+    doigt = null;
+    demarrer();
+  };
+  scene.addEventListener('pointerup', lacher);
+  scene.addEventListener('pointercancel', lacher);
+  scene.addEventListener('click', (e) => {          // le clic qui suit un glissé n'ouvre rien
+    if (!glisse) return;
+    glisse = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
 
   /* ----- Messages (indices, aide) ----- */
   let minuterie = null;
@@ -603,7 +677,15 @@
     if (ouverte >= 0) viser(ouverte);
     demarrer();
   }).observe(scene);
-  large.addEventListener('change', () => { viser(ouverte); demarrer(); });
+  // Téléphone : la bonne inclinaison dès le chargement, même si la scène n'est pas encore à l'écran (#267)
+  function poserPenteTelephone() {
+    if (large.matches || ouverte >= 0) return;
+    cible.rx = vue.rx = reduit.matches ? 0 : penteTelephone();
+    cible.ry = vue.ry = 0;
+    appliquer();
+  }
+  poserPenteTelephone();
+  large.addEventListener('change', () => { viser(ouverte); poserPenteTelephone(); demarrer(); });
   reduit.addEventListener('change', demarrer);
   new IntersectionObserver((entrees) => {
     visible = entrees[0].isIntersecting;

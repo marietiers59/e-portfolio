@@ -605,9 +605,6 @@
 :root[data-saison="neige"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); }
 :root[data-saison="neige"] .univers-scene {
   background:
-    /* fond couleur des murs derrière les pièces : un mur peint en retard ne montre pas le ciel (#265) */
-    linear-gradient(var(--mur-derriere), var(--mur-derriere)) var(--mur-x, 0) var(--mur-y, 0) / var(--mur-l, 0) var(--mur-h, 0) no-repeat,
-    linear-gradient(var(--mur-derriere), var(--mur-derriere)) var(--grenier-x, 0) var(--grenier-y, 0) / var(--grenier-l, 0) var(--grenier-h, 0) no-repeat,
     var(--paysage) center bottom / auto var(--paysage-h) no-repeat,
     var(--nuit-etoiles) 0 0 / 600px 600px repeat,
     var(--ciel);
@@ -619,7 +616,7 @@
 
 /* Téléphone : marges autour du chalet pour voir la neige et la montagne, rez-de-chaussée compris (#259) */
 @media (max-width: 39.99em) {
-  :root[data-saison="neige"] .univers-scene { padding: 4.5rem 0 3.6rem; --paysage-h: 30rem; }
+  :root[data-saison="neige"] .univers-scene { padding: 4.5rem 0 5.6rem; --paysage-h: 32rem; }   /* +2rem : la maison penchée vers l'arrière ne déborde pas (#267) */
   :root[data-saison="neige"] .maison { width: 80%; }
 }
 
@@ -748,3 +745,16 @@
   pointer-events: none;
 }
 @media print { .chalet-ciel { display: none; } }
+
+/* ---------- 11. Plans de couleur unie derrière les murs du fond (#265, #267) ----------
+   Dans la maison, juste derrière les murs du fond : ils la suivent quand elle s'incline. Si le
+   téléphone peint une pièce en retard, on voit cette teinte et non le ciel ; une couleur unie
+   (sans image ni dégradé) est dessinée d'emblée, sans tuiles à peindre. */
+.chalet-fond-murs {
+  position: absolute;
+  inset: 0;
+  background-color: var(--mur-derriere);
+  transform: translateZ(calc(-1 * var(--p) - 2px));
+  pointer-events: none;
+}
+
