@@ -106,3 +106,46 @@ test.describe('neige saisonnière', () => {
       .every((r) => r.style.translate === '')), { timeout: 15000 }).toBe(true);
   });
 });
+
+test.describe('thème sombre par défaut pendant la neige (#253)', () => {
+  const theme = (page) => page.locator('html');
+
+  test('sombre avant le premier affichage, même si l\'appareil est en clair', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await fixerDate(page, '2026-12-25T12:00:00');
+    await page.goto('index.html');
+    await expect(theme(page)).toHaveAttribute('data-theme', 'sombre');
+    await expect(theme(page)).toHaveAttribute('data-theme-saison', 'sombre');
+    await expect(page.locator('.theme')).toHaveAttribute('data-infobulle', 'Hiver : thème sombre pendant la neige');
+  });
+
+  test('le sombre d\'hiver passe avant le soleil, même en mouvement réduit', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await fixerDate(page, '2027-01-02T12:00:00');
+    await page.addInitScript(() => {
+      localStorage.setItem('theme-soleil', 'clair');
+      localStorage.setItem('theme-soleil-jusqua', String(Date.now() + 36e5));
+    });
+    await page.goto('en/projects.html');
+    await expect(theme(page)).toHaveAttribute('data-theme', 'sombre');
+    await expect(page.locator('.saison-neige')).toHaveCount(0);
+  });
+
+  test('le choix au bouton l\'emporte et se garde d\'une page à l\'autre', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await fixerDate(page, '2026-12-28T15:00:00');
+    await page.goto('index.html');
+    await page.locator('.theme').click();
+    await expect(theme(page)).toHaveAttribute('data-theme', 'clair');
+    await page.goto('pages/competences.html');
+    await expect(theme(page)).toHaveAttribute('data-theme', 'clair');
+  });
+
+  test('hors saison, l\'appareil reprend la main', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await fixerDate(page, '2027-01-04T12:00:00');
+    await page.goto('index.html');
+    await expect(theme(page)).toHaveAttribute('data-theme', 'clair');
+    await expect(theme(page)).not.toHaveAttribute('data-theme-saison', /.*/);
+  });
+});
