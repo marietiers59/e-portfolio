@@ -13,8 +13,8 @@ test.describe('neige saisonnière', () => {
       await page.goto(adresse);
       await expect(flocons(page).first()).toBeAttached();
       const nombre = await flocons(page).count();
-      expect(nombre, adresse).toBeGreaterThanOrEqual(6);
-      expect(nombre, adresse).toBeLessThanOrEqual(16);
+      expect(nombre, adresse).toBeGreaterThanOrEqual(8);
+      expect(nombre, adresse).toBeLessThanOrEqual(22);
       await expect(page.locator('.saison-neige')).toHaveAttribute('aria-hidden', 'true');
     }
   });
@@ -56,6 +56,7 @@ test.describe('neige saisonnière', () => {
       forme: f.querySelector('use').getAttribute('href'),
     })));
     expect(new Set(infos.map((i) => i.taille)).size).toBeLessThanOrEqual(4);
+    expect(Math.max(...infos.map((i) => parseFloat(i.taille)))).toBeLessThanOrEqual(24);   // les plus gros, réduits (#257)
     for (const { opacite, forme } of infos) {
       expect(opacite).toBeGreaterThan(0.3);
       expect(opacite).toBeLessThan(0.9);
@@ -85,25 +86,29 @@ test.describe('neige saisonnière', () => {
     await expect(flocons(page).first()).toBeAttached();
   });
 
-  test('la souris fait tourbillonner les flocons proches, qui reprennent ensuite leur chute', async ({ page }) => {
+  test('la souris fait tourbillonner les flocons proches, puis le calme revient (#257)', async ({ page }) => {
     await fixerDate(page, '2026-12-25T10:00:00');
     await page.goto('index.html');
     await expect(flocons(page).first()).toBeAttached();
-    // On fige les flocons (animations en pause) pour viser l'un d'eux
-    const cible = await page.evaluate(() => {
-      document.getAnimations().filter((a) => a.effect?.target?.closest?.('.saison-neige')).forEach((a) => a.pause());
-      const f = [...document.querySelectorAll('.saison-neige .sn-flocon')].map((e) => e.getBoundingClientRect())
-        .find((b) => b.top > 80 && b.bottom < innerHeight - 80 && b.left > 160 && b.right < innerWidth - 160);
-      return f && { x: f.left + f.width / 2, y: f.top + f.height / 2 };
-    });
-    test.skip(!cible, 'aucun flocon au milieu de l\'écran à cet instant');
-    await page.mouse.move(cible.x - 140, cible.y + 6);
-    await page.mouse.move(cible.x + 20, cible.y + 6, { steps: 6 });
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.saison-neige .sn-remous')]
-      .some((r) => r.style.translate !== ''))).toBe(true);
-    // Puis le remous s'éteint : retour sur la trajectoire normale
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.saison-neige .sn-remous')]
-      .every((r) => r.style.translate === '')), { timeout: 15000 }).toBe(true);
+    const neige = page.locator('.saison-neige');
+    // Balayage de la souris à travers l'écran, à mi-hauteur puis au tiers : il passe forcément près de flocons
+    for (const y of [400, 260, 540]) {
+      await page.mouse.move(40, y);
+      await page.mouse.move(1320, y + 20, { steps: 14 });
+    }
+    await expect(neige).toHaveAttribute('data-remous', 'actif');
+    await expect(neige).not.toHaveAttribute('data-remous', /.*/, { timeout: 8000 });
+  });
+
+  test('les flocons tombent sans fin, en se déplaçant (#257)', async ({ page }) => {
+    await fixerDate(page, '2026-12-25T10:00:00');
+    await page.goto('index.html');
+    await expect(flocons(page).first()).toBeAttached();
+    const positions = () => page.evaluate(() => [...document.querySelectorAll('.sn-flocon')].map((e) => e.style.transform));
+    const avant = await positions();
+    await page.waitForTimeout(600);
+    const apres = await positions();
+    expect(apres.filter((t, i) => t !== avant[i]).length).toBeGreaterThan(avant.length / 2);
   });
 });
 
