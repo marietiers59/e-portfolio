@@ -109,10 +109,14 @@
     const large_ = scene.clientWidth >= 640;
     const hauteurVue = large_ ? Math.min(scene.clientHeight * 0.72, 736) : 512;
     const H = hauteurVue / f, W = (scene.clientWidth * (large_ ? 1.7 : 2.6)) / f;   // large : ses bords restent cachés quand la maison tourne
-    // ligne de sol de l'image (86 % de sa hauteur) à la hauteur du pied de la maison
-    decor.style.cssText = `width:${W.toFixed(0)}px;height:${H.toFixed(0)}px;`
+    // Image (1600 × 640) en « cover » sur W × H, calée en bas ; le plan s'arrête à sa ligne de sol
+    // (86 % de l'image), posée au pied de la maison : rien ne passe sous le sol de neige (#277)
+    const k = Math.max(W / 1600, H / 640), iw = 1600 * k, ih = 640 * k;
+    const h = H - ih * 0.14;
+    decor.style.cssText = `width:${W.toFixed(0)}px;height:${h.toFixed(0)}px;`
       + `left:${(scene.clientWidth / 2 - maison.offsetLeft - W / 2).toFixed(0)}px;`
-      + `top:${(maison.offsetHeight - H * 0.86).toFixed(0)}px;transform:translateZ(${(-loin).toFixed(0)}px)`;
+      + `top:${(maison.offsetHeight - h).toFixed(0)}px;transform:translateZ(${(-loin).toFixed(0)}px);`
+      + `background-size:${iw.toFixed(0)}px ${ih.toFixed(0)}px;background-position:50% ${(H - ih).toFixed(0)}px`;
     // sol : de l'avant (devant = 1,6 p) jusqu'au pied du paysage
     const devant = p * 1.6, prof = devant + loin + p;
     sol.style.cssText = `width:${(L * 3).toFixed(0)}px;height:${prof.toFixed(0)}px;left:${(-L).toFixed(0)}px;`

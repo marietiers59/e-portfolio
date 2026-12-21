@@ -168,11 +168,11 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(fond).toContain('data:image/png');
     expect(fond).not.toContain('paysage');
     const decor = await page.locator('.maison > .chalet-decor').evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, tr: getComputedStyle(e).transform }));
-    expect(decor.img).toContain('paysage-nuit.svg');
+    expect(decor.img).toContain('paysage-nuit.webp');
     expect(decor.tr).toContain('matrix3d');                           // loin derrière la maison
     await expect(page.locator('.maison > .chalet-sol')).toBeAttached();
     expect(await page.locator('.maison > .chalet-sapin').count()).toBeGreaterThanOrEqual(3);
-    expect(await page.locator('.chalet-sapin').first().evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('sapin-nuit.svg');
+    expect(await page.locator('.chalet-sapin').first().evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('sapin-nuit.webp');
     await expect(page.locator('.maison-socle')).toBeHidden();
     await expect(page.locator('.toit-ficelle')).toBeHidden();
     await expect(page.locator('[data-total]')).toHaveText('11');
@@ -186,7 +186,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.goto('en/my-world.html');
     await expect(page.locator('.chalet-lampe')).toBeAttached();
     const fond = await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage);
-    expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('paysage.svg');
+    expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('paysage.webp');
     expect(fond).not.toContain('data:image/png');                                 // pas d'étoiles le jour
     await expect(page.locator('.chalet-halo')).toBeHidden();
     await expect(page.locator('[data-total-lettres]')).toHaveText('eleven');
@@ -295,6 +295,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
   });
 
   test('easter egg : le traîneau du Père Noël passe au-dessus du toit, avec ses étoiles dorées (#263)', async ({ page }) => {
+    test.setTimeout(60000);                                             // 40 s d'horloge simulée, flocons compris
     await page.clock.install({ time: new Date('2026-12-24T22:00:00') });
     await page.goto('pages/univers.html');
     await page.locator('.univers-scene').scrollIntoViewIfNeeded();
@@ -354,9 +355,29 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(grenier / toit).toBeGreaterThan(0.9);
     await expect(page.locator('.piece-grenier .face-plafond')).toBeHidden();       // plafond plat remplacé par les rampants
     const flanc = await page.locator('.chalet-flanc-g').evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, tr: getComputedStyle(e).transform }));
-    expect(flanc.img).toContain('rondins-nuit.svg');                               // bois du soir précalculé (#275)
+    expect(flanc.img).toContain('rondins-nuit.webp');                              // bois du soir précalculé (#275, #277)
     expect(flanc.tr).toContain('matrix3d');
     expect(await page.locator('.piece-grenier').evaluate((e) => parseFloat(e.style.getPropertyValue('--rampant-l')))).toBeGreaterThan(0);
+  });
+
+  test('sur téléphone : textures en images précalculées, aucun plan ne touche le sol (#277)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    await expect(page.locator('.chalet-sol')).toBeAttached();
+    // aucune texture vectorielle (redessinée à chaque angle) dans le chalet
+    const svg = await page.evaluate(() => [...document.querySelectorAll('.maison, .maison *')].flatMap((e) =>
+      [getComputedStyle(e), getComputedStyle(e, '::before'), getComputedStyle(e, '::after')]
+        .map((st) => st.backgroundImage + st.borderImageSource).filter((v) => /univers\/[a-z-]+\.svg/.test(v))));
+    expect(svg).toEqual([]);
+    // le sol est sous le pied de la maison, la flaque au-dessus : pas de plans confondus
+    const { sol, flaque } = await page.evaluate(() => ({
+      sol: getComputedStyle(document.querySelector('.chalet-sol')).bottom,
+      flaque: getComputedStyle(document.querySelector('.chalet-flaque')).transform,
+    }));
+    expect(parseFloat(sol)).toBeLessThan(0);
+    expect(flaque).toContain('matrix3d');
+    expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).willChange)).toBe('auto');
   });
 
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {

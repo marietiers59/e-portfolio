@@ -576,7 +576,7 @@
 /* ---------- 9. Chalet enneigé, pendant la neige saisonnière (#255) ----------
    html[data-saison="neige"] est posé par scripts/tete.js du 20 décembre au 3 janvier.
    Vrai paysage, sans table ni socle : ciel qui suit le thème (nuit étoilée en sombre, bleu d'hiver
-   en clair), montagnes enneigées et conifères (medias/univers/paysage.svg, provisoire en attendant
+   en clair), montagnes enneigées et conifères (medias/univers/paysage.webp, provisoire en attendant
    l'image IA), murs en rondins de résineux, toit en lauzes chargé de neige, lampadaire parisien
    des années 1920 dont le halo chaud ne s'allume que la nuit. Textures : outils/chalet/generer.mjs.
    Ciel, étoiles et paysage sont des arrière-plans de la scène, sans calque à part : sur téléphone,
@@ -584,13 +584,15 @@
    scripts/univers.js : .chalet-lampe (dans .maison, il suit son balancement), .chalet-pente-g,
    .chalet-pente-d, .chalet-faite, et la variable --etoiles (motif de 600 px). Aucun ne reçoit de clic. */
 :root[data-saison="neige"] .section-univers {
-  --rondins: url("../medias/univers/rondins.svg");
-  --bouts: url("../medias/univers/bouts.svg");
-  --sapin: url("../medias/univers/sapin.svg");
+  /* textures en WebP précalculées (outils/chalet/matricer.mjs) : un SVG à filtres était redessiné
+     à chaque angle de la maison 3D, trop lentement sur téléphone (clignotement, #277) */
+  --rondins: url("../medias/univers/rondins.webp");
+  --bouts: url("../medias/univers/bouts.webp");
+  --sapin: url("../medias/univers/sapin.webp");
   --neige-plan: hsl(210 40% 97%);                                 /* sol de neige en 3D (#275) */
-  --lauzes: url("../medias/univers/lauzes.svg");
-  --neige-toit: url("../medias/univers/neige-toit.svg");
-  --paysage: url("../medias/univers/paysage.svg");
+  --lauzes: url("../medias/univers/lauzes.webp");
+  --neige-toit: url("../medias/univers/neige-toit.webp");
+  --paysage: url("../medias/univers/paysage.webp");
   --paysage-h: min(72%, 46rem);                                   /* hauteur du paysage, au bas de la scène */
   --nuit-etoiles: none;
   --mur-derriere: hsl(36 28% 84%);
@@ -601,12 +603,12 @@
 :root[data-saison="neige"][data-theme="sombre"] .section-univers {
   --ciel: linear-gradient(180deg, hsl(230 55% 3%) 0%, hsl(226 50% 6%) 35%, hsl(222 45% 11%) 70%, hsl(218 40% 17%) 100%);
   --nuit-murs: linear-gradient(hsl(228 45% 8% / 0.42), hsl(228 45% 8% / 0.42));
-  --paysage: url("../medias/univers/paysage-nuit.svg");
+  --paysage: url("../medias/univers/paysage-nuit.webp");
   /* bois, neige et sapin du soir précalculés : ni voile, ni filtre, ni masque à recalculer (#275) */
-  --rondins: url("../medias/univers/rondins-nuit.svg");
-  --bouts: url("../medias/univers/bouts-nuit.svg");
-  --sapin: url("../medias/univers/sapin-nuit.svg");
-  --neige-toit: url("../medias/univers/neige-toit-nuit.svg");
+  --rondins: url("../medias/univers/rondins-nuit.webp");
+  --bouts: url("../medias/univers/bouts-nuit.webp");
+  --sapin: url("../medias/univers/sapin-nuit.webp");
+  --neige-toit: url("../medias/univers/neige-toit-nuit.webp");
   --neige-plan: rgb(66 84 136);
   --mur-derriere: hsl(245 14% 24%);
   --neige-sol: rgb(59 77 128);                                    /* le même, sous les étoiles */
@@ -640,7 +642,7 @@
   /* image de bordure : les rondins du motif découpés en bords (haut et bas : un rondin ; côtés :
      rondins empilés), sans masque à recalculer quand la maison bouge (#275) */
   border-color: transparent;
-  border-image: var(--rondins) 24 repeat;
+  border-image: var(--rondins) 48 repeat;          /* 48 px de l'image = 24 unités du motif */
   background: none;
   box-shadow: none;
 }
@@ -725,8 +727,8 @@
   left: 50%; bottom: 0;
   width: 18rem; height: 9rem;
   translate: -50% 0;
-  transform-origin: 50% 100%;
-  transform: translateY(50%) rotateX(90deg);
+  transform-origin: 50% 50%;
+  transform: translateY(calc(50% - 1px)) rotateX(90deg);   /* à plat, 1 px au-dessus du sol (#277) */
   border-radius: 50%;
   background: radial-gradient(closest-side, hsl(40 100% 72% / 0.34), hsl(38 100% 65% / 0.12) 55%, transparent);
 }
@@ -860,19 +862,12 @@
    scripts/univers.js (poserSolEtDecor). */
 .chalet-sol, .chalet-decor, .chalet-sapin { position: absolute; pointer-events: none; backface-visibility: visible; }
 .chalet-sol {                                  /* plan horizontal au pied de la maison, ombre au pied */
-  bottom: 0;
+  bottom: -3px;                                /* juste sous les murs, sapins et décor : aucun plan ne touche le sol,
+                                                  l'ordre d'affichage reste stable quand la maison pivote (#277) */
   transform-origin: 50% 100%;
   background:
     radial-gradient(var(--pied-l, 6rem) var(--pied-p, 2rem) at 50% calc(100% - var(--pied, 50%)), hsl(222 35% 18% / 0.34), transparent),
     radial-gradient(farthest-side, var(--neige-plan) 62%, transparent);
 }
-.chalet-decor { background: var(--paysage) center bottom / cover no-repeat; }
+.chalet-decor { background: var(--paysage) no-repeat; }   /* taille et position posées par univers.js */
 .chalet-sapin { bottom: 0; background: var(--sapin) center bottom / contain no-repeat; }
-
-/* Téléphone : chaque face 3D garde le dessin fait au premier affichage quand la maison pivote ou
-   s'incline (pas de nouveau dessin à chaque image) : les parois ne clignotent plus (#275) */
-@media (max-width: 39.99em) {
-  :root[data-saison="neige"] :is(.face, .piece-boite, .chalet-flanc, .chalet-pan, .chalet-rampant, .chalet-ferme,
-    .chalet-fond-murs, .chalet-sol, .chalet-decor, .chalet-sapin, .chalet-pente, .toit-pignon) { will-change: transform; }
-}
-
