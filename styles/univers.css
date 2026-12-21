@@ -871,3 +871,14 @@
 }
 .chalet-decor { background: var(--paysage) no-repeat; }   /* taille et position posées par univers.js */
 .chalet-sapin { bottom: 0; background: var(--sapin) center bottom / contain no-repeat; }
+
+/* ---------- 14. Téléphone : mémoire graphique (#279) ----------
+   La maison fait plusieurs écrans de haut. Les boîtes 3D des pièces éloignées de l'écran
+   ([data-loin], posé par scripts/univers.js) ne sont plus dessinées : sinon le téléphone manque de
+   mémoire graphique, efface des plans (paysage, cadre en rondins) et les repeint : ils clignotent.
+   Cadre, bouts, flancs et fond restent d'un seul tenant : découpés par pièce, Chrome cesse de
+   dessiner une tranche dès que sa pièce dépasse le haut de l'écran. Leurs grandes parties
+   transparentes ou unies ne coûtent presque rien en mémoire. */
+@media (max-width: 39.99em) {
+  :root[data-saison="neige"] .piece[data-loin] .piece-boite { visibility: hidden; }
+}

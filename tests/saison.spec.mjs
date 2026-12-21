@@ -236,13 +236,18 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await viser('.piece-grenier');
     await expect.poll(rx, { timeout: 4000 }).toBeGreaterThan(2);      // grenier : penchée vers l'arrière
     expect(Math.abs(await ry())).toBeLessThan(0.05);                  // pas de balancement
+    await expect.poll(async () => { const a = await rx(); await page.waitForTimeout(250); return Math.abs((await rx()) - a); }, { timeout: 6000 }).toBeLessThan(0.01);   // inclinaison posée (amortie, #275)
     const avant = await rx();
-    const releves = [];
-    for (let i = 0; i < 6; i++) {                                     // défilement continu : rien ne bouge
-      await page.mouse.wheel(0, 120);
-      await page.waitForTimeout(90);
-      releves.push(await rx());
-    }
+    // défilement continu (un pas toutes les 60 ms, dans la page : sans la latence du pilote de test) : rien ne bouge
+    const releves = await page.evaluate(async () => {
+      const m = document.querySelector('.maison'), r = [];
+      for (let i = 0; i < 8; i++) {
+        window.scrollBy(0, 60);
+        await new Promise((ok) => setTimeout(ok, 60));
+        r.push(parseFloat(m.style.getPropertyValue('--rx')));
+      }
+      return r;
+    });
     expect(new Set(releves.map((v) => v.toFixed(2))).size).toBe(1);
     expect(releves[0]).toBeCloseTo(avant, 1);
     await viser('.maison-pieces .piece:last-child');
@@ -378,6 +383,21 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(parseFloat(sol)).toBeLessThan(0);
     expect(flaque).toContain('matrix3d');
     expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).willChange)).toBe('auto');
+  });
+
+  test('sur téléphone : les pièces éloignées de l\'écran ne sont pas dessinées (#279)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    const derniere = page.locator('.maison-pieces > .piece').last();
+    await derniere.scrollIntoViewIfNeeded();
+    await expect(derniere).not.toHaveAttribute('data-loin');
+    await expect(page.locator('.piece-grenier')).toHaveAttribute('data-loin', '');
+    expect(await page.locator('.piece-grenier .piece-boite').evaluate((e) => getComputedStyle(e).visibility)).toBe('hidden');
+    expect(await derniere.locator('.piece-boite').evaluate((e) => getComputedStyle(e).visibility)).toBe('visible');
+    await expect(page.locator('.piece-grenier .piece-ouvrir')).toBeAttached();        // boutons et textes intacts
+    await page.locator('.piece-grenier').scrollIntoViewIfNeeded();
+    await expect(page.locator('.piece-grenier')).not.toHaveAttribute('data-loin');
   });
 
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
