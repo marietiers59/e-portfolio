@@ -238,12 +238,12 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(Math.abs(await ry())).toBeLessThan(0.05);                  // pas de balancement
     await expect.poll(async () => { const a = await rx(); await page.waitForTimeout(250); return Math.abs((await rx()) - a); }, { timeout: 6000 }).toBeLessThan(0.01);   // inclinaison posée (amortie, #275)
     const avant = await rx();
-    // défilement continu (un pas toutes les 60 ms, dans la page : sans la latence du pilote de test) : rien ne bouge
+    // défilement continu (un pas toutes les 30 ms, dans la page : sans la latence du pilote de test) : rien ne bouge
     const releves = await page.evaluate(async () => {
       const m = document.querySelector('.maison'), r = [];
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 8; i++) {                    // pas de 30 ms : bien sous le délai de fin de défilement (240 ms)
         window.scrollBy(0, 60);
-        await new Promise((ok) => setTimeout(ok, 60));
+        await new Promise((ok) => setTimeout(ok, 30));
         r.push(parseFloat(m.style.getPropertyValue('--rx')));
       }
       return r;
@@ -398,6 +398,29 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('.piece-grenier .piece-ouvrir')).toBeAttached();        // boutons et textes intacts
     await page.locator('.piece-grenier').scrollIntoViewIfNeeded();
     await expect(page.locator('.piece-grenier')).not.toHaveAttribute('data-loin');
+  });
+
+  test('sur téléphone : après un défilement, l\'inclinaison est posée une fois et jouée par une transition (#281)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    await page.locator('.piece-grenier').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2500);
+    const r = await page.evaluate(async () => {
+      const m = document.querySelector('.maison'), sc = document.querySelector('.univers-scene');
+      let nm = 0, ns = 0;
+      new MutationObserver(() => nm++).observe(m, { attributes: true });
+      new MutationObserver(() => ns++).observe(sc, { attributes: true });
+      for (let i = 0; i < 10; i++) { scrollBy(0, 120); await new Promise((ok) => setTimeout(ok, 40)); }
+      await new Promise((ok) => setTimeout(ok, 700));
+      const transition = m.getAnimations().some((a) => a.transitionProperty === 'transform' && a.playState === 'running');
+      await new Promise((ok) => setTimeout(ok, 1500));
+      return { nm, ns, transition, glisse: m.dataset.glisse };
+    });
+    expect(r.transition).toBe(true);
+    expect(r.glisse).toBe('lent');
+    expect(r.nm).toBeLessThanOrEqual(3);                // et non une modification par image
+    expect(r.ns).toBe(0);                               // fond de la scène jamais repeint
   });
 
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
