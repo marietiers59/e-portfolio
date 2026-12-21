@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+/* =====================================================================
+   matricer.mjs — textures du chalet en images WebP précalculées (#277)
+   ---------------------------------------------------------------------
+   Les SVG de medias/univers/ (écrits par generer.mjs) portent des filtres
+   de couleur et des centaines de formes. Dans la maison 3D, le téléphone les
+   redessinait à chaque changement d'angle : trop lent, d'où des parois vides
+   un instant (clignotement). Une image matricielle se met à l'échelle sans
+   être redessinée.
+
+   Convertit chaque SVG en WebP (avec transparence) à l'échelle indiquée,
+   dans Chromium (Playwright, déjà utilisé pour les tests).
+     node outils/chalet/generer.mjs && node outils/chalet/matricer.mjs
+   ===================================================================== */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
+
+const DOSSIER = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'medias', 'univers');
+
+// nom → échelle (pixels de l'image par unité du SVG)
+const TEXTURES = {
+  'rondins': 2, 'rondins-nuit': 2,
+  'bouts': 3, 'bouts-nuit': 3,
+  'lauzes': 2,
+  'neige-toit': 2, 'neige-toit-nuit': 2,
+  'sapin': 2, 'sapin-nuit': 2,
+  'paysage': 1.25, 'paysage-nuit': 1.25,
+};
+
+const navigateur = await chromium.launch();
+const page = await navigateur.newPage();
+for (const [nom, echelle] of Object.entries(TEXTURES)) {
+  const svg = readFileSync(join(DOSSIER, `${nom}.svg`), 'utf8');
+  const dataUrl = await page.evaluate(async ([texte, k]) => {
+    const img = new Image();
+    img.src = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(texte)))}`;
+    await img.decode();
+    const toile = document.createElement('canvas');
+    toile.width = Math.round(img.naturalWidth * k);
+    toile.height = Math.round(img.naturalHeight * k);
+    toile.getContext('2d').drawImage(img, 0, 0, toile.width, toile.height);
+    return toile.toDataURL('image/webp', 0.86);
+  }, [svg, echelle]);
+  const octets = Buffer.from(dataUrl.split(',')[1], 'base64');
+  writeFileSync(join(DOSSIER, `${nom}.webp`), octets);
+  console.log(`medias/univers/${nom}.webp  ${(octets.length / 1024).toFixed(0)} Ko`);
+}
+await navigateur.close();

@@ -14,6 +14,7 @@
                      à recalculer sur le téléphone (#275)
      sapin.svg, sapin-nuit.svg  sapin enneigé isolé, planté en 3D autour du chalet (#275)
      neige-toit-nuit.svg  neige du toit sous les étoiles, précalculée (#275)
+   Ensuite : node outils/chalet/matricer.mjs (WebP utilisés par la page, #277).
    Tirage au hasard à graine fixe : relancer redonne exactement les mêmes fichiers.
      node outils/chalet/generer.mjs
    ===================================================================== */
