@@ -882,3 +882,12 @@
 @media (max-width: 39.99em) {
   :root[data-saison="neige"] .piece[data-loin] .piece-boite { visibility: hidden; }
 }
+
+/* ---------- 15. Téléphone : inclinaison jouée par le processeur graphique (#281) ----------
+   scripts/univers.js pose la nouvelle inclinaison en une fois ([data-glisse]) ; la transition la
+   joue sans redessiner les faces : plus de clignotement après un défilement. */
+@media (max-width: 39.99em) and (prefers-reduced-motion: no-preference) {
+  .maison[data-glisse="lent"] { transition: transform 1.6s cubic-bezier(0.3, 0.1, 0.2, 1); }
+  .maison[data-glisse="doigt"] { transition: transform 0.12s linear; }
+}
+

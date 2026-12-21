@@ -516,6 +516,11 @@
   // Quand la maison pivote ou s'incline, montagnes, neige et étoiles glissent du même mouvement
   // (décalage des arrière-plans de la scène, sans calque supplémentaire).
   function deplacerMonde() {
+    if (!large.matches) {                         // téléphone : étoiles fixes, sinon tout le fond de la scène
+      scene.style.setProperty('--monde-x', '0px'); // serait repeint à chaque mouvement (#281)
+      scene.style.setProperty('--monde-y', '0px');
+      return;
+    }
     const k = scene.clientWidth * 0.9;            // distance apparente du décor
     const base = large.matches && ouverte < 0 ? reposX() : 0;
     const rad = Math.PI / 180;
@@ -546,7 +551,20 @@
       return;
     }
     angles(temps);
-    // sur téléphone, la pente prise à l'arrêt du défilement s'installe lentement, sans à-coup (#275)
+    // Téléphone, vue d'ensemble (#281) : la nouvelle inclinaison est posée en une fois et une transition
+    // CSS la joue sur le processeur graphique. Réglée par petits pas à chaque image, elle faisait
+    // redessiner toutes les faces pendant ~4 s après chaque défilement : la maison clignotait.
+    if (!large.matches && ouverte < 0 && !reduit.matches) {
+      maison.dataset.glisse = doigt !== null ? 'doigt' : 'lent';
+      let change = false;
+      for (const cle of Object.keys(cible)) {
+        if (Math.abs(cible[cle] - vue[cle]) > 0.01) change = true;
+        vue[cle] = cible[cle];
+      }
+      if (change) appliquer();
+      return;                                    // pas de boucle d'images : la transition fait le mouvement
+    }
+    if (maison.dataset.glisse) maison.dataset.glisse = '';
     const lent = !large.matches && ouverte < 0 && doigt === null && Math.abs(cible.ry - vue.ry) < 0.5;
     const k = reduit.matches ? 1 : 1 - Math.exp(-dt / (lent ? 650 : 160));
     let ecart = 0;
