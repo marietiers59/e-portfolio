@@ -107,8 +107,9 @@
     const loin = Math.max(220, p * 3.2);                         // profondeur du paysage derrière la façade
     const f = PERSPECTIVE / (PERSPECTIVE + loin);                // réduction due à l'éloignement
     const large_ = scene.clientWidth >= 640;
-    const hauteurVue = large_ ? Math.min(scene.clientHeight * 0.72, 736) : 512;
-    const H = hauteurVue / f, W = (scene.clientWidth * (large_ ? 1.7 : 2.6)) / f;   // large : ses bords restent cachés quand la maison tourne
+    // téléphone : plans plus petits, la mémoire graphique y est comptée (#279)
+    const hauteurVue = large_ ? Math.min(scene.clientHeight * 0.72, 736) : 400;
+    const H = hauteurVue / f, W = (scene.clientWidth * (large_ ? 1.7 : 2)) / f;     // large : ses bords restent cachés quand la maison tourne
     // Image (1600 × 640) en « cover » sur W × H, calée en bas ; le plan s'arrête à sa ligne de sol
     // (86 % de l'image), posée au pied de la maison : rien ne passe sous le sol de neige (#277)
     const k = Math.max(W / 1600, H / 640), iw = 1600 * k, ih = 640 * k;
@@ -119,7 +120,8 @@
       + `background-size:${iw.toFixed(0)}px ${ih.toFixed(0)}px;background-position:50% ${(H - ih).toFixed(0)}px`;
     // sol : de l'avant (devant = 1,6 p) jusqu'au pied du paysage
     const devant = p * 1.6, prof = devant + loin + p;
-    sol.style.cssText = `width:${(L * 3).toFixed(0)}px;height:${prof.toFixed(0)}px;left:${(-L).toFixed(0)}px;`
+    const marge = large_ ? 1 : 0.6;
+    sol.style.cssText = `width:${(L * (1 + 2 * marge)).toFixed(0)}px;height:${prof.toFixed(0)}px;left:${(-L * marge).toFixed(0)}px;`
       + `transform:translateZ(${devant.toFixed(0)}px) rotateX(90deg);`
       + `--pied:${((devant + p / 2) / prof * 100).toFixed(1)}%;--pied-l:${(L / 3 / 2 * 1.15).toFixed(0)}px;--pied-p:${(p * 0.75).toFixed(0)}px`;
     // sapins : position en fractions de la largeur de la maison, profondeur en multiples de p
@@ -272,6 +274,14 @@
       plan.className = 'chalet-fond-murs';
       plan.setAttribute('aria-hidden', 'true');
       zone.prepend(plan);
+    }
+    // Téléphone : les boîtes 3D des pièces éloignées de l'écran ne sont plus dessinées ;
+    // elles le sont de nouveau avant d'entrer à l'écran (#279)
+    if ('IntersectionObserver' in window) {
+      const loin = new IntersectionObserver((entrees) => {
+        for (const e of entrees) e.target.toggleAttribute('data-loin', !e.isIntersecting);
+      }, { rootMargin: '60% 0px' });                   // un peu plus d'une pièce au-dessus et au-dessous de l'écran
+      for (const piece of maison.querySelectorAll('.piece')) loin.observe(piece);
     }
   }
 
