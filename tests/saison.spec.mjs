@@ -120,13 +120,20 @@ test.describe('neige saisonnière', () => {
       await attendre(30);
       const frole = compte();
       await attendre(1200);                                     // le tourbillon s'apaise
-      [x, y] = centre(e);
-      souris(x - 40, y); await attendre(20); souris(x, y);       // le curseur arrive sur le flocon
+      // le curseur traverse le flocon de haut en bas, dans l'image même où sa position est lue
+      const image = () => new Promise((ok) => requestAnimationFrame(ok));
+      await image();
+      let [cx, cy] = centre(e);
+      souris(cx, cy - 30);                                       // juste au-dessus du flocon…
+      await image();
+      [cx, cy] = centre(e);
+      souris(cx, cy + 30);                                       // …puis à travers lui, d'un geste
+      [x, y] = [cx, cy];
       await attendre(50);
       const [x1, y1] = centre(e);                                // encore collé : il n'est pas tombé
       await attendre(1400);
-      const [, y2] = centre(e);                                  // libéré : il a repris sa chute
-      return { frole, colles: compte(), colle: Math.hypot(x1 - x, y1 - y), libre: y2 - y };
+      const [x2, y2] = centre(e);                                // libéré : il a repris sa chute (ou est reparti en haut)
+      return { frole, colles: compte(), colle: Math.hypot(x1 - x, y1 - y), libre: Math.hypot(x2 - x, y2 - y) };
     });
     expect(r.frole).toBe(0);
     expect(r.colles).toBeGreaterThanOrEqual(1);
