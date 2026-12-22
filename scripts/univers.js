@@ -173,6 +173,7 @@
   }
 
   // Lampadaire façon becs de gaz parisiens des années 1920 : fonte vert sombre, lanterne vitrée, couronne.
+  // Neige (#285) sur le toit de la lanterne, la boule, les bras et le dessus des bagues et du socle.
   // En relief (#283) : chaque pièce de fonte est un corps de révolution, ombré comme un cylindre (bord
   // sombre, reflet, revers) ; bagues aux bords elliptiques ; cannelures resserrées vers les bords. Le
   // lampadaire reste face à la caméra (styles/univers.css) : une colonne ronde se voit pareil de tous côtés.
@@ -207,6 +208,9 @@
     <path class="fonte" d="M32 8c-2 0-3 2-3 4v4h6v-4c0-2-1-4-3-4z"/><circle cx="32" cy="6" r="2.6" fill="url(#chalet-boule)"/>
     <path class="fonte" d="M17 30l7-12h16l7 12Q32 32.2 17 30z"/>
     ${bague(15, 49, 29, 3.4, 1.2)}
+    <path class="neige" d="M23.4 18.6Q32 14.4 40.6 18.6L45.2 26.6Q42.6 28.6 40 27Q37.4 29.4 34.6 27.6Q32 29 29.6 27.7Q26.6 29.6 24 27.2Q21.3 28.8 18.8 26.7Z"/>
+    <path class="neige" d="M15.2 29.2Q15.8 27.6 18.6 28.4Q32 30.4 45.4 28.4Q48.2 27.6 48.8 29.2Q32 31.6 15.2 29.2Z"/>
+    <path class="neige" d="M29 5.4Q32 0.9 35 5.4Q33.5 4.5 32 4.8Q30.5 4.5 29 5.4Z"/>
     <path class="verre" d="M21.4 35.5h21.2l-3.4 35H24.8z" fill="url(#chalet-verre)"/>
     <path d="M21.4 35.5h21.2l-3.4 35H24.8z" fill="url(#chalet-vitres)"/>
     <path class="montants" d="M21.4 35.5l3.4 35M32 35.5v35M42.6 35.5l-3.4 35" fill="none"/>
@@ -214,6 +218,7 @@
     ${bague(20, 44, 72, 3.4, 1)}
     <path class="fonte" d="M24 75h16l-3 8Q32 84.4 27 83z"/>
     <path class="volute" d="M27 84c-8 2-13 6-14 12M37 84c8 2 13 6 14 12" fill="none"/>
+    <path class="neige-fil" d="M26.6 83.1c-7.6 1.9-12.3 5.6-13.4 10.8M37.4 83.1c7.6 1.9 12.3 5.6 13.4 10.8" fill="none"/>
     <circle cx="13" cy="96" r="2" fill="url(#chalet-boule)"/><circle cx="51" cy="96" r="2" fill="url(#chalet-boule)"/>
     <path class="fonte" d="M28.5 83h7v12h-7z"/>
     ${bague(26, 38, 94, 4, 0.7)}
