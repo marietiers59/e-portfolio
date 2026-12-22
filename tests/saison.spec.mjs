@@ -423,6 +423,24 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(r.ns).toBe(0);                               // fond de la scène jamais repeint
   });
 
+  test('lampadaire en relief, tourné vers la caméra ; sapins détaillés (#283)', async ({ page }) => {
+    await fixerDate(page, '2026-12-26T18:00:00');
+    await page.goto('pages/univers.html');
+    const lampe = page.locator('.chalet-lampe');
+    await expect(lampe).toBeAttached();
+    // fonte ombrée en cylindre, bagues avec leur dessus elliptique
+    expect(await page.locator('.chalet-lampadaire .fonte').first().evaluate((e) => getComputedStyle(e).fill)).toContain('chalet-cyl');
+    expect(await page.locator('.chalet-lampadaire .dessus').count()).toBeGreaterThanOrEqual(6);
+    // la maison tourne : le lampadaire tourne en sens inverse et reste face à nous
+    await page.locator('.univers-scene').scrollIntoViewIfNeeded();
+    await page.addStyleTag({ content: '.maison { --ry: 10deg !important }' });
+    const tr = await lampe.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform));
+    expect(Math.asin(tr.m31) * 180 / Math.PI).toBeCloseTo(-10, 0);  // rotateY(-10deg)
+    // sapins isolés à l'image élargie (144 × 240)
+    const s = await page.locator('.chalet-sapin').first().evaluate((e) => e.offsetWidth / e.offsetHeight);
+    expect(s).toBeCloseTo(0.6, 1);
+  });
+
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
     await fixerDate(page, '2027-02-10T12:00:00');
     await page.goto('pages/univers.html');

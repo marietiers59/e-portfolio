@@ -179,16 +179,74 @@ const ecrire = (nom, svg) => {
   }
   const chemin = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join('');
 
-  /** Conifère enneigé : étages de branches, neige sur chaque étage. */
+  /** Conifère enneigé, plus réaliste (#283) : étages de branches tombantes, aiguilles en petits traits
+      de plusieurs verts (plus sombres vers le tronc), neige posée sur le dessus des branches. Le détail
+      dépend de la taille. Hasard à part (hs) : la place des sapins du paysage ne change pas. */
+  const hs = graine(97);
   function sapin(x, yBas, haut, sombre) {
-    const larg = haut * 0.42, etages = 5;
-    let s = `<rect x="${f(x - haut * 0.025)}" y="${f(yBas - haut * 0.1)}" width="${f(haut * 0.05)}" height="${f(haut * 0.12)}" fill="hsl(25 30% ${sombre ? 14 : 20}%)"/>`;
-    for (let e = 0; e < etages; e++) {
-      const t = e / etages;
-      const yb = yBas - haut * 0.08 - t * haut * 0.78, lb = larg * (1 - t * 0.78), ht = haut * 0.3;
-      s += `<path d="M${f(x)} ${f(yb - ht)}L${f(x + lb / 2)} ${f(yb)}Q${f(x)} ${f(yb - ht * 0.18)} ${f(x - lb / 2)} ${f(yb)}Z" fill="hsl(${f(150 + h() * 15)} ${f(28 + h() * 10)}% ${f(sombre ? 10 : 13 + h() * 4)}%)"/>`;
-      s += `<path d="M${f(x)} ${f(yb - ht)}L${f(x + lb * 0.3)} ${f(yb - ht * 0.42)}Q${f(x)} ${f(yb - ht * 0.6)} ${f(x - lb * 0.34)} ${f(yb - ht * 0.38)}Z" fill="hsl(210 40% ${sombre ? 88 : 96}%)"/>`;
+    const fin = haut > 120 ? 1 : haut > 70 ? 0.7 : 0.45;
+    const larg = haut * 0.5, pied = yBas - haut * 0.07, cime = yBas - haut;
+    const e = haut / 200;                                    // unité : 1 pour un sapin de 200
+    const teintes = sombre
+      ? ['hsl(162 30% 9%)', 'hsl(158 28% 12%)', 'hsl(152 24% 15%)', 'hsl(168 22% 18%)']
+      : ['hsl(160 34% 10%)', 'hsl(155 32% 15%)', 'hsl(148 28% 20%)', 'hsl(165 26% 26%)'];
+    const traits = teintes.map(() => []);
+    const neige = [];
+    // corps sombre sous les branches : évite les trous
+    const coeur = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12, y = cime + t * (pied - cime), dx = larg * 0.36 * t * (0.85 + hs() * 0.2);
+      coeur.push([x + dx, y]);
+      coeur.unshift([x - dx, y]);
     }
+    let s = `<path d="M${f(x - haut * 0.022)} ${f(yBas)}h${f(haut * 0.044)}v${f(-haut * 0.12)}h${f(-haut * 0.044)}Z" fill="hsl(24 28% ${sombre ? 11 : 16}%)"/>`;
+    s += `<path d="${coeur.map(([px, py], i) => `${i ? 'L' : 'M'}${f(px)} ${f(py)}`).join('')}Z" fill="${teintes[1]}"/>`;
+    const etages = Math.round(9 + 9 * fin);
+    for (let k = 0; k < etages; k++) {
+      const t = k / (etages - 1);                            // 0 : en bas ; 1 : la cime
+      const y0 = pied - t * (pied - cime) * 0.94;
+      const portee = (larg / 2) * Math.pow(1 - t, 0.95) * (0.7 + hs() * 0.45) + haut * 0.03;
+      // branches latérales, plus des branches tournées vers nous qui couvrent le tronc
+      const branches = [[-1, 1], [1, 1], [-1, 0.72], [1, 0.72], [-1, 0.3], [1, 0.3], [(hs() < 0.5 ? -1 : 1), 0.18]];
+      for (const [cote, part0] of branches) {
+        const part = part0 * (0.85 + hs() * 0.3);
+        const L = portee * part, chute = L * (0.18 + hs() * 0.22) + haut * 0.006;
+        const x0 = x + cote * haut * 0.01, yb = y0 + (1 - part) * haut * 0.02;
+        const cx = x0 + cote * L * 0.55, cy = yb - L * 0.04, x1 = x0 + cote * L, y1 = yb + chute;
+        const point = (u) => [(1 - u) ** 2 * x0 + 2 * (1 - u) * u * cx + u * u * x1, (1 - u) ** 2 * yb + 2 * (1 - u) * u * cy + u * u * y1];
+        const n = Math.max(4, Math.round(L / (1.6 * e) * fin));
+        for (let j = 0; j < n; j++) {
+          const u = 0.08 + 0.92 * (j / n) + hs() * 0.02;
+          const [px, py] = point(Math.min(1, u));
+          const lg = haut * (0.03 + hs() * 0.025) * (1 - 0.4 * u);
+          for (const sens of [1, -1]) {                       // aiguilles de part et d'autre, tombantes
+            const ang = (sens > 0 ? 1.2 : 0.55) + (hs() - 0.5) * 0.5;
+            const dx = cote * Math.cos(ang) * lg * (sens > 0 ? 0.5 : 1), dy = Math.sin(ang) * lg * (sens > 0 ? 1 : -0.35);
+            // plus clair au bout des branches et côté soleil (à gauche), plus sombre dessous et à droite
+            const c = Math.max(0, Math.min(3, Math.floor(u * 2.4 + hs() * 1.5 + (sens < 0 ? 0.5 : -0.3) + (cote < 0 ? 0.4 : -0.4))));
+            traits[c].push(`M${f(px)} ${f(py)}l${f(dx)} ${f(dy)}`);
+          }
+        }
+        // neige sur le dessus, en paquets
+        // neige : quelques paquets minces et irréguliers sur le dessus, pas sur toutes les branches
+        if (part > 0.6 && hs() < 0.8) {
+          let u = 0.18 + hs() * 0.2;
+          while (u < 0.88) {
+            const v = Math.min(0.94, u + 0.08 + hs() * 0.2);
+            const [ax, ay] = point(u), [bx, by] = point(v), [mx, my] = point((u + v) / 2);
+            const ep = haut * (0.008 + hs() * 0.01);
+            neige.push([`M${f(ax)} ${f(ay - ep * 0.2)}Q${f(mx)} ${f(my - ep * (0.6 + hs()))} ${f(bx)} ${f(by - ep * 0.2)}`, ep]);
+            u = v + 0.1 + hs() * 0.28;
+          }
+        }
+      }
+    }
+    const lw = f(Math.max(0.5, haut * 0.009));
+    traits.forEach((liste, i) => { s += `<path d="${liste.join('')}" stroke="${teintes[i]}" stroke-width="${lw}" stroke-linecap="round" fill="none"/>`; });
+    const blanc = sombre ? 'hsl(210 30% 86%)' : 'hsl(210 45% 97%)', ombre = sombre ? 'hsl(215 28% 70%)' : 'hsl(214 30% 82%)';
+    s += neige.map(([d, ep]) => `<path d="${d}" stroke="${ombre}" stroke-width="${f(ep * 1.25)}" stroke-linecap="round" fill="none" transform="translate(0 ${f(ep * 0.3)})"/><path d="${d}" stroke="${blanc}" stroke-width="${f(ep)}" stroke-linecap="round" fill="none"/>`).join('');
+    // une pointe de neige à la cime
+    s += `<path d="M${f(x)} ${f(cime - haut * 0.01)}l${f(haut * 0.02)} ${f(haut * 0.05)}h${f(-haut * 0.04)}Z" fill="${blanc}"/>`;
     return s;
   }
 
@@ -239,7 +297,7 @@ const ecrire = (nom, svg) => {
   }
   ecrire('paysage.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}">${corps}</svg>`);
   // Sapin isolé, planté en 3D autour du chalet (#275)
-  const unSapin = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="240" viewBox="0 0 120 240">${sapin(60, 236, 226, false)}</svg>`;
+  const unSapin = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="240" viewBox="0 0 144 240">${sapin(72, 236, 226, false)}</svg>`;   // 0,6 : branches basses comprises (#283)
   ecrire('sapin.svg', unSapin);
   ecrire('sapin-nuit.svg', unSapin.replace(/(<svg[^>]*>)([\s\S]*)<\/svg>/, (m, debut, c) => `${debut}<filter id="nuit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".26 0 0 0 .015  0 .31 0 0 .03  0 0 .46 0 .075  0 0 0 1 0"/></filter><g filter="url(#nuit)">${c}</g></svg>`));
 

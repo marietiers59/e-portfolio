@@ -702,18 +702,31 @@
 
 /* Lampadaire, posé sur le sol avec la maison (il suit son balancement) : à droite du chalet sur
    grand écran, dans la marge de gauche sur téléphone (jamais devant une pièce) */
-.chalet-lampe { position: absolute; transform: translateZ(4px); transform-style: preserve-3d; left: calc(100% + clamp(1.5rem, 4vw, 4rem)); bottom: 0; height: min(42%, 21rem); aspect-ratio: 64 / 280; pointer-events: none; }
+/* face à la caméra : il compense la rotation de la maison, comme une colonne ronde vue de partout (#283) */
+.chalet-lampe { position: absolute; transform: translateZ(4px) rotateY(calc(var(--ry, 0deg) * -1)); transform-origin: 50% 100%; transform-style: preserve-3d; left: calc(100% + clamp(1.5rem, 4vw, 4rem)); bottom: 0; height: min(42%, 21rem); aspect-ratio: 64 / 280; pointer-events: none; }
 @media (max-width: 39.99em) { .chalet-lampe { left: auto; right: calc(100% + 0.15rem); height: 8rem; } }
 .chalet-lampadaire { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
-.chalet-lampadaire .fonte { fill: hsl(160 18% 15%); }
-.chalet-lampadaire :is(.volute, .cannelures) { stroke: hsl(160 18% 15%); stroke-width: 1.8; stroke-linecap: round; }
-.chalet-lampadaire .cannelures { stroke: hsl(160 14% 28% / 0.8); stroke-width: 0.7; }
+.chalet-lampadaire .fonte { fill: url(#chalet-cyl); }      /* fonte en relief : ombrage de cylindre (#283) */
+.chalet-lampadaire .dessus { fill: hsl(160 12% 30%); }        /* dessus des bagues, éclairé d'en haut */
+.chalet-lampadaire .cyl-bord { stop-color: hsl(160 22% 5%); }
+.chalet-lampadaire .cyl-flanc { stop-color: hsl(160 16% 19%); }
+.chalet-lampadaire .cyl-reflet { stop-color: hsl(160 10% 44%); }   /* le soleil vient de la gauche */
+.chalet-lampadaire .cyl-ombre { stop-color: hsl(160 20% 9%); }
+.chalet-lampadaire .cyl-revers { stop-color: hsl(200 14% 20%); }   /* lumière renvoyée par la neige */
+.chalet-lampadaire .volute { stroke: hsl(160 18% 13%); stroke-width: 1.8; stroke-linecap: round; }
+.chalet-lampadaire .cannelures { stroke: hsl(160 22% 4% / 0.55); stroke-width: 0.6; stroke-linecap: round; }
+.chalet-lampadaire .montants { stroke: hsl(160 18% 12%); stroke-width: 1.1; }
 .chalet-lampadaire .verre-coeur { stop-color: hsl(205 25% 88%); }   /* le jour : lanterne éteinte */
 .chalet-lampadaire .verre-bord { stop-color: hsl(205 18% 62%); }
 .chalet-halo, .chalet-flaque { position: absolute; display: none; pointer-events: none; }
 :root[data-theme="sombre"] .chalet-lampadaire .verre-coeur { stop-color: hsl(48 100% 94%); }
 :root[data-theme="sombre"] .chalet-lampadaire .verre-bord { stop-color: hsl(36 100% 62%); }
-:root[data-theme="sombre"] .chalet-lampadaire .fonte { fill: hsl(160 14% 9%); }
+:root[data-theme="sombre"] .chalet-lampadaire .cyl-bord { stop-color: hsl(160 22% 2%); }
+:root[data-theme="sombre"] .chalet-lampadaire .cyl-flanc { stop-color: hsl(160 14% 9%); }
+:root[data-theme="sombre"] .chalet-lampadaire .cyl-reflet { stop-color: hsl(38 34% 26%); }   /* reflet chaud de la lanterne */
+:root[data-theme="sombre"] .chalet-lampadaire .cyl-ombre { stop-color: hsl(160 20% 4%); }
+:root[data-theme="sombre"] .chalet-lampadaire .cyl-revers { stop-color: hsl(222 24% 15%); }  /* clair de lune sur la neige */
+:root[data-theme="sombre"] .chalet-lampadaire .dessus { fill: hsl(40 34% 30%); }
 :root[data-theme="sombre"] .chalet-halo, :root[data-theme="sombre"] .chalet-flaque { display: block; }
 .chalet-halo {                                 /* halo très fondu autour de la lanterne ; il s'arrête au sol (#275) */
   left: 50%; bottom: 0;
@@ -887,7 +900,7 @@
    scripts/univers.js pose la nouvelle inclinaison en une fois ([data-glisse]) ; la transition la
    joue sans redessiner les faces : plus de clignotement après un défilement. */
 @media (max-width: 39.99em) and (prefers-reduced-motion: no-preference) {
-  .maison[data-glisse="lent"] { transition: transform 1.6s cubic-bezier(0.3, 0.1, 0.2, 1); }
-  .maison[data-glisse="doigt"] { transition: transform 0.12s linear; }
+  .maison[data-glisse="lent"], .maison[data-glisse="lent"] .chalet-lampe { transition: transform 1.6s cubic-bezier(0.3, 0.1, 0.2, 1); }
+  .maison[data-glisse="doigt"], .maison[data-glisse="doigt"] .chalet-lampe { transition: transform 0.12s linear; }
 }
 

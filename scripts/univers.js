@@ -128,8 +128,8 @@
     maison.querySelectorAll('.chalet-sapin').forEach((a) => {
       const [fx, fz, fh] = a.dataset.place.split(' ').map(Number);
       const h = L * fh;
-      a.style.cssText = `height:${h.toFixed(0)}px;width:${(h / 2).toFixed(0)}px;`
-        + `left:${(L * fx - h / 4).toFixed(0)}px;transform:translateZ(${(p * fz).toFixed(0)}px)`;
+      a.style.cssText = `height:${h.toFixed(0)}px;width:${(h * 0.6).toFixed(0)}px;`         // image 144 × 240 (#283)
+        + `left:${(L * fx - h * 0.3).toFixed(0)}px;transform:translateZ(${(p * fz).toFixed(0)}px)`;
     });
   }
 
@@ -172,27 +172,62 @@
     return toile.toDataURL('image/png');
   }
 
-  // Lampadaire façon becs de gaz parisiens des années 1920 : fonte vert sombre, lanterne vitrée, couronne
-  const LAMPADAIRE = `<svg class="chalet-lampadaire" viewBox="0 0 64 280" aria-hidden="true" focusable="false">
-    <defs><radialGradient id="chalet-verre" cx="50%" cy="45%" r="60%"><stop offset="0" class="verre-coeur"/><stop offset="1" class="verre-bord"/></radialGradient></defs>
-    <g class="fonte">
-      <path d="M32 8c-2 0-3 2-3 4v4h6v-4c0-2-1-4-3-4z"/><circle cx="32" cy="6" r="2.6"/>
-      <path d="M17 30l7-12h16l7 12z"/><rect x="15" y="29" width="34" height="3.4" rx="1.2"/>
-      <path d="M18 33h28l-4 40H22z"/>
-      <rect x="20" y="72" width="24" height="3.4" rx="1.2"/>
-      <path d="M24 75h16l-3 8H27z"/>
-      <circle cx="13" cy="96" r="2"/><circle cx="51" cy="96" r="2"/>
-      <rect x="28.5" y="83" width="7" height="12" rx="1"/>
-      <rect x="26" y="94" width="12" height="4" rx="1.4"/>
-      <path d="M29 98h6l1 112h-8z"/>
-      <rect x="25.5" y="128" width="13" height="3.6" rx="1.4"/><rect x="25" y="168" width="14" height="3.6" rx="1.4"/>
-      <path d="M28 210h8l5 14H23z"/><rect x="19" y="223" width="26" height="5" rx="1.6"/>
-      <path d="M21 228h22l3 30H18z"/><path d="M14 258h36l3 8H11z"/><rect x="9" y="265" width="46" height="7" rx="1.5"/>
-    </g>
-    <path class="volute" d="M27 84c-8 2-13 6-14 12M37 84c8 2 13 6 14 12" fill="none"/>
+  // Lampadaire façon becs de gaz parisiens des années 1920 : fonte vert sombre, lanterne vitrée, couronne.
+  // En relief (#283) : chaque pièce de fonte est un corps de révolution, ombré comme un cylindre (bord
+  // sombre, reflet, revers) ; bagues aux bords elliptiques ; cannelures resserrées vers les bords. Le
+  // lampadaire reste face à la caméra (styles/univers.css) : une colonne ronde se voit pareil de tous côtés.
+  const LAMPADAIRE = (() => {
+    const n = (v) => Math.round(v * 100) / 100;
+    // bague : bande de x1 à x2, de hauteur h, bords inférieurs bombés vers le bas, dessus en ellipse
+    const bague = (x1, x2, y, h, e = 1.1) => {
+      const m = (x1 + x2) / 2;
+      return `<path class="fonte" d="M${x1} ${y}Q${m} ${n(y + e * 2)} ${x2} ${y}V${n(y + h)}Q${m} ${n(y + h + e * 2)} ${x1} ${n(y + h)}Z"/>`
+        + `<path class="dessus" d="M${x1} ${y}Q${m} ${n(y - e * 2)} ${x2} ${y}Q${m} ${n(y + e * 2)} ${x1} ${y}Z"/>`;
+    };
+    // cannelures d'un cylindre de rayon r (centre 32) : espacées comme sin(θ), donc serrées vers les bords
+    const cannelures = (r1, y1, r2, y2, k) => {
+      let d = '';
+      for (let i = 1; i < k; i++) {
+        const s1 = Math.sin(-Math.PI / 2 + (Math.PI * i) / k);
+        d += `M${n(32 + r1 * s1)} ${y1}L${n(32 + r2 * s1)} ${y2}`;
+      }
+      return d;
+    };
+    return `<svg class="chalet-lampadaire" viewBox="0 0 64 280" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="chalet-cyl" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" class="cyl-bord"/><stop offset=".2" class="cyl-flanc"/><stop offset=".34" class="cyl-reflet"/>
+        <stop offset=".5" class="cyl-flanc"/><stop offset=".8" class="cyl-ombre"/><stop offset="1" class="cyl-revers"/></linearGradient>
+      <radialGradient id="chalet-boule" cx="38%" cy="35%" r="70%"><stop offset="0" class="cyl-reflet"/><stop offset=".55" class="cyl-flanc"/><stop offset="1" class="cyl-bord"/></radialGradient>
+      <radialGradient id="chalet-verre" cx="50%" cy="45%" r="60%"><stop offset="0" class="verre-coeur"/><stop offset="1" class="verre-bord"/></radialGradient>
+      <linearGradient id="chalet-vitres" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".48" stop-color="#000" stop-opacity=".05"/>
+        <stop offset=".52" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    </defs>
+    <path class="fonte" d="M32 8c-2 0-3 2-3 4v4h6v-4c0-2-1-4-3-4z"/><circle cx="32" cy="6" r="2.6" fill="url(#chalet-boule)"/>
+    <path class="fonte" d="M17 30l7-12h16l7 12Q32 32.2 17 30z"/>
+    ${bague(15, 49, 29, 3.4, 1.2)}
     <path class="verre" d="M21.4 35.5h21.2l-3.4 35H24.8z" fill="url(#chalet-verre)"/>
-    <path class="cannelures" d="M30.6 100v108M33.4 100v108M22.6 232l-1.6 24M27.6 232l-.6 24M32 232v24M36.4 232l.6 24M41.4 232l1.6 24M32 35.5v35" fill="none"/>
+    <path d="M21.4 35.5h21.2l-3.4 35H24.8z" fill="url(#chalet-vitres)"/>
+    <path class="montants" d="M21.4 35.5l3.4 35M32 35.5v35M42.6 35.5l-3.4 35" fill="none"/>
+    <path class="fonte" d="M18 33h28l-.3 3H18.3z"/>
+    ${bague(20, 44, 72, 3.4, 1)}
+    <path class="fonte" d="M24 75h16l-3 8Q32 84.4 27 83z"/>
+    <path class="volute" d="M27 84c-8 2-13 6-14 12M37 84c8 2 13 6 14 12" fill="none"/>
+    <circle cx="13" cy="96" r="2" fill="url(#chalet-boule)"/><circle cx="51" cy="96" r="2" fill="url(#chalet-boule)"/>
+    <path class="fonte" d="M28.5 83h7v12h-7z"/>
+    ${bague(26, 38, 94, 4, 0.7)}
+    <path class="fonte" d="M29 98h6l1 112h-8z"/>
+    <path class="cannelures" d="${cannelures(3, 100, 4, 208, 5)}" fill="none"/>
+    ${bague(25.5, 38.5, 128, 3.6, 0.8)}${bague(25, 39, 168, 3.6, 0.8)}
+    <path class="fonte" d="M28 210h8l5 14H23z"/>
+    ${bague(19, 45, 223, 5, 1.2)}
+    <path class="fonte" d="M21 228h22l3 30Q32 260.6 18 258z"/>
+    <path class="cannelures" d="${cannelures(11, 231, 14, 256, 9)}" fill="none"/>
+    <path class="fonte" d="M14 258h36l3 8H11z"/>
+    ${bague(9, 55, 265, 7, 1.6)}
   </svg>`;
+  })();
 
   // Ferme de charpente (#269, #271) : tracé posé par poserCombles, aux proportions du grenier
   const FERME = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
