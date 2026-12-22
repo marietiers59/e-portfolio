@@ -256,33 +256,64 @@ const ecrire = (nom, svg) => {
   }
 
   let corps = '';
-  // Chaînes lointaines, puis plus proches. Ombrage : la montagne est peinte à l'ombre, puis la même
-  // silhouette, décalée vers la gauche et le bas, la repeint au soleil (lumière venue de la gauche) :
-  // seules les pentes tournées vers la droite gardent une bande d'ombre sous la crête.
+  /* Montagnes douces, façon Vosges ou Massif central (#287) : ballons arrondis (somme de dômes en
+     cloche) et légère ondulation, sans crêtes déchiquetées. Hasard à part (hm) : la place des sapins
+     du paysage ne change pas. Ombrage : la montagne est peinte à l'ombre, puis la même silhouette,
+     décalée vers la gauche et le bas, la repeint au soleil (lumière venue de la gauche). */
+  const hm = graine(71);
+  function ballons(base, domes, ondulation) {
+    const ph = [hm() * 6.3, hm() * 6.3];
+    const pts = [];
+    for (let i = 0; i <= 200; i++) {
+      const x = -60 + ((L + 120) * i) / 200;
+      let y = base;
+      for (const [xd, hd, wd] of domes) y -= hd * Math.exp(-(((x - xd) / wd) ** 2));
+      y += ondulation * (Math.sin(x / 97 + ph[0]) + 0.5 * Math.sin(x / 41 + ph[1]));
+      pts.push([x, y]);
+    }
+    return pts;
+  }
   const chaines = [
-    { sommets: [[-40, 330], [160, 205], [330, 300], [520, 150], [700, 280], [860, 190], [1040, 310], [1230, 130], [1420, 260], [1640, 200]],
-      amp: 60, rug: 0.55, soleil: ['hsl(214 35% 97%)', 'hsl(214 25% 82%)'], ombre: ['hsl(220 28% 80%)', 'hsl(220 22% 70%)'], decal: [-26, 14] },
-    { sommets: [[-40, 400], [200, 300], [420, 390], [610, 270], [800, 380], [1000, 300], [1180, 400], [1390, 285], [1640, 380]],
-      amp: 46, rug: 0.55, soleil: ['hsl(212 40% 99%)', 'hsl(214 25% 84%)'], ombre: ['hsl(220 30% 76%)', 'hsl(220 24% 66%)'], decal: [-22, 12] },
+    { pts: ballons(400, [[110, 170, 190], [470, 235, 230], [860, 165, 200], [1220, 250, 240], [1590, 175, 200]], 3),
+      soleil: ['hsl(214 35% 97%)', 'hsl(214 25% 82%)'], ombre: ['hsl(220 28% 80%)', 'hsl(220 22% 70%)'], decal: [-30, 12], foret: 0.35 },
+    { pts: ballons(452, [[260, 95, 210], [660, 70, 180], [1010, 110, 240], [1400, 80, 200]], 2.5),
+      soleil: ['hsl(212 40% 99%)', 'hsl(214 25% 84%)'], ombre: ['hsl(220 30% 76%)', 'hsl(220 24% 66%)'], decal: [-26, 10], foret: 1 },
   ];
   chaines.forEach((c, i) => {
-    const pts = crete(c.sommets, c.rug, c.amp);
-    const forme = `${chemin(pts)}L${L + 60} ${H}L-60 ${H}Z`;
+    const forme = `${chemin(c.pts)}L${L + 60} ${H}L-60 ${H}Z`;
     corps += `<defs>
       <linearGradient id="s${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.soleil[0]}"/><stop offset="1" stop-color="${c.soleil[1]}"/></linearGradient>
       <linearGradient id="o${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.ombre[0]}"/><stop offset="1" stop-color="${c.ombre[1]}"/></linearGradient>
-      <filter id="flou${i}" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <filter id="flou${i}" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter>
       <clipPath id="clip${i}"><path d="${forme}"/></clipPath></defs>`;
-    let rochers = '';
-    for (let k = 0; k < pts.length - 1; k++) {
-      const [x1, y1] = pts[k], [x2, y2] = pts[k + 1];
-      if (y2 - y1 > 3 && h() < 0.5) {
-        rochers += `<path d="M${f(x1 + 2)} ${f(y1 + 4)}q${f(3 + h() * 5)} ${f(6 + h() * 8)} ${f(2 + h() * 7)} ${f(12 + h() * 20)}" stroke-width="${f(1.4 + h() * 2.4)}"/>`;
+    // Versants boisés (chaîne proche) : petits sapins enneigés, serrés sous les sommets, clairsemés en bas
+    let foret = '';
+    // forêt : serrée en bas des versants, de plus en plus clairsemée vers les sommets, laissés nus
+    if (c.foret) {
+      const loin = c.foret < 1, bas = loin ? 440 : 482;
+      const n = loin ? 2000 : 2600;
+      const sapins = [];
+      for (let k = 0; k < n; k++) {
+        const x = hm() * L;
+        const crete = c.pts.reduce((m, p) => (Math.abs(p[0] - x) < Math.abs(m[0] - x) ? p : m))[1];
+        const t = hm();                                       // 0 : sommet ; 1 : bas du versant
+        if (hm() > t * 1.4) continue;
+        const y = crete + 22 + t * (bas - crete - 22);
+        if (y > bas || y < crete + 18) continue;
+        sapins.push([x, y]);
+      }
+      sapins.sort((a, b) => a[1] - b[1]);                     // du fond vers l'avant
+      for (const [x, y] of sapins) {
+        const ht = (loin ? 5 : 8) + hm() * (loin ? 4 : 7), lg = ht * 0.3;
+        // voile bleu de la distance : plus clair et plus bleu au loin
+        const vert = loin ? `hsl(${f(200 + hm() * 12)} ${f(14 + hm() * 8)}% ${f(46 + hm() * 10)}%)`
+          : `hsl(${f(165 + hm() * 25)} ${f(16 + hm() * 10)}% ${f(22 + hm() * 12)}%)`;
+        foret += `<path d="M${f(x)} ${f(y - ht)}L${f(x + lg)} ${f(y)}H${f(x - lg)}Z" fill="${vert}"/>`;
+        if (hm() < 0.6) foret += `<path d="M${f(x)} ${f(y - ht)}l${f(lg * 0.3)} ${f(ht * 0.32)}h${f(-lg * 0.6)}Z" fill="hsl(210 40% 96%)"/>`;
       }
     }
     corps += `<g clip-path="url(#clip${i})"><path d="${forme}" fill="url(#o${i})"/>
-      <path d="${forme}" fill="url(#s${i})" filter="url(#flou${i})" transform="translate(${c.decal[0]} ${c.decal[1]})"/>
-      <g fill="none" stroke="hsl(222 18% 40% / .3)" stroke-linecap="round">${rochers}</g></g>`;
+      <path d="${forme}" fill="url(#s${i})" filter="url(#flou${i})" transform="translate(${c.decal[0]} ${c.decal[1]})"/>${foret}</g>`;
   });
 
   // Colline proche avec la lisière, puis le sol enneigé du premier plan
