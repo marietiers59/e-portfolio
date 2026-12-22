@@ -16,7 +16,13 @@
    · Simulation image par image (requestAnimationFrame), sans fin et sans
      répétition : chaque flocon repart en haut, ailleurs, avec un autre rythme.
    · Seule interaction : le déplacement de la souris crée des turbulences
-     qui font tourbillonner les flocons proches. Aucun clic n'est intercepté
+     qui font tourbillonner les flocons proches (#291) : un tourbillon naît
+     au passage du curseur, les flocons tournent autour, puis il s'éteint.
+     Geste rapide : tour rapide, puis un peu d'élan qui s'amortit lentement,
+     sans jamais lancer le flocon hors champ. Geste lent : tour plus calme,
+     vite amorti. Un flocon que le curseur touche y reste collé par le gel
+     une demi-seconde, puis repart doucement. Les amas accrochés, plus portés par l'air, tombent moins
+     vite et virevoltent en huit. Aucun clic n'est intercepté
      (pointer-events: none) : il atteint l'élément de la page situé dessous.
    · Distinct de l'easter egg « Let it snow » (contact-eggs.js) : ni givre,
      ni congères, et ni Échap ni « Arrêter la neige » ne l'arrêtent.
@@ -189,7 +195,7 @@
       mode: t.proche && Math.random() < 0.45 ? 'spirale' : 'zigzag',
       angle: hasard(0, 360),
       rotation: hasard(8, 40) * (Math.random() < 0.5 ? -1 : 1),   // degrés par seconde
-      vx: 0, vy: 0, w: 0,                                       // vitesses ajoutées (turbulences, rebonds), amorties
+      vx: 0, vy: 0, w: 0, tour: null, colle: null,              // vitesses ajoutées (rebonds), amorties ; tourbillon ; gel
       amas: null, decalX: 0, decalY: 0, decalA: 0, repos: 0,
     });
     // Plus d’un grand flocon sur deux repart juste au-dessus d'un autre grand, un peu plus vite :
@@ -233,32 +239,72 @@
   /** Position absolue d'un membre d'amas. */
   function poseMembre(f) {
     const g = f.amas, rad = (g.angle * Math.PI) / 180, cs = Math.cos(rad), sn = Math.sin(rad);
-    return { x: g.x + f.decalX * cs - f.decalY * sn + g.ampli * Math.sin(g.phase), y: g.y + f.decalX * sn + f.decalY * cs, a: g.angle + f.decalA, echelle: 1, ecrase: 1 };
+    // huit couché (Lissajous 1:2) ; l'amas penche dans le sens où il glisse
+    return { x: g.x + f.decalX * cs - f.decalY * sn + g.ampli * Math.sin(g.phase),
+      y: g.y + f.decalX * sn + f.decalY * cs + g.ampli * 0.32 * Math.sin(2 * g.phase),
+      a: g.angle + f.decalA + 26 * Math.cos(g.phase), echelle: 1, ecrase: 1 };
   }
   const pose = (f) => (f.amas ? poseMembre(f) : poseLibre(f));
 
   const vent = (t) => 9 * Math.sin(t / 23) + 6 * Math.sin(t / 61 + 1.3) + 3 * Math.sin(t / 7.7);   // px/s, doux et changeant
   const freiner = (v, dt, k) => v * Math.exp(-k * dt);
 
+  /* Tourbillon d'un flocon ou d'un amas (#291) : centre où est passé le curseur, qui descend avec
+     le flocon (le cercle reste un cercle) ; vitesse angulaire om (rad/s) amortie (kOm) ; une légère
+     aspiration vers le centre en fait une spirale ; la dérive laissée par le geste (dx, dy), bornée,
+     s'amortit vite après un geste lent, plus lentement après un geste rapide (kDerive). */
+  function tourbillon(c, px, py, dt) {
+    const t = c.tour;
+    if (!t) return [0, 0];
+    t.y += c.vitesse * dt * 0.8;
+    const rx = px - t.x, ry = py - t.y;
+    const vx = -t.om * ry - 0.35 * Math.abs(t.om) * rx + t.dx;
+    const vy = t.om * rx - 0.35 * Math.abs(t.om) * ry + t.dy;
+    t.om *= Math.exp(-t.kOm * dt);
+    t.dx *= Math.exp(-t.kDerive * dt); t.dy *= Math.exp(-t.kDerive * dt);
+    if (Math.abs(t.om) < 0.05 && Math.hypot(t.dx, t.dy) < 2) c.tour = null;
+    return [vx, vy];
+  }
+
+  /* Gel (#291) : collé au curseur, le flocon (ou l'amas) suit la souris sans balancer ; au bout d'une
+     demi-seconde, il repart avec un petit tourbillon qui garde un peu l'élan du curseur. */
+  function gel(c) {
+    const g = c.colle;
+    if (!g) return false;
+    if (temps < g.fin) {
+      if (c.membres) { c.x = souris.x + g.ax; c.y = souris.y + g.ay; } else { c.bx = souris.x + g.ax; c.y = souris.y + g.ay; }
+      return true;
+    }
+    c.colle = null;
+    const v = Math.hypot(souris.vx, souris.vy), elan = Math.min(v * 0.05, 45);
+    c.tour = { x: souris.x, y: souris.y, om: (Math.random() < 0.5 ? -1 : 1) * 1.6, kOm: 2.4, kDerive: 2.2,
+      dx: v ? (souris.vx / v) * elan : 0, dy: v ? (souris.vy / v) * elan : 0 };
+    return false;
+  }
+
   function avancer(dt) {
     temps += dt;
     const brise = vent(temps);
     for (const f of flocons) {
-      if (f.amas) continue;
+      if (f.amas || gel(f)) continue;
       // à mi-balancement le flocon glisse plus vite ; aux extrémités, il plane (feuille morte)
       const plane = f.mode === 'zigzag' && f.ampli > 20 ? 0.45 + 0.9 * Math.cos(f.phase) ** 2 : 1;
       f.phase += f.puls * dt;
-      f.y += (f.vitesse * plane + f.vy) * dt;
-      f.bx += (brise * (0.5 + f.taille.effet * 0.5) + f.vx) * dt;
+      const [tx, ty] = tourbillon(f, f.bx, f.y, dt);
+      f.y += (f.vitesse * plane + f.vy + ty) * dt;
+      f.bx += (brise * (0.5 + f.taille.effet * 0.5) + f.vx + tx) * dt;
       f.angle += (f.rotation + f.w) * dt;
       f.vx = freiner(f.vx, dt, 1.4); f.vy = freiner(f.vy, dt, 1.4); f.w = freiner(f.w, dt, 1.2);
       if (f.y - f.taille.px > hauteur + 10) lancer(f, false);
       if (f.bx < -60) f.bx += largeur + 100; else if (f.bx > largeur + 60) f.bx -= largeur + 100;
     }
     for (const g of amas) {
+      if (gel(g)) continue;
       g.phase += g.puls * dt;
-      g.y += (g.vitesse + g.vy) * dt;
-      g.x += (brise * 0.8 + g.vx) * dt;
+      const [tx, ty] = tourbillon(g, g.x, g.y, dt);
+      // en huit, l'amas plane en haut des boucles et glisse en descendant
+      g.y += (g.vitesse * (0.55 + 0.9 * Math.sin(g.phase) ** 2) + g.vy + ty) * dt;
+      g.x += (brise * 0.8 + g.vx + tx) * dt;
       g.angle += (g.rotation + g.w) * dt;
       g.vx = freiner(g.vx, dt, 1.4); g.vy = freiner(g.vy, dt, 1.4); g.w = freiner(g.w, dt, 1.2);
       if (g.membres.every((f) => poseMembre(f).y - f.taille.px > hauteur + 10)) {
@@ -293,11 +339,11 @@
     const cx = poses.reduce((s, [, p]) => s + p.x, 0) / poses.length;
     const cy = poses.reduce((s, [, p]) => s + p.y, 0) / poses.length;
     const g = {
-      membres, x: cx, y: cy, angle: 0, ampli: 6, phase: 0, puls: hasard(0.6, 1),
+      membres, x: cx, y: cy, angle: 0, ampli: hasard(40, 58), phase: 0, puls: hasard(1.1, 1.5),
       rotation: hasard(10, 24) * (Math.random() < 0.5 ? -1 : 1),
-      // un amas, plus lourd, tombe un peu plus vite que la moyenne de ses flocons
-      vitesse: membres.reduce((s, f) => s + f.vitesse, 0) / membres.length * 1.12,
-      vx: 0, vy: 0, w: 0,
+      // plus de surface portante : l'amas tombe moins vite que ses flocons, et virevolte en huit (#291)
+      vitesse: membres.reduce((s, f) => s + f.vitesse, 0) / membres.length * 0.62,
+      vx: 0, vy: 0, w: 0, tour: null, colle: null,
     };
     for (const [f, p] of poses) {
       // on resserre un peu : les branches s'emmêlent
@@ -330,9 +376,17 @@
   /* ---------- 6. Turbulences au passage de la souris ---------- */
   const RAYON = 150;                             // portée de la turbulence autour du pointeur (px)
   let souffle = null;
+  const souris = { x: -999, y: -999, vx: 0, vy: 0 };
+  // distance d'un point au trajet du curseur depuis l'événement précédent (un geste vif saute des pixels)
+  function auTrajet(px, py, s) {
+    const ax = s.x0, ay = s.y0, bx = s.x - ax, by = s.y - ay, l2 = bx * bx + by * by;
+    const t = l2 ? Math.max(0, Math.min(1, ((px - ax) * bx + (py - ay) * by) / l2)) : 1;
+    return Math.hypot(px - ax - t * bx, py - ay - t * by);
+  }
   function turbulence() {
     if (!souffle) return;
     const { x, y, vx, vy } = souffle;
+    const trajet = souffle;
     souffle = null;
     const vitesse = Math.hypot(vx, vy);
     const vus = new Set();
@@ -341,14 +395,34 @@
       const rx = p.x - x, ry = p.y - y, d = Math.hypot(rx, ry);
       if (d >= RAYON) continue;
       const c = corps(f);
-      if (vus.has(c)) continue;
+      if (vus.has(c) || c.colle) continue;
       vus.add(c);
-      const k = (1 - d / RAYON) ** 2 * f.taille.effet / (c.membres ? 1.6 : 1);
+      // touché : collé par le gel une demi-seconde
+      if (auTrajet(p.x, p.y, trajet) < f.r + 3) {
+        const ax = c.membres ? c.x : c.bx;
+        c.colle = { fin: temps + 0.5, ax: ax - x, ay: c.y - y };
+        c.tour = null;
+        compterChoc('colles');
+        calque.dataset.remous = 'actif';
+        clearTimeout(finRemous);
+        finRemous = setTimeout(() => { delete calque.dataset.remous; }, 2500);
+        continue;
+      }
+      const k = (1 - d / RAYON) ** 1.5 * f.taille.effet / (c.membres ? 1.4 : 1);
+      if (k < 0.04) continue;
       const sens = Math.sign(rx * vy - ry * vx) || 1;           // de quel côté du geste se trouve le flocon
-      const ux = d ? rx / d : 0, uy = d ? ry / d : 0;
-      c.vx += (vx * 0.25 - uy * sens * vitesse * 0.2) * k;
-      c.vy += (vy * 0.25 + ux * sens * vitesse * 0.2) * k;
-      c.w += sens * vitesse * 0.35 * k;
+      // vif : 0 pour un geste lent (≤ 150 px/s), 1 pour un geste rapide (≥ 1350 px/s)
+      const vif = Math.max(0, Math.min(1, (vitesse - 150) / 1200));
+      const om = sens * (1.8 + 2.4 * vif) * k;                 // rad/s : un tour en 3,5 s (lent) à 1,5 s (rapide)
+      const derive = Math.min(vitesse * (0.04 + 0.06 * vif), 25 + 80 * vif) * k;   // px/s, bornée : pas de balle de fusil
+      const t = c.tour;
+      if (!t || Math.abs(om) >= Math.abs(t.om) * 0.8) {
+        c.tour = { x, y, om, kOm: 2.6 - 1.2 * vif, kDerive: 5 - 4.4 * vif,
+          dx: (vitesse ? vx / vitesse : 0) * derive, dy: (vitesse ? vy / vitesse : 0) * derive };
+      } else {
+        t.x = x; t.y = y;                                       // le curseur reste là : le tourbillon le suit
+      }
+      c.w += om * 12;                                           // le flocon pivote dans le sens du tourbillon
       calque.dataset.remous = 'actif';
       clearTimeout(finRemous);
       finRemous = setTimeout(() => { delete calque.dataset.remous; }, 2500);
@@ -361,8 +435,11 @@
     if (precedent && e.timeStamp > precedent.t) {
       const dt = Math.max(0.008, (e.timeStamp - precedent.t) / 1000);
       const borne = (v) => Math.max(-2500, Math.min(2500, v));
-      souffle = { x: e.clientX, y: e.clientY, vx: borne((e.clientX - precedent.x) / dt), vy: borne((e.clientY - precedent.y) / dt) };
+      souffle = { x: e.clientX, y: e.clientY, x0: precedent.x, y0: precedent.y,
+        vx: borne((e.clientX - precedent.x) / dt), vy: borne((e.clientY - precedent.y) / dt) };
+      Object.assign(souris, { vx: souffle.vx, vy: souffle.vy });
     }
+    souris.x = e.clientX; souris.y = e.clientY;
     precedent = { x: e.clientX, y: e.clientY, t: e.timeStamp };
   }, { passive: true });
 
