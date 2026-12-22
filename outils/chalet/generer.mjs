@@ -5,6 +5,7 @@
    Écrit dans medias/univers/ :
      rondins.svg     4 rondins de bois résineux empilés (motif répété)
      bouts.svg       bouts de rondins sciés, empilés (angles du chalet)
+     cotes.svg       côtés de ces mêmes rondins, en bande étroite (côtés de la façade, #285)
      lauzes.svg      lauzes de pierre en rangs décalés (motif répété)
      neige-toit.svg  neige accumulée, bord supérieur bosselé (motif répété)
      paysage.svg     montagnes, conifères épars et sol enneigé, ciel transparent :
@@ -80,6 +81,10 @@ const ecrire = (nom, svg) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${R * 4}" viewBox="0 0 ${L} ${R * 4}"><defs>${defs}</defs>${corps}</svg>`;
   ecrire('rondins.svg', svg);
   ecrire('rondins-nuit.svg', deSoir(svg));
+  // Côtés de la façade (#285) : une bande de 24 de large du même motif, empilée avec les bouts sciés
+  const cotes = svg.replace(`width="${L}" height="${R * 4}" viewBox="0 0 ${L} ${R * 4}"`, `width="24" height="${R * 4}" viewBox="120 0 24 ${R * 4}"`);
+  ecrire('cotes.svg', cotes);
+  ecrire('cotes-nuit.svg', deSoir(cotes));
 }
 
 /* ---------- 2. Bouts de rondins sciés (angles), un par 24 px de haut ---------- */

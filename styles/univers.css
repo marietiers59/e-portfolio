@@ -588,6 +588,7 @@
      à chaque angle de la maison 3D, trop lentement sur téléphone (clignotement, #277) */
   --rondins: url("../medias/univers/rondins.webp");
   --bouts: url("../medias/univers/bouts.webp");
+  --cotes: url("../medias/univers/cotes.webp");
   --sapin: url("../medias/univers/sapin.webp");
   --neige-plan: hsl(210 40% 97%);                                 /* sol de neige en 3D (#275) */
   --lauzes: url("../medias/univers/lauzes.webp");
@@ -607,6 +608,7 @@
   /* bois, neige et sapin du soir précalculés : ni voile, ni filtre, ni masque à recalculer (#275) */
   --rondins: url("../medias/univers/rondins-nuit.webp");
   --bouts: url("../medias/univers/bouts-nuit.webp");
+  --cotes: url("../medias/univers/cotes-nuit.webp");
   --sapin: url("../medias/univers/sapin-nuit.webp");
   --neige-toit: url("../medias/univers/neige-toit-nuit.webp");
   --neige-plan: rgb(66 84 136);
@@ -646,13 +648,23 @@
   background: none;
   box-shadow: none;
 }
+/* Rondins d'un diamètre égal au bout scié (#285). Façade : la bordure ne peint que le haut et le bas ;
+   les côtés sont peints avec les bouts (::after), même taille et même départ. Cloisons (bordure deux
+   fois plus fine) : découpe deux fois plus fine, pour des rondins de même diamètre (un demi-rondin en
+   haut et en bas de chaque pièce : deux pièces voisines en font un entier). */
+:root[data-saison="neige"] .maison-pieces::before { border-image-width: 1 0; }
+:root[data-saison="neige"] .piece::before { border-image-slice: 24; }
 :root[data-saison="neige"] .maison-pieces::after {
   content: '';
   position: absolute;
   inset: 0 calc(var(--cloison) * -0.5);
+  /* « round » : un nombre entier de rondins sur la hauteur, calés en haut et en bas sur les rondins
+     de la bordure ; bouts et côtés gardent la même taille, donc coïncident */
   background:
-    var(--bouts) left top / calc(var(--cloison) * 1.1) calc(var(--rondin) * 4) repeat-y,
-    var(--bouts) right top / calc(var(--cloison) * 1.1) calc(var(--rondin) * 4) repeat-y;
+    var(--bouts) left top / calc(var(--cloison) * 1.1) calc(var(--rondin) * 4) no-repeat round,
+    var(--bouts) right top / calc(var(--cloison) * 1.1) calc(var(--rondin) * 4) no-repeat round,
+    var(--cotes) left calc(var(--cloison) * 0.5) top 0 / var(--cloison) calc(var(--rondin) * 4) no-repeat round,
+    var(--cotes) right calc(var(--cloison) * 0.5) top 0 / var(--cloison) calc(var(--rondin) * 4) no-repeat round;
   pointer-events: none;
 }
 :root[data-saison="neige"] .toit-pignon {
@@ -707,7 +719,8 @@
 @media (max-width: 39.99em) { .chalet-lampe { left: auto; right: calc(100% + 0.15rem); height: 8rem; } }
 .chalet-lampadaire { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
 .chalet-lampadaire .fonte { fill: url(#chalet-cyl); }      /* fonte en relief : ombrage de cylindre (#283) */
-.chalet-lampadaire .dessus { fill: hsl(160 12% 30%); }        /* dessus des bagues, éclairé d'en haut */
+.chalet-lampadaire :is(.dessus, .neige) { fill: hsl(210 45% 97%); }   /* neige sur le dessus des bagues, le toit, la boule (#285) */
+.chalet-lampadaire .neige-fil { stroke: hsl(210 45% 97%); stroke-width: 1.1; stroke-linecap: round; }
 .chalet-lampadaire .cyl-bord { stop-color: hsl(160 22% 5%); }
 .chalet-lampadaire .cyl-flanc { stop-color: hsl(160 16% 19%); }
 .chalet-lampadaire .cyl-reflet { stop-color: hsl(160 10% 44%); }   /* le soleil vient de la gauche */
@@ -726,7 +739,8 @@
 :root[data-theme="sombre"] .chalet-lampadaire .cyl-reflet { stop-color: hsl(38 34% 26%); }   /* reflet chaud de la lanterne */
 :root[data-theme="sombre"] .chalet-lampadaire .cyl-ombre { stop-color: hsl(160 20% 4%); }
 :root[data-theme="sombre"] .chalet-lampadaire .cyl-revers { stop-color: hsl(222 24% 15%); }  /* clair de lune sur la neige */
-:root[data-theme="sombre"] .chalet-lampadaire .dessus { fill: hsl(40 34% 30%); }
+:root[data-theme="sombre"] .chalet-lampadaire :is(.dessus, .neige) { fill: hsl(220 28% 70%); }   /* neige sous la lune */
+:root[data-theme="sombre"] .chalet-lampadaire .neige-fil { stroke: hsl(220 28% 70%); }
 :root[data-theme="sombre"] .chalet-halo, :root[data-theme="sombre"] .chalet-flaque { display: block; }
 .chalet-halo {                                 /* halo très fondu autour de la lanterne ; il s'arrête au sol (#275) */
   left: 50%; bottom: 0;

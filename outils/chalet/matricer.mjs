@@ -23,6 +23,7 @@ const DOSSIER = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'media
 const TEXTURES = {
   'rondins': 2, 'rondins-nuit': 2,
   'bouts': 3, 'bouts-nuit': 3,
+  'cotes': 3, 'cotes-nuit': 3,
   'lauzes': 2,
   'neige-toit': 2, 'neige-toit-nuit': 2,
   'sapin': 2, 'sapin-nuit': 2,

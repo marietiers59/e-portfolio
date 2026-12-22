@@ -436,6 +436,17 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.addStyleTag({ content: '.maison { --ry: 10deg !important }' });
     const tr = await lampe.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform));
     expect(Math.asin(tr.m31) * 180 / Math.PI).toBeCloseTo(-10, 0);  // rotateY(-10deg)
+    // neige sur le haut du lampadaire (#285)
+    expect(await page.locator('.chalet-lampadaire .neige').count()).toBeGreaterThanOrEqual(3);
+    // rondins des côtés de la façade peints avec les bouts sciés, même taille (#285)
+    const angle = await page.locator('.maison-pieces').evaluate((e) => {
+      const a = getComputedStyle(e, '::after'), b = getComputedStyle(e, '::before');
+      return { img: a.backgroundImage, taille: a.backgroundSize, rep: a.backgroundRepeat, bord: b.borderImageWidth };
+    });
+    expect(angle.img).toContain('cotes-nuit.webp');
+    expect(new Set(angle.taille.split(',').map((t) => t.trim().split(' ')[1])).size).toBe(1);   // même hauteur de motif
+    expect(angle.rep).toContain('no-repeat round');
+    expect(angle.bord.replace(/\s+/g, ' ')).toBe('1 0');
     // sapins isolés à l'image élargie (144 × 240)
     const s = await page.locator('.chalet-sapin').first().evaluate((e) => e.offsetWidth / e.offsetHeight);
     expect(s).toBeCloseTo(0.6, 1);
