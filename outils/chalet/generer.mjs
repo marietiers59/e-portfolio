@@ -273,8 +273,13 @@ const ecrire = (nom, svg) => {
     }
     return pts;
   }
+  // Trois plans (#289) : un massif lointain, pâle et bleuté, dont le sommet (à droite) se tient derrière ;
+  // puis deux sommets de hauteurs bien différentes (le grand à gauche, le petit à droite) ; puis la
+  // chaîne proche, boisée.
   const chaines = [
-    { pts: ballons(400, [[110, 170, 190], [470, 235, 230], [860, 165, 200], [1220, 250, 240], [1590, 175, 200]], 3),
+    { pts: ballons(330, [[1180, 150, 230], [1500, 70, 200], [250, 40, 260]], 2),
+      soleil: ['hsl(216 34% 93%)', 'hsl(216 26% 86%)'], ombre: ['hsl(220 26% 84%)', 'hsl(220 22% 80%)'], decal: [-36, 12], foret: 0 },
+    { pts: ballons(400, [[110, 150, 190], [470, 285, 230], [860, 150, 200], [1250, 150, 230], [1590, 160, 200]], 3),
       soleil: ['hsl(214 35% 97%)', 'hsl(214 25% 82%)'], ombre: ['hsl(220 28% 80%)', 'hsl(220 22% 70%)'], decal: [-30, 12], foret: 0.35 },
     { pts: ballons(452, [[260, 95, 210], [660, 70, 180], [1010, 110, 240], [1400, 80, 200]], 2.5),
       soleil: ['hsl(212 40% 99%)', 'hsl(214 25% 84%)'], ombre: ['hsl(220 30% 76%)', 'hsl(220 24% 66%)'], decal: [-26, 10], foret: 1 },
