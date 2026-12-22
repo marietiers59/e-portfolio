@@ -58,7 +58,7 @@
   }
   /* Écran large en saison (#293) : la scène va jusqu'aux bords de la page (--page-l), et la maison
      prend la largeur qui fait tenir tout le chalet, du faîte enneigé au pied, entre les deux barres
-     fixes (au plus 46rem, sa largeur d'avant). */
+     fixes (au plus 64rem et 70 % de la scène, #301). */
   function ajusterChalet() {
     const racine = document.documentElement;
     racine.style.setProperty('--page-l', `${racine.clientWidth}px`);
@@ -71,7 +71,8 @@
       const l = maison.offsetWidth;
       if (!visible || !l) return;
       const rem = parseFloat(getComputedStyle(racine).fontSize) || 16;
-      const cible = Math.max(20 * rem, Math.min(46 * rem, (l * dispo) / visible));
+      // au plus 64rem, et 70 % de la scène : place pour le lampadaire et les sapins (#301)
+      const cible = Math.max(20 * rem, Math.min(64 * rem, scene.clientWidth * 0.7, (l * dispo) / visible));
       if (Math.abs(cible - l) < 2) break;
       maison.style.width = `${cible.toFixed(0)}px`;
     }

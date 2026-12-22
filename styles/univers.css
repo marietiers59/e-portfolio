@@ -937,3 +937,10 @@
 .maison[data-compact] .face-fond .pastille-bientot { display: none; }
 .maison[data-compact] .piece-plaque { padding: 0.05rem 0.45rem; font-size: 0.7rem; line-height: 1.25; }
 
+/* Chalet moins haut et plus large sur écran large (#301) : pièces panoramiques, l'intérieur se voit
+   en plus grand ; la largeur de la maison suit (ajusterChalet, scripts/univers.js) */
+@media (min-width: 40em) {
+  :root[data-saison="neige"] .maison-pieces .piece { aspect-ratio: 16 / 9; }
+  :root[data-saison="neige"] .maison-pieces .piece-large { aspect-ratio: 9 / 2; }
+}
+
