@@ -26,7 +26,7 @@ const TEXTURES = {
   'cotes': 3, 'cotes-nuit': 3,
   'lauzes': 2,
   'neige-toit': 2, 'neige-toit-nuit': 2,
-  'sapin': 2, 'sapin-nuit': 2,
+  'arbre-epicea': 2, 'arbre-epicea-nuit': 2, 'arbre-sapin': 2, 'arbre-sapin-nuit': 2, 'arbre-pin': 2, 'arbre-pin-nuit': 2,
   'paysage': 1.25, 'paysage-nuit': 1.25,
 };
 

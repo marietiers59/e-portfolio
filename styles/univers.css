@@ -589,7 +589,9 @@
   --rondins: url("../medias/univers/rondins.webp");
   --bouts: url("../medias/univers/bouts.webp");
   --cotes: url("../medias/univers/cotes.webp");
-  --sapin: url("../medias/univers/sapin.webp");
+  --arbre-epicea: url("../medias/univers/arbre-epicea.webp");     /* trois essences (#295) */
+  --arbre-sapin: url("../medias/univers/arbre-sapin.webp");
+  --arbre-pin: url("../medias/univers/arbre-pin.webp");
   --neige-plan: hsl(210 40% 97%);                                 /* sol de neige en 3D (#275) */
   --lauzes: url("../medias/univers/lauzes.webp");
   --neige-toit: url("../medias/univers/neige-toit.webp");
@@ -610,7 +612,9 @@
   --rondins: url("../medias/univers/rondins-nuit.webp");
   --bouts: url("../medias/univers/bouts-nuit.webp");
   --cotes: url("../medias/univers/cotes-nuit.webp");
-  --sapin: url("../medias/univers/sapin-nuit.webp");
+  --arbre-epicea: url("../medias/univers/arbre-epicea-nuit.webp");
+  --arbre-sapin: url("../medias/univers/arbre-sapin-nuit.webp");
+  --arbre-pin: url("../medias/univers/arbre-pin-nuit.webp");
   --neige-toit: url("../medias/univers/neige-toit-nuit.webp");
   --neige-plan: rgb(66 84 136);
   --mur-derriere: hsl(245 14% 24%);
@@ -899,7 +903,9 @@
     radial-gradient(farthest-side, var(--neige-plan) 62%, transparent);
 }
 .chalet-decor { background: var(--paysage) no-repeat; }   /* taille et position posées par univers.js */
-.chalet-sapin { bottom: 0; background: var(--sapin) center bottom / contain no-repeat; }
+.chalet-sapin { bottom: 0; background: var(--arbre-epicea) center bottom / contain no-repeat; }
+.chalet-sapin[data-essence="sapin"] { background-image: var(--arbre-sapin); }
+.chalet-sapin[data-essence="pin"] { background-image: var(--arbre-pin); }
 
 /* ---------- 14. Téléphone : mémoire graphique (#279) ----------
    La maison fait plusieurs écrans de haut. Les boîtes 3D des pièces éloignées de l'écran
