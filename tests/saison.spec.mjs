@@ -100,7 +100,7 @@ test.describe('neige saisonnière', () => {
     await expect(neige).not.toHaveAttribute('data-remous', /.*/, { timeout: 8000 });
   });
 
-  test('un flocon touché par le curseur y reste collé par le gel une demi-seconde (#291)', async ({ page }) => {
+  test('un flocon touché par le curseur y reste collé par le gel un instant ; frôlé, il ne colle pas (#291, #297)', async ({ page }) => {
     await fixerDate(page, '2026-12-25T10:00:00');
     await page.goto('index.html');
     await expect(flocons(page).first()).toBeAttached();
@@ -111,16 +111,33 @@ test.describe('neige saisonnière', () => {
       const e = els.find((el) => { const [x, y] = centre(el); return x > 200 && x < innerWidth - 200 && y > 150 && y < innerHeight - 300; });
       const souris = (x, y) => dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: x, clientY: y, bubbles: true }));
       const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
-      const [x, y] = centre(e);
-      souris(x - 40, y); await attendre(20); souris(x, y);       // le curseur arrive sur le flocon
-      await attendre(300);
+      const neige = document.querySelector('.saison-neige');
+      const compte = () => Number(neige.dataset.colles || 0);
+      // frôlé : le curseur passe à côté, à 1,2 rayon du centre : pas de gel
+      let [x, y] = centre(e);
+      const rayon = e.getBoundingClientRect().width / 2;
+      souris(x - 40, y - rayon * 1.2); await attendre(20); souris(x + 40, y - rayon * 1.2);
+      await attendre(30);
+      const frole = compte();
+      await attendre(1200);                                     // le tourbillon s'apaise
+      // le curseur traverse le flocon de haut en bas, dans l'image même où sa position est lue
+      const image = () => new Promise((ok) => requestAnimationFrame(ok));
+      await image();
+      let [cx, cy] = centre(e);
+      souris(cx, cy - 30);                                       // juste au-dessus du flocon…
+      await image();
+      [cx, cy] = centre(e);
+      souris(cx, cy + 30);                                       // …puis à travers lui, d'un geste
+      [x, y] = [cx, cy];
+      await attendre(50);
       const [x1, y1] = centre(e);                                // encore collé : il n'est pas tombé
       await attendre(1400);
-      const [x2, y2] = centre(e);                                // libéré : il a repris sa chute
-      return { colles: Number(document.querySelector('.saison-neige').dataset.colles || 0), colle: Math.hypot(x1 - x, y1 - y), libre: y2 - y };
+      const [x2, y2] = centre(e);                                // libéré : il a repris sa chute (ou est reparti en haut)
+      return { frole, colles: compte(), colle: Math.hypot(x1 - x, y1 - y), libre: Math.hypot(x2 - x, y2 - y) };
     });
+    expect(r.frole).toBe(0);
     expect(r.colles).toBeGreaterThanOrEqual(1);
-    expect(r.colle).toBeLessThan(16);
+    expect(r.colle).toBeLessThan(8);
     expect(r.libre).toBeGreaterThan(25);
   });
 

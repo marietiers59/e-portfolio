@@ -20,8 +20,9 @@
      au passage du curseur, les flocons tournent autour, puis il s'éteint.
      Geste rapide : tour rapide, puis un peu d'élan qui s'amortit lentement,
      sans jamais lancer le flocon hors champ. Geste lent : tour plus calme,
-     vite amorti. Un flocon que le curseur touche y reste collé par le gel
-     une demi-seconde, puis repart doucement. Les amas accrochés, plus portés par l'air, tombent moins
+     vite amorti. Un flocon que le curseur touche vraiment (le trajet passe
+     sur son cœur) y reste collé par le gel un dixième de seconde (#297),
+     puis repart doucement. Les amas accrochés, plus portés par l'air, tombent moins
      vite et virevoltent en huit. Aucun clic n'est intercepté
      (pointer-events: none) : il atteint l'élément de la page situé dessous.
    · Distinct de l'easter egg « Let it snow » (contact-eggs.js) : ni givre,
@@ -266,8 +267,10 @@
     return [vx, vy];
   }
 
-  /* Gel (#291) : collé au curseur, le flocon (ou l'amas) suit la souris sans balancer ; au bout d'une
-     demi-seconde, il repart avec un petit tourbillon qui garde un peu l'élan du curseur. */
+  /* Gel (#291, #297) : collé au curseur, le flocon (ou l'amas) suit la souris sans balancer ; au bout
+     d'un dixième de seconde, il repart avec un petit tourbillon qui garde un peu l'élan du curseur. */
+  const GEL = 0.1;                               // durée du gel (s)
+  const CONTACT = 0.7;                           // contact : le curseur passe à moins de 70 % du rayon
   function gel(c) {
     const g = c.colle;
     if (!g) return false;
@@ -397,10 +400,10 @@
       const c = corps(f);
       if (vus.has(c) || c.colle) continue;
       vus.add(c);
-      // touché : collé par le gel une demi-seconde
-      if (auTrajet(p.x, p.y, trajet) < f.r + 3) {
+      // vraiment touché (sur le flocon, pas à côté) : collé par le gel un instant
+      if (auTrajet(p.x, p.y, trajet) < f.r * CONTACT) {
         const ax = c.membres ? c.x : c.bx;
-        c.colle = { fin: temps + 0.5, ax: ax - x, ay: c.y - y };
+        c.colle = { fin: temps + GEL, ax: ax - x, ay: c.y - y };
         c.tour = null;
         compterChoc('colles');
         calque.dataset.remous = 'actif';
