@@ -123,6 +123,7 @@
        du sol de neige, comme vue d'un drone).
      · Sapins : quelques arbres plantés dans la neige autour du chalet. */
   const PERSPECTIVE = 1400;                     // = perspective de .univers-scene
+  let mondeLoin = 230;                          // déplacement apparent du paysage par unité de sin(angle)
   function poserSolEtDecor() {
     const sol = maison.querySelector('.chalet-sol');
     const decor = maison.querySelector('.chalet-decor');
@@ -131,6 +132,7 @@
     const L = maison.offsetWidth;
     const loin = Math.max(220, p * 3.2);                         // profondeur du paysage derrière la façade
     const f = PERSPECTIVE / (PERSPECTIVE + loin);                // réduction due à l'éloignement
+    mondeLoin = loin * f;                                        // pour le glissement du ciel (#299)
     const large_ = scene.clientWidth >= 640;
     // téléphone : plans plus petits, la mémoire graphique y est comptée (#279)
     const hauteurVue = large_ ? Math.min(scene.clientHeight * 0.72, 736) : 400;
@@ -217,7 +219,7 @@
   ];
   // place de chaque constellation : centre en fractions du ciel ; écran large / téléphone
   const PLACES = {
-    large: { 'grande-ourse': [0.24, 0.12], cassiopee: [0.76, 0.1], orion: [0.16, 0.53], pleiades: [0.9, 0.3] },
+    large: { 'grande-ourse': [0.2, 0.12], cassiopee: [0.78, 0.1], orion: [0.1, 0.53], pleiades: [0.9, 0.3] },
     etroit: { 'grande-ourse': [0.26, 0.2], cassiopee: [0.8, 0.12], orion: [0.86, 0.5], pleiades: [0.66, 0.3] },
   };
   function calqueConstellations(W, H, large_) {
@@ -662,11 +664,14 @@
       scene.style.setProperty('--monde-y', '0px');
       return;
     }
-    const k = scene.clientWidth * 0.9;            // distance apparente du décor
+    // Le ciel suit le paysage, en plus lent (#299) : le paysage, à la profondeur « loin » derrière la
+    // maison, se déplace à l'écran de loin × sin(angle) × réduction de perspective ; la voûte céleste,
+    // plus lointaine encore, n'en fait que 60 %.
+    const k = mondeLoin * 0.6;
     const base = large.matches && ouverte < 0 ? reposX() : 0;
     const rad = Math.PI / 180;
-    const x = -k * Math.tan(vue.ry * rad);
-    const y = k * (Math.tan(vue.rx * rad) - Math.tan(base * rad));
+    const x = -k * Math.sin(vue.ry * rad);
+    const y = k * (Math.sin(vue.rx * rad) - Math.sin(base * rad));
     scene.style.setProperty('--monde-x', `${x.toFixed(1)}px`);
     scene.style.setProperty('--monde-y', `${y.toFixed(1)}px`);
   }

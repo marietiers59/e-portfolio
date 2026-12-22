@@ -535,18 +535,27 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(await page.locator('.piece-grenier .face-plafond').evaluate((e) => getComputedStyle(e).display)).not.toBe('none');
   });
 
-  test('effet drone : le paysage glisse avec la maison quand elle pivote (#271)', async ({ page }) => {
+  test('effet drone : le ciel glisse avec la maison, moins que le paysage (#271, #299)', async ({ page }) => {
     await fixerDate(page, '2026-12-26T18:00:00');
     await page.goto('pages/univers.html');
     const scene = page.locator('.univers-scene');
     await scene.scrollIntoViewIfNeeded();
     const b = await scene.boundingBox();
-    const monde = () => scene.evaluate((e) => parseFloat(e.style.getPropertyValue('--monde-x')));
+    // ciel : décalage des étoiles ; paysage : centre du décor 3D à l'écran
+    const releve = () => page.evaluate(() => {
+      const r = document.querySelector('.chalet-decor').getBoundingClientRect();
+      return { ciel: parseFloat(document.querySelector('.univers-scene').style.getPropertyValue('--monde-x')), decor: r.left + r.width / 2 };
+    });
+    const stable = async () => { let a = await releve(); for (;;) { await page.waitForTimeout(400); const c = await releve(); if (Math.abs(c.ciel - a.ciel) < 0.5) return c; a = c; } };
     await page.mouse.move(b.x + b.width * 0.97, b.y + b.height * 0.4);      // maison tournée d'un côté…
-    await expect.poll(monde).toBeLessThan(-60);
-    await page.mouse.move(b.x + b.width * 0.03, b.y + b.height * 0.4);      // … puis de l'autre : le décor suit
-    await expect.poll(monde).toBeGreaterThan(60);
-    await expect(page.locator('.maison > .chalet-decor')).toBeAttached();        // le paysage tourne avec la maison (#275)
+    const droite = await stable();
+    await page.mouse.move(b.x + b.width * 0.03, b.y + b.height * 0.4);      // … puis de l'autre
+    const gauche = await stable();
+    const dCiel = gauche.ciel - droite.ciel, dDecor = gauche.decor - droite.decor;
+    expect(Math.abs(dCiel)).toBeGreaterThan(5);                              // le ciel suit…
+    expect(Math.sign(dCiel)).toBe(Math.sign(dDecor));                       // …dans le même sens…
+    expect(Math.abs(dCiel)).toBeLessThan(Math.abs(dDecor));                 // …mais moins que le paysage
+    await expect(page.locator('.maison > .chalet-decor')).toBeAttached();
   });
 });
 
