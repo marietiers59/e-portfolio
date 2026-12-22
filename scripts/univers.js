@@ -63,6 +63,7 @@
       poserPentes();
       poserCombles();
       poserSolEtDecor();
+      poserConstellations();
     }
     const grenier = maison.querySelector('.piece-grenier');           // grenier bas de plafond : moins profond
     if (grenier) grenier.style.setProperty('--p', `${Math.min(largeur * 0.32, grenier.offsetHeight * 0.45).toFixed(1)}px`);
@@ -172,6 +173,74 @@
     return toile.toDataURL('image/png');
   }
 
+  /* Constellations reconnaissables (#287), d'après les vraies positions des étoiles : ascension droite
+     (heures), déclinaison (degrés), magnitude, et couleur pour les plus typées. Un seul calque, non
+     répété (deux Grandes Ourses trahiraient le motif), qui suit le décalage « drone » des étoiles. */
+  const CONSTELLATIONS = [
+    { nom: 'grande-ourse', rot: -18, etoiles: [[11.062, 61.75, 1.8], [11.031, 56.38, 2.4], [11.897, 53.69, 2.4], [12.257, 57.03, 3.3],
+      [12.9, 55.96, 1.8], [13.399, 54.93, 2.2], [13.42, 54.99, 4], [13.792, 49.31, 1.9]] },
+    { nom: 'cassiopee', rot: 12, etoiles: [[0.153, 59.15, 2.3], [0.675, 56.54, 2.2], [0.945, 60.72, 2.4], [1.43, 60.24, 2.7], [1.907, 63.67, 3.4]] },
+    { nom: 'orion', rot: -14, etoiles: [[5.919, 7.41, 0.5, 'hsl(24 95% 70%)'], [5.419, 6.35, 1.6], [5.679, -1.94, 1.8], [5.603, -1.2, 1.7],
+      [5.533, -0.3, 2.2], [5.796, -9.67, 2.1], [5.242, -8.2, 0.1, 'hsl(212 90% 90%)'], [5.585, 9.93, 3.4],
+      [5.59, -5.39, 4.2, 'hsl(330 50% 82%)', 2.2], [5.59, -4.84, 4.6], [5.59, -5.9, 4.6]] },
+    { nom: 'pleiades', rot: 0, etoiles: [[3.791, 24.1, 2.9], [3.82, 24.05, 3.6], [3.748, 24.11, 3.7], [3.763, 24.37, 3.9],
+      [3.772, 23.95, 4.2], [3.753, 24.47, 4.3], [3.82, 24.14, 5]], voile: 1 },
+  ];
+  // place de chaque constellation : centre en fractions du ciel ; écran large / téléphone
+  const PLACES = {
+    large: { 'grande-ourse': [0.24, 0.12], cassiopee: [0.76, 0.1], orion: [0.16, 0.53], pleiades: [0.9, 0.3] },
+    etroit: { 'grande-ourse': [0.26, 0.2], cassiopee: [0.8, 0.12], orion: [0.86, 0.5], pleiades: [0.66, 0.3] },
+  };
+  function calqueConstellations(W, H, large_) {
+    const dpr = 2, k = W / (large_ ? 140 : 95);               // pixels par degré du ciel
+    const toile = document.createElement('canvas');
+    toile.width = Math.round(W * dpr); toile.height = Math.round(H * dpr);
+    const ctx = toile.getContext('2d');
+    ctx.scale(dpr, dpr);
+    for (const c of CONSTELLATIONS) {
+      const [fx, fy] = PLACES[large_ ? 'large' : 'etroit'][c.nom];
+      const ra0 = c.etoiles.reduce((s, e) => s + e[0], 0) / c.etoiles.length;
+      const de0 = c.etoiles.reduce((s, e) => s + e[1], 0) / c.etoiles.length;
+      const a = (c.rot * Math.PI) / 180, zoom = c.voile ? 2.2 : 1;   // les Pléiades, minuscules, un peu agrandies
+      const cosD = Math.cos((de0 * Math.PI) / 180);
+      if (c.voile) {                                          // nébulosité bleutée de l'amas
+        const g = ctx.createRadialGradient(fx * W, fy * H, 0, fx * W, fy * H, k * 1.6);
+        g.addColorStop(0, 'hsl(215 80% 80% / 0.16)'); g.addColorStop(1, 'hsl(215 80% 80% / 0)');
+        ctx.fillStyle = g; ctx.fillRect(fx * W - k * 2, fy * H - k * 2, k * 4, k * 4);
+      }
+      for (const [ra, de, mag, teinte, flou] of c.etoiles) {
+        // le ciel vu de la Terre : l'est est à gauche quand on regarde vers le sud
+        const x0 = -(ra - ra0) * 15 * cosD * k * zoom, y0 = -(de - de0) * k * zoom;
+        const x = fx * W + x0 * Math.cos(a) - y0 * Math.sin(a), y = fy * H + x0 * Math.sin(a) + y0 * Math.cos(a);
+        const r = Math.max(0.7, 2.5 - 0.48 * mag) * (large_ ? 1 : 0.85);
+        const couleur = teinte || 'hsl(210 45% 96%)';
+        if (flou) {                                           // la nébuleuse d'Orion, sous le baudrier
+          const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
+          g.addColorStop(0, 'hsl(330 50% 82% / 0.35)'); g.addColorStop(1, 'hsl(330 50% 82% / 0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, Math.PI * 2); ctx.fill();
+          continue;
+        }
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
+        halo.addColorStop(0, couleur.replace(')', ' / 0.35)')); halo.addColorStop(1, couleur.replace(')', ' / 0)'));
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = couleur; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    return toile.toDataURL('image/png');
+  }
+  let cleConstellations = '';
+  function poserConstellations() {
+    const large_ = scene.clientWidth >= 640;
+    const W = scene.clientWidth;
+    // le ciel visible : au-dessus des montagnes sur grand écran ; autour du toit sur téléphone
+    const H = Math.round(large_ ? scene.clientHeight * 0.62 : Math.min(scene.clientHeight, maison.offsetTop + 260));
+    const cle = `${W}x${H}`;
+    if (!W || !H || cle === cleConstellations) return;
+    cleConstellations = cle;
+    scene.style.setProperty('--constellations', `url("${calqueConstellations(W, H, large_)}")`);
+    scene.style.setProperty('--constellations-taille', `${W}px ${H}px`);
+  }
+
   // Lampadaire façon becs de gaz parisiens des années 1920 : fonte vert sombre, lanterne vitrée, couronne.
   // Neige (#285) sur le toit de la lanterne, la boule, les bras et le dessus des bagues et du socle.
   // En relief (#283) : chaque pièce de fonte est un corps de révolution, ombré comme un cylindre (bord
@@ -241,6 +310,7 @@
 
   function installerChalet() {
     scene.style.setProperty('--etoiles', `url("${motifEtoiles()}")`);
+    poserConstellations();
     // Sol de neige, paysage et sapins en 3D, attachés à la maison (#275)
     for (const nom of ['chalet-decor', 'chalet-sol']) {
       const e = document.createElement('span');

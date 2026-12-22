@@ -596,6 +596,7 @@
   --paysage: url("../medias/univers/paysage.webp");
   --paysage-h: min(72%, 46rem);                                   /* hauteur du paysage, au bas de la scène */
   --nuit-etoiles: none;
+  --nuit-constellations: none;
   --mur-derriere: hsl(36 28% 84%);
   --neige-sol: rgb(212 224 237);                                  /* bas du paysage, le jour */
   --ciel: linear-gradient(180deg, hsl(212 72% 50%) 0%, hsl(206 70% 64%) 40%, hsl(200 62% 82%) 72%, hsl(198 55% 90%) 100%);
@@ -616,7 +617,7 @@
   --neige-sol: rgb(59 77 128);                                    /* le même, sous les étoiles */
 }
 /* posé sur la scène même : --etoiles y est défini par scripts/univers.js */
-:root[data-saison="neige"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); }
+:root[data-saison="neige"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); --nuit-constellations: var(--constellations, none); }
 :root[data-saison="neige"] .univers-scene {
   /* --monde-x, --monde-y : effet drone, le décor glisse avec la maison (#271) ; sous le paysage, de la
      neige continue le sol quand il remonte */
@@ -624,6 +625,7 @@
      glissent avec elle ; au bas de la scène, la neige du sol */
   background:
     linear-gradient(var(--neige-sol), var(--neige-sol)) 0 100% / 100% calc(var(--paysage-h) * 0.3) no-repeat,
+    var(--nuit-constellations) var(--monde-x, 0px) var(--monde-y, 0px) / var(--constellations-taille, 100% 60%) no-repeat,   /* (#287) */
     var(--nuit-etoiles) var(--monde-x, 0px) var(--monde-y, 0px) / 600px 600px repeat,
     var(--ciel);
 }

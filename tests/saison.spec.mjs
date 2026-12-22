@@ -452,6 +452,17 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(s).toBeCloseTo(0.6, 1);
   });
 
+  test('ciel de nuit : un calque de constellations, non répété, qui suit les étoiles (#287)', async ({ page }) => {
+    await fixerDate(page, '2026-12-26T22:00:00');
+    await page.goto('pages/univers.html');
+    const scene = page.locator('.univers-scene');
+    await expect.poll(() => scene.evaluate((e) => e.style.getPropertyValue('--constellations'))).toContain('data:image/png');
+    const fond = await scene.evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, rep: getComputedStyle(e).backgroundRepeat }));
+    expect(fond.img.match(/data:image\/png/g).length).toBe(2);              // étoiles + constellations
+    expect(fond.rep.split(',')[1].trim()).toBe('no-repeat');               // constellations : une seule fois
+    expect(fond.rep.split(',')[2].trim()).toBe('repeat');                  // champ d'étoiles : motif répété
+  });
+
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
     await fixerDate(page, '2027-02-10T12:00:00');
     await page.goto('pages/univers.html');
