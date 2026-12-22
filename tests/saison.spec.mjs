@@ -196,7 +196,8 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(decor.tr).toContain('matrix3d');                           // loin derrière la maison
     await expect(page.locator('.maison > .chalet-sol')).toBeAttached();
     expect(await page.locator('.maison > .chalet-sapin').count()).toBeGreaterThanOrEqual(3);
-    expect(await page.locator('.chalet-sapin').first().evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('sapin-nuit.webp');
+    const arbres = await page.locator('.chalet-sapin').evaluateAll((l) => l.map((e) => getComputedStyle(e).backgroundImage));
+    for (const essence of ['epicea', 'sapin', 'pin']) expect(arbres.some((b) => b.includes(`arbre-${essence}-nuit.webp`))).toBe(true);   // trois essences (#295)
     await expect(page.locator('.maison-socle')).toBeHidden();
     await expect(page.locator('.toit-ficelle')).toBeHidden();
     await expect(page.locator('[data-total]')).toHaveText('11');

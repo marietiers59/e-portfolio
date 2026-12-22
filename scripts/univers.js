@@ -347,14 +347,16 @@
       e.setAttribute('aria-hidden', 'true');
       maison.prepend(e);
     }
-    // [abscisse (en largeurs de maison, 0 = bord gauche), profondeur (en p, + = devant), hauteur (en largeurs)]
+    // [abscisse (en largeurs de maison, 0 = bord gauche), profondeur (en p, + = devant), hauteur (en largeurs),
+    //  essence (#295) : épicéa, sapin pectiné ou pin sylvestre]
     const SAPINS = large.matches
-      ? [[-0.42, -1.2, 0.34], [-0.22, -2.4, 0.28], [-0.12, 0.6, 0.22], [1.4, 0.5, 0.2], [1.3, -1.6, 0.32], [1.5, -2.6, 0.26]]
-      : [[-0.06, -1.6, 0.42], [1.08, 0.5, 0.3], [1.12, -2.2, 0.46]];
-    for (const place of SAPINS) {
+      ? [[-0.42, -1.2, 0.34, 'epicea'], [-0.22, -2.4, 0.3, 'pin'], [-0.12, 0.6, 0.22, 'sapin'], [1.4, 0.5, 0.2, 'epicea'], [1.3, -1.6, 0.32, 'sapin'], [1.5, -2.6, 0.3, 'pin']]
+      : [[-0.06, -1.6, 0.42, 'sapin'], [1.08, 0.5, 0.3, 'epicea'], [1.12, -2.2, 0.48, 'pin']];
+    for (const [fx, fz, fh, essence] of SAPINS) {
       const a = document.createElement('span');
       a.className = 'chalet-sapin';
-      a.dataset.place = place.join(' ');
+      a.dataset.essence = essence;
+      a.dataset.place = [fx, fz, fh].join(' ');
       a.setAttribute('aria-hidden', 'true');
       maison.append(a);
     }
