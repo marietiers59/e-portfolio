@@ -920,3 +920,14 @@
   .maison[data-glisse="doigt"], .maison[data-glisse="doigt"] .chalet-lampe { transition: transform 0.12s linear; }
 }
 
+/* ---------- 16. Écran large en saison : paysage jusqu'aux bords de la page (#293) ----------
+   --page-l (largeur de la page sans la barre de défilement) est posé par scripts/univers.js. La
+   largeur de la maison, qui fait tenir tout le chalet à l'écran, aussi. */
+@media (min-width: 40em) {
+  :root[data-saison="neige"] .univers-cadre { margin-inline: calc((100% - var(--page-l, 100%)) / 2); }
+  :root[data-saison="neige"] .univers-scene { border-radius: 0; }
+}
+/* petite maison (écran bas, #293) : les noms des pièces tiennent sans chevaucher le badge provisoire */
+.maison[data-compact] .face-fond .pastille-bientot { display: none; }
+.maison[data-compact] .piece-plaque { padding: 0.05rem 0.45rem; font-size: 0.7rem; line-height: 1.25; }
+

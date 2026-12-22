@@ -487,6 +487,28 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(fond.rep.split(',')[2].trim()).toBe('repeat');                  // champ d'étoiles : motif répété
   });
 
+  test('ordinateur : tout le chalet tient à l\'écran, le paysage va jusqu\'aux bords (#293)', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 657 });
+    await fixerDate(page, '2026-12-26T22:00:00');
+    await page.goto('pages/univers.html');
+    await page.waitForTimeout(600);
+    const m = await page.evaluate(() => {
+      const maison = document.querySelector('.maison');
+      const haut = () => Math.min(...[maison, ...maison.querySelectorAll('.chalet-faite, .chalet-pente')].map((e) => e.getBoundingClientRect().top));
+      window.scrollBy({ top: (haut() + maison.getBoundingClientRect().bottom) / 2 - innerHeight / 2, behavior: 'instant' });
+      const barres = [...document.querySelectorAll('.barre')].map((e) => e.getBoundingClientRect());
+      const sc = document.querySelector('.univers-scene').getBoundingClientRect();
+      return { haut: haut(), bas: maison.getBoundingClientRect().bottom, sousBarre: barres[0].bottom, surBarre: barres[1].top,
+        gauche: sc.left, droite: sc.right, page: document.documentElement.clientWidth,
+        debord: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    expect(m.haut).toBeGreaterThanOrEqual(m.sousBarre - 1);
+    expect(m.bas).toBeLessThanOrEqual(m.surBarre + 1);
+    expect(Math.round(m.gauche)).toBe(0);
+    expect(Math.round(m.droite)).toBe(m.page);
+    expect(m.debord).toBe(0);
+  });
+
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
     await fixerDate(page, '2027-02-10T12:00:00');
     await page.goto('pages/univers.html');
