@@ -56,7 +56,31 @@
     while (el && el !== ancetre) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
     return { x, y };
   }
+  /* Écran large en saison (#293) : la scène va jusqu'aux bords de la page (--page-l), et la maison
+     prend la largeur qui fait tenir tout le chalet, du faîte enneigé au pied, entre les deux barres
+     fixes (au plus 46rem, sa largeur d'avant). */
+  function ajusterChalet() {
+    const racine = document.documentElement;
+    racine.style.setProperty('--page-l', `${racine.clientWidth}px`);
+    if (!neige || scene.clientWidth < 640) { maison.style.width = ''; delete maison.dataset.compact; return; }
+    const barres = [...document.querySelectorAll('.barre')].reduce((t, e) => t + e.offsetHeight, 0) || 96;
+    const dispo = window.innerHeight - barres - 28;             // un peu d'air en haut et en bas
+    for (let i = 0; i < 2; i++) {                               // deux passes : la hauteur suit la largeur
+      const haut = Math.min(...[maison, ...maison.querySelectorAll('.chalet-faite, .chalet-pente')].map((e) => e.getBoundingClientRect().top));
+      const visible = maison.getBoundingClientRect().bottom - haut;
+      const l = maison.offsetWidth;
+      if (!visible || !l) return;
+      const rem = parseFloat(getComputedStyle(racine).fontSize) || 16;
+      const cible = Math.max(20 * rem, Math.min(46 * rem, (l * dispo) / visible));
+      if (Math.abs(cible - l) < 2) break;
+      maison.style.width = `${cible.toFixed(0)}px`;
+    }
+    // petite maison (écran bas) : plaques plus discrètes, sans le badge « Image à venir »
+    maison.toggleAttribute('data-compact', maison.offsetWidth < 34 * (parseFloat(getComputedStyle(racine).fontSize) || 16));
+  }
+
   function mesurer() {
+    ajusterChalet();
     const largeur = maison.querySelector('.maison-pieces .piece').offsetWidth;   // une pièce d'étage (le grenier est plus large)
     maison.style.setProperty('--p', `${(largeur * 0.32).toFixed(1)}px`);
     if (neige) {
@@ -110,15 +134,20 @@
     const large_ = scene.clientWidth >= 640;
     // téléphone : plans plus petits, la mémoire graphique y est comptée (#279)
     const hauteurVue = large_ ? Math.min(scene.clientHeight * 0.72, 736) : 400;
-    const H = hauteurVue / f, W = (scene.clientWidth * (large_ ? 1.7 : 2)) / f;     // large : ses bords restent cachés quand la maison tourne
+    let H = hauteurVue / f; const W = (scene.clientWidth * (large_ ? 1.7 : 2)) / f;     // large : ses bords restent cachés quand la maison tourne
     // Image (1600 × 640) en « cover » sur W × H, calée en bas ; le plan s'arrête à sa ligne de sol
     // (86 % de l'image), posée au pied de la maison : rien ne passe sous le sol de neige (#277)
-    const k = Math.max(W / 1600, H / 640), iw = 1600 * k, ih = 640 * k;
+    // agrandie pour couvrir la largeur, mais pas au point d'écraser le ciel (scène pleine largeur, #293) :
+    // au-delà, l'image se répète sur les côtés, hors du champ ; entière en hauteur, sinon les montagnes
+    // du fond se coupaient en ligne droite
+    const k = Math.min(Math.max(W / 1600, H / 640), (H / 640) * 1.12), iw = 1600 * k, ih = 640 * k;
+    H = Math.max(H, ih);
     const h = H - ih * 0.14;
     decor.style.cssText = `width:${W.toFixed(0)}px;height:${h.toFixed(0)}px;`
       + `left:${(scene.clientWidth / 2 - maison.offsetLeft - W / 2).toFixed(0)}px;`
       + `top:${(maison.offsetHeight - h).toFixed(0)}px;transform:translateZ(${(-loin).toFixed(0)}px);`
-      + `background-size:${iw.toFixed(0)}px ${ih.toFixed(0)}px;background-position:50% ${(H - ih).toFixed(0)}px`;
+      + `background-size:${iw.toFixed(0)}px ${ih.toFixed(0)}px;background-position:50% ${(H - ih).toFixed(0)}px;`
+      + `background-repeat:${iw < W ? 'repeat-x' : 'no-repeat'}`;
     // sol : de l'avant (devant = 1,6 p) jusqu'au pied du paysage
     const devant = p * 1.6, prof = devant + loin + p;
     const marge = large_ ? 1 : 0.6;
