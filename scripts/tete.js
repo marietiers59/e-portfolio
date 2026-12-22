@@ -38,7 +38,7 @@
   // Pendant la saison : thème par défaut (un choix fait au bouton l'emporte toujours) et décor animé.
   // Le décor n'est téléchargé qu'en saison, et seulement si l'appareil accepte les animations.
   const SAISONS = [
-    { nom: 'neige', du: [12, 20], au: [1, 3], theme: 'sombre', script: 'saison.js?v=4' },   // neige : du 20 décembre au 3 janvier
+    { nom: 'neige', du: [12, 20], au: [1, 3], theme: 'sombre', script: 'saison.js?v=5' },   // neige : du 20 décembre au 3 janvier
   ];
 
   function saisonEnCours() {

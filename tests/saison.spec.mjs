@@ -100,6 +100,30 @@ test.describe('neige saisonnière', () => {
     await expect(neige).not.toHaveAttribute('data-remous', /.*/, { timeout: 8000 });
   });
 
+  test('un flocon touché par le curseur y reste collé par le gel une demi-seconde (#291)', async ({ page }) => {
+    await fixerDate(page, '2026-12-25T10:00:00');
+    await page.goto('index.html');
+    await expect(flocons(page).first()).toBeAttached();
+    await page.waitForTimeout(1500);
+    const r = await page.evaluate(async () => {
+      const els = [...document.querySelectorAll('.sn-flocon')];
+      const centre = (e) => { const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+      const e = els.find((el) => { const [x, y] = centre(el); return x > 200 && x < innerWidth - 200 && y > 150 && y < innerHeight - 300; });
+      const souris = (x, y) => dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: x, clientY: y, bubbles: true }));
+      const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const [x, y] = centre(e);
+      souris(x - 40, y); await attendre(20); souris(x, y);       // le curseur arrive sur le flocon
+      await attendre(300);
+      const [x1, y1] = centre(e);                                // encore collé : il n'est pas tombé
+      await attendre(1400);
+      const [x2, y2] = centre(e);                                // libéré : il a repris sa chute
+      return { colles: Number(document.querySelector('.saison-neige').dataset.colles || 0), colle: Math.hypot(x1 - x, y1 - y), libre: y2 - y };
+    });
+    expect(r.colles).toBeGreaterThanOrEqual(1);
+    expect(r.colle).toBeLessThan(16);
+    expect(r.libre).toBeGreaterThan(25);
+  });
+
   test('les flocons tombent sans fin, en se déplaçant (#257)', async ({ page }) => {
     await fixerDate(page, '2026-12-25T10:00:00');
     await page.goto('index.html');
