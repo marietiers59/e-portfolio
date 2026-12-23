@@ -541,6 +541,8 @@ function cheminEtRuisseau(saison, h, { p0, p1, p2, p3, l0, l1, pierres, cote = -
 /* ---------- Pré au pied de la maison : herbe non tondue, chemin, ruisseau, 1200 × 800 ----------
    La maison est au milieu (en x, de 1/3 à 2/3) et son pied à environ 34 % du bas : le chemin arrive du
    fond (en haut de l'image) et s'arrête au coin avant gauche ; le ruisseau longe le chemin. */
+/** Rive du parvis : ligne irrégulière, derrière la maison (son fond est vers y ≈ 440) (#312). */
+const RIVE_PARVIS = (x) => 398 + 12 * Math.sin(x / 97 + 1) + 7 * Math.sin(x / 41 + 2) + 4 * Math.sin(x / 17);
 function pre(saison) {
   const h = graine({ printemps: 487, ete: 491, automne: 499 }[saison]);
   const L = 1200, H = 800;
@@ -557,13 +559,13 @@ function pre(saison) {
   // pâquerettes vues de biais, sur leur tige (dessinées hautes : le sol vu en enfilade les écrase, #312)
   for (let k = 0; k < nb; k++) {
     const x = h() * L, y = h() * H, r = 3.6 + h() * 3.4;
-    if (((x - 600) / 380) ** 2 + ((y - 520) / 235) ** 2 < 1 && hg() < 0.75) continue;   // gazon tondu : peu de fleurs
+    if (y > RIVE_PARVIS(x) && hg() < 0.75) continue;   // gazon tondu : peu de fleurs
     if (surLeChemin(x, y)) continue;
     deco += `<path d="M${f(x)} ${f(y + r * 5)}q${f(r * 0.3)} ${f(-r * 2.5)} 0 ${f(-r * 5)}" stroke="hsl(100 40% 26%)" stroke-width="1.1" fill="none"/>` + paquerette(x, y, r, h, 2.2);
   }
   if (saison === 'printemps') for (let k = 0; k < 260; k++) {
     const x = h() * L, y = h() * H, r = 4.4 + h() * 3.4;                                 // pissenlits, sur leur tige
-    if (((x - 600) / 380) ** 2 + ((y - 520) / 235) ** 2 < 1 && hg() < 0.75) continue;
+    if (y > RIVE_PARVIS(x) && hg() < 0.75) continue;
     if (surLeChemin(x, y)) continue;
     deco += `<path d="M${f(x)} ${f(y + r * 5)}q${f(-r * 0.3)} ${f(-r * 2.5)} 0 ${f(-r * 5)}" stroke="hsl(100 40% 28%)" stroke-width="1.2" fill="none"/>` + pissenlit(x, y, r, h, 2.2);
   }
@@ -572,26 +574,23 @@ function pre(saison) {
     if (surLeChemin(x, y)) { h(); h(); h(); h(); h(); h(); continue; }
     deco += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(3 + h() * 3)}" ry="${f(1.6 + h() * 1.4)}" transform="rotate(${f(h() * 180)} ${f(x)} ${f(y)})" fill="hsl(${f(8 + h() * 40)} ${f(60 + h() * 25)}% ${f(40 + h() * 14)}%)"/>`;
   }
-  // parvis de gazon tondu autour de la maison (#312), un peu surélevé : plus clair, à brins courts, au bord
-  // net ; sur sa rive du fond, une lèvre claire, et derrière, les grandes herbes du pré ; devant, le talus
-  // à l'ombre. Le chemin et le fossé s'arrêtent net à son bord : il les cache. La maison est au milieu,
-  // son pied vers y ≈ 440-580.
-  const [gx, gy, grx, gry] = [600, 520, 380, 235];
-  const tonsGazon = TONS_HERBE[saison].map((t) => t.replace(/(\d+)%\)$/, (m, l) => `${Math.min(70, +l + 8)}%)`));
-  const vertGazon = { printemps: 'hsl(90 50% 50%)', ete: 'hsl(92 44% 46%)', automne: 'hsl(70 36% 46%)' }[saison];
-  const levre = { printemps: 'hsl(86 52% 62%)', ete: 'hsl(86 46% 58%)', automne: 'hsl(64 40% 58%)' }[saison];
-  const talus = { printemps: 'hsl(100 38% 24%)', ete: 'hsl(102 36% 21%)', automne: 'hsl(70 28% 22%)' }[saison];
-  let gazon = `<defs><clipPath id="clipGazon"><ellipse cx="${gx}" cy="${gy}" rx="${grx}" ry="${gry}"/></clipPath>
-    <filter id="flouTalus" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter></defs>
-    <ellipse cx="${gx}" cy="${gy + 22}" rx="${grx + 2}" ry="${gry + 2}" fill="${talus}" filter="url(#flouTalus)"/>
-    <ellipse cx="${gx}" cy="${gy + 9}" rx="${grx + 1}" ry="${gry}" fill="${talus}"/>
-    <ellipse cx="${gx}" cy="${gy}" rx="${grx}" ry="${gry}" fill="${vertGazon}"/>
-    <g clip-path="url(#clipGazon)">${herbe(hg, 6000, { x0: gx - grx, y0: gy - gry, l: grx * 2, h: gry * 2 + 10, taille: () => 3.2, etire: 2, tons: tonsGazon })}</g>
-    <path d="M${gx - grx} ${gy}A${grx} ${gry} 0 0 1 ${gx + grx} ${gy}" stroke="${levre}" stroke-width="4" fill="none"/>`;
-  {                                                         // grandes herbes du pré, juste derrière la rive du fond
+  // parvis de gazon tondu devant et autour de la maison (#312), un peu surélevé, ouvert : pas d'ellipse
+  // fermée, seulement une rive irrégulière qui traverse le sol derrière la maison. Lèvre claire sur la rive,
+  // grandes herbes du pré juste derrière ; le chemin et le fossé s'arrêtent net sur elle (elle les cache).
+  const rive = [];
+  for (let x = -40; x <= L + 40; x += 16) rive.push([x, RIVE_PARVIS(x) + (hg() - 0.5) * 4]);
+  const contour = `M${rive.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}L${L + 40} ${H + 20}L-40 ${H + 20}Z`;
+  const tonsGazon = TONS_HERBE[saison].map((t) => t.replace(/(\d+)%\)$/, (m, l) => `${Math.min(70, +l + 5)}%)`));
+  const vertGazon = { printemps: 'hsl(92 48% 47%)', ete: 'hsl(94 42% 43%)', automne: 'hsl(72 34% 43%)' }[saison];
+  const levre = { printemps: 'hsl(86 50% 58%)', ete: 'hsl(86 44% 54%)', automne: 'hsl(64 38% 54%)' }[saison];
+  let gazon = `<defs><clipPath id="clipGazon"><path d="${contour}"/></clipPath></defs>
+    <path d="${contour}" fill="${vertGazon}"/>
+    <g clip-path="url(#clipGazon)">${herbe(hg, 7000, { x0: -20, y0: 330, l: L + 40, h: H - 320, taille: () => 3.6, etire: 2.2, tons: tonsGazon })}</g>
+    <path d="M${rive.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}" stroke="${levre}" stroke-width="3.5" stroke-linejoin="round" fill="none"/>`;
+  {                                                         // grandes herbes du pré, juste derrière la rive
     let d = ['', '', ''];
-    for (let k = 0; k < 900; k++) {
-      const a = Math.PI + hg() * Math.PI, r = 1.005 + hg() * 0.06, x = gx + Math.cos(a) * grx * r, y = gy + Math.sin(a) * gry * r;
+    for (let k = 0; k < 700; k++) {
+      const x = -20 + hg() * (L + 40), y = RIVE_PARVIS(x) - 1 - hg() * 6;
       for (let j = 0; j < 4; j++) {
         const lg = 9 + hg() * 9, pen = (hg() - 0.5) * 8, c = Math.floor(hg() * 3);
         d[c] += `M${f(x + (j - 2) * 1.2)} ${f(y)}q${f(pen * 0.3)} ${f(-lg * 1.6)} ${f(pen)} ${f(-lg * 2.6)}`;
