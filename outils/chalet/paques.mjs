@@ -19,6 +19,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { montagnes, foret, creteEn, chaines } from './relief.mjs';
 
 const SORTIE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'medias', 'univers');
 mkdirSync(SORTIE, { recursive: true });
@@ -298,62 +299,57 @@ function lapin(pose, h) {
 }
 for (const pose of ['assis', 'broute']) ecrire(`lapin-${pose}.svg`, 120, 90, lapin(pose, graine(pose === 'assis' ? 373 : 379)));
 
-/* ---------- 8. Paysage de bocage normand au printemps, 1600 × 640, ciel transparent ---------- */
-{
-  const h = graine(383);
+/* ---------- 8. Paysage de Pâques, 1600 × 640, ciel transparent ----------
+   Mêmes montagnes que l'hiver (relief.mjs), vertes et boisées ; au pied, le bocage normand (prés, haies,
+   un peu de colza, fermes à pans de bois, clocher) ; au premier plan, pré de pâquerettes et vergers en fleurs. */
+function bocage(h, { colza, arbres, sorteArbres, fleurs }) {
   const L = 1600, H = 640;
-  const chemin = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join('');
-  /** Ligne de colline douce, périodique (raccord du repeat-x). */
-  const colline = (base, ondes) => {
-    const pts = [];
-    for (let x = 0; x <= L; x += 10) pts.push([x, base - ondes.reduce((s, [k, a, p]) => s + a * Math.sin((2 * Math.PI * k * x) / L + p), 0)]);
-    return pts;
-  };
-  let corps = `<defs><linearGradient id="brume" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(200 40% 88% / 0)"/><stop offset="1" stop-color="hsl(200 40% 90% / .55)"/></linearGradient></defs>`;
-  const plans = [
-    { base: 380, ondes: [[1, 26, 0.4], [3, 10, 2]], couleur: 'hsl(150 18% 74%)', haies: 0 },
-    { base: 420, ondes: [[2, 22, 1.2], [5, 8, 0.3]], couleur: 'hsl(110 28% 66%)', haies: 14 },
-    { base: 470, ondes: [[1, 18, 2.6], [4, 10, 1]], couleur: 'hsl(95 38% 58%)', haies: 20 },
-  ];
-  plans.forEach((pl, i) => {
-    const pts = colline(pl.base, pl.ondes);
-    const forme = `${chemin(pts)}L${L} ${H}L0 ${H}Z`;
-    corps += `<defs><clipPath id="c${i}"><path d="${forme}"/></clipPath></defs><path d="${forme}" fill="${pl.couleur}"/>`;
-    if (!pl.haies) { corps += `<path d="${forme}" fill="url(#brume)"/>`; return; }
-    // parcelles du bocage : prés de verts différents, un champ de colza jaune, haies sombres en bordure
-    let g = '';
-    const pas = L / pl.haies;
-    for (let k = 0; k < pl.haies; k++) {
-      const x0 = k * pas, y0 = pl.base - 30;
-      const ton = h() < 0.05 ? `hsl(54 90% ${f(62 + h() * 6)}%)` : `hsl(${f(88 + h() * 26)} ${f(30 + h() * 18)}% ${f(50 + h() * 14 - i * 4)}%)`;
-      g += `<path d="M${f(x0)} ${f(y0 - 40)}L${f(x0 + pas + 4)} ${f(y0 - 40 + (h() - 0.5) * 20)}L${f(x0 + pas + 10)} ${H}L${f(x0 - 6)} ${H}Z" fill="${ton}"/>`;
-      // haie sur la limite : boules de feuillage
-      for (let y = y0 - 30; y < pl.base + 80; y += 6) g += `<circle cx="${f(x0 + (y - y0) * 0.12 + (h() - 0.5) * 3)}" cy="${f(y)}" r="${f(3 + h() * 2.5 + i)}" fill="hsl(${f(105 + h() * 20)} 35% ${f(26 + h() * 10)}%)"/>`;
-      // pommiers en fleurs dans les prés-vergers
-      if (h() < 0.45) for (let r = 0; r < 6; r++) {
-        const ax = x0 + 10 + h() * (pas - 20), ay = pl.base + 10 + h() * 40;
-        g += `<rect x="${f(ax - 0.8)}" y="${f(ay)}" width="1.6" height="${f(5 + i * 2)}" fill="hsl(28 20% 30%)"/><circle cx="${f(ax)}" cy="${f(ay - 2)}" r="${f(4 + i * 1.6 + h() * 2)}" fill="${h() < 0.5 ? 'hsl(345 60% 90%)' : 'hsl(340 40% 96%)'}"/>`;
-      }
+  let corps = '';
+  // colline proche, au pied des montagnes : parcelles et haies
+  const pts = [];
+  for (let x = -20; x <= L + 20; x += 10) pts.push([x, 470 - 12 * Math.sin((2 * Math.PI * 2 * x) / L + 1.3) - 6 * Math.sin((2 * Math.PI * 5 * x) / L)]);
+  const forme = `${pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join('')}L${L} ${H}L0 ${H}Z`;
+  corps += `<defs><clipPath id="bc"><path d="${forme}"/></clipPath></defs><path d="${forme}" fill="hsl(96 40% 54%)"/><g clip-path="url(#bc)">`;
+  const pas = L / 16;
+  for (let k = 0; k < 16; k++) {
+    const x0 = k * pas;
+    const ton = h() < colza ? `hsl(54 88% ${f(62 + h() * 6)}%)` : `hsl(${f(86 + h() * 26)} ${f(32 + h() * 18)}% ${f(46 + h() * 14)}%)`;
+    corps += `<path d="M${f(x0)} 440L${f(x0 + pas + 4)} ${f(440 + (h() - 0.5) * 16)}L${f(x0 + pas + 10)} ${H}L${f(x0 - 6)} ${H}Z" fill="${ton}"/>`;
+    for (let y = 450; y < 560; y += 6) corps += `<circle cx="${f(x0 + (y - 450) * 0.12 + (h() - 0.5) * 3)}" cy="${f(y)}" r="${f(3 + h() * 2.5)}" fill="hsl(${f(105 + h() * 20)} 35% ${f(26 + h() * 10)}%)"/>`;
+    if (h() < 0.45) for (let r = 0; r < 5; r++) {
+      const ax = x0 + 10 + h() * (pas - 20), ay = 476 + h() * 30;
+      corps += `<rect x="${f(ax - 0.8)}" y="${f(ay)}" width="1.6" height="7" fill="hsl(28 20% 30%)"/><circle cx="${f(ax)}" cy="${f(ay - 2)}" r="${f(5 + h() * 2)}" fill="${fleurs ? (h() < 0.5 ? 'hsl(345 60% 90%)' : 'hsl(340 40% 96%)') : `hsl(${f(100 + h() * 20)} 40% ${f(30 + h() * 10)}%)`}"/>`;
     }
-    corps += `<g clip-path="url(#c${i})">${g}<path d="${forme}" fill="url(#brume)" opacity="${f(0.7 - i * 0.3)}"/></g>`;
-  });
-  // ferme normande à pans de bois et clocher au loin
+  }
+  corps += '</g>';
   const ferme = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-30" y="-18" width="60" height="18" fill="hsl(40 40% 88%)"/>
     <path d="M-30 -18h60M-30 -9h60M-20 -18v18M-10 -18v18M0 -18v18M10 -18v18M20 -18v18M-30 -18l10 9M10 -9l10 -9" stroke="hsl(26 30% 24%)" stroke-width="1.6"/>
-    <path d="M-36 -16L-24 -36H24L36 -16Z" fill="hsl(36 42% 46%)"/><path d="M-24 -36H24" stroke="hsl(110 30% 30%)" stroke-width="3"/></g>`;
-  corps += ferme(330, 452, 0.9) + ferme(1180, 438, 0.7);
-  corps += `<g transform="translate(760 404)"><rect x="-6" y="-26" width="12" height="26" fill="hsl(36 14% 74%)"/><path d="M-7 -26L0 -52L7 -26Z" fill="hsl(220 10% 40%)"/><rect x="-18" y="-12" width="12" height="12" fill="hsl(36 14% 78%)"/></g>`;
-  // pré du premier plan (la ligne de sol est à 86 % : y = 550), pâquerettes et arbres fruitiers en fleurs
+    <path d="M-36 -16L-24 -36H24L36 -16Z" fill="hsl(36 42% 46%)"/></g>`;
+  corps += ferme(330, 486, 0.8) + ferme(1190, 480, 0.65);
+  corps += `<g transform="translate(760 470)"><rect x="-6" y="-26" width="12" height="26" fill="hsl(36 14% 74%)"/><path d="M-7 -26L0 -52L7 -26Z" fill="hsl(220 10% 40%)"/><rect x="-18" y="-12" width="12" height="12" fill="hsl(36 14% 78%)"/></g>`;
+  // pré du premier plan (ligne de sol : 86 % de l'image, y = 550)
   const pre = `M0 520Q260 508 520 516T1080 512T1600 520L${L} ${H}L0 ${H}Z`;
   corps += `<defs><linearGradient id="pre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(92 46% 56%)"/><stop offset="1" stop-color="hsl(96 50% 46%)"/></linearGradient></defs><path d="${pre}" fill="url(#pre)"/>`;
   for (let k = 0; k < 220; k++) {
     const x = h() * L, y = 524 + h() * 110;
     corps += paquerette(x, y, 1.2 + (y - 520) / 60, h, 0.55);
   }
-  [[70, 170, 'cerisier'], [190, 140, 'pommier'], [300, 110, 'cerisier'], [1250, 112, 'pommier'], [1370, 150, 'cerisier'], [1500, 176, 'pommier']].forEach(([x, haut, sorte]) => {
-    corps += arbreFruitier(x + (h() - 0.5) * 30, 556 + h() * 14, haut, sorte, h, true);
-  });
-  ecrire('paysage-paques.svg', L, H, corps);
+  arbres.forEach(([x, haut], i) => { corps += arbreFruitier(x + (h() - 0.5) * 30, 556 + h() * 14, haut, sorteArbres[i % sorteArbres.length], h, true); });
+  return corps;
+}
+const VERGER = [[70, 170], [190, 140], [300, 110], [1250, 112], [1370, 150], [1500, 176]];
+{
+  const h = graine(383);
+  const teintes = [
+    { soleil: ['hsl(170 24% 84%)', 'hsl(160 22% 78%)'], ombre: ['hsl(192 18% 76%)', 'hsl(186 16% 72%)'], decal: [-36, 12] },
+    { soleil: ['hsl(96 34% 70%)', 'hsl(106 30% 58%)'], ombre: ['hsl(140 22% 54%)', 'hsl(150 22% 46%)'], decal: [-30, 12] },
+    { soleil: ['hsl(92 42% 64%)', 'hsl(104 36% 50%)'], ombre: ['hsl(130 28% 46%)', 'hsl(140 26% 38%)'], decal: [-26, 10] },
+  ];
+  const vegetation = (i, pts, hh) => (i === 0 ? '' : foret(pts, hh, i === 1
+    ? { loin: true, bas: 440, n: 1800, teinte: (g) => [118 + g() * 14, 22 + g() * 10, 40 + g() * 10] }
+    : { loin: false, bas: 482, n: 2400, teinte: (g) => [104 + g() * 22, 30 + g() * 14, 30 + g() * 12] }));
+  const corps = montagnes(teintes, vegetation, h) + bocage(h, { colza: 0.06, arbres: VERGER, sorteArbres: ['cerisier', 'pommier'], fleurs: true });
+  ecrire('paysage-paques.svg', 1600, 640, corps);
 }
 
 /* ---------- 9. Œufs de Pâques dans une touffe d'herbe : 140 × 80, trois variantes ---------- */
@@ -420,6 +416,10 @@ function poule(h, robe, id) {
   s += `<path d="M86 110l-4 14M80 124h10M100 110l2 14M96 124h10" stroke="hsl(42 80% 48%)" stroke-width="2.6" stroke-linecap="round"/>`;          // pattes
   // queue relevée, corps rond, cou
   s += `<path d="M40 70C30 50 34 30 46 22C50 34 54 44 60 52Z" fill="hsl(${t} ${sat}% ${lum - 20}%)"/><path d="M46 72C38 56 42 38 54 30C56 44 60 52 66 58Z" fill="hsl(${t} ${sat}% ${lum - 8}%)"/>`;
+  // crête et barbillons d'abord : la tête recouvre leur base, ils y sont bien plantés
+  s += `<path d="M127 31C126 24 128 18 132 19C132 13 137 11 139 16C140 10 146 10 146 16C149 12 154 15 151 21C155 21 156 27 150 29C146 33 132 34 127 31Z" fill="hsl(356 78% 48%)"/>`
+    + `<path d="M131 22q4 -3 7 0M139 19q3 -2 6 1" stroke="hsl(356 70% 62%)" stroke-width="1.2" fill="none"/>`;
+  s += `<path d="M140 40C146 40 150 44 148 50C146 55 140 54 139 49Z" fill="hsl(356 75% 46%)"/>`;
   s += `<path d="M44 74C46 52 70 46 96 50C112 44 122 34 128 26C138 22 146 28 146 38C146 48 138 54 132 62C130 82 118 108 92 112C64 114 44 98 44 74Z" fill="url(#${id})"/>`;
   // plumes : écailles en traits
   for (let k = 0; k < 70; k++) {
@@ -428,8 +428,6 @@ function poule(h, robe, id) {
   }
   s += `<path d="M62 70C78 64 102 68 112 82C100 92 80 92 64 84Z" fill="hsl(${t} ${sat}% ${lum - 12}%)"/><path d="M68 76q20 -2 38 8M70 82q18 0 32 4" stroke="hsl(${t} ${sat}% ${lum - 26}%)" stroke-width="1" fill="none"/>`;   // aile
   // tête : crête et barbillons rouges, bec, œil
-  s += `<path d="M130 24c-2 -6 2 -10 5 -6c0 -6 6 -7 7 -1c2 -5 8 -3 6 3c4 -2 6 3 2 6Z" fill="hsl(356 78% 48%)"/>`;
-  s += `<path d="M146 42c4 3 3 10 -1 10c-3 0 -4 -5 -2 -9Z" fill="hsl(356 75% 46%)"/>`;
   s += `<path d="M146 34l9 3l-9 3z" fill="hsl(42 85% 52%)"/><circle cx="139" cy="32" r="2.4" fill="hsl(38 80% 50%)"/><circle cx="139.4" cy="32" r="1.3" fill="hsl(20 40% 8%)"/>`;
   return s;
 }
