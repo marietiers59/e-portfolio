@@ -969,7 +969,7 @@
   height: calc(var(--p) + var(--avancee, 0px));                 /* jusqu'au bord de l'avancée (#312) */
   transform-origin: 0 0;
   background:
-    linear-gradient(90deg, var(--neige-pan, hsl(210 40% 97%)) 0 82%, var(--neige-pan-bord, hsl(212 30% 84%)) 88%, transparent 88%),   /* neige, et l'égout en lauzes */
+    linear-gradient(90deg, var(--neige-pan, hsl(210 40% 97%)) 0 95%, var(--neige-pan-bord, hsl(212 30% 84%)) 100%),   /* neige jusqu'à l'égout (#315) : plus de bande de lauzes nues */
     var(--nuit-murs),
     var(--lauzes-d, var(--lauzes)) 0 0 / calc(var(--rive, var(--pente-e)) * 1.5) auto;      /* l'axe du pan descend du faîte à l'égout (#312) */
   backface-visibility: visible;
