@@ -195,6 +195,33 @@
         }
       });
     }
+    // … et une guirlande lâche du coin de la façade jusque sous la lanterne du lampadaire (#312)
+    const lien = maison.querySelector('.chalet-guirlande-lampe'), lampe = maison.querySelector('.chalet-lampe');
+    if (lien && lampe && commune) {
+      const pieces = maison.querySelector('.maison-pieces');
+      const x0 = pieces.offsetLeft + pieces.offsetWidth + 10, y0 = pieces.offsetTop + commune.offsetTop + 4;
+      const x1 = lampe.offsetLeft + lampe.offsetWidth / 2, y1 = lampe.offsetTop + lampe.offsetHeight * (76 / 280);
+      const w = x1 - x0, creux = Math.max(18, w * 0.18), haut = Math.min(y0, y1) - 6, bas = Math.max(y0, y1) + creux + 30;
+      if (w > 20) {
+        const ax = 0, ay = y0 - haut, bx = w, by = y1 - haut, cx = w / 2, cy = (ay + by) / 2 + creux * 2;   // courbe en creux
+        const pt = (t) => [(1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t * t * by];
+        const r = Math.max(4, (parseFloat(getComputedStyle(maison).getPropertyValue('--rondin')) || 16) * 0.85);   // même taille que ceux de la façade
+        const couleurs = ['hsl(2 74% 52%)', 'hsl(214 70% 50%)', 'hsl(130 50% 40%)', 'hsl(46 92% 54%)'];
+        const n = Math.max(3, Math.round(w / (r * 4.2)));
+        let svg = `<path d="M${ax} ${ay}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx} ${by}" stroke="hsl(30 20% 22%)" stroke-width="1.2" fill="none"/>`;
+        for (let i = 1; i < n; i++) {
+          const [x, y] = pt(i / n), c = couleurs[(i - 1) % 4];
+          svg += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}v${(r * 0.5).toFixed(1)}" stroke="hsl(30 20% 22%)" stroke-width="1"/>`
+            + `<rect x="${(x - r * 0.45).toFixed(1)}" y="${(y + r * 0.4).toFixed(1)}" width="${(r * 0.9).toFixed(1)}" height="${(r * 0.3).toFixed(1)}" fill="hsl(30 15% 20%)"/>`
+            + `<ellipse cx="${x.toFixed(1)}" cy="${(y + r * 1.55).toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * 1.2).toFixed(1)}" fill="${c}"/>`
+            + `<path d="M${(x - r * 0.5).toFixed(1)} ${(y + r * 0.6).toFixed(1)}q${(-r * 0.25).toFixed(1)} ${(r * 0.95).toFixed(1)} 0 ${(r * 1.9).toFixed(1)}M${(x + r * 0.5).toFixed(1)} ${(y + r * 0.6).toFixed(1)}q${(r * 0.25).toFixed(1)} ${(r * 0.95).toFixed(1)} 0 ${(r * 1.9).toFixed(1)}" stroke="hsl(0 0% 0% / .18)" stroke-width="1" fill="none"/>`
+            + `<ellipse cx="${(x - r * 0.35).toFixed(1)}" cy="${(y + r * 1.2).toFixed(1)}" rx="${(r * 0.25).toFixed(1)}" ry="${(r * 0.45).toFixed(1)}" fill="hsl(0 0% 100% / .35)"/>`
+            + `<rect x="${(x - r * 0.45).toFixed(1)}" y="${(y + r * 2.6).toFixed(1)}" width="${(r * 0.9).toFixed(1)}" height="${(r * 0.3).toFixed(1)}" fill="hsl(30 15% 20%)"/>`;
+        }
+        lien.innerHTML = `<svg width="${w.toFixed(0)}" height="${(bas - haut).toFixed(0)}" viewBox="0 0 ${w.toFixed(1)} ${(bas - haut).toFixed(1)}" aria-hidden="true" focusable="false">${svg}</svg>`;
+        lien.style.cssText = `left:${x0.toFixed(0)}px;top:${haut.toFixed(0)}px;width:${w.toFixed(0)}px;height:${(bas - haut).toFixed(0)}px`;
+      }
+    }
     // conifères : image 144 × 240 ; arbres à feuilles caduques : 240 × 240 (#312) ;
     // lapins 120 × 90, poules 220 × 130, œufs 140 × 80
     const PROPORTIONS = { lapin: 4 / 3, poule: 22 / 13, oeufs: 7 / 4, joncs: 1 };
@@ -456,6 +483,10 @@
         g.setAttribute('aria-hidden', 'true');
         maison.querySelector('.maison-pieces').append(g);
       }
+      const lien = document.createElement('span');                    // jusqu'au lampadaire (#312)
+      lien.className = 'chalet-guirlande-lampe';
+      lien.setAttribute('aria-hidden', 'true');
+      maison.append(lien);
     }
     // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259) ; toute l'année (#312)
     {

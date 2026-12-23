@@ -621,6 +621,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
     await expect(page.locator('html')).toHaveAttribute('data-fete', 'lampions');
     await expect(page.locator('.chalet-lampions')).toHaveCount(4);
+    await expect(page.locator('.chalet-guirlande-lampe svg')).toHaveCount(1);                // jusque sous la lanterne du lampadaire
     await expect(page.locator('.chalet-lampe')).toHaveCount(1);                       // le lampadaire, toute l'année
     await fixerDate(page, '2027-07-22T15:00:00');
     await page.reload();

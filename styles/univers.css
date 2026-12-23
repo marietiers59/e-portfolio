@@ -722,6 +722,8 @@
 .chalet-sapin[data-essence="pommier"] { background-image: var(--arbre-pommier); }
 .chalet-sapin[data-essence="cerisier"] { background-image: var(--arbre-cerisier); }
 /* Lampions, du 21 juin au 21 juillet (#310) : guirlande lâche, en vagues, tout autour de la maison */
+.chalet-guirlande-lampe { position: absolute; transform: translateZ(5px); pointer-events: none; }
+.chalet-guirlande-lampe svg { display: block; overflow: visible; }
 .chalet-lampions { position: absolute; left: 0; height: calc(var(--rondin, 1rem) * 3.6); pointer-events: none; backface-visibility: visible;
   background: url("../medias/univers/lampions.webp") 0 0 / auto 100% repeat-x; }
 /* Basse-cour de Pâques (#309) : lapins, poules suitées de poussins, œufs dans l'herbe ; face à la caméra
