@@ -603,6 +603,7 @@
   --nuit-etoiles: none;
   --nuit-constellations: none;
   --astre: none;
+  --joncs-a: url("../medias/univers/joncs-a-vert.webp"); --joncs-b: url("../medias/univers/joncs-b-vert.webp");   /* joncs du fossé (#312) */
   --mur-derriere: hsl(36 28% 84%);
   --nuit-murs: linear-gradient(transparent, transparent);       /* voile du soir sur le bois : aucun le jour */
   /* hors hiver : ciel bleu sans nuages, quel que soit le thème ; herbe au pied de la maison */
@@ -626,6 +627,7 @@
   --neige-sol: hsl(98 42% 38%);
 }
 :root[data-saison="automne"] .section-univers {
+  --joncs-a: url("../medias/univers/joncs-a-sec.webp"); --joncs-b: url("../medias/univers/joncs-b-sec.webp");
   --paysage: url("../medias/univers/paysage-automne.webp");
   --pre: url("../medias/univers/pre-automne.webp");
   --arbre-erable: url("../medias/univers/arbre-erable-automne.webp");
@@ -637,6 +639,7 @@
 }
 /* Hiver (#255, #312) : neige, branches nues, nuit étoilée en thème sombre (le thème par défaut l'hiver) */
 :root[data-saison="hiver"] .section-univers {
+  --joncs-a: url("../medias/univers/joncs-a-neige.webp"); --joncs-b: url("../medias/univers/joncs-b-neige.webp");
   --arbre-epicea: url("../medias/univers/arbre-epicea.webp");
   --arbre-sapin: url("../medias/univers/arbre-sapin.webp");
   --arbre-pin: url("../medias/univers/arbre-pin.webp");
@@ -650,6 +653,7 @@
   --ciel: linear-gradient(180deg, hsl(212 72% 50%) 0%, hsl(206 70% 64%) 40%, hsl(200 62% 82%) 72%, hsl(198 55% 90%) 100%);
 }
 :root[data-saison="hiver"][data-theme="sombre"] .section-univers {
+  --joncs-a: url("../medias/univers/joncs-a-neige-nuit.webp"); --joncs-b: url("../medias/univers/joncs-b-neige-nuit.webp");
   --ciel: linear-gradient(180deg, hsl(230 55% 3%) 0%, hsl(226 50% 6%) 35%, hsl(222 45% 11%) 70%, hsl(218 40% 17%) 100%);
   --nuit-murs: linear-gradient(hsl(228 45% 8% / 0.42), hsl(228 45% 8% / 0.42));
   --paysage: url("../medias/univers/paysage-hiver-nuit.webp");
@@ -729,6 +733,9 @@
 .chalet-oeufs { background-image: url("../medias/univers/oeufs-a.webp"); }
 .chalet-oeufs[data-variante="b"] { background-image: url("../medias/univers/oeufs-b.webp"); }
 .chalet-oeufs[data-variante="c"] { background-image: url("../medias/univers/oeufs-c.webp"); }
+/* Joncs, roseaux et massettes dressés dans le fossé, toute l'année (#312) */
+.chalet-joncs { background-image: var(--joncs-a); }
+.chalet-joncs[data-variante="b"] { background-image: var(--joncs-b); }
 @media (prefers-reduced-motion: no-preference) {
   .chalet-lapin { animation: lapin-bond 11s var(--delai, 0s) ease-in-out infinite; }
   .chalet-poule { animation: poule-pas 16s var(--delai, 0s) ease-in-out infinite; }

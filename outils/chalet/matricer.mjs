@@ -34,6 +34,7 @@ const TEXTURES = {
   'pre-printemps': 1, 'pre-ete': 1, 'pre-automne': 1,
   ...Object.fromEntries(['erable', 'pommier', 'cerisier'].flatMap((a) => ['printemps', 'ete', 'automne', 'hiver', 'hiver-nuit'].map((s) => [`arbre-${a}-${s}`, 2]))),
   'lapin-assis': 2, 'lapin-broute': 2, 'oeufs-a': 2, 'oeufs-b': 2, 'oeufs-c': 2, 'poule-rousse': 2, 'poule-blanche': 2, 'lampions': 2,
+  ...Object.fromEntries(['a', 'b'].flatMap((v) => ['vert', 'sec', 'neige', 'neige-nuit'].map((e) => [`joncs-${v}-${e}`, 2]))),   // joncs du fossé (#312)
 };
 // noms donnés en argument : seulement ces textures (node outils/chalet/matricer.mjs poutres chaume …)
 const choisis = process.argv.slice(2);

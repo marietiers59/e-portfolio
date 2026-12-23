@@ -192,10 +192,14 @@
     }
     // conifères : image 144 × 240 ; arbres à feuilles caduques : 240 × 240 (#312) ;
     // lapins 120 × 90, poules 220 × 130, œufs 140 × 80
-    const PROPORTIONS = { lapin: 4 / 3, poule: 22 / 13, oeufs: 7 / 4 };
+    const PROPORTIONS = { lapin: 4 / 3, poule: 22 / 13, oeufs: 7 / 4, joncs: 1 };
     const CADUCS = ['erable', 'pommier', 'cerisier'];
     maison.querySelectorAll('.chalet-sapin, .chalet-bete').forEach((a) => {
-      const [fx, fz, fh] = a.dataset.place.split(' ').map(Number);
+      let fx, fz, fh;
+      if (a.dataset.sol) {                                        // placé sur l'image du sol : u, v → largeurs, profondeur (#312)
+        const [u, v, hh] = a.dataset.sol.split(' ').map(Number);
+        fx = u * (1 + 2 * marge) - marge; fz = (devant - (1 - v) * prof) / p; fh = hh;
+      } else [fx, fz, fh] = a.dataset.place.split(' ').map(Number);
       const sorte = Object.keys(PROPORTIONS).find((k) => a.classList.contains(`chalet-${k}`));
       const h = L * fh, w = h * (sorte ? PROPORTIONS[sorte] : CADUCS.includes(a.dataset.essence) ? 1 : 0.6);
       a.style.height = `${h.toFixed(0)}px`;
@@ -404,6 +408,19 @@
       a.dataset.place = [fx, fz, fh].join(' ');
       a.setAttribute('aria-hidden', 'true');
       maison.append(a);
+    }
+    // Joncs et roseaux qui émergent du fossé (#312), grand écran : [u, v] = place sur l'image du sol
+    // (0 à 1 en largeur et en profondeur, 1 = devant), le long du fossé ; posés par poserSolEtDecor
+    if (large.matches) {
+      [[0.79, 0.34], [0.805, 0.43], [0.782, 0.5], [0.796, 0.57], [0.771, 0.63], [0.787, 0.68]].forEach(([u, v], i) => {
+        const j = document.createElement('span');
+        j.className = 'chalet-bete chalet-joncs';
+        j.dataset.variante = i % 2 ? 'b' : 'a';
+        j.dataset.sol = [u, v, (0.075 + (i % 3) * 0.015).toFixed(3)].join(' ');
+        j.style.setProperty('--sens', i % 3 ? 1 : -1);
+        j.setAttribute('aria-hidden', 'true');
+        maison.append(j);
+      });
     }
     // Pâques (#309) : deux lapins, deux poules suitées de poussins, œufs colorés dans des touffes d'herbe
     // [abscisse, profondeur, hauteur (en largeurs de maison), sorte, variante, sens]
