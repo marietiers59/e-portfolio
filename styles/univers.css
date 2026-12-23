@@ -744,7 +744,7 @@
   /* le paysage est un décor 3D attaché à la maison (.chalet-decor, #275) ; ciel et étoiles, à l'infini,
      glissent avec elle ; au bas de la scène, la neige du sol */
   background:
-    linear-gradient(var(--neige-sol), var(--neige-sol)) 0 100% / 100% calc(var(--paysage-h) * 0.3) no-repeat,
+    linear-gradient(var(--neige-sol), var(--neige-sol)) 0 100% / 100% calc(var(--paysage-h) * 0.5) no-repeat,   /* jusque derrière le bout du sol, vu d'en haut (#312) */
     var(--astre),                                                                            /* étoile du berger (#312) */
     var(--nuit-constellations) var(--monde-x, 0px) var(--monde-y, 0px) / var(--constellations-taille, 100% 60%) no-repeat,   /* (#287) */
     var(--nuit-etoiles) var(--monde-x, 0px) var(--monde-y, 0px) / 600px 600px repeat,
