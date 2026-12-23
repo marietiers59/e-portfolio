@@ -632,8 +632,12 @@
       cible.ry = doigt ?? gyro;
       return;
     }
-    const base = ouverte >= 0 && large.matches ? 1.5 : reposX();
-    const ampleur = ouverte >= 0 && large.matches ? 0.5 : 1;
+    // Grand écran, pièce ouverte : posée exactement de face (#307). Sous la perspective, Chrome dessine
+    // une maison inclinée à la taille de sa mise en page puis l'étire au zoom (photos floues) ; à 0°
+    // il la dessine à sa taille réelle.
+    if (ouverte >= 0 && large.matches) { cible.rx = 0; cible.ry = 0; return; }
+    const base = reposX();
+    const ampleur = 1;
     if (reduit.matches || pause) { cible.rx = base; cible.ry = 0; return; }
     if (pointeur) {
       cible.ry = pointeur.x * 11 * ampleur;
@@ -717,13 +721,13 @@
     let ecart = 0;
     for (const cle of Object.keys(cible)) {
       const d = cible[cle] - vue[cle];
-      vue[cle] += d * k;
+      vue[cle] = Math.abs(d) < 0.004 ? cible[cle] : vue[cle] + d * k;   // arrive pile sur sa cible (#307)
       ecart = Math.max(ecart, Math.abs(d));
     }
     appliquer();
     // sur téléphone, la maison ne bouge que pour rejoindre sa cible (défilement, gyroscope, doigt)
-    const immobile = reduit.matches || pause || (!large.matches && ouverte < 0);
-    if (visible && (!immobile || pointeur || doigt !== null || ecart > 0.01)) idImage = requestAnimationFrame(image);
+    const immobile = reduit.matches || pause || (!large.matches && ouverte < 0) || (large.matches && ouverte >= 0);
+    if (visible && (!immobile || (pointeur && ouverte < 0) || doigt !== null || ecart > 0.004)) idImage = requestAnimationFrame(image);
   }
   function demarrer() {
     if (idImage === null && visible) { derniere = 0; idImage = requestAnimationFrame(image); }
