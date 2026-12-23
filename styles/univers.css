@@ -625,7 +625,7 @@
 /* ---------- 9 bis. Chaumière normande en fleurs, à Pâques (#309) ----------
    html[data-saison="paques"] est posé par scripts/tete.js deux semaines avant le dimanche de Pâques
    et jusqu'au lundi de Pâques. Même maquette 3D que le chalet enneigé ; seuls changent les matériaux
-   et le décor : pans de bois en chêne et torchis, toit de chaume au faîtage planté d'iris, pré de
+   et le décor : pans de bois en chêne et torchis, toit de chaume, pré de
    pâquerettes, cerisiers et pommiers en fleurs, lapins de garenne (scripts/univers.js), pétales qui
    tombent (scripts/petales.js). Textures : outils/chalet/paques.mjs, puis matricer.mjs. */
 :root[data-saison="paques"] .section-univers {
@@ -637,7 +637,6 @@
   --arbre-pommier: url("../medias/univers/arbre-pommier.webp");
   --lauzes: url("../medias/univers/chaume.webp");                 /* toit de chaume */
   --neige-toit: url("../medias/univers/chaume-egout.webp");       /* épaisseur du chaume sur les pentes */
-  --faitage: url("../medias/univers/faitage.webp");
   --pre: url("../medias/univers/pre.webp");
   --paysage: url("../medias/univers/paysage-paques.webp");
   --paysage-h: min(72%, 46rem);
@@ -659,11 +658,15 @@
 :root[data-saison="paques"] .chalet-pente { box-shadow: 0 0.35rem 0.6rem hsl(30 30% 10% / 0.35); }
 :root[data-saison="paques"] .chalet-pente::before { height: calc(var(--pente-e) * 1.6); }   /* chaume épais, égout arrondi */
 :root[data-saison="paques"] .chalet-pan { --neige-pan: transparent; --neige-pan-bord: transparent; }
-:root[data-saison="paques"] .chalet-faite {        /* crête de terre plantée d'iris, comme sur les chaumières normandes */
-  top: calc(var(--pente-e) * -2.5);
-  width: calc(var(--pente-e) * 6.5); height: calc(var(--pente-e) * 2.25);
-  border-radius: 0;
-  background: var(--faitage) 50% 100% / contain no-repeat;
+:root[data-saison="paques"] .chalet-faite {        /* faîtage : boudin de paille arrondi qui couvre la jonction des deux pans */
+  top: calc(var(--pente-e) * -1.55);
+  width: calc(var(--pente-e) * 3.6); height: calc(var(--pente-e) * 2.1);
+  border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
+  background:
+    radial-gradient(ellipse at 42% 28%, hsl(44 60% 78% / 0.5), transparent 55%),
+    linear-gradient(180deg, transparent 40%, hsl(30 40% 18% / 0.45)),
+    var(--lauzes) 50% 50% / auto 160%;
+  box-shadow: 0 0.25rem 0.4rem hsl(30 30% 10% / 0.35);
 }
 :root[data-saison="paques"] .chalet-sol {
   background:
@@ -672,12 +675,20 @@
 }
 .chalet-sapin[data-essence="cerisier"] { background-image: var(--arbre-cerisier); }
 .chalet-sapin[data-essence="pommier"] { background-image: var(--arbre-pommier); }
-/* Lapins de garenne dans l'herbe (#309) : face à la caméra comme les arbres ; de temps en temps, un bond */
-.chalet-lapin { position: absolute; bottom: 0; pointer-events: none; backface-visibility: visible; scale: var(--sens, 1) 1;
-  background: url("../medias/univers/lapin-assis.webp") 50% 100% / contain no-repeat; }
-.chalet-lapin[data-pose="broute"] { background-image: url("../medias/univers/lapin-broute.webp"); }
+/* Basse-cour de Pâques (#309) : lapins, poules suitées de poussins, œufs dans l'herbe ; face à la caméra
+   comme les arbres. De temps en temps, un lapin bondit et une poule fait quelques pas. */
+.chalet-bete { position: absolute; bottom: 0; pointer-events: none; backface-visibility: visible; scale: var(--sens, 1) 1;
+  background-position: 50% 100%; background-size: contain; background-repeat: no-repeat; }
+.chalet-lapin { background-image: url("../medias/univers/lapin-assis.webp"); }
+.chalet-lapin[data-variante="broute"] { background-image: url("../medias/univers/lapin-broute.webp"); }
+.chalet-poule { background-image: url("../medias/univers/poule-rousse.webp"); }
+.chalet-poule[data-variante="blanche"] { background-image: url("../medias/univers/poule-blanche.webp"); }
+.chalet-oeufs { background-image: url("../medias/univers/oeufs-a.webp"); }
+.chalet-oeufs[data-variante="b"] { background-image: url("../medias/univers/oeufs-b.webp"); }
+.chalet-oeufs[data-variante="c"] { background-image: url("../medias/univers/oeufs-c.webp"); }
 @media (prefers-reduced-motion: no-preference) {
-  .chalet-lapin { animation: lapin-bond 11s var(--saut-delai, 0s) ease-in-out infinite; }
+  .chalet-lapin { animation: lapin-bond 11s var(--delai, 0s) ease-in-out infinite; }
+  .chalet-poule { animation: poule-pas 16s var(--delai, 0s) ease-in-out infinite; }
 }
 @keyframes lapin-bond {
   0%, 86%, 100% { translate: 0 0; }
@@ -685,6 +696,13 @@
   92% { translate: 36% 0; }
   95% { translate: 52% -30%; }
   97.5% { translate: 64% 0; }
+}
+@keyframes poule-pas {
+  0%, 30%, 100% { translate: 0 0; }
+  33%, 37% { translate: 4% -2%; }
+  35%, 40% { translate: 8% 0; }
+  45%, 70% { translate: 10% 0; }
+  85% { translate: 0 0; }
 }
 :root[data-saison] .univers-scene {
   /* --monde-x, --monde-y : effet drone, le décor glisse avec la maison (#271) ; sous le paysage, de la
@@ -942,11 +960,13 @@
 :root[data-saison] .toit-pignon {
   clip-path: polygon(0 100%, 50% 0, 100% 100%,
     calc(50% + var(--ga) / 2) 100%, calc(50% + var(--ga) / 2) calc(100% - var(--gh) + var(--genou-toit, 0px)),
+    calc(50% + var(--genou-x, 0px)) calc(100% - var(--gh) + var(--genou-toit, 0px)),   /* bout du rampant (#309) */
     50% calc(100% - var(--gh)),
+    calc(50% - var(--genou-x, 0px)) calc(100% - var(--gh) + var(--genou-toit, 0px)),
     calc(50% - var(--ga) / 2) calc(100% - var(--gh) + var(--genou-toit, 0px)), calc(50% - var(--ga) / 2) 100%);
 }
 :root[data-saison] .piece-grenier :is(.face-gauche, .face-droite) { top: var(--genou, 0px); }
-:root[data-saison] .piece-grenier :is(.face-fond, .chalet-fond-murs) { clip-path: polygon(0 100%, 0 var(--genou, 0px), 50% 0, 100% var(--genou, 0px), 100% 100%); }
+:root[data-saison] .piece-grenier :is(.face-fond, .chalet-fond-murs) { clip-path: polygon(0 100%, 0 var(--genou, 0px), calc(50% - var(--genou-x, 50%)) var(--genou, 0px), 50% 0, calc(50% + var(--genou-x, 50%)) var(--genou, 0px), 100% var(--genou, 0px), 100% 100%); }
 :root[data-saison] .toit-enseigne { bottom: auto; top: calc(100% - var(--gh) + var(--gh) * 0.2); }
 :root[data-saison] .piece-grenier::before { display: none; }
 

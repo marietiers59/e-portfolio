@@ -29,8 +29,9 @@ const TEXTURES = {
   'arbre-epicea': 2, 'arbre-epicea-nuit': 2, 'arbre-sapin': 2, 'arbre-sapin-nuit': 2, 'arbre-pin': 2, 'arbre-pin-nuit': 2,
   'paysage': 1.25, 'paysage-nuit': 1.25,
   // Pâques (#309), écrites par outils/chalet/paques.mjs
-  'poutres': 2, 'poteau': 3, 'colombage': 2, 'chaume': 2, 'chaume-egout': 2, 'faitage': 2, 'pre': 1,
+  'poutres': 2, 'poteau': 3, 'colombage': 2, 'chaume': 2, 'chaume-egout': 2, 'pre': 1,
   'arbre-cerisier': 2, 'arbre-pommier': 2, 'lapin-assis': 2, 'lapin-broute': 2, 'paysage-paques': 1.25,
+  'oeufs-a': 2, 'oeufs-b': 2, 'oeufs-c': 2, 'poule-rousse': 2, 'poule-blanche': 2,
 };
 // noms donnés en argument : seulement ces textures (node outils/chalet/matricer.mjs poutres chaume …)
 const choisis = process.argv.slice(2);

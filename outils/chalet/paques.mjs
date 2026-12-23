@@ -8,7 +8,6 @@
      · colombage      pan de mur : torchis entre poteaux et écharpes (pignon, flancs)
      · chaume         paille de seigle en rangs (pans du toit)
      · chaume-egout   épaisseur du chaume sur les pentes, bord arrondi
-     · faitage        crête de terre plantée d'iris, sur le faîte
      · pre            pré d'herbe tendre et de pâquerettes (sol au pied de la maison)
      · paysage-paques bocage normand : prés, haies, colza, vergers en fleurs (ciel transparent)
      · arbre-cerisier, arbre-pommier   arbres fruitiers en fleurs, plantés autour de la maison
@@ -171,33 +170,6 @@ const TEINTES_PAILLE = ['hsl(40 52% 62%)', 'hsl(38 46% 52%)', 'hsl(36 40% 42%)',
   corps += `<path d="${forme}" fill="url(#ce)"/><g clip-path="url(#cf)">${paille(h, L, H, 1400, TEINTES_PAILLE, 0.08)}
     <rect width="${L}" height="${H}" fill="url(#ce)" opacity=".35"/></g><path d="${haut}" fill="none" stroke="hsl(44 50% 76% / .7)" stroke-width="1.2"/>`;
   ecrire('chaume-egout.svg', L, H, corps, ' preserveAspectRatio="none"');
-}
-
-/* ---------- 6. Faîtage : crête de terre plantée d'iris, 260 × 90 ---------- */
-{
-  const h = graine(347);
-  const L = 260, H = 90;
-  let corps = `<defs><radialGradient id="terre" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="hsl(30 26% 46%)"/><stop offset=".7" stop-color="hsl(28 30% 30%)"/><stop offset="1" stop-color="hsl(26 34% 20%)"/></radialGradient>
-    <linearGradient id="feuille" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(110 34% 24%)"/><stop offset="1" stop-color="hsl(96 40% 46%)"/></linearGradient></defs>`;
-  corps += `<path d="M6 ${H}Q12 62 60 58Q130 52 200 58Q248 62 254 ${H}Z" fill="url(#terre)"/>`;
-  for (let k = 0; k < 40; k++) corps += `<circle cx="${f(20 + h() * 220)}" cy="${f(62 + h() * 24)}" r="${f(0.8 + h() * 2)}" fill="hsl(${h() < 0.5 ? 95 : 30} 30% ${f(30 + h() * 20)}%)" opacity=".8"/>`;
-  // touffes d'iris : feuilles en lame, quelques fleurs violettes
-  for (let k = 0; k < 26; k++) {
-    const x = 18 + k * 8.8 + (h() - 0.5) * 4, y = 62 - Math.sin((k / 25) * Math.PI) * 6;
-    for (let j = 0; j < 3; j++) {
-      const a = (h() - 0.5) * 0.6, lg = 24 + h() * 22;
-      const tx = x + Math.sin(a) * lg, ty = y - Math.cos(a) * lg;
-      corps += `<path d="M${f(x - 1.4)} ${f(y)}Q${f(x + Math.sin(a) * lg * 0.5 - 1)} ${f(y - lg * 0.5)} ${f(tx)} ${f(ty)}Q${f(x + Math.sin(a) * lg * 0.5 + 2)} ${f(y - lg * 0.5)} ${f(x + 1.6)} ${f(y)}Z" fill="url(#feuille)"/>`;
-    }
-    if (k % 3 === 1) {
-      const fy = y - 30 - h() * 12, fx = x + (h() - 0.5) * 6;
-      corps += `<path d="M${f(x)} ${f(y)}L${f(fx)} ${f(fy + 4)}" stroke="hsl(105 30% 30%)" stroke-width="1.2"/>
-        <path d="M${f(fx)} ${f(fy)}c-6 3 -9 9 -4 11c3 1 4 -5 4 -11zM${f(fx)} ${f(fy)}c6 3 9 9 4 11c-3 1 -4 -5 -4 -11z" fill="hsl(262 48% 46%)"/>
-        <path d="M${f(fx)} ${f(fy + 1)}c-4 -4 -3 -11 0 -12c3 1 4 8 0 12z" fill="hsl(258 52% 60%)"/>
-        <path d="M${f(fx - 2.5)} ${f(fy + 4)}l2.5 -1.5l2.5 1.5" stroke="hsl(48 90% 60%)" stroke-width="1" fill="none"/>`;
-    }
-  }
-  ecrire('faitage.svg', L, H, corps);
 }
 
 /* ---------- Fleurs, herbe : éléments partagés ---------- */
@@ -383,3 +355,88 @@ for (const pose of ['assis', 'broute']) ecrire(`lapin-${pose}.svg`, 120, 90, lap
   });
   ecrire('paysage-paques.svg', L, H, corps);
 }
+
+/* ---------- 9. Œufs de Pâques dans une touffe d'herbe : 140 × 80, trois variantes ---------- */
+function touffe(h, cx, base, larg, haut, n) {
+  let s = '';
+  for (let k = 0; k < n; k++) {
+    const x = cx + (h() - 0.5) * larg, a = (x - cx) / larg * 0.9 + (h() - 0.5) * 0.5, lg = haut * (0.55 + h() * 0.45);
+    const tx = x + Math.sin(a) * lg, ty = base - Math.cos(a) * lg;
+    const ton = `hsl(${f(86 + h() * 22)} ${f(42 + h() * 18)}% ${f(30 + h() * 22)}%)`;
+    s += `<path d="M${f(x - 1.6)} ${f(base)}Q${f(x + Math.sin(a) * lg * 0.4 - 1)} ${f(base - lg * 0.55)} ${f(tx)} ${f(ty)}Q${f(x + Math.sin(a) * lg * 0.4 + 1.4)} ${f(base - lg * 0.55)} ${f(x + 1.8)} ${f(base)}Z" fill="${ton}"/>`;
+  }
+  return s;
+}
+function oeuf(h, cx, cy, rx, ry, couleur, motif, id) {
+  const [t, sat, lum] = couleur;
+  let s = `<defs><radialGradient id="${id}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="hsl(${t} ${sat}% ${Math.min(96, lum + 18)}%)"/>
+    <stop offset=".6" stop-color="hsl(${t} ${sat}% ${lum}%)"/><stop offset="1" stop-color="hsl(${t} ${sat}% ${lum - 18}%)"/></radialGradient>
+    <clipPath id="${id}c"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath></defs>`;
+  // œuf : plus pointu en haut (deux demi-ellipses)
+  s += `<path d="M${f(cx - rx)} ${f(cy)}C${f(cx - rx)} ${f(cy - ry * 1.25)} ${f(cx + rx)} ${f(cy - ry * 1.25)} ${f(cx + rx)} ${f(cy)}C${f(cx + rx)} ${f(cy + ry * 0.9)} ${f(cx - rx)} ${f(cy + ry * 0.9)} ${f(cx - rx)} ${f(cy)}Z" fill="url(#${id})"/>`;
+  const deco = `hsl(${(t + 150) % 360} ${f(sat * 0.9)}% ${f(Math.min(92, lum + 22))}%)`, deco2 = `hsl(${(t + 40) % 360} 80% 52%)`;
+  let m = '';
+  if (motif === 'zigzag') {
+    let d = `M${f(cx - rx)} ${f(cy - ry * 0.15)}`;
+    for (let k = 1; k <= 8; k++) d += `L${f(cx - rx + (k * 2 * rx) / 8)} ${f(cy - ry * 0.15 + (k % 2 ? -ry * 0.22 : 0))}`;
+    m += `<path d="${d}" stroke="${deco}" stroke-width="${f(rx * 0.18)}" fill="none" stroke-linejoin="round"/><path d="${d}" transform="translate(0 ${f(ry * 0.42)})" stroke="${deco2}" stroke-width="${f(rx * 0.1)}" fill="none"/>`;
+  } else if (motif === 'pois') {
+    for (let k = 0; k < 9; k++) m += `<circle cx="${f(cx + (h() - 0.5) * rx * 1.7)}" cy="${f(cy + (h() - 0.7) * ry * 1.6)}" r="${f(rx * (0.1 + h() * 0.08))}" fill="${k % 3 ? deco : deco2}"/>`;
+  } else {
+    for (const dy of [-0.55, -0.1, 0.35]) m += `<rect x="${f(cx - rx)}" y="${f(cy + dy * ry)}" width="${f(rx * 2)}" height="${f(ry * 0.13)}" fill="${deco}"/>`;
+    m += `<rect x="${f(cx - rx)}" y="${f(cy + 0.12 * ry)}" width="${f(rx * 2)}" height="${f(ry * 0.06)}" fill="${deco2}"/>`;
+  }
+  s += `<g clip-path="url(#${id}c)" opacity=".92">${m}</g>`;
+  s += `<ellipse cx="${f(cx - rx * 0.35)}" cy="${f(cy - ry * 0.55)}" rx="${f(rx * 0.22)}" ry="${f(ry * 0.14)}" fill="#fff" opacity=".45" transform="rotate(-25 ${f(cx - rx * 0.35)} ${f(cy - ry * 0.55)})"/>`;
+  return s;
+}
+[
+  ['a', [[52, 48, 12, 15, [348, 70, 72], 'zigzag'], [84, 54, 11, 13.5, [52, 85, 64], 'pois']]],
+  ['b', [[70, 50, 13, 16, [200, 60, 66], 'rayures']]],
+  ['c', [[40, 54, 10, 12.5, [120, 45, 60], 'pois'], [68, 46, 12.5, 15.5, [275, 50, 70], 'rayures'], [98, 55, 10, 12.5, [22, 85, 62], 'zigzag']]],
+].forEach(([v, oeufs], i) => {
+  const h = graine(389 + i * 7);
+  let corps = `<ellipse cx="70" cy="76" rx="56" ry="4" fill="hsl(100 40% 18% / .28)"/>` + touffe(h, 70, 78, 110, 40, 46);       // brins de derrière
+  oeufs.forEach(([x, y, rx, ry, c, motif], k) => { corps += oeuf(h, x, y, rx, ry, c, motif, `o${v}${k}`); });
+  corps += touffe(h, 70, 79, 124, 30, 70);                                                                                 // brins de devant : le bas des œufs disparaît
+  ecrire(`oeufs-${v}.svg`, 140, 80, corps);
+});
+
+/* ---------- 10. Poules suitées de poussins tout juste nés : 220 × 130, deux variantes ---------- */
+function poussin(h, x, y, k, sens, picore) {
+  const jaune = `hsl(${f(48 + h() * 6)} 92% ${f(66 + h() * 8)}%)`;
+  let s = `<g transform="translate(${f(x)} ${f(y)}) scale(${f(sens * k)} ${f(k)})">`;
+  s += `<path d="M-2 10l-1 5M3 10l1 5" stroke="hsl(30 80% 45%)" stroke-width="1.4"/>`;
+  s += `<ellipse cx="0" cy="2" rx="10" ry="8.5" fill="${jaune}"/><path d="M-9 0q-3 -3 0 -5M-8 6q-4 0 -2 -4" stroke="hsl(45 80% 80%)" stroke-width="1.2" fill="none"/>`;
+  const [hx, hy] = picore ? [9, 6] : [7, -7];
+  s += `<circle cx="${hx}" cy="${hy}" r="6" fill="${jaune}"/><circle cx="${hx + 2}" cy="${hy - 1.5}" r="1.2" fill="hsl(20 40% 10%)"/>`;
+  s += picore ? `<path d="M${hx + 5} ${hy + 1}l4 3l-4 0z" fill="hsl(30 90% 50%)"/>` : `<path d="M${hx + 5} ${hy}l4 1l-4 1.6z" fill="hsl(30 90% 50%)"/>`;
+  s += `<path d="M${hx - 2} ${hy - 6}q1 -3 3 -1" stroke="hsl(48 90% 78%)" stroke-width="1.2" fill="none"/>`;       // duvet
+  return s + '</g>';
+}
+function poule(h, robe, id) {
+  const [t, sat, lum] = robe;
+  let s = `<defs><radialGradient id="${id}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="hsl(${t} ${sat}% ${lum + 14}%)"/><stop offset=".65" stop-color="hsl(${t} ${sat}% ${lum}%)"/><stop offset="1" stop-color="hsl(${t} ${sat}% ${lum - 16}%)"/></radialGradient></defs>`;
+  s += `<path d="M86 110l-4 14M80 124h10M100 110l2 14M96 124h10" stroke="hsl(42 80% 48%)" stroke-width="2.6" stroke-linecap="round"/>`;          // pattes
+  // queue relevée, corps rond, cou
+  s += `<path d="M40 70C30 50 34 30 46 22C50 34 54 44 60 52Z" fill="hsl(${t} ${sat}% ${lum - 20}%)"/><path d="M46 72C38 56 42 38 54 30C56 44 60 52 66 58Z" fill="hsl(${t} ${sat}% ${lum - 8}%)"/>`;
+  s += `<path d="M44 74C46 52 70 46 96 50C112 44 122 34 128 26C138 22 146 28 146 38C146 48 138 54 132 62C130 82 118 108 92 112C64 114 44 98 44 74Z" fill="url(#${id})"/>`;
+  // plumes : écailles en traits
+  for (let k = 0; k < 70; k++) {
+    const x = 54 + h() * 70, y = 60 + h() * 46;
+    s += `<path d="M${f(x)} ${f(y)}q3 3 6 0" stroke="hsl(${t} ${sat}% ${f(lum - 22 + h() * 10)}% / .7)" stroke-width=".9" fill="none"/>`;
+  }
+  s += `<path d="M62 70C78 64 102 68 112 82C100 92 80 92 64 84Z" fill="hsl(${t} ${sat}% ${lum - 12}%)"/><path d="M68 76q20 -2 38 8M70 82q18 0 32 4" stroke="hsl(${t} ${sat}% ${lum - 26}%)" stroke-width="1" fill="none"/>`;   // aile
+  // tête : crête et barbillons rouges, bec, œil
+  s += `<path d="M130 24c-2 -6 2 -10 5 -6c0 -6 6 -7 7 -1c2 -5 8 -3 6 3c4 -2 6 3 2 6Z" fill="hsl(356 78% 48%)"/>`;
+  s += `<path d="M146 42c4 3 3 10 -1 10c-3 0 -4 -5 -2 -9Z" fill="hsl(356 75% 46%)"/>`;
+  s += `<path d="M146 34l9 3l-9 3z" fill="hsl(42 85% 52%)"/><circle cx="139" cy="32" r="2.4" fill="hsl(38 80% 50%)"/><circle cx="139.4" cy="32" r="1.3" fill="hsl(20 40% 8%)"/>`;
+  return s;
+}
+[['rousse', [22, 62, 42]], ['blanche', [40, 20, 86]]].forEach(([robe, couleur], i) => {
+  const h = graine(409 + i * 11);
+  let corps = `<ellipse cx="110" cy="124" rx="100" ry="5" fill="hsl(100 40% 18% / .26)"/>` + poule(h, couleur, `poule${i}`);
+  const poussins = i === 0 ? [[34, 112, 1, -1, true], [168, 114, 1.05, 1, false], [190, 108, 0.9, 1, true], [14, 108, 0.85, 1, false]] : [[30, 114, 1, 1, false], [170, 112, 1, -1, true], [192, 115, 0.95, 1, false]];
+  for (const [x, y, k, sens, picore] of poussins) corps += poussin(h, x, y, k, sens, picore);
+  ecrire(`poule-${robe}.svg`, 220, 130, corps);
+});

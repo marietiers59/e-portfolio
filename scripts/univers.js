@@ -112,6 +112,12 @@
     g.style.setProperty('--rampant-l', `${long.toFixed(1)}px`);
     g.style.setProperty('--genou', `${genou.toFixed(1)}px`);
     toit.style.setProperty('--genou-toit', `${genou.toFixed(1)}px`);
+    // Bout des rampants, à la hauteur du genou : quand le grenier est bas, ils s'arrêtent avant les murs.
+    // L'ouverture du pignon et le mur du fond suivent leur tracé, puis un palier jusqu'au mur ; sinon un
+    // jour s'ouvrait entre le toit et le plafond du grenier (#309).
+    const bout = long * Math.cos(pente);
+    g.style.setProperty('--genou-x', `${bout.toFixed(1)}px`);
+    toit.style.setProperty('--genou-x', `${bout.toFixed(1)}px`);
     // Ferme (en % du grenier) : arbalétriers jusqu'au genou, entrait haut (combles aménagés), poinçon court
     const ky = (genou / h) * 100, kx = 50 - ((long * Math.cos(pente)) / l) * 100;
     const ey = ky * 0.36, ex = 50 - (50 - kx) * 0.36;
@@ -161,11 +167,13 @@
       + `transform:translateZ(${devant.toFixed(0)}px) rotateX(90deg);`
       + `--pied:${((devant + p / 2) / prof * 100).toFixed(1)}%;--pied-l:${(L / 3 / 2 * 1.15).toFixed(0)}px;--pied-p:${(p * 0.75).toFixed(0)}px`;
     // sapins : position en fractions de la largeur de la maison, profondeur en multiples de p
-    // arbres fruitiers de Pâques : image 240 × 240 (#309) ; lapins : 120 × 90
+    // arbres fruitiers de Pâques : image 240 × 240 (#309) ; lapins 120 × 90, poules 220 × 130, œufs 140 × 80
     const ratio = hiver ? 0.6 : 1;
-    maison.querySelectorAll('.chalet-sapin, .chalet-lapin').forEach((a) => {
+    const PROPORTIONS = { lapin: 4 / 3, poule: 22 / 13, oeufs: 7 / 4 };
+    maison.querySelectorAll('.chalet-sapin, .chalet-bete').forEach((a) => {
       const [fx, fz, fh] = a.dataset.place.split(' ').map(Number);
-      const h = L * fh, w = h * (a.classList.contains('chalet-lapin') ? 4 / 3 : ratio);
+      const sorte = Object.keys(PROPORTIONS).find((k) => a.classList.contains(`chalet-${k}`));
+      const h = L * fh, w = h * (sorte ? PROPORTIONS[sorte] : ratio);
       a.style.height = `${h.toFixed(0)}px`;
       a.style.width = `${w.toFixed(0)}px`;
       a.style.left = `${(L * fx - w / 2).toFixed(0)}px`;
@@ -375,20 +383,25 @@
       a.setAttribute('aria-hidden', 'true');
       maison.append(a);
     }
-    // Lapins dans l'herbe, à Pâques (#309) : [abscisse, profondeur, hauteur (en largeurs), pose, sens]
+    // Pâques (#309) : deux lapins, deux poules suitées de poussins, œufs colorés dans des touffes d'herbe
+    // [abscisse, profondeur, hauteur (en largeurs de maison), sorte, variante, sens]
     if (saison === 'paques') {
-      const LAPINS = large.matches
-        ? [[-0.16, 0.9, 0.085, 'assis', 1], [0.1, 1.5, 0.08, 'broute', -1], [1.16, 0.6, 0.08, 'broute', 1], [1.08, 1.4, 0.085, 'assis', -1], [-0.3, -0.5, 0.07, 'broute', 1]]
-        : [[0.1, 1.2, 0.1, 'assis', 1], [0.9, 0.9, 0.1, 'broute', -1]];
-      LAPINS.forEach(([fx, fz, fh, pose, sens], i) => {
-        const l = document.createElement('span');
-        l.className = 'chalet-lapin';
-        l.dataset.pose = pose;
-        l.dataset.place = [fx, fz, fh].join(' ');
-        l.style.setProperty('--sens', sens);
-        l.style.setProperty('--saut-delai', `${(-i * 3.7).toFixed(1)}s`);     // sauts décalés
-        l.setAttribute('aria-hidden', 'true');
-        maison.append(l);
+      const BETES = large.matches
+        ? [[-0.2, 0.9, 0.085, 'lapin', 'assis', 1], [1.14, 0.5, 0.08, 'lapin', 'broute', 1],
+          [0.16, 1.6, 0.11, 'poule', 'rousse', 1], [0.92, 1.3, 0.1, 'poule', 'blanche', -1],
+          [0.04, 0.5, 0.06, 'oeufs', 'a', 1], [0.62, 1.9, 0.055, 'oeufs', 'b', 1], [-0.44, -0.4, 0.06, 'oeufs', 'c', 1],
+          [1.3, -0.3, 0.06, 'oeufs', 'a', -1], [1.02, 2.2, 0.055, 'oeufs', 'c', -1]]
+        : [[0.08, 1.4, 0.1, 'lapin', 'assis', 1], [0.78, 1.1, 0.14, 'poule', 'rousse', -1],
+          [0.42, 1.9, 0.09, 'oeufs', 'a', 1], [0.94, 0.4, 0.09, 'oeufs', 'c', -1]];
+      BETES.forEach(([fx, fz, fh, sorte, variante, sens], i) => {
+        const b = document.createElement('span');
+        b.className = `chalet-bete chalet-${sorte}`;
+        b.dataset.variante = variante;
+        b.dataset.place = [fx, fz, fh].join(' ');
+        b.style.setProperty('--sens', sens);
+        b.style.setProperty('--delai', `${(-i * 3.7).toFixed(1)}s`);          // mouvements décalés
+        b.setAttribute('aria-hidden', 'true');
+        maison.append(b);
       });
     }
     // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259) ; l'hiver seulement
