@@ -558,12 +558,33 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.mouse.click(r.x + r.width * 0.08, r.y + r.height * 0.5);
     await page.waitForTimeout(300);
     await expect(piece).toHaveClass(/ouverte/);
-    // un clic sur le paysage, à gauche de la scène, à hauteur de la pièce, la referme
-    const s = await page.locator('.univers-scene').boundingBox();
-    await page.mouse.click(s.x + 12, r.y + r.height / 2);
+    // un clic sur le paysage (point de la scène hors de la pièce et de tout bouton) la referme
+    const point = await page.evaluate(() => {
+      const sc = document.querySelector('.univers-scene').getBoundingClientRect();
+      const p = document.querySelector('.piece.ouverte').getBoundingClientRect();
+      for (let y = sc.top + 20; y < sc.bottom - 20; y += 15) for (let x = sc.left + 10; x < sc.right - 10; x += 15) {
+        if (x >= p.left && x <= p.right && y >= p.top && y <= p.bottom) continue;
+        const e = document.elementFromPoint(x, y);
+        if (e && e.classList.contains('univers-scene')) return { x, y };
+      }
+      return null;
+    });
+    expect(point).not.toBeNull();
+    await page.mouse.click(point.x, point.y);
     await expect(piece).not.toHaveClass(/ouverte/);
     await expect(page.locator('.piece.ouverte')).toHaveCount(0);
     await expect(page.locator('#cartel')).toBeHidden();
+  });
+
+  test('pièce ouverte sur grand écran : posée de face, sans inclinaison, pour une image nette (#307)', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 657 });
+    await fixerDate(page, '2026-12-26T15:00:00');
+    await page.goto('pages/univers.html');
+    await page.locator('.piece-sellerie .piece-ouvrir').click();
+    await page.mouse.move(900, 300);
+    await page.mouse.move(1000, 200, { steps: 5 });
+    await expect.poll(() => page.locator('.maison').evaluate((m) => [m.style.getPropertyValue('--rx'), m.style.getPropertyValue('--ry')].join(' ')),
+      { timeout: 6000 }).toBe('0.000deg 0.000deg');
   });
 
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
