@@ -775,6 +775,15 @@
 
   pieces.forEach((li, i) => li.querySelector('.piece-ouvrir').addEventListener('click', () => ouvrir(i)));
   cartel.querySelector('.cartel-fermer').addEventListener('click', () => fermer());
+  // Clic dans la scène en dehors de la pièce ouverte (paysage, ciel, murs, toit) : retour à la vue
+  // d'ensemble (#305). La maquette laisse passer les clics (pointer-events: none), d'où le test sur le
+  // cadre de la pièce ; les indices arrêtent leur clic avant, celui qui suit un glissé est annulé plus haut.
+  scene.addEventListener('click', (e) => {
+    if (ouverte < 0 || e.target.closest('.piece-ouvrir, .cartel, button, a, dialog')) return;
+    const r = pieces[ouverte].getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+    fermer({ focus: false });
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && ouverte >= 0 && !document.querySelector('dialog[open]')) fermer();
   });
