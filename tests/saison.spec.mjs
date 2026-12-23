@@ -545,6 +545,27 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     for (const href of liens) expect((await page.request.get(new URL(href, page.url()).href)).status()).toBe(200);
   });
 
+  test('pièce ouverte : un clic en dehors ramène à la vue d\'ensemble (#305)', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 657 });
+    await fixerDate(page, '2026-12-26T15:00:00');
+    await page.goto('pages/univers.html');
+    const piece = page.locator('.piece-sellerie');
+    await piece.locator('.piece-ouvrir').click();
+    await expect(piece).toHaveClass(/ouverte/);
+    await page.waitForTimeout(1800);                                   // fin du zoom sur la pièce
+    // un clic dans la pièce elle-même (hors pastilles) la laisse ouverte
+    const r = await piece.boundingBox();
+    await page.mouse.click(r.x + r.width * 0.08, r.y + r.height * 0.5);
+    await page.waitForTimeout(300);
+    await expect(piece).toHaveClass(/ouverte/);
+    // un clic sur le paysage, à gauche de la scène, à hauteur de la pièce, la referme
+    const s = await page.locator('.univers-scene').boundingBox();
+    await page.mouse.click(s.x + 12, r.y + r.height / 2);
+    await expect(piece).not.toHaveClass(/ouverte/);
+    await expect(page.locator('.piece.ouverte')).toHaveCount(0);
+    await expect(page.locator('#cartel')).toBeHidden();
+  });
+
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
     await fixerDate(page, '2027-02-10T12:00:00');
     await page.goto('pages/univers.html');
