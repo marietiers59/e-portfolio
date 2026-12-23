@@ -551,19 +551,19 @@ function pre(saison) {
     + bruit('fibres2', L, H, 0.22, 0.006, 3, '0 0 0 0 .5  0 0 0 0 .66  0 0 0 0 .28  1 0 0 0 -.5', 53)
     + bruit('touffes', L, H, 0.02, 0.02, 3, '0 0 0 0 .3  0 0 0 0 .4  0 0 0 0 .1  .8 0 0 0 -.3', 55);
   let deco = '';
-  const VOIE = { p0: [880, -10], p1: [900, 200], p2: [860, 420], p3: [790, 600], l0: 34, l1: 64, pierres: 500, cote: -1, etire: 2.5, ecart: 1.75, fin: [370, 470], finFosse: [520, 600] };
+  const VOIE = { p0: [880, -10], p1: [900, 200], p2: [860, 420], p3: [790, 600], l0: 34, l1: 64, pierres: 500, cote: -1, etire: 2.5, ecart: 1.75 };   // ils s'arrêtent net au bord du parvis, qui les cache
   const surLeChemin = surVoie(VOIE);                        // ni fleurs ni feuilles sur le chemin ou dans le fossé (#312)
   const nb = saison === 'printemps' ? 700 : saison === 'ete' ? 220 : 120;
   // pâquerettes vues de biais, sur leur tige (dessinées hautes : le sol vu en enfilade les écrase, #312)
   for (let k = 0; k < nb; k++) {
     const x = h() * L, y = h() * H, r = 3.6 + h() * 3.4;
-    if (((x - 600) / 300) ** 2 + ((y - 520) / 235) ** 2 < 1 && hg() < 0.75) continue;   // gazon tondu : peu de fleurs
+    if (((x - 600) / 380) ** 2 + ((y - 520) / 235) ** 2 < 1 && hg() < 0.75) continue;   // gazon tondu : peu de fleurs
     if (surLeChemin(x, y)) continue;
     deco += `<path d="M${f(x)} ${f(y + r * 5)}q${f(r * 0.3)} ${f(-r * 2.5)} 0 ${f(-r * 5)}" stroke="hsl(100 40% 26%)" stroke-width="1.1" fill="none"/>` + paquerette(x, y, r, h, 2.2);
   }
   if (saison === 'printemps') for (let k = 0; k < 260; k++) {
     const x = h() * L, y = h() * H, r = 4.4 + h() * 3.4;                                 // pissenlits, sur leur tige
-    if (((x - 600) / 300) ** 2 + ((y - 520) / 235) ** 2 < 1 && hg() < 0.75) continue;
+    if (((x - 600) / 380) ** 2 + ((y - 520) / 235) ** 2 < 1 && hg() < 0.75) continue;
     if (surLeChemin(x, y)) continue;
     deco += `<path d="M${f(x)} ${f(y + r * 5)}q${f(-r * 0.3)} ${f(-r * 2.5)} 0 ${f(-r * 5)}" stroke="hsl(100 40% 28%)" stroke-width="1.2" fill="none"/>` + pissenlit(x, y, r, h, 2.2);
   }
@@ -572,21 +572,30 @@ function pre(saison) {
     if (surLeChemin(x, y)) { h(); h(); h(); h(); h(); h(); continue; }
     deco += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(3 + h() * 3)}" ry="${f(1.6 + h() * 1.4)}" transform="rotate(${f(h() * 180)} ${f(x)} ${f(y)})" fill="hsl(${f(8 + h() * 40)} ${f(60 + h() * 25)}% ${f(40 + h() * 14)}%)"/>`;
   }
-  // gazon tondu autour de la maison (#312) : plus clair, à brins courts, bordé de grandes herbes ; le chemin
-  // et le fossé s'y effacent. Centre et rayons : la maison est au milieu, son pied vers y ≈ 440-580.
-  const [gx, gy, grx, gry] = [600, 520, 300, 235], dansGazon = (x, y) => ((x - gx) / grx) ** 2 + ((y - gy) / gry) ** 2 < 1;
+  // parvis de gazon tondu autour de la maison (#312), un peu surélevé : plus clair, à brins courts, au bord
+  // net ; sur sa rive du fond, une lèvre claire, et derrière, les grandes herbes du pré ; devant, le talus
+  // à l'ombre. Le chemin et le fossé s'arrêtent net à son bord : il les cache. La maison est au milieu,
+  // son pied vers y ≈ 440-580.
+  const [gx, gy, grx, gry] = [600, 520, 380, 235];
   const tonsGazon = TONS_HERBE[saison].map((t) => t.replace(/(\d+)%\)$/, (m, l) => `${Math.min(70, +l + 8)}%)`));
-  let gazon = `<defs><filter id="bordGazon" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
-    <clipPath id="clipGazon"><ellipse cx="${gx}" cy="${gy}" rx="${grx}" ry="${gry}"/></clipPath></defs>
-    <ellipse cx="${gx}" cy="${gy}" rx="${grx}" ry="${gry}" fill="${{ printemps: 'hsl(90 50% 50%)', ete: 'hsl(92 44% 46%)', automne: 'hsl(70 36% 46%)' }[saison]}" filter="url(#bordGazon)"/>
-    <g clip-path="url(#clipGazon)">${herbe(hg, 5000, { x0: gx - grx, y0: gy - gry, l: grx * 2, h: gry * 2 + 10, taille: () => 3.2, etire: 2, tons: tonsGazon })}</g>`;
-  {                                                         // bordure de grandes herbes, plus sombres, tout autour
-    const bord = [];
-    for (let k = 0; k < 900; k++) { const a = hg() * 2 * Math.PI, r = 0.97 + hg() * 0.08; bord.push([gx + Math.cos(a) * grx * r, gy + Math.sin(a) * gry * r]); }
+  const vertGazon = { printemps: 'hsl(90 50% 50%)', ete: 'hsl(92 44% 46%)', automne: 'hsl(70 36% 46%)' }[saison];
+  const levre = { printemps: 'hsl(86 52% 62%)', ete: 'hsl(86 46% 58%)', automne: 'hsl(64 40% 58%)' }[saison];
+  const talus = { printemps: 'hsl(100 38% 24%)', ete: 'hsl(102 36% 21%)', automne: 'hsl(70 28% 22%)' }[saison];
+  let gazon = `<defs><clipPath id="clipGazon"><ellipse cx="${gx}" cy="${gy}" rx="${grx}" ry="${gry}"/></clipPath>
+    <filter id="flouTalus" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <ellipse cx="${gx}" cy="${gy + 22}" rx="${grx + 2}" ry="${gry + 2}" fill="${talus}" filter="url(#flouTalus)"/>
+    <ellipse cx="${gx}" cy="${gy + 9}" rx="${grx + 1}" ry="${gry}" fill="${talus}"/>
+    <ellipse cx="${gx}" cy="${gy}" rx="${grx}" ry="${gry}" fill="${vertGazon}"/>
+    <g clip-path="url(#clipGazon)">${herbe(hg, 6000, { x0: gx - grx, y0: gy - gry, l: grx * 2, h: gry * 2 + 10, taille: () => 3.2, etire: 2, tons: tonsGazon })}</g>
+    <path d="M${gx - grx} ${gy}A${grx} ${gry} 0 0 1 ${gx + grx} ${gy}" stroke="${levre}" stroke-width="4" fill="none"/>`;
+  {                                                         // grandes herbes du pré, juste derrière la rive du fond
     let d = ['', '', ''];
-    for (const [x, y] of bord) for (let j = 0; j < 4; j++) {
-      const lg = 9 + hg() * 9, pen = (hg() - 0.5) * 8, c = Math.floor(hg() * 3);
-      d[c] += `M${f(x + (j - 2) * 1.2)} ${f(y)}q${f(pen * 0.3)} ${f(-lg * 1.6)} ${f(pen)} ${f(-lg * 2.6)}`;
+    for (let k = 0; k < 900; k++) {
+      const a = Math.PI + hg() * Math.PI, r = 1.005 + hg() * 0.06, x = gx + Math.cos(a) * grx * r, y = gy + Math.sin(a) * gry * r;
+      for (let j = 0; j < 4; j++) {
+        const lg = 9 + hg() * 9, pen = (hg() - 0.5) * 8, c = Math.floor(hg() * 3);
+        d[c] += `M${f(x + (j - 2) * 1.2)} ${f(y)}q${f(pen * 0.3)} ${f(-lg * 1.6)} ${f(pen)} ${f(-lg * 2.6)}`;
+      }
     }
     const t = TONS_HERBE[saison];
     gazon += d.map((dd, i) => `<path d="${dd}" stroke="${[t[0], t[4], t[1]][i]}" stroke-width="1.2" stroke-linecap="round" fill="none"/>`).join('');

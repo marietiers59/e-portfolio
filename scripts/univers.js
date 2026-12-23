@@ -412,7 +412,7 @@
     // Joncs et roseaux qui émergent du fossé (#312), grand écran : [u, v] = place sur l'image du sol
     // (0 à 1 en largeur et en profondeur, 1 = devant), le long du fossé ; posés par poserSolEtDecor
     if (large.matches) {
-      [[0.79, 0.34], [0.805, 0.43], [0.782, 0.5], [0.796, 0.57], [0.771, 0.63], [0.787, 0.68]].forEach(([u, v], i) => {
+      [[0.79, 0.3], [0.802, 0.36], [0.787, 0.41], [0.799, 0.46], [0.789, 0.5]]   /* jusqu'au bord du parvis */.forEach(([u, v], i) => {
         const j = document.createElement('span');
         j.className = 'chalet-bete chalet-joncs';
         j.dataset.variante = i % 2 ? 'b' : 'a';
