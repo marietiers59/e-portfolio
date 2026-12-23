@@ -607,6 +607,9 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('.chalet-poule')).toHaveCount(2);
     await page.goto('pages/projets.html');                                   // gardée pendant la visite
     await expect(page.locator('html')).toHaveAttribute('data-fete', 'paques');
+    await expect(page.locator('.saison-test')).toBeHidden();                 // le menu n'est que dans le lampadaire (#312)
+    await page.goto('pages/univers.html');
+    await expect(page.locator('.chalet-lampe .saison-test select')).toHaveCount(1);
     await page.locator('.saison-test select').selectOption('auto');
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'automne');
     await expect(page.locator('html')).not.toHaveAttribute('data-fete', /./);

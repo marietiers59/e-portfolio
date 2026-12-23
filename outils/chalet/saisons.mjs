@@ -743,7 +743,7 @@ function paysage(saison) {
         troupeau.push([x, creteEn(pts, x) + 12 + hh() * 22 + hm() * 10]);
       }
       troupeau.sort((a, b) => a[1] - b[1]);                // les plus proches devant
-      for (const [x, y] of troupeau) v += mouton(x, y, 0.75, hh);
+      for (const [x, y] of troupeau) v += mouton(x, y, 0.36, hh);   // à l'échelle des sapins voisins
     }
     return v;
   };

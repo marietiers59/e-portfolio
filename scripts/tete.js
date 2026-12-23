@@ -237,11 +237,12 @@
         'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions', automne: 'Automne' };
     const style = document.createElement('style');
     style.textContent = `
-      .saison-test { position: fixed; left: 0.5rem; bottom: calc(var(--barre-h, 3rem) + 0.5rem); z-index: 97; opacity: 0.35; transition: opacity 0.2s; }
-      .saison-test:is(:hover, :focus-within) { opacity: 1; }
-      .saison-test select { font: inherit; font-size: 0.72rem; padding: 0.15rem 0.3rem; border-radius: 0.4rem; border: 1px solid hsl(0 0% 50% / 0.5);
-        background: hsl(0 0% 100% / 0.85); color: #222; cursor: pointer; }
-      :root[data-theme="sombre"] .saison-test select { background: hsl(220 20% 16% / 0.85); color: #eee; }
+      /* caché dans le bas du pied du lampadaire de la page Mon univers (#312) : invisible, mais un clic
+         (ou le clavier) sur le socle ouvre la liste ; ailleurs, absent */
+      .saison-test { display: none; }
+      .chalet-lampe .saison-test { display: block; position: absolute; left: 22%; right: 22%; bottom: 0; height: 5%; pointer-events: auto; border-radius: 0.2rem; }
+      .chalet-lampe .saison-test select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+      .chalet-lampe .saison-test:focus-within { outline: 2px solid hsl(45 90% 60%); outline-offset: 2px; }
       @media print { .saison-test { display: none; } }`;
     document.head.append(style);
     const etiquette = document.createElement('label');
@@ -263,7 +264,19 @@
       if (menu.value !== 'auto') adresse.searchParams.set('saison', menu.value);
       location.replace(adresse.href);
     });
+    // n'atteint ni la rotation de la maison ni le dézoom au clic (#312)
+    for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) etiquette.addEventListener(ev, (e) => e.stopPropagation());
     document.body.append(etiquette);
+    const placer = () => {
+      const lampe = document.querySelector('.chalet-lampe');
+      if (lampe && etiquette.parentNode !== lampe) lampe.append(etiquette);
+      return !!lampe;
+    };
+    if (!placer()) {
+      const guet = new MutationObserver(() => { if (placer()) guet.disconnect(); });
+      guet.observe(document.body, { childList: true, subtree: true });
+      setTimeout(() => guet.disconnect(), 8000);
+    }
   }
   if (document.body) menuSaisons();
   else document.addEventListener('DOMContentLoaded', () => { try { menuSaisons(); } catch { /* sans menu */ } }, { once: true });
