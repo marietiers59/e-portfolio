@@ -587,6 +587,22 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       { timeout: 6000 }).toBe('0.000deg 0.000deg');
   });
 
+  test('menu de test des saisons : Pâques, puis retour à la date du jour (#311)', async ({ page }) => {
+    await fixerDate(page, '2026-06-15T15:00:00');
+    await page.goto('pages/univers.html');
+    const menu = page.locator('.saison-test select');
+    await expect(menu).toHaveValue('auto');
+    await expect(page.locator('html')).not.toHaveAttribute('data-saison', /./);
+    await menu.selectOption('paques');
+    await expect(page).toHaveURL(/saison=paques/);
+    await expect(page.locator('html')).toHaveAttribute('data-saison', 'paques');
+    await expect(page.locator('.chalet-poule')).toHaveCount(2);
+    await page.goto('pages/projets.html');                                   // gardée pendant la visite
+    await expect(page.locator('html')).toHaveAttribute('data-saison', 'paques');
+    await page.locator('.saison-test select').selectOption('auto');
+    await expect(page.locator('html')).not.toHaveAttribute('data-saison', /./);
+  });
+
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
     await fixerDate(page, '2027-02-10T12:00:00');
     await page.goto('pages/univers.html');

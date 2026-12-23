@@ -68,9 +68,25 @@
     }) ?? null;
   }
 
+  // Saison forcée pour tester les décors (#311) : ?saison=paques dans l'adresse, ou le menu discret posé
+  // en bas à gauche de la page ; gardée pour la visite (sessionStorage). « auto » revient à la date du jour,
+  // « aucune » montre la page hors saison.
+  function saisonTestee() {
+    const demandee = new URLSearchParams(location.search).get('saison');
+    if (demandee === 'auto') sessionStorage.removeItem('saison-test');
+    else if (demandee) sessionStorage.setItem('saison-test', demandee);
+    return sessionStorage.getItem('saison-test');
+  }
+
   let saison = null;
+  let testee = null;
   try {
-    saison = saisonEnCours();
+    testee = saisonTestee();
+  } catch {
+    testee = null;                               // stockage indisponible : la date du jour décide
+  }
+  try {
+    saison = testee ? SAISONS.find(({ nom }) => nom === testee) ?? null : saisonEnCours();
   } catch {
     saison = null;                               // sans saison, la page reste la même
   }
@@ -191,6 +207,47 @@
   } catch {
     // sans décor, la page reste la même
   }
+
+  /* ---------- Menu de test des saisons (#311) ----------
+     Discret (petit, presque transparent tant qu'on ne le survole pas), en bas à gauche au-dessus de la
+     barre du bas. Changer de saison recharge la page : thème, décor et scripts suivent. */
+  function menuSaisons() {
+    const anglais = (racine.lang || '').startsWith('en');
+    const NOMS = anglais
+      ? { auto: 'Season: today', aucune: 'No season', neige: 'Christmas snow', paques: 'Easter', ete: 'Summer' }
+      : { auto: 'Saison : du jour', aucune: 'Hors saison', neige: 'Neige de Noël', paques: 'Pâques', ete: 'Été' };
+    const style = document.createElement('style');
+    style.textContent = `
+      .saison-test { position: fixed; left: 0.5rem; bottom: calc(var(--barre-h, 3rem) + 0.5rem); z-index: 97; opacity: 0.35; transition: opacity 0.2s; }
+      .saison-test:is(:hover, :focus-within) { opacity: 1; }
+      .saison-test select { font: inherit; font-size: 0.72rem; padding: 0.15rem 0.3rem; border-radius: 0.4rem; border: 1px solid hsl(0 0% 50% / 0.5);
+        background: hsl(0 0% 100% / 0.85); color: #222; cursor: pointer; }
+      :root[data-theme="sombre"] .saison-test select { background: hsl(220 20% 16% / 0.85); color: #eee; }
+      @media print { .saison-test { display: none; } }`;
+    document.head.append(style);
+    const etiquette = document.createElement('label');
+    etiquette.className = 'saison-test';
+    const choix = ['auto', 'aucune', ...SAISONS.map(({ nom }) => nom)];
+    etiquette.innerHTML = `<span class="sr">${anglais ? 'Season shown (test)' : 'Saison affichée (test)'}</span><select>`
+      + choix.map((c) => `<option value="${c}">${NOMS[c] || c}</option>`).join('') + '</select>';
+    const menu = etiquette.querySelector('select');
+    menu.value = testee && choix.includes(testee) ? testee : 'auto';
+    menu.addEventListener('change', () => {
+      try {
+        if (menu.value === 'auto') sessionStorage.removeItem('saison-test');
+        else sessionStorage.setItem('saison-test', menu.value);
+      } catch {
+        // stockage indisponible : on passe par l'adresse
+      }
+      const adresse = new URL(location.href);
+      adresse.searchParams.delete('saison');
+      if (menu.value !== 'auto') adresse.searchParams.set('saison', menu.value);
+      location.replace(adresse.href);
+    });
+    document.body.append(etiquette);
+  }
+  if (document.body) menuSaisons();
+  else document.addEventListener('DOMContentLoaded', () => { try { menuSaisons(); } catch { /* sans menu */ } }, { once: true });
   if ('zoom' in reglages) {
     try {
       poserZoom();
