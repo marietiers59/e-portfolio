@@ -944,3 +944,13 @@
   :root[data-saison="neige"] .maison-pieces .piece-large { aspect-ratio: 9 / 2; }
 }
 
+/* Galerie de photos dans le cartel (sellerie, #303) : vignettes légendées qui ouvrent la photo en grand */
+.cartel-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.cartel-galerie li { display: grid; gap: 0.25rem; align-content: start; }
+.cartel-galerie a { display: block; border-radius: 0.4rem; overflow: hidden; box-shadow: 0 0.1rem 0.3rem hsl(var(--ombre-teinte, 220 30% 20%) / 0.25); }
+.cartel-galerie img { display: block; width: 100%; height: 6rem; object-fit: cover; transition: transform 0.25s ease; }
+.cartel-galerie a:is(:hover, :focus-visible) img { transform: scale(1.05); }
+.cartel-legende { font-size: 0.78rem; line-height: 1.3; }
+.cartel-galerie-titre { margin: 0.7rem 0 0.35rem; font-size: 0.85rem; font-weight: 700; }   /* un groupe par équidé (#303) */
+@media (prefers-reduced-motion: reduce) { .cartel-galerie img { transition: none; } }
+

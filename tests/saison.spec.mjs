@@ -271,9 +271,10 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.goto('pages/univers.html');
     const rx = () => page.locator('.maison').evaluate((e) => parseFloat(e.style.getPropertyValue('--rx')));
     const ry = () => page.locator('.maison').evaluate((e) => parseFloat(e.style.getPropertyValue('--ry')));
+    // défilement instantané : le défilement doux du site, encore en cours sous forte charge, faussait les relevés
     const viser = (sel) => page.evaluate((s) => {
       const r = document.querySelector(s).getBoundingClientRect();
-      window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2);
+      window.scrollBy({ top: r.top + r.height / 2 - innerHeight / 2, behavior: 'instant' });
     }, sel);
     await viser('.piece-grenier');
     await expect.poll(rx, { timeout: 4000 }).toBeGreaterThan(2);      // grenier : penchée vers l'arrière
@@ -525,6 +526,23 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(Math.round(m.gauche)).toBe(0);
     expect(Math.round(m.droite)).toBe(m.page);
     expect(m.debord).toBe(0);
+  });
+
+  test('sellerie : photos des chevaux au mur et en galerie dans le cartel (#303)', async ({ page }) => {
+    await fixerDate(page, '2026-06-15T12:00:00');
+    await page.goto('pages/univers.html');
+    const piece = page.locator('.piece-sellerie');
+    await expect(piece).toHaveAttribute('data-avec-image', '');
+    expect(await piece.locator('.face-fond').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('sellerie.webp');
+    await expect(piece.locator('.cartel-galerie-titre')).toHaveCount(3);                         // un groupe par équidé
+    const vignettes = piece.locator('.cartel-galerie img');
+    await expect(vignettes).toHaveCount(5);
+    for (const img of await vignettes.all()) {
+      expect((await img.getAttribute('alt')).length).toBeGreaterThan(20);              // texte de remplacement réel
+      expect(await img.evaluate(async (e) => { e.loading = 'eager'; await e.decode().catch(() => {}); return e.naturalWidth; })).toBeGreaterThan(300);
+    }
+    const liens = await piece.locator('.cartel-galerie a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+    for (const href of liens) expect((await page.request.get(new URL(href, page.url()).href)).status()).toBe(200);
   });
 
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
