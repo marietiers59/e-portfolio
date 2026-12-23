@@ -391,7 +391,7 @@ const MATIERE = {
 };
 const hf = graine(107);                                    // touffes du fossé : hasard à part (#312)
 let nFosses = 0;
-function cheminEtRuisseau(saison, h, { p0, p1, p2, p3, l0, l1, pierres, cote = -1, etire = 1, finFosse = null, ecart = 1.02 }) {
+function cheminEtRuisseau(saison, h, { p0, p1, p2, p3, l0, l1, pierres, cote = -1, etire = 1, finFosse = null, ecart = 1.02, fin = null }) {
   const [sol, herbe] = MATIERE.chemin[saison];
   const ch = bande(p0, p1, p2, p3, l0, l1);
   let s = `<path d="${ch.forme}" fill="${sol}"/>`;
@@ -461,6 +461,11 @@ function cheminEtRuisseau(saison, h, { p0, p1, p2, p3, l0, l1, pierres, cote = -
     s = s.slice(0, debut) + `<defs><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="${ya}" x2="0" y2="${yb}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
       <mask id="${id}m" maskUnits="userSpaceOnUse" x="-100" y="-100" width="4000" height="4000"><rect x="-100" y="-100" width="4000" height="4000" fill="url(#${id}g)"/></mask></defs><g mask="url(#${id}m)">${s.slice(debut)}</g>`;
   }
+  if (fin) {                                                // chemin et fossé s'effacent ensemble (arrivée sur le gazon)
+    const [ya, yb] = fin;
+    s = `<defs><linearGradient id="${id}v" gradientUnits="userSpaceOnUse" x1="0" y1="${ya}" x2="0" y2="${yb}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+      <mask id="${id}w" maskUnits="userSpaceOnUse" x="-100" y="-100" width="4000" height="4000"><rect x="-100" y="-100" width="4000" height="4000" fill="url(#${id}v)"/></mask></defs><g mask="url(#${id}w)">${s}</g>`;
+  }
   return s;
 }
 
@@ -481,20 +486,41 @@ function pre(saison) {
   // pâquerettes vues de biais, sur leur tige (dessinées hautes : le sol vu en enfilade les écrase, #312)
   for (let k = 0; k < nb; k++) {
     const x = h() * L, y = h() * H, r = 3.6 + h() * 3.4;
+    if (((x - 600) / 370) ** 2 + ((y - 520) / 235) ** 2 < 1 && hg() < 0.75) continue;   // gazon tondu : peu de fleurs
     deco += `<path d="M${f(x)} ${f(y + r * 5)}q${f(r * 0.3)} ${f(-r * 2.5)} 0 ${f(-r * 5)}" stroke="hsl(100 40% 26%)" stroke-width="1.1" fill="none"/>` + paquerette(x, y, r, h, 2.2);
   }
   if (saison === 'printemps') for (let k = 0; k < 260; k++) {
     const x = h() * L, y = h() * H, r = 4.4 + h() * 3.4;                                 // pissenlits, sur leur tige
+    if (((x - 600) / 370) ** 2 + ((y - 520) / 235) ** 2 < 1 && hg() < 0.75) continue;
     deco += `<path d="M${f(x)} ${f(y + r * 5)}q${f(-r * 0.3)} ${f(-r * 2.5)} 0 ${f(-r * 5)}" stroke="hsl(100 40% 28%)" stroke-width="1.2" fill="none"/>` + pissenlit(x, y, r, h, 2.2);
   }
   if (saison === 'automne') for (let k = 0; k < 220; k++) {
     const x = h() * L, y = h() * H;
     deco += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(3 + h() * 3)}" ry="${f(1.6 + h() * 1.4)}" transform="rotate(${f(h() * 180)} ${f(x)} ${f(y)})" fill="hsl(${f(8 + h() * 40)} ${f(60 + h() * 25)}% ${f(40 + h() * 14)}%)"/>`;
   }
-  const voie = cheminEtRuisseau(saison, h, { p0: [880, -10], p1: [900, 200], p2: [860, 420], p3: [790, 600], l0: 34, l1: 64, pierres: 500, cote: -1, etire: 2.5, ecart: 1.75 });   // fossé du côté opposé à la maison, au-delà du lampadaire (#312)
+  // gazon tondu autour de la maison (#312) : plus clair, à brins courts, bordé de grandes herbes ; le chemin
+  // et le fossé s'y effacent. Centre et rayons : la maison est au milieu, son pied vers y ≈ 440-580.
+  const [gx, gy, grx, gry] = [600, 520, 370, 235], dansGazon = (x, y) => ((x - gx) / grx) ** 2 + ((y - gy) / gry) ** 2 < 1;
+  const tonsGazon = TONS_HERBE[saison].map((t) => t.replace(/(\d+)%\)$/, (m, l) => `${Math.min(70, +l + 8)}%)`));
+  let gazon = `<defs><filter id="bordGazon" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+    <clipPath id="clipGazon"><ellipse cx="${gx}" cy="${gy}" rx="${grx}" ry="${gry}"/></clipPath></defs>
+    <ellipse cx="${gx}" cy="${gy}" rx="${grx}" ry="${gry}" fill="${{ printemps: 'hsl(90 50% 50%)', ete: 'hsl(92 44% 46%)', automne: 'hsl(70 36% 46%)' }[saison]}" filter="url(#bordGazon)"/>
+    <g clip-path="url(#clipGazon)">${herbe(hg, 5000, { x0: gx - grx, y0: gy - gry, l: grx * 2, h: gry * 2 + 10, taille: () => 3.2, etire: 2, tons: tonsGazon })}</g>`;
+  {                                                         // bordure de grandes herbes, plus sombres, tout autour
+    const bord = [];
+    for (let k = 0; k < 900; k++) { const a = hg() * 2 * Math.PI, r = 0.97 + hg() * 0.08; bord.push([gx + Math.cos(a) * grx * r, gy + Math.sin(a) * gry * r]); }
+    let d = ['', '', ''];
+    for (const [x, y] of bord) for (let j = 0; j < 4; j++) {
+      const lg = 9 + hg() * 9, pen = (hg() - 0.5) * 8, c = Math.floor(hg() * 3);
+      d[c] += `M${f(x + (j - 2) * 1.2)} ${f(y)}q${f(pen * 0.3)} ${f(-lg * 1.6)} ${f(pen)} ${f(-lg * 2.6)}`;
+    }
+    const t = TONS_HERBE[saison];
+    gazon += d.map((dd, i) => `<path d="${dd}" stroke="${[t[0], t[4], t[1]][i]}" stroke-width="1.2" stroke-linecap="round" fill="none"/>`).join('');
+  }
+  const voie = cheminEtRuisseau(saison, h, { p0: [880, -10], p1: [900, 200], p2: [860, 420], p3: [790, 600], l0: 34, l1: 64, pierres: 500, cote: -1, etire: 2.5, ecart: 1.75, fin: [370, 470] });   // fossé du côté opposé à la maison, au-delà du lampadaire (#312)
   corps += `<g mask="url(#m)"><rect width="${L}" height="${H}" fill="${fond}"/><rect width="${L}" height="${H}" filter="url(#touffes)"/>
     <rect width="${L}" height="${H}" filter="url(#fibres2)" opacity=".35"/>
-    ${herbe(hg, 9000, { x0: -10, y0: 0, l: L + 20, h: H + 30, taille: () => 7, etire: 2.6, tons: TONS_HERBE[saison] })}${deco}${voie}</g>`;   // fleurs et feuilles sous le chemin et le fossé, pas dessus   // brins d'herbe non tondue (#312)
+    ${herbe(hg, 9000, { x0: -10, y0: 0, l: L + 20, h: H + 30, taille: () => 7, etire: 2.6, tons: TONS_HERBE[saison] })}${voie}${gazon}${deco}</g>`;   // fleurs et feuilles sous le chemin et le fossé, pas dessus   // brins d'herbe non tondue (#312)
   ecrire(`pre-${saison}.svg`, L, H, corps);
 }
 for (const saison of ['printemps', 'ete', 'automne']) pre(saison);

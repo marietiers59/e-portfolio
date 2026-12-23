@@ -691,7 +691,7 @@
   background:
     linear-gradient(90deg, hsl(30 10% 70% / 0.35), transparent 50%, hsl(220 15% 8% / 0.3)),
     var(--nuit-murs),
-    var(--lauzes-tranche, var(--lauzes)) 50% 0 / auto calc(var(--pente-e) * 1) repeat;
+    var(--lauzes-tranche, var(--lauzes)) 50% 0 / auto var(--rive) repeat;
 }
 :root[data-saison]:not([data-saison="hiver"]) .chalet-lampadaire :is(.neige, .neige-fil) { display: none; }
 :root[data-saison]:not([data-saison="hiver"]) .chalet-lampadaire .dessus { fill: hsl(160 14% 26%); }
@@ -704,14 +704,14 @@
 .chalet-pente::after {
   content: '';
   position: absolute;
-  left: calc(var(--pente-e) * 1.2); right: calc(var(--pente-e) * 0.3);
+  left: calc(var(--rive) * 1.2); right: calc(var(--rive) * 0.3);
   top: 100%;
-  height: calc(var(--pente-e) * 0.62);
+  height: calc(var(--rive) * 0.62);
   background: var(--lambrequin) 0 0 / auto 100% repeat-x;
   pointer-events: none;
 }
 /* pente de droite : son faîte est à gauche ; la planche part du faîte comme à gauche, sans trou (#312) */
-.chalet-pente-d::after { left: calc(var(--pente-e) * 0.3); right: calc(var(--pente-e) * 1.2); }
+.chalet-pente-d::after { left: calc(var(--rive) * 0.3); right: calc(var(--rive) * 1.2); }
 .chalet-sapin[data-essence="erable"] { background-image: var(--arbre-erable); }
 .chalet-sapin[data-essence="pommier"] { background-image: var(--arbre-pommier); }
 .chalet-sapin[data-essence="cerisier"] { background-image: var(--arbre-cerisier); }
@@ -762,7 +762,7 @@
 /* Vue un peu plongeante sur grand écran (#312) : l'œil au-dessus du faîtage, les deux pans de lauzes fuient
    vers l'arrière en perspective ; le dessous de l'avancée se découvre quand on lève la souris */
 @media (min-width: 40em) { :root[data-saison] .univers-scene { perspective-origin: 50% -38%; } }
-:root[data-saison] .maison { --cloison: clamp(0.75rem, 2vw, 1.3rem); --rondin: var(--cloison); --pente-e: clamp(1.1rem, 2.6vw, 1.9rem); --avancee: calc(var(--p, 60px) * 0.5); }   /* rondins de large diamètre ; avancée du toit (#312) */   /* rondins de large diamètre (#312) */
+:root[data-saison] .maison { --cloison: clamp(0.75rem, 2vw, 1.3rem); --rondin: var(--cloison); --rive: clamp(1.1rem, 2.6vw, 1.9rem); --pente-e: calc(var(--rive) * 0.6);   /* rive : 3 épaisseurs de lauzes au lieu de 5 (#312) ; --rive garde la taille des pierres, de la neige, des lambrequins */ --avancee: calc(var(--p, 60px) * 0.5); }   /* rondins de large diamètre ; avancée du toit (#312) */   /* rondins de large diamètre (#312) */
 
 /* Plus de table : ni socle, ni ficelle, ni indices qui en dépendent */
 :root[data-saison] :is(.maison-socle, .toit-ficelle, [data-maquette]) { display: none; }
@@ -819,7 +819,7 @@
   background:
     linear-gradient(0deg, hsl(220 15% 8% / 0.5), transparent 30%),          /* tranche des pierres, à l'ombre */
     var(--nuit-murs),
-    var(--lauzes-tranche, var(--lauzes)) 0 0 / auto 100% repeat-x;            /* la rive : tranche des lauzes empilées (#312) */
+    var(--lauzes-tranche, var(--lauzes)) 0 100% / auto var(--rive, 100%) repeat-x;   /* la rive : tranche des lauzes empilées, 3 rangs (#312) */
   box-shadow: 0 0.25rem 0.5rem hsl(220 20% 5% / 0.35);
   pointer-events: none;
 }
@@ -831,9 +831,9 @@
   left: calc(var(--pente-e) * -1.3);           /* passe au-delà du faîte : les deux pentes se rejoignent sans couture */
   right: -0.5rem;
   bottom: 50%;
-  height: calc(var(--pente-e) * 1.3);
-  border-radius: 0 calc(var(--pente-e) * 0.9) calc(var(--pente-e) * 0.5) 0;   /* arrondie à l'égout */
-  background: var(--neige-toit) 0 100% / calc(var(--pente-e) * 9) 100% repeat-x;
+  height: calc(var(--rive, var(--pente-e)) * 1.3);
+  border-radius: 0 calc(var(--rive, var(--pente-e)) * 0.9) calc(var(--rive, var(--pente-e)) * 0.5) 0;   /* arrondie à l'égout */
+  background: var(--neige-toit) 0 100% / calc(var(--rive, var(--pente-e)) * 9) 100% repeat-x;
 }
 .chalet-pente-g::before { transform: scaleX(-1); }
 .chalet-faite {                               /* neige ronde sur le faîtage, là où les pentes se rejoignent */
@@ -960,7 +960,7 @@
   background:
     linear-gradient(90deg, var(--neige-pan, hsl(210 40% 97%)) 0 82%, var(--neige-pan-bord, hsl(212 30% 84%)) 88%, transparent 88%),   /* neige, et l'égout en lauzes */
     var(--nuit-murs),
-    var(--lauzes-d, var(--lauzes)) 0 0 / calc(var(--pente-e) * 1.5) auto;      /* l'axe du pan descend du faîte à l'égout (#312) */
+    var(--lauzes-d, var(--lauzes)) 0 0 / calc(var(--rive, var(--pente-e)) * 1.5) auto;      /* l'axe du pan descend du faîte à l'égout (#312) */
   backface-visibility: visible;
   pointer-events: none;
 }

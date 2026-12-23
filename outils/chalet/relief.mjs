@@ -29,8 +29,9 @@ export function chaines() {
     for (let i = 0; i <= 200; i++) {
       const x = -60 + ((L + 120) * i) / 200;
       let y = base;
-      for (const [xd, hd, wd] of domes) for (const d of [-L, 0, L]) y -= hd * Math.exp(-(((x - xd - d) / wd) ** 2));
-      y += ondulation * (Math.sin((2 * Math.PI * 16 * x) / L + ph[0]) + 0.5 * Math.sin((2 * Math.PI * 39 * x) / L + ph[1]));
+      // reliefs adoucis (#312) : dômes moins hauts et plus larges, crête presque lisse
+      for (const [xd, hd, wd] of domes) for (const d of [-L, 0, L]) y -= hd * 0.72 * Math.exp(-(((x - xd - d) / (wd * 1.3)) ** 2));
+      y += 0.4 * ondulation * (Math.sin((2 * Math.PI * 16 * x) / L + ph[0]) + 0.5 * Math.sin((2 * Math.PI * 39 * x) / L + ph[1]));
       pts.push([x, y]);
     }
     return pts;
