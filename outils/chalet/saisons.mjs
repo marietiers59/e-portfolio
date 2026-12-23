@@ -432,17 +432,43 @@ function pre(saison) {
 for (const saison of ['printemps', 'ete', 'automne']) pre(saison);
 
 /* ---------- Paysages des quatre saisons, 1600 × 640, ciel transparent ---------- */
+const hk = graine(109);                                    // silhouettes des conifères de loin : hasard à part (#312)
 function conifere(x, y, haut, essence, saison, h) {
-  // petit conifère de loin : étages en triangles, sombre ; enneigé l'hiver ; cônes sur les plus grands
+  // petit conifère de loin (#312) : silhouette souple, bord dentelé de bouts de branches un peu tombants,
+  // plus clair côté soleil (à gauche) ; enneigé l'hiver ; cônes sur les plus grands. Plus d'étages en
+  // triangles isocèles empilés, trop géométriques.
   const vert = essence === 'sapin' ? 'hsl(164 32% 16%)' : 'hsl(156 30% 19%)', clair = essence === 'sapin' ? 'hsl(160 26% 26%)' : 'hsl(150 26% 28%)';
-  const l = haut * (essence === 'sapin' ? 0.32 : 0.26);
+  const l = haut * (essence === 'sapin' ? 0.32 : 0.26), pied = y - haut * 0.06, cime = y - haut;
+  const etages = Math.max(5, Math.round(haut / 5));
+  const cote = (sens) => {                                   // bord du houppier, de la cime au pied
+    const pts = [[x, cime]];
+    for (let k = 1; k <= etages; k++) {
+      const t = k / etages, yb = cime + t * (pied - cime), w = l * Math.pow(t, 0.9) * (0.82 + hk() * 0.3);
+      pts.push([x + sens * w * (0.55 + hk() * 0.12), yb - haut * (0.05 + hk() * 0.03)]);   // creux entre deux branches
+      pts.push([x + sens * w, yb + haut * 0.012 * hk()]);                                   // bout de branche, tombant
+    }
+    return pts;
+  };
+  const d = cote(1), g = cote(-1);
+  const contour = [...d, [x + l * 0.3, pied + haut * 0.02], [x - l * 0.3, pied + haut * 0.02], ...g.reverse()];
+  // tracé lissé : chaque angle arrondi (milieux reliés par des courbes), des bouts de branches souples
+  const chemin = (pts) => {
+    const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = pts.length;
+    let c = `M${f(m(pts[n - 1], pts[0])[0])} ${f(m(pts[n - 1], pts[0])[1])}`;
+    for (let i = 0; i < n; i++) { const [mx, my] = m(pts[i], pts[(i + 1) % n]); c += `Q${f(pts[i][0])} ${f(pts[i][1])} ${f(mx)} ${f(my)}`; }
+    return c + 'Z';
+  };
   let s = `<rect x="${f(x - haut * 0.02)}" y="${f(y - haut * 0.1)}" width="${f(haut * 0.04)}" height="${f(haut * 0.1)}" fill="hsl(24 26% 18%)"/>`;
-  for (let k = 0; k < 4; k++) {
-    const yb = y - haut * 0.08 - k * haut * 0.22, lk = l * (1 - k * 0.2);
-    s += `<path d="M${f(x)} ${f(yb - haut * 0.36)}L${f(x + lk)} ${f(yb)}H${f(x - lk)}Z" fill="${vert}"/><path d="M${f(x)} ${f(yb - haut * 0.36)}L${f(x - lk)} ${f(yb)}H${f(x - lk * 0.3)}Z" fill="${clair}"/>`;
-    if (saison === 'hiver') s += `<path d="M${f(x - lk * 0.8)} ${f(yb - haut * 0.04)}Q${f(x)} ${f(yb - haut * 0.12)} ${f(x + lk * 0.8)} ${f(yb - haut * 0.04)}" stroke="hsl(210 45% 97%)" stroke-width="${f(haut * 0.04)}" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="${chemin(contour)}" fill="${vert}"/>`;
+  s += `<path d="${chemin([...g.reverse().map(([px, py]) => [x + (px - x) * 0.9, py]), [x - l * 0.25, pied], [x - l * 0.05, pied], [x - haut * 0.02, cime + haut * 0.1]])}" fill="${clair}" opacity=".75"/>`;
+  if (saison === 'hiver') {
+    for (const [px, py] of [...d, ...g].filter((p, i) => i % 2 === 0 && p[1] > cime + haut * 0.1)) {
+      if (hk() < 0.35) continue;                             // neige sur le dessus de certaines branches seulement
+      const u = 0.35 + hk() * 0.3, qx = px + (x - px) * u;
+      s += `<path d="M${f(px)} ${f(py - haut * 0.01)}Q${f((px + qx) / 2)} ${f(py - haut * 0.04)} ${f(qx)} ${f(py - haut * 0.035)}" stroke="hsl(210 45% 97%)" stroke-width="${f(haut * 0.022)}" fill="none" stroke-linecap="round"/>`;
+    }
+    s += `<path d="M${f(x)} ${f(cime - haut * 0.02)}l${f(haut * 0.04)} ${f(haut * 0.1)}h${f(-haut * 0.08)}Z" fill="hsl(210 45% 97%)"/>`;
   }
-  if (saison === 'hiver') s += `<path d="M${f(x)} ${f(y - haut * 1.03)}l${f(haut * 0.05)} ${f(haut * 0.12)}h${f(-haut * 0.1)}Z" fill="hsl(210 45% 97%)"/>`;
   if (haut > 40) for (let k = 0; k < 3; k++) s += `<ellipse cx="${f(x + (h() - 0.5) * l)}" cy="${f(y - haut * (0.55 + h() * 0.3))}" rx="${f(haut * 0.012)}" ry="${f(haut * 0.03)}" fill="hsl(24 42% 30%)"/>`;
   return s;
 }

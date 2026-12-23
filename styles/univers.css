@@ -681,10 +681,17 @@
 :root[data-saison]:not([data-saison="hiver"]) .chalet-pente::before { display: none; }
 :root[data-saison]:not([data-saison="hiver"]) .chalet-pan { --neige-pan: transparent; --neige-pan-bord: transparent; }
 :root[data-saison]:not([data-saison="hiver"]) .chalet-faite {
-  top: calc(var(--pente-e) * -0.85);
-  width: calc(var(--pente-e) * 1.5); height: calc(var(--pente-e) * 0.7);
-  border-radius: 50% 50% 30% 30% / 80% 80% 20% 20%;
-  background: radial-gradient(ellipse at 40% 30%, hsl(30 8% 62%), hsl(28 8% 42%) 70%, hsl(26 10% 28%));
+  /* faîtage : le losange de pierre qui ferme l'angle entre les deux rives, à leur taille exacte
+     (et non plus une tache grise floue, #312) ; un peu plus grand pour couvrir les jointures */
+  --e: calc(var(--pente-e) * 1.12);
+  top: calc(var(--e) / cos(var(--pente-angle)) * -1 + var(--pente-e) * 0.06);
+  width: calc(var(--e) * sin(var(--pente-angle)) * 2); height: calc(var(--e) / cos(var(--pente-angle)));
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% calc(sin(var(--pente-angle)) * sin(var(--pente-angle)) * 100%), 50% 100%, 0 calc(sin(var(--pente-angle)) * sin(var(--pente-angle)) * 100%));
+  background:
+    linear-gradient(90deg, hsl(30 10% 70% / 0.35), transparent 50%, hsl(220 15% 8% / 0.3)),
+    var(--nuit-murs),
+    var(--lauzes-tranche, var(--lauzes)) 50% 0 / auto calc(var(--pente-e) * 1) repeat;
 }
 :root[data-saison]:not([data-saison="hiver"]) .chalet-lampadaire :is(.neige, .neige-fil) { display: none; }
 :root[data-saison]:not([data-saison="hiver"]) .chalet-lampadaire .dessus { fill: hsl(160 14% 26%); }
@@ -703,6 +710,8 @@
   background: var(--lambrequin) 0 0 / auto 100% repeat-x;
   pointer-events: none;
 }
+/* pente de droite : son faîte est à gauche ; la planche part du faîte comme à gauche, sans trou (#312) */
+.chalet-pente-d::after { left: calc(var(--pente-e) * 0.3); right: calc(var(--pente-e) * 1.2); }
 .chalet-sapin[data-essence="erable"] { background-image: var(--arbre-erable); }
 .chalet-sapin[data-essence="pommier"] { background-image: var(--arbre-pommier); }
 .chalet-sapin[data-essence="cerisier"] { background-image: var(--arbre-cerisier); }
