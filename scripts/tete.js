@@ -33,45 +33,95 @@
     }
   }
 
-  /* ---------- Saison (#251, #253) ---------- */
+  /* ---------- Saison (#251, #253, #312) ---------- */
   // Calendrier civil, heure locale du visiteur, bornes incluses, chaque année.
-  // Pendant la saison : thème par défaut (un choix fait au bouton l'emporte toujours) et décor animé.
-  // Le décor n'est téléchargé qu'en saison, et seulement si l'appareil accepte les animations.
+  // La maison de « Mon univers » est la même toute l'année ; son terrain suit les saisons
+  // météorologiques (html[data-saison]) et s'orne des temps forts (html[data-fete]).
+  // L'hiver : neige qui tombe sur tout le site et thème sombre par défaut (un choix fait au bouton
+  // l'emporte toujours). Les décors animés ne sont téléchargés que si l'appareil accepte les animations.
   const SAISONS = [
-    { nom: 'neige', du: [12, 20], au: [1, 3], theme: 'sombre', script: 'saison.js?v=6' },   // neige : du 20 décembre au 3 janvier
+    { nom: 'hiver', du: [12, 1], au: [2, 29], theme: 'sombre', script: 'saison.js?v=6' },
+    { nom: 'printemps', du: [3, 1], au: [5, 31] },
+    { nom: 'ete', du: [6, 1], au: [8, 31] },
+    { nom: 'automne', du: [9, 1], au: [11, 30] },
+  ];
+  const FETES = [
+    { nom: 'noel', du: [12, 6], au: [12, 24] },                        // le traîneau du Père Noël passe
+    { nom: 'berger', du: [12, 25], au: [1, 6] },                       // l'étoile du berger brille plus fort, jusqu'à l'Épiphanie
+    { nom: 'paques', paques: [-14, 1], script: 'petales.js?v=1' },     // œufs, poules, lapins, pétales (#309)
+    { nom: 'lampions', du: [6, 21], au: [7, 21] },                     // lampions autour de la maison (#310)
   ];
 
-  function saisonEnCours() {
+  /** Dimanche de Pâques (calendrier grégorien, méthode de Meeus) : [mois, jour]. */
+  function dimancheDePaques(an) {
+    const a = an % 19, b = Math.floor(an / 100), c = an % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    return [Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1];
+  }
+
+  function enCours(liste) {
     const aujourdhui = new Date();
     const jour = (aujourdhui.getMonth() + 1) * 100 + aujourdhui.getDate();   // 20 décembre → 1220
-    return SAISONS.find(({ du, au }) => {
+    return liste.find(({ du, au, paques }) => {
+      if (paques) {                              // bornes en jours autour du dimanche de Pâques de l'année
+        const [mois, j] = dimancheDePaques(aujourdhui.getFullYear());
+        const dimanche = new Date(aujourdhui.getFullYear(), mois - 1, j);
+        const ecart = Math.round((new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate()) - dimanche) / 864e5);
+        return ecart >= paques[0] && ecart <= paques[1];
+      }
       const debut = du[0] * 100 + du[1];
       const fin = au[0] * 100 + au[1];
       return debut <= fin ? jour >= debut && jour <= fin : jour >= debut || jour <= fin;   // à cheval sur deux années
     }) ?? null;
   }
 
+  // Saison forcée pour tester les décors (#311) : ?saison=ete ou ?saison=printemps:paques dans l'adresse,
+  // ou le menu discret posé en bas à gauche de la page ; gardée pour la visite (sessionStorage).
+  // « auto » revient à la date du jour.
+  function saisonTestee() {
+    const demandee = new URLSearchParams(location.search).get('saison');
+    if (demandee === 'auto') sessionStorage.removeItem('saison-test');
+    else if (demandee) sessionStorage.setItem('saison-test', demandee);
+    return sessionStorage.getItem('saison-test');
+  }
+
   let saison = null;
+  let fete = null;
+  let testee = null;
   try {
-    saison = saisonEnCours();
+    testee = saisonTestee();
+  } catch {
+    testee = null;                               // stockage indisponible : la date du jour décide
+  }
+  try {
+    if (testee) {
+      const [s, f] = testee.split(':');
+      saison = SAISONS.find(({ nom }) => nom === s) ?? null;
+      fete = FETES.find(({ nom }) => nom === f) ?? null;
+    } else {
+      saison = enCours(SAISONS);
+      fete = enCours(FETES);
+    }
   } catch {
     saison = null;                               // sans saison, la page reste la même
   }
-  if (saison) {
-    racine.dataset.saison = saison.nom;          // décors de saison des pages (Mon univers : chalet enneigé, #255)
-  }
+  if (saison) racine.dataset.saison = saison.nom;          // terrain de la maison (Mon univers)
+  if (fete) racine.dataset.fete = fete.nom;
   if (saison?.theme) {
     racine.dataset.themeSaison = saison.theme;   // lu par script.js (bascule, soleil, infobulle)
   }
 
   function decorDeSaison() {
-    if (!saison?.script || !balise?.src || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      return;
+    if (!balise?.src || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    for (const script of [saison?.script, fete?.script]) {
+      if (!script) continue;
+      const element = document.createElement('script');
+      element.src = new URL(script, balise.src).href;
+      element.async = true;
+      document.head.append(element);
     }
-    const element = document.createElement('script');
-    element.src = new URL(saison.script, balise.src).href;
-    element.async = true;
-    document.head.append(element);
   }
 
   /* ---------- Thème clair ou sombre ---------- */
@@ -174,6 +224,62 @@
   } catch {
     // sans décor, la page reste la même
   }
+
+  /* ---------- Menu de test des saisons (#311) ----------
+     Discret (petit, presque transparent tant qu'on ne le survole pas), en bas à gauche au-dessus de la
+     barre du bas. Changer de saison recharge la page : thème, décor et scripts suivent. */
+  function menuSaisons() {
+    const anglais = (racine.lang || '').startsWith('en');
+    const NOMS = anglais
+      ? { auto: 'Season: today', hiver: 'Winter', 'hiver:noel': 'Winter + sleigh', 'hiver:berger': 'Winter + evening star', printemps: 'Spring',
+        'printemps:paques': 'Spring + Easter', ete: 'Summer', 'ete:lampions': 'Summer + lanterns', automne: 'Autumn' }
+      : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:noel': 'Hiver + traîneau', 'hiver:berger': 'Hiver + étoile du berger', printemps: 'Printemps',
+        'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions', automne: 'Automne' };
+    const style = document.createElement('style');
+    style.textContent = `
+      /* caché dans le bas du pied du lampadaire de la page Mon univers (#312) : invisible, mais un clic
+         (ou le clavier) sur le socle ouvre la liste ; ailleurs, absent */
+      .saison-test { display: none; }
+      .chalet-lampe .saison-test { display: block; position: absolute; left: 22%; right: 22%; bottom: 0; height: 5%; pointer-events: auto; border-radius: 0.2rem; }
+      .chalet-lampe .saison-test select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+      .chalet-lampe .saison-test:focus-within { outline: 2px solid hsl(45 90% 60%); outline-offset: 2px; }
+      @media print { .saison-test { display: none; } }`;
+    document.head.append(style);
+    const etiquette = document.createElement('label');
+    etiquette.className = 'saison-test';
+    const choix = Object.keys(NOMS);
+    etiquette.innerHTML = `<span class="sr">${anglais ? 'Season shown (test)' : 'Saison affichée (test)'}</span><select>`
+      + choix.map((c) => `<option value="${c}">${NOMS[c] || c}</option>`).join('') + '</select>';
+    const menu = etiquette.querySelector('select');
+    menu.value = testee && choix.includes(testee) ? testee : 'auto';
+    menu.addEventListener('change', () => {
+      try {
+        if (menu.value === 'auto') sessionStorage.removeItem('saison-test');
+        else sessionStorage.setItem('saison-test', menu.value);
+      } catch {
+        // stockage indisponible : on passe par l'adresse
+      }
+      const adresse = new URL(location.href);
+      adresse.searchParams.delete('saison');
+      if (menu.value !== 'auto') adresse.searchParams.set('saison', menu.value);
+      location.replace(adresse.href);
+    });
+    // n'atteint ni la rotation de la maison ni le dézoom au clic (#312)
+    for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) etiquette.addEventListener(ev, (e) => e.stopPropagation());
+    document.body.append(etiquette);
+    const placer = () => {
+      const lampe = document.querySelector('.chalet-lampe');
+      if (lampe && etiquette.parentNode !== lampe) lampe.append(etiquette);
+      return !!lampe;
+    };
+    if (!placer()) {
+      const guet = new MutationObserver(() => { if (placer()) guet.disconnect(); });
+      guet.observe(document.body, { childList: true, subtree: true });
+      setTimeout(() => guet.disconnect(), 8000);
+    }
+  }
+  if (document.body) menuSaisons();
+  else document.addEventListener('DOMContentLoaded', () => { try { menuSaisons(); } catch { /* sans menu */ } }, { once: true });
   if ('zoom' in reglages) {
     try {
       poserZoom();

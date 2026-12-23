@@ -45,40 +45,48 @@ const ecrire = (nom, svg) => {
   console.log(`medias/univers/${nom}`);
 };
 
-/* ---------- 1. Rondins : 4 rondins de 24 px, motif de 480 × 96 ---------- */
+/* ---------- 1. Rondins de résineux, larges, veinés et vernis (#312) : 4 rondins de 24, motif 480 × 96 ----------
+   Ombrage de cylindre, fil du bois en bruit étiré (raccordé d'un bord à l'autre), veines, nœuds, poches
+   de résine, et le reflet du vernis : une bande claire et fine au tiers supérieur. */
 {
   const h = graine(11);
   const L = 480, R = 24;
-  let defs = '', corps = '';
+  let defs = `<filter id="fil" filterUnits="userSpaceOnUse" x="0" y="0" width="${L}" height="${R * 4}" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.005 0.38" numOctaves="4" seed="5" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .22  0 0 0 0 .11  0 0 0 0 .04  1.3 0 0 0 -.5"/></filter>
+    <linearGradient id="vernis" x1="0" y1="0" x2="0" y2="1"><stop offset=".16" stop-color="#fff" stop-opacity="0"/><stop offset=".27" stop-color="#fff8e8" stop-opacity=".5"/><stop offset=".36" stop-color="#fff" stop-opacity="0"/></linearGradient>`, corps = '';
   for (let i = 0; i < 4; i++) {
     const y0 = i * R;
-    const teinte = 29 + h() * 6, sat = 46 + h() * 10, lum = 44 + h() * 8;
+    const teinte = 30 + h() * 6, sat = 52 + h() * 10, lum = 46 + h() * 7;
     defs += `<linearGradient id="r${i}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="hsl(${f(teinte - 4)} ${f(sat)}% ${f(lum - 30)}%)"/>
-      <stop offset=".1" stop-color="hsl(${f(teinte - 1)} ${f(sat)}% ${f(lum - 12)}%)"/>
-      <stop offset=".3" stop-color="hsl(${f(teinte + 3)} ${f(sat + 8)}% ${f(lum + 14)}%)"/>
-      <stop offset=".5" stop-color="hsl(${f(teinte + 1)} ${f(sat + 4)}% ${f(lum + 4)}%)"/>
-      <stop offset=".8" stop-color="hsl(${f(teinte - 2)} ${f(sat)}% ${f(lum - 10)}%)"/>
-      <stop offset="1" stop-color="hsl(${f(teinte - 5)} ${f(sat)}% ${f(lum - 32)}%)"/></linearGradient>`;
+      <stop offset="0" stop-color="hsl(${f(teinte - 6)} ${f(sat)}% ${f(lum - 32)}%)"/>
+      <stop offset=".1" stop-color="hsl(${f(teinte - 2)} ${f(sat)}% ${f(lum - 12)}%)"/>
+      <stop offset=".32" stop-color="hsl(${f(teinte + 4)} ${f(sat + 10)}% ${f(lum + 14)}%)"/>
+      <stop offset=".55" stop-color="hsl(${f(teinte + 1)} ${f(sat + 4)}% ${f(lum + 2)}%)"/>
+      <stop offset=".82" stop-color="hsl(${f(teinte - 3)} ${f(sat)}% ${f(lum - 12)}%)"/>
+      <stop offset="1" stop-color="hsl(${f(teinte - 6)} ${f(sat)}% ${f(lum - 34)}%)"/></linearGradient>`;
     corps += `<rect y="${y0}" width="${L}" height="${R}" fill="url(#r${i})"/>`;
-    // Fil du bois : lignes ondulées qui se raccordent d'un bord à l'autre du motif
-    for (let k = 0; k < 7; k++) {
-      const yb = y0 + 3 + h() * (R - 6), amp = 0.4 + h() * 1.4, per = [1, 2, 3][Math.floor(h() * 3)], ph = h() * 6.3;
+    // veines : longues lignes ondulées qui se raccordent d'un bord à l'autre, plus serrées vers les bords
+    for (let k = 0; k < 11; k++) {
+      const u = h(), yb = y0 + 2.5 + (0.5 - 0.5 * Math.cos(u * Math.PI)) * (R - 5), amp = 0.3 + h() * 1.2, per = [1, 2, 3][Math.floor(h() * 3)], ph = h() * 6.3;
       let d = '';
-      for (let x = 0; x <= L; x += 12) d += `${x ? 'L' : 'M'}${x} ${f(yb + amp * Math.sin((2 * Math.PI * per * x) / L + ph))}`;
-      corps += `<path d="${d}" fill="none" stroke="hsl(26 40% 24% / ${f(0.16 + h() * 0.22)})" stroke-width="${f(0.5 + h() * 0.6)}"/>`;
+      for (let x = 0; x <= L; x += 8) d += `${x ? 'L' : 'M'}${x} ${f(yb + amp * Math.sin((2 * Math.PI * per * x) / L + ph))}`;
+      corps += `<path d="${d}" fill="none" stroke="hsl(24 46% 20% / ${f(0.14 + h() * 0.24)})" stroke-width="${f(0.4 + h() * 0.5)}"/>`;
     }
-    // Nœuds (recopiés de l'autre côté s'ils touchent un bord)
+    // nœuds et poches de résine (recopiés de l'autre côté s'ils touchent un bord)
     for (let k = 0; k < 1 + Math.floor(h() * 2); k++) {
       const x = h() * L, y = y0 + 7 + h() * (R - 14), rx = 3 + h() * 4, ry = 1.8 + h() * 2;
       for (const dx of [0, -L, L]) {
-        if (x + dx + rx < 0 || x + dx - rx > L) continue;
-        corps += `<ellipse cx="${f(x + dx)}" cy="${f(y)}" rx="${f(rx + 2.2)}" ry="${f(ry + 1.2)}" fill="none" stroke="hsl(26 40% 26% / .35)" stroke-width=".7"/>
-          <ellipse cx="${f(x + dx)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="hsl(24 45% 22% / .85)"/>`;
+        if (x + dx + rx < -4 || x + dx - rx > L + 4) continue;
+        corps += `<ellipse cx="${f(x + dx)}" cy="${f(y)}" rx="${f(rx + 3)}" ry="${f(ry + 1.4)}" fill="none" stroke="hsl(26 40% 26% / .35)" stroke-width=".7"/>
+          <ellipse cx="${f(x + dx)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="hsl(22 48% 20% / .9)"/><ellipse cx="${f(x + dx - rx * 0.3)}" cy="${f(y - ry * 0.3)}" rx="${f(rx * 0.35)}" ry="${f(ry * 0.3)}" fill="hsl(34 60% 46% / .6)"/>`;
       }
     }
-    corps += `<rect y="${y0 + R - 1.4}" width="${L}" height="1.4" fill="hsl(24 40% 12% / .75)"/>`;   // joint entre deux rondins
+    if (h() < 0.7) { const x = h() * (L - 30) + 15, y = y0 + 6 + h() * 12; corps += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(5 + h() * 5)}" ry="1.1" fill="hsl(38 80% 44% / .7)"/>`; }
+    corps += `<rect y="${y0}" width="${L}" height="${R}" fill="url(#vernis)"/>`;
+    corps += `<rect y="${y0 + R - 1.4}" width="${L}" height="1.4" fill="hsl(24 40% 10% / .8)"/>`;   // joint entre deux rondins
   }
+  corps += `<rect width="${L}" height="${R * 4}" filter="url(#fil)" opacity=".55"/>`;      // fil du bois, discret
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${R * 4}" viewBox="0 0 ${L} ${R * 4}"><defs>${defs}</defs>${corps}</svg>`;
   ecrire('rondins.svg', svg);
   ecrire('rondins-nuit.svg', deSoir(svg));
@@ -105,40 +113,128 @@ const ecrire = (nom, svg) => {
   ecrire('bouts-nuit.svg', deSoir(svg));
 }
 
-/* ---------- 3. Lauzes : 5 rangs de 20 px, motif de 420 × 100 ---------- */
+/* ---------- 3. Lauzes en écailles de poisson arrondies (#312) : 5 rangs de 20, motif 420 × 100 ----------
+   Pierres plates taillées en écaille, bas arrondi ; chaque rang recouvre le haut du rang inférieur, joints
+   décalés d'une demi-écaille ; ombre portée, arête claire, grain et quelques lichens. */
 {
   const h = graine(37);
-  const L = 420, H = 20, N = 5;
-  let corps = `<rect width="${L}" height="${H * N}" fill="hsl(25 8% 22%)"/>`;
-  // Du rang du bas vers le haut : chaque rang recouvre le haut du rang inférieur et y jette son ombre
+  const L = 420, H = 20, N = 5, E = 30;           // E : largeur d'une écaille (14 par motif, pour que le motif se répète)
+  let corps = `<filter id="pierre" filterUnits="userSpaceOnUse" x="0" y="0" width="${L}" height="${H * N}" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="3" seed="13" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 .9 0 -.45"/></filter>
+    <rect width="${L}" height="${H * N}" fill="hsl(25 8% 18%)"/>`;
   for (let i = N - 1; i >= 0; i--) {
-    const y0 = i * H;
-    let x = -h() * 60;
-    while (x < L) {
-      const w = 46 + h() * 52;
-      const teinte = h() < 0.7 ? 28 + h() * 18 : 200 + h() * 20;
-      const ton = `hsl(${f(teinte)} ${f(4 + h() * 7)}% ${f(38 + h() * 20)}%)`;
-      // bord inférieur irrégulier, un peu arrondi aux coins
-      const creux = [h() * 3, h() * 4, h() * 3];
-      for (const dx of [0, L]) {
-        const a = x - dx, b = a + w;
-        if (b < 0 || a > L) continue;
-        const bas = y0 + H + 4;
-        const bord = `L${f(b - 1)} ${f(bas - 4 - creux[2])}Q${f(b - 3)} ${f(bas - creux[2])} ${f(b - 9)} ${f(bas - creux[2])}`
-          + `L${f(a + w * 0.62)} ${f(bas - creux[1])}L${f(a + w * 0.3)} ${f(bas - creux[0] + 1)}`
-          + `L${f(a + 8)} ${f(bas - creux[0])}Q${f(a + 2)} ${f(bas - creux[0])} ${f(a + 1)} ${f(bas - 5 - creux[0])}`;
-        corps += `<path d="M${f(a + 3)} ${y0 - 12}L${f(b + 2)} ${y0 - 12}${bord.replace(/(\d+(\.\d+)?) (\d+(\.\d+)?)/g, (m, p, q, r) => `${p} ${f(Number(r) + 2.5)}`)}Z" fill="hsl(25 15% 8% / .45)"/>`;
-        corps += `<path d="M${f(a)} ${y0 - 12}L${f(b)} ${y0 - 12}${bord}Z" fill="${ton}" stroke="hsl(25 12% 14% / .55)" stroke-width=".8"/>`;
-        corps += `<path d="M${f(a + 6)} ${f(bas - 3 - creux[0])}L${f(a + w * 0.3)} ${f(bas - 2 - creux[0])}L${f(a + w * 0.62)} ${f(bas - 3 - creux[1])}L${f(b - 9)} ${f(bas - 3 - creux[2])}" fill="none" stroke="hsl(0 0% 100% / .16)" stroke-width="1.1"/>`;
-        for (let k = 0; k < 8; k++) {
-          corps += `<circle cx="${f(a + 3 + h() * (w - 6))}" cy="${f(y0 + 1 + h() * (H - 2))}" r="${f(0.4 + h() * 0.7)}" fill="hsl(0 0% ${h() < 0.5 ? 18 : 88}% / .22)"/>`;
-        }
-        if (h() < 0.15) corps += `<circle cx="${f(a + 6 + h() * (w - 12))}" cy="${f(y0 + 5 + h() * (H - 8))}" r="${f(1.1 + h() * 1.5)}" fill="hsl(${f(62 + h() * 18)} 30% 55% / .5)"/>`;
-      }
-      x += w - 2;
+    const y0 = i * H, dec = (i % 2) * (E / 2);
+    for (let x = -E + dec; x < L + E; x += E) {
+      const teinte = h() < 0.7 ? 28 + h() * 16 : 205 + h() * 20;
+      const ton = `hsl(${f(teinte)} ${f(5 + h() * 7)}% ${f(40 + h() * 18)}%)`;
+      const a = x + 0.6, b = x + E - 0.6, bas = y0 + H + 6, rayon = (b - a) / 2;
+      const d = `M${f(a)} ${y0 - 14}H${f(b)}V${f(bas - rayon)}A${f(rayon)} ${f(rayon)} 0 0 1 ${f(a)} ${f(bas - rayon)}Z`;
+      corps += `<path d="${d}" transform="translate(1.2 2.6)" fill="hsl(25 15% 6% / .45)"/>`;                       // ombre portée
+      corps += `<path d="${d}" fill="${ton}" stroke="hsl(25 12% 14% / .5)" stroke-width=".7"/>`;
+      corps += `<path d="M${f(a + 2)} ${f(bas - rayon)}A${f(rayon - 2)} ${f(rayon - 2)} 0 0 0 ${f(b - 2)} ${f(bas - rayon)}" fill="none" stroke="hsl(0 0% 100% / .18)" stroke-width="1.1"/>`;   // arête claire de la tranche
+      if (h() < 0.18) corps += `<circle cx="${f(a + 5 + h() * (E - 10))}" cy="${f(y0 + 4 + h() * (H - 2))}" r="${f(1.2 + h() * 1.8)}" fill="hsl(${f(62 + h() * 22)} 34% 56% / .55)"/>`;   // lichen
     }
   }
+  corps += `<rect width="${L}" height="${H * N}" filter="url(#pierre)" opacity=".4"/>`;
   ecrire('lauzes.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H * N}" viewBox="0 0 ${L} ${H * N}">${corps}</svg>`);
+  // Dans le sens de la pente (#312) : les écailles pointent vers l'égout. Sur les pentes et les pans du toit,
+  // l'axe horizontal suit la pente (du faîte vers l'égout à droite ; vers la gauche pour la pente gauche) :
+  // motif tourné d'un quart de tour, écailles vers la droite (-d) ou vers la gauche (-g).
+  const H5 = H * N;
+  ecrire('lauzes-d.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${H5}" height="${L}" viewBox="0 0 ${H5} ${L}"><g transform="translate(0 ${L}) rotate(-90)">${corps}</g></svg>`);
+  ecrire('lauzes-g.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${H5}" height="${L}" viewBox="0 0 ${H5} ${L}"><g transform="translate(${H5} 0) rotate(90)">${corps}</g></svg>`);
+}
+
+/* ---------- 3 ter. Tranche du toit de lauzes (#312) : 400 × 60 ----------
+   Vu par la rive : l'épaisseur des pierres empilées, chaque lit débordant un peu de celui du dessous ;
+   bords irréguliers, joints sombres, arête claire en haut de chaque pierre. */
+{
+  const h = graine(43);
+  const L = 400, H = 60, lits = 5, e = H / lits;
+  let corps = `<rect width="${L}" height="${H}" fill="hsl(25 10% 14%)"/>`;
+  for (let i = 0; i < lits; i++) {
+    const y0 = i * e;
+    let x = -h() * 40;
+    while (x < L) {
+      const w = 26 + h() * 40, ep = e * (0.62 + h() * 0.3);
+      const ton = `hsl(${f(h() < 0.7 ? 28 + h() * 14 : 208 + h() * 14)} ${f(5 + h() * 7)}% ${f(36 + h() * 18)}%)`;
+      for (const dx of [0, L]) {
+        const a = x - dx; if (a + w < 0 || a > L) continue;
+        const y = y0 + (e - ep) * h();
+        corps += `<path d="M${f(a + 1)} ${f(y + 1)}Q${f(a + w / 2)} ${f(y - 0.6)} ${f(a + w - 1)} ${f(y + 0.8)}L${f(a + w - 2)} ${f(y + ep)}Q${f(a + w / 2)} ${f(y + ep + 0.8)} ${f(a + 2)} ${f(y + ep - 0.4)}Z" fill="${ton}"/>`;
+        corps += `<path d="M${f(a + 2)} ${f(y + 1.2)}Q${f(a + w / 2)} ${f(y)} ${f(a + w - 2)} ${f(y + 1)}" stroke="hsl(0 0% 100% / .22)" stroke-width=".8" fill="none"/>`;
+      }
+      x += w + 1.5;
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}">${corps}</svg>`;
+  ecrire('lauzes-tranche.svg', svg);
+  ecrire('lauzes-tranche-nuit.svg', deSoir(svg));
+}
+
+/* ---------- 3 ter. Écurie de la sellerie (#313) : bardage de planches verticales (240 × 240, raccord
+   dans les deux sens) et porte d'écurie à deux vantaux, le haut ouvert (200 × 280) ---------- */
+{
+  const hp = graine(331);
+  let c = '';
+  for (let i = 0; i < 6; i++) {                               // six planches de 40, teintes un peu différentes
+    const x = i * 40, l = 36 + hp() * 10, t = 26 + hp() * 8;
+    c += `<rect x="${x}" y="0" width="40" height="240" fill="hsl(${f(t)} ${f(30 + hp() * 10)}% ${f(l)}%)"/>`;
+    for (let k = 0; k < 7; k++) {                             // fil du bois, ondulé
+      const gx = x + 4 + hp() * 32, o = (hp() - 0.5) * 3;
+      c += `<path d="M${f(gx)} 0C${f(gx + o)} 60 ${f(gx - o)} 180 ${f(gx)} 240" stroke="hsl(${f(t - 4)} 34% ${f(l - 9)}% / .55)" stroke-width="${f(0.6 + hp() * 0.8)}" fill="none"/>`;
+    }
+    if (hp() < 0.6) { const ny = 30 + hp() * 180; c += `<ellipse cx="${f(x + 8 + hp() * 24)}" cy="${f(ny)}" rx="2.6" ry="4.2" fill="hsl(${f(t - 6)} 40% ${f(l - 16)}%)"/>`; }
+    c += `<rect x="${x}" y="0" width="2.4" height="240" fill="hsl(24 40% 12% / .8)"/><rect x="${x + 2.4}" y="0" width="1.6" height="240" fill="hsl(36 40% 70% / .25)"/>`;
+    for (const ny of [20, 140]) c += `<circle cx="${x + 20}" cy="${ny}" r="1.6" fill="hsl(20 10% 22%)"/>`;   // clous des traverses
+  }
+  const planches = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">${c}</svg>`;
+  ecrire('planches.svg', planches);
+  ecrire('planches-nuit.svg', deSoir(planches));
+  // porte d'écurie : cadre, vantail du bas fermé (planches, écharpe en Z, pentures), haut ouvert sur
+  // l'intérieur sombre (paille, mangeoire), vantail du haut rabattu contre le mur à gauche
+  const W = 200, H = 280, bas = 150;
+  let d = `<rect x="18" y="10" width="${W - 36}" height="${H - 10}" fill="hsl(26 36% 20%)"/>`;                       // cadre
+  d += `<rect x="30" y="22" width="${W - 60}" height="${bas - 22}" fill="hsl(28 30% 9%)"/>`;                          // intérieur
+  d += `<path d="M30 ${bas}L30 ${bas - 26}Q${W / 2} ${bas - 40} ${W - 30} ${bas - 22}L${W - 30} ${bas}Z" fill="hsl(44 60% 46%)"/>`;   // paille
+  for (let k = 0; k < 30; k++) { const x = 34 + hp() * (W - 68), y = bas - 6 - hp() * 26; d += `<path d="M${f(x)} ${f(y)}l${f((hp() - 0.5) * 14)} ${f(-4 - hp() * 6)}" stroke="hsl(${f(40 + hp() * 10)} 70% ${f(54 + hp() * 16)}%)" stroke-width="1.2"/>`; }
+  d += `<rect x="${W - 92}" y="${bas - 56}" width="52" height="20" rx="3" fill="hsl(26 30% 28%)"/><path d="M${W - 88} ${bas - 56}l6 -12M${W - 74} ${bas - 56}l4 -14M${W - 60} ${bas - 56}l-2 -12" stroke="hsl(46 60% 58%)" stroke-width="2"/>`;   // mangeoire, foin
+  d += `<rect x="30" y="22" width="${W - 60}" height="10" fill="hsl(40 50% 70% / .18)"/>`;                           // jour du haut
+  for (let i = 0; i < 4; i++) {                              // vantail du bas : 4 planches
+    const x = 30 + i * (W - 60) / 4;
+    d += `<rect x="${f(x)}" y="${bas}" width="${f((W - 60) / 4)}" height="${H - bas - 6}" fill="hsl(${f(28 + hp() * 6)} 34% ${f(38 + hp() * 8)}%)"/><rect x="${f(x)}" y="${bas}" width="2" height="${H - bas - 6}" fill="hsl(24 40% 14% / .8)"/>`;
+  }
+  d += `<path d="M34 ${bas + 14}H${W - 34}M34 ${H - 22}H${W - 34}" stroke="hsl(26 36% 26%)" stroke-width="12"/><path d="M38 ${H - 22}L${W - 38} ${bas + 14}" stroke="hsl(26 36% 26%)" stroke-width="11"/>`;   // traverses et écharpe
+  d += `<rect x="24" y="${bas - 4}" width="${W - 48}" height="9" rx="2" fill="hsl(28 40% 46%)"/>`;                    // appui du vantail
+  for (const y of [bas + 14, H - 22]) d += `<path d="M30 ${y}h46" stroke="hsl(20 8% 16%)" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="${y}" r="2.4" fill="hsl(20 6% 40%)"/>`;   // pentures
+  d += `<rect x="${W - 46}" y="${bas + 40}" width="14" height="6" rx="2" fill="hsl(20 8% 16%)"/>`;                    // loquet
+  d += `<path d="M0 22L18 26L18 ${bas - 2}L0 ${bas + 6}Z" fill="hsl(28 32% 34%)"/><path d="M6 24V${bas + 4}M12 25V${bas}" stroke="hsl(24 40% 16% / .7)" stroke-width="1.5"/>`;   // vantail du haut, rabattu
+  const porte = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${d}</svg>`;
+  ecrire('porte-ecurie.svg', porte);
+  ecrire('porte-ecurie-nuit.svg', deSoir(porte));
+}
+
+/* ---------- 3 bis. Lambrequins de bois découpé (#312), sous les rives du toit : motif 240 × 52 ----------
+   Planche fine, bord inférieur découpé en festons et gouttes, un petit jour en cœur dans chaque feston. */
+{
+  const L = 240, P = 40;
+  let bord = `M0 0H${L}V14`;
+  for (let x = L; x > 0; x -= P) {
+    // de droite à gauche : feston arrondi, puis goutte pendante au milieu
+    bord += `Q${x - 4} 15 ${x - 8} 22Q${x - 12} 30 ${x - 16} 30Q${x - 18} 30 ${x - 19} 38Q${x - 20} 48 ${x - 20} 50Q${x - 20} 48 ${x - 21} 38Q${x - 22} 30 ${x - 24} 30Q${x - 28} 30 ${x - 32} 22Q${x - 36} 15 ${x - 40} 14`;
+  }
+  bord += 'Z';
+  let jours = '';
+  for (let x = 0; x < L; x += P) jours += `<path d="M${x + 20} 26c-3 -3 -6 0 -3.4 3.2L${x + 20} 32l3.4 -2.8c2.6 -3.2 -.4 -6.2 -3.4 -3.2z" fill="#000"/>`;
+  const corps = `<defs><linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(30 52% 48%)"/><stop offset=".25" stop-color="hsl(32 56% 56%)"/><stop offset="1" stop-color="hsl(26 50% 32%)"/></linearGradient>
+    <mask id="decoupe" maskUnits="userSpaceOnUse" x="0" y="0" width="${L}" height="52"><path d="${bord}" fill="#fff"/>${jours}</mask></defs>
+    <g mask="url(#decoupe)"><rect width="${L}" height="52" fill="url(#lb)"/>
+    ${[3, 7, 10].map((y) => `<path d="M0 ${y}H${L}" stroke="hsl(24 46% 22% / .3)" stroke-width=".6"/>`).join('')}
+    <rect width="${L}" height="2" fill="hsl(36 60% 72% / .6)"/></g>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="52" viewBox="0 0 ${L} 52">${corps}</svg>`;
+  ecrire('lambrequin.svg', svg);
+  ecrire('lambrequin-nuit.svg', deSoir(svg));
 }
 
 /* ---------- 4. Neige du toit : bord bosselé, motif de 400 × 60 ---------- */
@@ -200,14 +296,31 @@ const ecrire = (nom, svg) => {
     sapin: { larg: 0.58, chute: [0.06, 0.08], coeur: 0.48, etages: 0.95, neige: 1.25, relevee: 0.06,
       teintes: ['hsl(168 36% 8%)', 'hsl(164 34% 12%)', 'hsl(158 30% 17%)', 'hsl(170 26% 23%)'] },
   };
-  function arbre(x, yBas, haut, sombre, essence) {
-    return essence === 'pin' ? pin(x, yBas, haut, sombre) : resineux(x, yBas, haut, sombre, ESSENCES[essence] || ESSENCES.epicea);
+  // opts.neige (vrai par défaut) : neige sur les branches ; opts.cones : cônes pendants (épicéa) ou dressés
+  // (sapin blanc), tirés d'un hasard à part (hc) pour ne rien déplacer d'autre (#312)
+  const hc = graine(101);
+  const ha = graine(103);
+  function arbre(x, yBas, haut, sombre, essence, opts = {}) {
+    return essence === 'pin' ? pin(x, yBas, haut, sombre, opts) : resineux(x, yBas, haut, sombre, ESSENCES[essence] || ESSENCES.epicea, opts, essence);
+  }
+  function cones(x, cime, pied, larg, haut, dresses) {
+    let c = '';
+    const n = Math.round(haut / 22);
+    for (let k = 0; k < n; k++) {
+      const t = dresses ? hc() * 0.3 : 0.12 + hc() * 0.45;              // sapin blanc : en haut de la cime ; épicéa : plus bas
+      const y = cime + t * (pied - cime), dx = (hc() - 0.5) * larg * (0.25 + t) * 0.8;
+      const lg = haut * 0.045, ep = haut * 0.016;
+      c += dresses
+        ? `<rect x="${f(x + dx - ep / 2)}" y="${f(y - lg)}" width="${f(ep)}" height="${f(lg)}" rx="${f(ep / 2)}" fill="hsl(${f(330 + hc() * 20)} 26% 28%)"/><rect x="${f(x + dx - ep / 2)}" y="${f(y - lg)}" width="${f(ep * 0.4)}" height="${f(lg)}" rx="${f(ep / 4)}" fill="hsl(330 20% 44% / .6)"/>`
+        : `<ellipse cx="${f(x + dx)}" cy="${f(y + lg * 0.5)}" rx="${f(ep * 0.6)}" ry="${f(lg * 0.6)}" fill="hsl(${f(22 + hc() * 8)} 46% 30%)"/><path d="M${f(x + dx - ep * 0.4)} ${f(y + lg * 0.3)}h${f(ep * 0.8)}M${f(x + dx - ep * 0.4)} ${f(y + lg * 0.6)}h${f(ep * 0.8)}" stroke="hsl(22 40% 18% / .6)" stroke-width="${f(ep * 0.18)}"/>`;
+    }
+    return c;
   }
   function neigeEn(neige, sombre) {
     const blanc = sombre ? 'hsl(210 30% 86%)' : 'hsl(210 45% 97%)', ombre = sombre ? 'hsl(215 28% 70%)' : 'hsl(214 30% 82%)';
     return neige.map(([d, ep]) => `<path d="${d}" stroke="${ombre}" stroke-width="${f(ep * 1.25)}" stroke-linecap="round" fill="none" transform="translate(0 ${f(ep * 0.3)})"/><path d="${d}" stroke="${blanc}" stroke-width="${f(ep)}" stroke-linecap="round" fill="none"/>`).join('');
   }
-  function resineux(x, yBas, haut, sombre, es) {
+  function resineux(x, yBas, haut, sombre, es, opts = {}, essence = 'epicea') {
     const fin = haut > 120 ? 1 : haut > 70 ? 0.7 : 0.45;
     const larg = haut * es.larg, pied = yBas - haut * 0.06, cime = yBas - haut;
     const e = haut / 200;                                    // unité : 1 pour un arbre de 200
@@ -243,7 +356,8 @@ const ecrire = (nom, svg) => {
             haut_.push([px, py - haut * 0.006]);
             bas.unshift([px - cote * L * 0.04 * u - cote * haut * 0.012 * (1 - u), py + epais * (1 - 0.65 * u) + haut * 0.01 * Math.sin(u * 9 + k)]);
           }
-          masses.push([[...haut_, ...bas], hs() < 0.6 ? 1 : 0]);
+          hs();                                                // (tirage gardé : le reste de l'arbre ne bouge pas)
+          masses.push([[...haut_, ...bas], 1]);               // pas de masse plus sombre : seul son bout, au ras du tronc, se voyait, en raie noire au milieu de l'arbre
         }
         const n = Math.max(4, Math.round((L / (1.15 * e)) * fin));
         for (let j = 0; j < n; j++) {
@@ -253,7 +367,7 @@ const ecrire = (nom, svg) => {
           for (const sens of [1, -1, 1]) {                    // aiguilles de part et d'autre, tombantes
             const ang = (sens > 0 ? 1.15 : 0.55) + (hs() - 0.5) * 0.6;
             const dx = cote * Math.cos(ang) * lg * (sens > 0 ? 0.55 : 1), dy = Math.sin(ang) * lg * (sens > 0 ? 1 : -0.35);
-            const c = Math.max(0, Math.min(3, Math.floor(u * 2.4 + hs() * 1.5 + (sens < 0 ? 0.5 : -0.3) + (cote < 0 ? 0.4 : -0.4))));
+            const c = Math.max(0, Math.min(3, Math.floor(Math.max(u, 0.4) * 2.4 + hs() * 1.5 + (sens < 0 ? 0.5 : -0.3) + (cote < 0 ? 0.4 : -0.4))));   // près du tronc, pas plus sombre qu'au milieu de la branche : sinon une raie noire au milieu de l'arbre
             traits[c].push(`M${f(px)} ${f(py)}l${f(dx)} ${f(dy)}`);
           }
         }
@@ -270,15 +384,27 @@ const ecrire = (nom, svg) => {
         }
       }
     }
+    // aiguilles au ras du tronc, là où les branches de gauche et de droite se rejoignent : sans elles, on y
+    // voyait le fond sombre des masses, en raie noire au milieu de l'arbre (#312) ; hasard à part (ha)
+    for (let y = cime + haut * 0.04; y < pied; y += haut * 0.009 / fin) {
+      const t = (y - cime) / (pied - cime), w = haut * (0.012 + 0.05 * t);
+      for (let k = 0; k < 2; k++) {
+        const cote = ha() < 0.5 ? -1 : 1, px = x - cote * haut * 0.012 + cote * ha() * w, lg = haut * (0.02 + ha() * 0.02);   // part d'un peu au-delà de l'axe : le couvre
+        const ang = 0.5 + ha() * 0.7;
+        traits[ha() < (cote < 0 ? 0.3 : 0.7) ? 2 : 3].push(`M${f(px)} ${f(y)}l${f(cote * Math.cos(ang) * lg)} ${f(Math.sin(ang) * lg)}`);
+      }
+    }
     s += masses.map(([pts, c]) => `<path d="${pts.map(([px, py], i) => `${i ? 'L' : 'M'}${f(px)} ${f(py)}`).join('')}Z" fill="${teintes[c]}"/>`).join('');
     const lw = f(Math.max(0.5, haut * 0.009));
     traits.forEach((liste, i) => { s += `<path d="${liste.join('')}" stroke="${teintes[i]}" stroke-width="${lw}" stroke-linecap="round" fill="none"/>`; });
+    if (opts.cones) s += cones(x, cime, pied, larg, haut, essence === 'sapin');
+    if (opts.neige === false) return s;
     s += neigeEn(neige, sombre);
     s += `<path d="M${f(x)} ${f(cime - haut * 0.01)}l${f(haut * 0.02)} ${f(haut * 0.05)}h${f(-haut * 0.04)}Z" fill="${sombre ? 'hsl(210 30% 86%)' : 'hsl(210 45% 97%)'}"/>`;
     return s;
   }
   // Pin sylvestre : tronc roux qui se tord un peu, branches courtes, houppier en touffes arrondies
-  function pin(x, yBas, haut, sombre) {
+  function pin(x, yBas, haut, sombre, opts = {}) {
     const fin = haut > 120 ? 1 : haut > 70 ? 0.7 : 0.45, e = haut / 200;
     const teintes = sombre ? ['hsl(176 22% 8%)', 'hsl(172 20% 12%)', 'hsl(168 18% 17%)', 'hsl(180 16% 22%)']
       : ['hsl(176 26% 11%)', 'hsl(172 24% 17%)', 'hsl(168 22% 24%)', 'hsl(178 20% 32%)'];
@@ -324,7 +450,7 @@ const ecrire = (nom, svg) => {
     }
     const lw = f(Math.max(0.5, haut * 0.008));
     traits.forEach((liste, i) => { s += `<path d="${liste.join('')}" stroke="${teintes[i]}" stroke-width="${lw}" stroke-linecap="round" fill="none"/>`; });
-    return s + neigeEn(neige, sombre);
+    return opts.neige === false ? s : s + neigeEn(neige, sombre);
   }
   const sapin = (x, yBas, haut, sombre) => arbre(x, yBas, haut, sombre, hs() < 0.5 ? 'epicea' : 'sapin');
 
@@ -413,18 +539,19 @@ const ecrire = (nom, svg) => {
   [[60, 190], [170, 150], [280, 112], [390, 84], [1210, 90], [1320, 120], [1430, 176], [1550, 140]].forEach(([x, haut], i) => {
     corps += arbre(x + (h() - 0.5) * 30, 572 + h() * 18, haut, false, essences[i]);
   });
-  ecrire('paysage.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}">${corps}</svg>`);
+  // le paysage lui-même est dessiné par outils/chalet/saisons.mjs, une version par saison (#312)
+  void corps;
   // Conifères isolés, plantés en 3D autour du chalet (#275), un par essence (#295)
   const NUIT_SAPIN = '<filter id="nuit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".26 0 0 0 .015  0 .31 0 0 .03  0 0 .46 0 .075  0 0 0 1 0"/></filter>';
   for (const essence of ['epicea', 'sapin', 'pin']) {
-    const un = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="240" viewBox="0 0 144 240">${arbre(72, 236, 226, false, essence)}</svg>`;   // 0,6 : branches basses comprises (#283)
+    const un = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="240" viewBox="0 0 144 240">${arbre(72, 236, 226, false, essence, { cones: true })}</svg>`;   // 0,6 : branches basses comprises (#283)
     ecrire(`arbre-${essence}.svg`, un);
     ecrire(`arbre-${essence}-nuit.svg`, un.replace(/(<svg[^>]*>)([\s\S]*)<\/svg>/, (m, debut, c) => `${debut}${NUIT_SAPIN}<g filter="url(#nuit)">${c}</g></svg>`));
   }
+  // les mêmes, sans neige, pour le printemps, l'été et l'automne (#312)
+  for (const essence of ['epicea', 'sapin', 'pin']) {
+    ecrire(`arbre-${essence}-vert.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="240" viewBox="0 0 144 240">${arbre(72, 236, 226, false, essence, { neige: false, cones: true })}</svg>`);
+  }
 
-  // Nuit : même paysage, assombri et bleui (neige sous les étoiles) ; une image de fond CSS
-  // ne peut pas recevoir de filtre, d'où ce second fichier (#259)
-  ecrire('paysage-nuit.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}">
-    <filter id="nuit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".26 0 0 0 .015  0 .31 0 0 .03  0 0 .46 0 .075  0 0 0 1 0"/></filter>
-    <g filter="url(#nuit)">${corps}</g></svg>`);
+
 }

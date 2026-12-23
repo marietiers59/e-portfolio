@@ -21,14 +21,25 @@ const DOSSIER = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'media
 
 // nom → échelle (pixels de l'image par unité du SVG)
 const TEXTURES = {
+  // maison et conifères : outils/chalet/generer.mjs
   'rondins': 2, 'rondins-nuit': 2,
   'bouts': 3, 'bouts-nuit': 3,
   'cotes': 3, 'cotes-nuit': 3,
-  'lauzes': 2,
+  'lauzes': 2, 'lauzes-d': 2, 'lauzes-g': 2, 'lauzes-tranche': 2, 'lauzes-tranche-nuit': 2, 'lambrequin': 2, 'lambrequin-nuit': 2,
   'neige-toit': 2, 'neige-toit-nuit': 2,
+  'planches': 2, 'planches-nuit': 2, 'porte-ecurie': 2, 'porte-ecurie-nuit': 2,   // écurie de la sellerie (#313)
   'arbre-epicea': 2, 'arbre-epicea-nuit': 2, 'arbre-sapin': 2, 'arbre-sapin-nuit': 2, 'arbre-pin': 2, 'arbre-pin-nuit': 2,
-  'paysage': 1.25, 'paysage-nuit': 1.25,
+  'arbre-epicea-vert': 2, 'arbre-sapin-vert': 2, 'arbre-pin-vert': 2,
+  // terrain au fil des saisons et temps forts : outils/chalet/saisons.mjs (#312)
+  'paysage-printemps': 1.25, 'paysage-ete': 1.25, 'paysage-automne': 1.25, 'paysage-hiver': 1.25, 'paysage-hiver-nuit': 1.25,
+  'pre-printemps': 1, 'pre-ete': 1, 'pre-automne': 1,
+  ...Object.fromEntries(['erable', 'pommier', 'cerisier'].flatMap((a) => ['printemps', 'ete', 'automne', 'hiver', 'hiver-nuit'].map((s) => [`arbre-${a}-${s}`, 2]))),
+  'lapin-assis': 2, 'lapin-broute': 2, 'oeufs-a': 2, 'oeufs-b': 2, 'oeufs-c': 2, 'poule-rousse': 2, 'poule-blanche': 2, 'lampions': 2,
+  ...Object.fromEntries(['a', 'b'].flatMap((v) => ['vert', 'sec', 'neige', 'neige-nuit'].map((e) => [`joncs-${v}-${e}`, 2]))),   // joncs du fossé (#312)
 };
+// noms donnés en argument : seulement ces textures (node outils/chalet/matricer.mjs poutres chaume …)
+const choisis = process.argv.slice(2);
+for (const nom of Object.keys(TEXTURES)) if (choisis.length && !choisis.includes(nom)) delete TEXTURES[nom];
 
 const navigateur = await chromium.launch();
 const page = await navigateur.newPage();
