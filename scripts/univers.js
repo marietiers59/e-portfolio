@@ -167,6 +167,26 @@
       + `transform:translateZ(${devant.toFixed(0)}px) rotateX(90deg);`
       + `--pied:${((devant + p / 2) / prof * 100).toFixed(1)}%;--pied-l:${(L / 3 / 2 * 1.15).toFixed(0)}px;--pied-p:${(p * 0.75).toFixed(0)}px`;
     // sapins : position en fractions de la largeur de la maison, profondeur en multiples de p
+    // lampions (#310) : à la hauteur du plafond du rez-de-chaussée (haut de la salle commune), un peu
+    // en avant des murs ; sur les flancs, toute la profondeur ; à l'arrière, retournés
+    const commune = maison.querySelector('.maison-pieces .piece-large');
+    if (commune) {
+      const y = commune.offsetTop - 2, l = maison.querySelector('.maison-pieces').offsetWidth;
+      maison.querySelectorAll('.chalet-lampions').forEach((g) => {
+        const cote = g.className.match(/chalet-lampions-(\w+)/)[1];
+        g.style.top = `${y.toFixed(0)}px`;
+        if (cote === 'avant' || cote === 'arriere') {
+          g.style.left = '-14px';
+          g.style.width = `${(l + 28).toFixed(0)}px`;
+          g.style.transform = cote === 'avant' ? 'translateZ(6px)' : `translateZ(${(-p - 6).toFixed(0)}px) rotateY(180deg)`;
+        } else {
+          g.style.width = `${(p + 12).toFixed(0)}px`;
+          g.style.left = cote === 'g' ? '-6px' : `${(l + 6).toFixed(0)}px`;
+          g.style.transformOrigin = '0 0';
+          g.style.transform = cote === 'g' ? 'translateZ(6px) rotateY(90deg)' : 'translateZ(6px) rotateY(90deg)';
+        }
+      });
+    }
     // arbres fruitiers de Pâques : image 240 × 240 (#309) ; lapins 120 × 90, poules 220 × 130, œufs 140 × 80
     const ratio = hiver ? 0.6 : 1;
     const PROPORTIONS = { lapin: 4 / 3, poule: 22 / 13, oeufs: 7 / 4 };
@@ -375,6 +395,8 @@
       : (large.matches
         ? [[-0.36, -0.9, 0.34, 'cerisier'], [-0.2, -2.5, 0.3, 'pommier'], [-0.72, -2.9, 0.38, 'pommier'], [1.36, -0.8, 0.32, 'pommier'], [1.24, -2.3, 0.3, 'cerisier'], [1.7, -3.1, 0.38, 'cerisier']]
         : [[-0.08, -1.6, 0.4, 'cerisier'], [1.1, -0.6, 0.3, 'pommier'], [1.14, -2.2, 0.44, 'cerisier']]);
+    // Été (#310) : tilleuls et chênes en pleine feuille, aux mêmes places
+    if (saison === 'ete') SAPINS.forEach((a, i) => { a[3] = i % 2 ? 'chene' : 'tilleul'; a[2] *= 1.1; });
     for (const [fx, fz, fh, essence] of SAPINS) {
       const a = document.createElement('span');
       a.className = 'chalet-sapin';
@@ -403,6 +425,15 @@
         b.setAttribute('aria-hidden', 'true');
         maison.append(b);
       });
+    }
+    // Été (#310) : lampions en guirlande tout autour de la maison (façade, deux flancs, arrière)
+    if (saison === 'ete') {
+      for (const cote of ['avant', 'g', 'd', 'arriere']) {
+        const g = document.createElement('span');
+        g.className = `chalet-lampions chalet-lampions-${cote}`;
+        g.setAttribute('aria-hidden', 'true');
+        maison.querySelector('.maison-pieces').append(g);
+      }
     }
     // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259) ; l'hiver seulement
     if (hiver) {

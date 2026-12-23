@@ -41,6 +41,8 @@
     { nom: 'neige', du: [12, 20], au: [1, 3], theme: 'sombre', script: 'saison.js?v=6' },   // neige : du 20 décembre au 3 janvier
     // Pâques (#309) : de deux semaines avant le dimanche de Pâques jusqu'au lundi de Pâques (proposition)
     { nom: 'paques', paques: [-14, 1], theme: 'clair', script: 'petales.js?v=1' },
+    // Été (#310) : du 21 juin au 21 juillet, maison à pans de bois sous les ardoises, lampions et soleil
+    { nom: 'ete', du: [6, 21], au: [7, 21], theme: 'clair' },
   ];
 
   /** Dimanche de Pâques (calendrier grégorien, méthode de Meeus) : [mois, jour]. */

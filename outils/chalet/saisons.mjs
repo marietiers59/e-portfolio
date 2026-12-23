@@ -1,20 +1,16 @@
 #!/usr/bin/env node
 /* =====================================================================
-   paques.mjs — textures du chalet de Pâques (#309)
+   saisons.mjs — textures de la maison à pans de bois, Pâques (#309) et été (#310)
    ---------------------------------------------------------------------
-   Chaumière normande à pans de bois dans un verger en fleurs :
-     · poutres        chêne patiné : sablières et cloisons (image de bordure, comme les rondins)
-     · poteau         poteau cornier vertical (côtés de la façade)
-     · colombage      pan de mur : torchis entre poteaux et écharpes (pignon, flancs)
-     · chaume         paille de seigle en rangs (pans du toit)
-     · chaume-egout   épaisseur du chaume sur les pentes, bord arrondi
-     · pre            pré d'herbe tendre et de pâquerettes (sol au pied de la maison)
-     · paysage-paques bocage normand : prés, haies, colza, vergers en fleurs (ciel transparent)
-     · arbre-cerisier, arbre-pommier   arbres fruitiers en fleurs, plantés autour de la maison
-     · lapin-assis, lapin-broute       lapins de garenne
+   Communes : poutres et poteau (chêne patiné), colombage (torchis entre les bois), pré.
+   Pâques   : chaume, chaume-egout, cerisiers et pommiers en fleurs, lapins, poules suitées,
+              œufs dans l'herbe, paysage-paques (bocage et montagnes au printemps).
+   Été      : ardoises, tilleul et chêne en feuilles, pre-ete, paysage-ete (estives et moutons),
+              soleil, lampions (guirlande en vagues).
+   Montagnes : relief.mjs, le même relief que l'hiver.
    Le rendu fin (grain du bois, torchis, paille) vient de filtres de bruit : sans coût dans la page,
    car matricer.mjs convertit ensuite chaque SVG en WebP une fois pour toutes.
-     node outils/chalet/paques.mjs && node outils/chalet/matricer.mjs
+     node outils/chalet/saisons.mjs && node outils/chalet/matricer.mjs <noms…>
    ===================================================================== */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -438,3 +434,191 @@ function poule(h, robe, id) {
   for (const [x, y, k, sens, picore] of poussins) corps += poussin(h, x, y, k, sens, picore);
   ecrire(`poule-${robe}.svg`, 220, 130, corps);
 });
+
+/* =====================================================================
+   ÉTÉ (#310) — du 21 juin au 21 juillet
+   ===================================================================== */
+
+/* ---------- 11. Ardoises plates : 5 rangs de 20, motif 420 × 100 ---------- */
+{
+  const h = graine(421);
+  const L = 420, H = 20, N = 5;
+  let corps = bruit('schiste', L, H * N, 0.08, 0.5, 3, '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 .5 0 -.24', 43) + `<rect width="${L}" height="${H * N}" fill="hsl(215 14% 20%)"/>`;
+  // du bas vers le haut : chaque rang recouvre le haut du rang inférieur ; joints décalés d'une demi-ardoise
+  for (let i = N - 1; i >= 0; i--) {
+    const y0 = i * H, w = 28, dec = (i % 2) * (w / 2);
+    for (let x = -w + dec; x < L + w; x += w) {
+      const lum = 26 + h() * 9, t = 210 + h() * 14;
+      const a = x + 0.8, b = x + w - 0.8, bas = y0 + H + 3;
+      corps += `<path d="M${f(a)} ${y0 - 14}H${f(b)}V${f(bas - 2.5)}Q${f(b)} ${f(bas)} ${f(b - 2.5)} ${f(bas)}H${f(a + 2.5)}Q${f(a)} ${f(bas)} ${f(a)} ${f(bas - 2.5)}Z" fill="hsl(${f(t)} ${f(10 + h() * 8)}% ${f(lum)}%)"/>`;
+      corps += `<path d="M${f(a + 1.5)} ${f(bas - 1)}H${f(b - 1.5)}" stroke="hsl(210 20% 62% / .35)" stroke-width=".8"/>`;    // arête claire de la tranche
+      corps += `<rect x="${f(a)}" y="${f(bas)}" width="${f(w - 1.6)}" height="2.4" fill="hsl(220 20% 8% / .45)"/>`;          // ombre portée sur le rang du dessous
+    }
+  }
+  corps += `<rect width="${L}" height="${H * N}" filter="url(#schiste)" opacity=".35"/>`;
+  ecrire('ardoises.svg', L, H * N, corps);
+}
+
+/* ---------- 12. Arbres feuillus d'été, frondaison fournie : tilleul et chêne, 240 × 240 ---------- */
+function arbreFeuillu(x, yBas, haut, sorte, h, loin = false) {
+  const chene = sorte === 'chene';
+  const verts = chene
+    ? { ombre: ['hsl(118 34% 17%)', 'hsl(112 32% 22%)'], milieu: ['hsl(104 36% 30%)', 'hsl(98 38% 34%)', 'hsl(110 34% 28%)'], clair: ['hsl(88 46% 46%)', 'hsl(80 50% 52%)'] }
+    : { ombre: ['hsl(108 34% 19%)', 'hsl(100 30% 24%)'], milieu: ['hsl(92 40% 34%)', 'hsl(86 44% 38%)', 'hsl(96 38% 31%)'], clair: ['hsl(88 44% 46%)', 'hsl(82 46% 52%)'] };
+  const s = haut / 230, id = `f${Math.floor(h() * 1e6)}`;
+  let g = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(30 14% 40%)"/><stop offset=".6" stop-color="hsl(28 18% 26%)"/><stop offset="1" stop-color="hsl(24 20% 14%)"/></linearGradient></defs>`;
+  const yC = yBas - haut * (chene ? 0.28 : 0.32);
+  g += `<path d="M${f(x - 13 * s)} ${f(yBas)}C${f(x - 8 * s)} ${f(yBas - 30 * s)} ${f(x - 14 * s)} ${f(yC + 20 * s)} ${f(x - 7 * s)} ${f(yC)}L${f(x + 8 * s)} ${f(yC)}C${f(x + 12 * s)} ${f(yC + 24 * s)} ${f(x + 8 * s)} ${f(yBas - 28 * s)} ${f(x + 15 * s)} ${f(yBas)}Z" fill="url(#${id})"/>`;
+  // houppier : grosses masses arrondies (ombre dessous, milieu, lumière en haut à gauche), le tout fourni
+  const cx = x, cy = yC - 76 * s, rx = (chene ? 118 : 104) * s, ry = (chene ? 80 : 90) * s;
+  const masses = [];
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2 + h() * 0.4, d = 0.55 + h() * 0.25;
+    masses.push([cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d * 0.9, (34 + h() * 16) * s]);
+  }
+  masses.push([cx, cy, 50 * s], [cx - 20 * s, cy - 30 * s, 40 * s], [cx + 24 * s, cy - 24 * s, 40 * s]);
+  // branches visibles sous le houppier
+  for (const dx of [-40, -14, 16, 44]) g += `<path d="M${f(x)} ${f(yC + 6 * s)}Q${f(x + dx * 0.4 * s)} ${f(yC - 20 * s)} ${f(x + dx * s)} ${f(yC - 40 * s)}" stroke="hsl(28 18% 24%)" stroke-width="${f(6 * s)}" fill="none" stroke-linecap="round"/>`;
+  const touffe = (mx, my, r, teintes, n, dy = 0) => {
+    let t = '';
+    for (let k = 0; k < n; k++) {
+      const a = h() * Math.PI * 2, d = Math.sqrt(h()) * r;
+      t += `<circle cx="${f(mx + Math.cos(a) * d)}" cy="${f(my + Math.sin(a) * d * 0.85 + dy)}" r="${f(r * (0.26 + h() * 0.18))}" fill="${teintes[Math.floor(h() * teintes.length)]}"/>`;
+    }
+    return t;
+  };
+  for (const [mx, my, r] of masses) g += touffe(mx + 4 * s, my + 8 * s, r, verts.ombre, loin ? 8 : 16);
+  for (const [mx, my, r] of masses) g += touffe(mx, my, r * 0.9, verts.milieu, loin ? 10 : 22, -2 * s);
+  for (const [mx, my, r] of masses) g += touffe(mx - r * 0.28, my - r * 0.3, r * 0.5, verts.clair, loin ? 4 : 10);
+  if (!loin) {
+    // feuilles détachées : petits ovales, plus nombreux sur le pourtour
+    for (let k = 0; k < 220; k++) {
+      const a = h() * Math.PI * 2, d = 0.6 + h() * 0.5;
+      const px = cx + Math.cos(a) * rx * d, py = cy + Math.sin(a) * ry * d * 0.95;
+      const clair = Math.sin(a) < -0.2 || Math.cos(a) < -0.4;
+      g += `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f((chene ? 3.4 : 3) * s)}" ry="${f((chene ? 2 : 2.4) * s)}" transform="rotate(${f(h() * 180)} ${f(px)} ${f(py)})" fill="${(clair ? verts.clair : verts.milieu)[Math.floor(h() * 2)]}"/>`;
+    }
+    // ombre au pied et herbe
+    g += `<ellipse cx="${f(x + 10 * s)}" cy="${f(yBas - 1)}" rx="${f(70 * s)}" ry="${f(5 * s)}" fill="hsl(110 40% 16% / .3)"/>`;
+    for (let k = 0; k < 24; k++) g += `<path d="M${f(x + (h() - 0.5) * 80 * s)} ${f(yBas)}q${f((h() - 0.5) * 4)} -${f(5 * s)} ${f((h() - 0.5) * 6)} -${f((6 + h() * 8) * s)}" stroke="hsl(${f(90 + h() * 20)} 46% ${f(30 + h() * 16)}%)" stroke-width="${f(1.4 * s)}" fill="none"/>`;
+  }
+  return g;
+}
+for (const sorte of ['tilleul', 'chene']) ecrire(`arbre-${sorte}.svg`, 240, 240, arbreFeuillu(120, 236, 170, sorte, graine(sorte === 'chene' ? 431 : 433)));
+
+/* ---------- 13. Pré d'été : herbe drue, boutons d'or, trèfle, quelques pâquerettes, 1200 × 800 ---------- */
+{
+  const h = graine(439);
+  const L = 1200, H = 800;
+  let corps = `<defs><radialGradient id="fondu" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${L}" height="${H}"><rect width="${L}" height="${H}" fill="url(#fondu)"/></mask></defs>`
+    + bruit('herbe', L, H, 0.012, 0.03, 5, '0 0 0 0 .14  0 0 0 0 .3  0 0 0 0 .06  .9 0 0 0 -.3', 47)
+    + bruit('brins', L, H, 0.5, 0.12, 2, '0 0 0 0 .5  0 0 0 0 .72  0 0 0 0 .26  .8 0 0 0 -.3', 49);
+  let fleurs = '';
+  for (let k = 0; k < 260; k++) fleurs += paquerette(h() * L, h() * H, 2.2 + h() * 2, h);
+  for (let k = 0; k < 420; k++) {
+    const x = h() * L, y = h() * H, r = 2.2 + h() * 2;
+    fleurs += h() < 0.6
+      ? `<g>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${f(x + Math.cos(a * Math.PI / 180) * r * 0.55)}" cy="${f(y + Math.sin(a * Math.PI / 180) * r * 0.55)}" r="${f(r * 0.5)}" fill="hsl(52 96% 52%)"/>`).join('')}<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.25)}" fill="hsl(44 90% 40%)"/></g>`   // bouton d'or
+      : `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.8)}" fill="hsl(330 40% 80%)"/><circle cx="${f(x - r * 0.2)}" cy="${f(y - r * 0.2)}" r="${f(r * 0.35)}" fill="hsl(330 50% 90%)"/>`;   // trèfle en fleur
+  }
+  corps += `<g mask="url(#m)"><rect width="${L}" height="${H}" fill="hsl(100 48% 42%)"/><rect width="${L}" height="${H}" filter="url(#herbe)"/>
+    <rect width="${L}" height="${H}" filter="url(#brins)" opacity=".7"/>${fleurs}</g>`;
+  ecrire('pre-ete.svg', L, H, corps);
+}
+
+/* ---------- 14. Paysage d'été : estives et moutons sur les montagnes, blé mûr au pied, 1600 × 640 ---------- */
+function mouton(x, y, k, h) {
+  const sens = h() < 0.5 ? 1 : -1;
+  let s = `<g transform="translate(${f(x)} ${f(y)}) scale(${f(sens * k)} ${f(k)})">`;
+  s += `<path d="M-3 2v3M3 2v3" stroke="hsl(20 20% 18%)" stroke-width=".9"/>`;
+  s += `<ellipse cx="0" cy="0" rx="4.6" ry="3.2" fill="hsl(40 30% 96%)"/><circle cx="-2.4" cy="-1.6" r="1.6" fill="#fff"/><circle cx="1.6" cy="-1.8" r="1.7" fill="#fff"/>`;
+  s += `<ellipse cx="${h() < 0.5 ? 4.6 : 4.2}" cy="${h() < 0.5 ? 0.6 : 1.8}" rx="1.6" ry="1.2" fill="hsl(20 20% 16%)"/>`;   // tête, haute ou qui broute
+  return s + '</g>';
+}
+{
+  const h = graine(443);
+  const teintes = [
+    { soleil: ['hsl(160 26% 80%)', 'hsl(150 24% 72%)'], ombre: ['hsl(188 20% 70%)', 'hsl(182 18% 64%)'], decal: [-36, 12] },
+    { soleil: ['hsl(88 40% 62%)', 'hsl(100 36% 48%)'], ombre: ['hsl(130 26% 44%)', 'hsl(140 26% 36%)'], decal: [-30, 12] },
+    { soleil: ['hsl(84 44% 56%)', 'hsl(98 40% 42%)'], ombre: ['hsl(124 30% 38%)', 'hsl(134 30% 30%)'], decal: [-26, 10] },
+  ];
+  const vegetation = (i, pts, hh) => {
+    if (i === 0) return '';
+    let v = foret(pts, hh, i === 1
+      ? { loin: true, bas: 440, n: 1500, teinte: (g) => [120 + g() * 14, 28 + g() * 10, 30 + g() * 10] }
+      : { loin: false, bas: 482, n: 2200, teinte: (g) => [106 + g() * 20, 34 + g() * 14, 24 + g() * 12] });
+    // estives : troupeaux de moutons sur les hauts, au-dessus de la forêt
+    const troupeaux = i === 1 ? [[470, 6, 0.9], [880, 5, 0.85], [1250, 5, 0.85], [140, 4, 0.85]] : [[1010, 5, 1.15], [280, 4, 1.1], [1400, 4, 1.1]];
+    for (const [x0, n, k] of troupeaux) {
+      for (let m = 0; m < n * 3; m++) {
+        const x = x0 + (hh() - 0.5) * 120, y = creteEn(pts, x) + 10 + hh() * 22;
+        v += mouton(x, y, k, hh);
+      }
+    }
+    return v;
+  };
+  // au pied : prés verts et blé mûr, haies, fermes ; premier plan : tilleuls et chênes
+  let corps = montagnes(teintes, vegetation, h);
+  const L = 1600, H = 640;
+  const pts = [];
+  for (let x = -20; x <= L + 20; x += 10) pts.push([x, 470 - 12 * Math.sin((2 * Math.PI * 2 * x) / L + 1.3) - 6 * Math.sin((2 * Math.PI * 5 * x) / L)]);
+  const forme = `${pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join('')}L${L} ${H}L0 ${H}Z`;
+  corps += `<defs><clipPath id="be"><path d="${forme}"/></clipPath></defs><path d="${forme}" fill="hsl(96 42% 44%)"/><g clip-path="url(#be)">`;
+  const pas = L / 16;
+  for (let k = 0; k < 16; k++) {
+    const x0 = k * pas;
+    const ton = h() < 0.3 ? `hsl(${f(42 + h() * 6)} ${f(62 + h() * 14)}% ${f(62 + h() * 8)}%)` : `hsl(${f(88 + h() * 24)} ${f(36 + h() * 18)}% ${f(38 + h() * 14)}%)`;
+    corps += `<path d="M${f(x0)} 440L${f(x0 + pas + 4)} ${f(440 + (h() - 0.5) * 16)}L${f(x0 + pas + 10)} ${H}L${f(x0 - 6)} ${H}Z" fill="${ton}"/>`;
+    for (let y = 450; y < 560; y += 6) corps += `<circle cx="${f(x0 + (y - 450) * 0.12 + (h() - 0.5) * 3)}" cy="${f(y)}" r="${f(3.4 + h() * 2.6)}" fill="hsl(${f(108 + h() * 20)} 38% ${f(20 + h() * 10)}%)"/>`;
+  }
+  corps += '</g>';
+  const pre = `M0 520Q260 508 520 516T1080 512T1600 520L${L} ${H}L0 ${H}Z`;
+  corps += `<defs><linearGradient id="pre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(96 46% 46%)"/><stop offset="1" stop-color="hsl(100 50% 36%)"/></linearGradient></defs><path d="${pre}" fill="url(#pre)"/>`;
+  for (let k = 0; k < 160; k++) {
+    const x = h() * L, y = 524 + h() * 110, r = 1 + (y - 520) / 70;
+    corps += h() < 0.5 ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="hsl(52 96% 54%)"/>` : paquerette(x, y, r * 1.2, h, 0.55);
+  }
+  [[70, 180], [190, 150], [300, 118], [1250, 118], [1370, 160], [1500, 184]].forEach(([x, haut], i) => {
+    corps += arbreFeuillu(x + (h() - 0.5) * 30, 556 + h() * 14, haut, i % 2 ? 'chene' : 'tilleul', h, true);
+  });
+  ecrire('paysage-ete.svg', L, H, corps);
+}
+
+/* ---------- 15. Soleil rayonnant : 400 × 400, fond transparent ---------- */
+{
+  let corps = `<defs><radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="hsl(52 100% 92% / .95)"/><stop offset=".28" stop-color="hsl(48 100% 80% / .55)"/><stop offset=".6" stop-color="hsl(46 100% 76% / .16)"/><stop offset="1" stop-color="hsl(46 100% 76% / 0)"/></radialGradient>
+    <radialGradient id="disque" cx=".42" cy=".4" r=".6"><stop offset="0" stop-color="hsl(56 100% 96%)"/><stop offset=".6" stop-color="hsl(50 100% 74%)"/><stop offset="1" stop-color="hsl(42 100% 62%)"/></radialGradient>
+    <linearGradient id="rayon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(50 100% 86% / .75)"/><stop offset="1" stop-color="hsl(50 100% 86% / 0)"/></linearGradient></defs>`;
+  corps += `<circle cx="200" cy="200" r="200" fill="url(#halo)"/>`;
+  for (let k = 0; k < 16; k++) {
+    const lg = k % 2 ? 120 : 175, ep = k % 2 ? 7 : 11;
+    corps += `<path d="M232 ${200 - ep}L${232 + lg} 200L232 ${200 + ep}Z" fill="url(#rayon)" transform="rotate(${k * 22.5} 200 200)"/>`;
+  }
+  corps += `<circle cx="200" cy="200" r="44" fill="url(#disque)"/>`;
+  ecrire('soleil.svg', 400, 400, corps);
+}
+
+/* ---------- 16. Lampions en guirlande lâche : motif 480 × 140 (4 vagues, rouge, bleu, vert, jaune) ---------- */
+{
+  const h = graine(457);
+  const L = 480, P = L / 4;
+  const COULEURS = [[2, 78, 52], [214, 70, 50], [130, 52, 40], [48, 94, 55]];
+  // cordon : une vague par période, accroché en haut aux extrémités, creux au milieu
+  let d = 'M0 10';
+  for (let k = 0; k < 4; k++) d += `Q${f(k * P + P / 2)} 62 ${f((k + 1) * P)} 10`;
+  let corps = `<path d="${d}" fill="none" stroke="hsl(30 20% 22%)" stroke-width="1.6"/>`;
+  COULEURS.forEach(([t, sat, lum], k) => {
+    const x = k * P + P / 2, y = 36;                  // pendu au creux du cordon
+    const id = `lp${k}`;
+    corps += `<defs><radialGradient id="${id}" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="hsl(${t} ${sat}% ${lum + 26}%)"/><stop offset=".55" stop-color="hsl(${t} ${sat}% ${lum}%)"/><stop offset="1" stop-color="hsl(${t} ${sat}% ${lum - 18}%)"/></radialGradient></defs>`;
+    corps += `<path d="M${f(x)} ${y}v10" stroke="hsl(30 20% 22%)" stroke-width="1.2"/>`;
+    corps += `<rect x="${f(x - 7)}" y="${y + 9}" width="14" height="5" rx="1.5" fill="hsl(36 30% 28%)"/>`;                    // bague du haut
+    corps += `<ellipse cx="${f(x)}" cy="${y + 38}" rx="27" ry="25" fill="url(#${id})"/>`;
+    for (const dx of [-0.66, -0.33, 0, 0.33, 0.66]) corps += `<path d="M${f(x + dx * 18)} ${y + 15}Q${f(x + dx * 34)} ${y + 38} ${f(x + dx * 18)} ${y + 61}" stroke="hsl(${t} ${sat}% ${lum - 22}% / .45)" stroke-width="1" fill="none"/>`;   // plis du papier
+    corps += `<ellipse cx="${f(x - 9)}" cy="${y + 28}" rx="7" ry="5" fill="hsl(0 0% 100% / .3)"/>`;
+    corps += `<rect x="${f(x - 7)}" y="${y + 61}" width="14" height="5" rx="1.5" fill="hsl(36 30% 28%)"/><path d="M${f(x)} ${y + 66}v8" stroke="hsl(${t} ${sat}% ${lum - 10}%)" stroke-width="2"/>`;
+    void h;
+  });
+  ecrire('lampions.svg', L, 140, corps);
+}

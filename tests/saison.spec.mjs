@@ -603,6 +603,19 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-saison', /./);
   });
 
+  test('été : du 21 juin au 21 juillet, ardoises, arbres feuillus et lampions tout autour (#310)', async ({ page }) => {
+    await fixerDate(page, '2027-07-01T15:00:00');
+    await page.goto('pages/univers.html');
+    await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
+    await expect(page.locator('.chalet-lampions')).toHaveCount(4);
+    await expect(page.locator('.chalet-sapin[data-essence="tilleul"]')).not.toHaveCount(0);
+    await expect(page.locator('.chalet-lampe, .chalet-traineau')).toHaveCount(0);
+    expect(await page.locator('.chalet-pente').first().evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('ardoises');
+    await fixerDate(page, '2027-07-22T15:00:00');
+    await page.reload();
+    await expect(page.locator('html')).not.toHaveAttribute('data-saison', 'ete');
+  });
+
   test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
     await fixerDate(page, '2027-02-10T12:00:00');
     await page.goto('pages/univers.html');
