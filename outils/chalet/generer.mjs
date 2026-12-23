@@ -146,6 +146,33 @@ const ecrire = (nom, svg) => {
   ecrire('lauzes-g.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${H5}" height="${L}" viewBox="0 0 ${H5} ${L}"><g transform="translate(${H5} 0) rotate(90)">${corps}</g></svg>`);
 }
 
+/* ---------- 3 ter. Tranche du toit de lauzes (#312) : 400 × 60 ----------
+   Vu par la rive : l'épaisseur des pierres empilées, chaque lit débordant un peu de celui du dessous ;
+   bords irréguliers, joints sombres, arête claire en haut de chaque pierre. */
+{
+  const h = graine(43);
+  const L = 400, H = 60, lits = 5, e = H / lits;
+  let corps = `<rect width="${L}" height="${H}" fill="hsl(25 10% 14%)"/>`;
+  for (let i = 0; i < lits; i++) {
+    const y0 = i * e;
+    let x = -h() * 40;
+    while (x < L) {
+      const w = 26 + h() * 40, ep = e * (0.62 + h() * 0.3);
+      const ton = `hsl(${f(h() < 0.7 ? 28 + h() * 14 : 208 + h() * 14)} ${f(5 + h() * 7)}% ${f(36 + h() * 18)}%)`;
+      for (const dx of [0, L]) {
+        const a = x - dx; if (a + w < 0 || a > L) continue;
+        const y = y0 + (e - ep) * h();
+        corps += `<path d="M${f(a + 1)} ${f(y + 1)}Q${f(a + w / 2)} ${f(y - 0.6)} ${f(a + w - 1)} ${f(y + 0.8)}L${f(a + w - 2)} ${f(y + ep)}Q${f(a + w / 2)} ${f(y + ep + 0.8)} ${f(a + 2)} ${f(y + ep - 0.4)}Z" fill="${ton}"/>`;
+        corps += `<path d="M${f(a + 2)} ${f(y + 1.2)}Q${f(a + w / 2)} ${f(y)} ${f(a + w - 2)} ${f(y + 1)}" stroke="hsl(0 0% 100% / .22)" stroke-width=".8" fill="none"/>`;
+      }
+      x += w + 1.5;
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}">${corps}</svg>`;
+  ecrire('lauzes-tranche.svg', svg);
+  ecrire('lauzes-tranche-nuit.svg', deSoir(svg));
+}
+
 /* ---------- 3 bis. Lambrequins de bois découpé (#312), sous les rives du toit : motif 240 × 52 ----------
    Planche fine, bord inférieur découpé en festons et gouttes, un petit jour en cœur dans chaque feston. */
 {

@@ -594,6 +594,7 @@
   --lauzes: url("../medias/univers/lauzes.webp");
   --lauzes-d: url("../medias/univers/lauzes-d.webp");             /* dans le sens de la pente (#312) */
   --lauzes-g: url("../medias/univers/lauzes-g.webp");
+  --lauzes-tranche: url("../medias/univers/lauzes-tranche.webp");
   --lambrequin: url("../medias/univers/lambrequin.webp");
   --arbre-epicea: url("../medias/univers/arbre-epicea-vert.webp");   /* six essences (#295, #312) */
   --arbre-sapin: url("../medias/univers/arbre-sapin-vert.webp");
@@ -657,6 +658,7 @@
   --bouts: url("../medias/univers/bouts-nuit.webp");
   --cotes: url("../medias/univers/cotes-nuit.webp");
   --lambrequin: url("../medias/univers/lambrequin-nuit.webp");
+  --lauzes-tranche: url("../medias/univers/lauzes-tranche-nuit.webp");
   --arbre-epicea: url("../medias/univers/arbre-epicea-nuit.webp");
   --arbre-sapin: url("../medias/univers/arbre-sapin-nuit.webp");
   --arbre-pin: url("../medias/univers/arbre-pin-nuit.webp");
@@ -748,7 +750,10 @@
     var(--nuit-etoiles) var(--monde-x, 0px) var(--monde-y, 0px) / 600px 600px repeat,
     var(--ciel);
 }
-:root[data-saison] .maison { --cloison: clamp(0.75rem, 2vw, 1.3rem); --rondin: var(--cloison); --pente-e: clamp(1.1rem, 2.6vw, 1.9rem); }   /* rondins de large diamètre (#312) */
+/* Vue un peu plongeante sur grand écran (#312) : l'œil au-dessus du faîtage, les deux pans de lauzes fuient
+   vers l'arrière en perspective ; le dessous de l'avancée se découvre quand on lève la souris */
+@media (min-width: 40em) { :root[data-saison] .univers-scene { perspective-origin: 50% -38%; } }
+:root[data-saison] .maison { --cloison: clamp(0.75rem, 2vw, 1.3rem); --rondin: var(--cloison); --pente-e: clamp(1.1rem, 2.6vw, 1.9rem); --avancee: calc(var(--p, 60px) * 0.5); }   /* rondins de large diamètre ; avancée du toit (#312) */   /* rondins de large diamètre (#312) */
 
 /* Plus de table : ni socle, ni ficelle, ni indices qui en dépendent */
 :root[data-saison] :is(.maison-socle, .toit-ficelle, [data-maquette]) { display: none; }
@@ -805,12 +810,12 @@
   background:
     linear-gradient(0deg, hsl(220 15% 8% / 0.5), transparent 30%),          /* tranche des pierres, à l'ombre */
     var(--nuit-murs),
-    var(--lauzes-d, var(--lauzes)) 0 0 / calc(var(--pente-e) * 1.5) auto;      /* écailles vers l'égout (#312) */
+    var(--lauzes-tranche, var(--lauzes)) 0 0 / auto 100% repeat-x;            /* la rive : tranche des lauzes empilées (#312) */
   box-shadow: 0 0.25rem 0.5rem hsl(220 20% 5% / 0.35);
   pointer-events: none;
 }
-.chalet-pente-d { left: 50%; transform-origin: 0 100%; transform: rotate(var(--pente-angle)); }
-.chalet-pente-g { right: 50%; transform-origin: 100% 100%; transform: rotate(calc(-1 * var(--pente-angle))); background-image: linear-gradient(0deg, hsl(220 15% 8% / 0.5), transparent 30%), var(--nuit-murs), var(--lauzes-g, var(--lauzes)); background-position: 0 0, 0 0, 100% 0; }   /* pente gauche : l'égout est à gauche */
+.chalet-pente-d { left: 50%; transform-origin: 0 100%; transform: translateZ(var(--avancee, 0px)) rotate(var(--pente-angle)); }
+.chalet-pente-g { right: 50%; transform-origin: 100% 100%; transform: translateZ(var(--avancee, 0px)) rotate(calc(-1 * var(--pente-angle))); }
 .chalet-pente::before {                       /* neige accumulée : couche épaisse et continue (#275) */
   content: '';
   position: absolute;
@@ -941,7 +946,7 @@
   position: absolute;
   left: 50%; top: calc(var(--pente-e) * -0.9);
   width: calc(var(--pente-long) * 1.1);
-  height: var(--p);
+  height: calc(var(--p) + var(--avancee, 0px));                 /* jusqu'au bord de l'avancée (#312) */
   transform-origin: 0 0;
   background:
     linear-gradient(90deg, var(--neige-pan, hsl(210 40% 97%)) 0 82%, var(--neige-pan-bord, hsl(212 30% 84%)) 88%, transparent 88%),   /* neige, et l'égout en lauzes */
@@ -950,8 +955,27 @@
   backface-visibility: visible;
   pointer-events: none;
 }
-.chalet-pan-d { transform: rotateZ(var(--pente-angle)) rotateX(-90deg); }
-.chalet-pan-g { transform: rotateZ(calc(180deg - var(--pente-angle))) rotateX(-90deg); }
+.chalet-pan-d { transform: translateZ(var(--avancee, 0px)) rotateZ(var(--pente-angle)) rotateX(-90deg); }
+.chalet-pan-g { transform: translateZ(var(--avancee, 0px)) rotateZ(calc(180deg - var(--pente-angle))) rotateX(-90deg); }
+/* Avancée du toit (#312) : le toit déborde devant la façade ; dessous, les voliges (planches parallèles au
+   faîtage) et les chevrons (dans le sens de la pente) */
+.chalet-soffite {
+  position: absolute;
+  left: 50%; top: 0;
+  width: calc(var(--pente-long) * 1.08);
+  height: var(--avancee, 0px);
+  transform-origin: 0 0;
+  background:
+    var(--nuit-murs),
+    repeating-linear-gradient(0deg, hsl(26 44% 24%) 0 0.32rem, transparent 0.32rem 1.6rem),                 /* chevrons */
+    repeating-linear-gradient(90deg, hsl(28 36% 30% / 0.55) 0 1px, transparent 1px 0.55rem),               /* joints des voliges */
+    linear-gradient(90deg, hsl(32 46% 46%), hsl(30 42% 36%));
+  backface-visibility: visible;
+  pointer-events: none;
+}
+.chalet-soffite-d { transform: translateZ(var(--avancee, 0px)) rotateZ(var(--pente-angle)) rotateX(-90deg); }
+.chalet-soffite-g { transform: translateZ(var(--avancee, 0px)) rotateZ(calc(180deg - var(--pente-angle))) rotateX(-90deg); }
+.chalet-faite { transform: translateZ(var(--avancee, 0px)); }
 :root[data-theme="sombre"] .chalet-pan { --neige-pan: hsl(218 34% 70%); --neige-pan-bord: hsl(220 28% 56%); }
 
 /* Combles : plafond plat remplacé par deux rampants lambrissés, chevrons visibles */

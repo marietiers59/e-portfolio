@@ -25,7 +25,7 @@ const TEXTURES = {
   'rondins': 2, 'rondins-nuit': 2,
   'bouts': 3, 'bouts-nuit': 3,
   'cotes': 3, 'cotes-nuit': 3,
-  'lauzes': 2, 'lauzes-d': 2, 'lauzes-g': 2, 'lambrequin': 2, 'lambrequin-nuit': 2,
+  'lauzes': 2, 'lauzes-d': 2, 'lauzes-g': 2, 'lauzes-tranche': 2, 'lauzes-tranche-nuit': 2, 'lambrequin': 2, 'lambrequin-nuit': 2,
   'neige-toit': 2, 'neige-toit-nuit': 2,
   'arbre-epicea': 2, 'arbre-epicea-nuit': 2, 'arbre-sapin': 2, 'arbre-sapin-nuit': 2, 'arbre-pin': 2, 'arbre-pin-nuit': 2,
   'arbre-epicea-vert': 2, 'arbre-sapin-vert': 2, 'arbre-pin-vert': 2,

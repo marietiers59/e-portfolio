@@ -467,6 +467,10 @@
       pan.className = `chalet-pan chalet-pan-${cote}`;
       pan.setAttribute('aria-hidden', 'true');
       toit.append(pan);
+      const soffite = document.createElement('span');                 // dessous de l'avancée du toit (#312)
+      soffite.className = `chalet-soffite chalet-soffite-${cote}`;
+      soffite.setAttribute('aria-hidden', 'true');
+      toit.append(soffite);
     }
     // Combles du grenier (#269) : rampants lambrissés et fermes de charpente triangulaires
     const grenier = maison.querySelector('.piece-grenier .piece-boite');
@@ -656,7 +660,9 @@
   /* ----- État de la caméra : valeurs visées et valeurs affichées (rapprochées à chaque image) ----- */
   // Inclinaison au repos. Sur téléphone pendant la neige, presque nulle : sur la haute colonne
   // de pièces, 6° faisaient grossir et déborder le bas, sans marge pour le paysage (#259).
-  const reposX = () => 6;
+  // Sur grand écran, l'œil est au-dessus du faîtage (perspective-origin, #312) : la maison n'a plus besoin
+  // d'être penchée vers l'arrière pour montrer ses planchers ; les pans de lauzes se voient en perspective.
+  const reposX = () => (large.matches && neige ? 1 : 6);
   const REPOS_X = reposX();
   const cible = { rx: REPOS_X, ry: 0, zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 };
   const vue = { ...cible };
