@@ -592,6 +592,8 @@
   --bouts: url("../medias/univers/bouts.webp");
   --cotes: url("../medias/univers/cotes.webp");
   --lauzes: url("../medias/univers/lauzes.webp");
+  --lauzes-d: url("../medias/univers/lauzes-d.webp");             /* dans le sens de la pente (#312) */
+  --lauzes-g: url("../medias/univers/lauzes-g.webp");
   --lambrequin: url("../medias/univers/lambrequin.webp");
   --arbre-epicea: url("../medias/univers/arbre-epicea-vert.webp");   /* six essences (#295, #312) */
   --arbre-sapin: url("../medias/univers/arbre-sapin-vert.webp");
@@ -803,12 +805,12 @@
   background:
     linear-gradient(0deg, hsl(220 15% 8% / 0.5), transparent 30%),          /* tranche des pierres, à l'ombre */
     var(--nuit-murs),
-    var(--lauzes) 0 0 / auto calc(var(--pente-e) * 1.5);
+    var(--lauzes-d, var(--lauzes)) 0 0 / calc(var(--pente-e) * 1.5) auto;      /* écailles vers l'égout (#312) */
   box-shadow: 0 0.25rem 0.5rem hsl(220 20% 5% / 0.35);
   pointer-events: none;
 }
 .chalet-pente-d { left: 50%; transform-origin: 0 100%; transform: rotate(var(--pente-angle)); }
-.chalet-pente-g { right: 50%; transform-origin: 100% 100%; transform: rotate(calc(-1 * var(--pente-angle))); }
+.chalet-pente-g { right: 50%; transform-origin: 100% 100%; transform: rotate(calc(-1 * var(--pente-angle))); background-image: linear-gradient(0deg, hsl(220 15% 8% / 0.5), transparent 30%), var(--nuit-murs), var(--lauzes-g, var(--lauzes)); background-position: 0 0, 0 0, 100% 0; }   /* pente gauche : l'égout est à gauche */
 .chalet-pente::before {                       /* neige accumulée : couche épaisse et continue (#275) */
   content: '';
   position: absolute;
@@ -944,7 +946,7 @@
   background:
     linear-gradient(90deg, var(--neige-pan, hsl(210 40% 97%)) 0 82%, var(--neige-pan-bord, hsl(212 30% 84%)) 88%, transparent 88%),   /* neige, et l'égout en lauzes */
     var(--nuit-murs),
-    var(--lauzes) 0 0 / auto calc(var(--pente-e) * 1.5);
+    var(--lauzes-d, var(--lauzes)) 0 0 / calc(var(--pente-e) * 1.5) auto;      /* l'axe du pan descend du faîte à l'égout (#312) */
   backface-visibility: visible;
   pointer-events: none;
 }

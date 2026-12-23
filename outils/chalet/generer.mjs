@@ -138,6 +138,12 @@ const ecrire = (nom, svg) => {
   }
   corps += `<rect width="${L}" height="${H * N}" filter="url(#pierre)" opacity=".4"/>`;
   ecrire('lauzes.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H * N}" viewBox="0 0 ${L} ${H * N}">${corps}</svg>`);
+  // Dans le sens de la pente (#312) : les écailles pointent vers l'égout. Sur les pentes et les pans du toit,
+  // l'axe horizontal suit la pente (du faîte vers l'égout à droite ; vers la gauche pour la pente gauche) :
+  // motif tourné d'un quart de tour, écailles vers la droite (-d) ou vers la gauche (-g).
+  const H5 = H * N;
+  ecrire('lauzes-d.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${H5}" height="${L}" viewBox="0 0 ${H5} ${L}"><g transform="translate(0 ${L}) rotate(-90)">${corps}</g></svg>`);
+  ecrire('lauzes-g.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${H5}" height="${L}" viewBox="0 0 ${H5} ${L}"><g transform="translate(${H5} 0) rotate(90)">${corps}</g></svg>`);
 }
 
 /* ---------- 3 bis. Lambrequins de bois découpé (#312), sous les rives du toit : motif 240 × 52 ----------
