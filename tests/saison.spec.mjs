@@ -1,4 +1,4 @@
-/* Neige saisonnière du 20 décembre au 3 janvier (scripts/tete.js, scripts/saison.js) — #251 */
+/* Neige de l'hiver, du 1er décembre à fin février (scripts/tete.js, scripts/saison.js) — #251, #312 */
 import { test, expect } from './fixtures.mjs';
 
 const flocons = (page) => page.locator('.saison-neige .sn-flocon');
@@ -20,8 +20,8 @@ test.describe('neige saisonnière', () => {
   });
 
   for (const [date, attendu] of [
-    ['2026-12-19T23:55:00', false], ['2026-12-20T00:05:00', true],
-    ['2027-01-03T23:55:00', true], ['2027-01-04T00:05:00', false], ['2027-06-15T12:00:00', false],
+    ['2026-11-30T23:55:00', false], ['2026-12-01T00:05:00', true],
+    ['2027-02-28T23:55:00', true], ['2027-03-01T00:05:00', false], ['2027-06-15T12:00:00', false],
   ]) {
     test(`${attendu ? 'présente' : 'absente'} le ${date.slice(0, 10)}, script ${attendu ? 'chargé' : 'jamais téléchargé'}`, async ({ page }) => {
       const demandes = [];
@@ -189,7 +189,7 @@ test.describe('thème sombre par défaut pendant la neige (#253)', () => {
 
   test('hors saison, l\'appareil reprend la main', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
-    await fixerDate(page, '2027-01-04T12:00:00');
+    await fixerDate(page, '2027-03-04T12:00:00');
     await page.goto('index.html');
     await expect(theme(page)).toHaveAttribute('data-theme', 'clair');
     await expect(theme(page)).not.toHaveAttribute('data-theme-saison', /.*/);
@@ -209,7 +209,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(fond).toContain('data:image/png');
     expect(fond).not.toContain('paysage');
     const decor = await page.locator('.maison > .chalet-decor').evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, tr: getComputedStyle(e).transform }));
-    expect(decor.img).toContain('paysage-nuit.webp');
+    expect(decor.img).toContain('paysage-hiver-nuit.webp');
     expect(decor.tr).toContain('matrix3d');                           // loin derrière la maison
     await expect(page.locator('.maison > .chalet-sol')).toBeAttached();
     expect(await page.locator('.maison > .chalet-sapin').count()).toBeGreaterThanOrEqual(3);
@@ -228,21 +228,28 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.goto('en/my-world.html');
     await expect(page.locator('.chalet-lampe')).toBeAttached();
     const fond = await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage);
-    expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('paysage.webp');
+    expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('paysage-hiver.webp');
     expect(fond).not.toContain('data:image/png');                                 // pas d'étoiles le jour
     await expect(page.locator('.chalet-halo')).toBeHidden();
     await expect(page.locator('[data-total-lettres]')).toHaveText('eleven');
   });
 
-  test('hors saison : la maquette sur sa table, quatorze indices', async ({ page }) => {
-    await fixerDate(page, '2027-02-10T12:00:00');
+  test('toute l\'année : la même maison ; au printemps, paysage en fleurs, sans neige ni nuit (#312)', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await fixerDate(page, '2027-04-10T22:00:00');
     await page.goto('pages/univers.html');
-    await expect(page.locator('.chalet-lampe')).toHaveCount(0);
-    expect(await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage)).not.toContain('paysage');
-    await expect(page.locator('.chalet-decor, .chalet-sol, .chalet-sapin')).toHaveCount(0);
-    await expect(page.locator('.maison-socle')).toBeVisible();
-    await expect(page.locator('[data-total]')).toHaveText('14');
-    await expect(page.locator('[data-total-lettres]')).toHaveText('quatorze');
+    await expect(page.locator('html')).toHaveAttribute('data-saison', 'printemps');
+    await expect(page.locator('html')).not.toHaveAttribute('data-fete', /./);
+    await expect(page.locator('.chalet-lampe, .chalet-pente-g, .chalet-faite')).toHaveCount(3);
+    expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('paysage-printemps.webp');
+    expect(await page.locator('.chalet-pente-g').evaluate((e) => getComputedStyle(e, '::before').display)).toBe('none');   // pas de neige sur le toit
+    const fond = await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage);
+    expect(fond).not.toContain('data:image/png');                                 // ciel bleu, même en thème sombre
+    const arbres = await page.locator('.chalet-sapin').evaluateAll((l) => l.map((e) => getComputedStyle(e).backgroundImage));
+    for (const nom of ['arbre-cerisier-printemps', 'arbre-pommier-printemps', 'arbre-erable-printemps', 'arbre-epicea-vert', 'arbre-sapin-vert']) expect(arbres.some((b) => b.includes(nom)), nom).toBe(true);
+    await expect(page.locator('.maison-socle')).toBeHidden();
+    await expect(page.locator('[data-total]')).toHaveText('11');
+    await expect(page.locator('.chalet-traineau, .chalet-poule, .chalet-lampions')).toHaveCount(0);
   });
 
   test('sur téléphone : marges autour du chalet, lampadaire hors des pièces, bas non coupé (#259)', async ({ page }) => {
@@ -502,8 +509,8 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect.poll(() => scene.evaluate((e) => e.style.getPropertyValue('--constellations'))).toContain('data:image/png');
     const fond = await scene.evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, rep: getComputedStyle(e).backgroundRepeat }));
     expect(fond.img.match(/data:image\/png/g).length).toBe(2);              // étoiles + constellations
-    expect(fond.rep.split(',')[1].trim()).toBe('no-repeat');               // constellations : une seule fois
-    expect(fond.rep.split(',')[2].trim()).toBe('repeat');                  // champ d'étoiles : motif répété
+    expect(fond.rep.split(',')[2].trim()).toBe('no-repeat');               // constellations : une seule fois (après l'astre, #312)
+    expect(fond.rep.split(',')[3].trim()).toBe('repeat');                  // champ d'étoiles : motif répété
   });
 
   test('ordinateur : tout le chalet tient à l\'écran, le paysage va jusqu\'aux bords (#293)', async ({ page }) => {
@@ -587,41 +594,46 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       { timeout: 6000 }).toBe('0.000deg 0.000deg');
   });
 
-  test('menu de test des saisons : Pâques, puis retour à la date du jour (#311)', async ({ page }) => {
-    await fixerDate(page, '2026-06-15T15:00:00');
+  test('menu de test des saisons : printemps et Pâques, puis retour à la date du jour (#311)', async ({ page }) => {
+    await fixerDate(page, '2026-10-15T15:00:00');
     await page.goto('pages/univers.html');
     const menu = page.locator('.saison-test select');
     await expect(menu).toHaveValue('auto');
-    await expect(page.locator('html')).not.toHaveAttribute('data-saison', /./);
-    await menu.selectOption('paques');
-    await expect(page).toHaveURL(/saison=paques/);
-    await expect(page.locator('html')).toHaveAttribute('data-saison', 'paques');
+    await expect(page.locator('html')).toHaveAttribute('data-saison', 'automne');
+    await menu.selectOption('printemps:paques');
+    await expect(page).toHaveURL(/saison=printemps(%3A|:)paques/);
+    await expect(page.locator('html')).toHaveAttribute('data-saison', 'printemps');
+    await expect(page.locator('html')).toHaveAttribute('data-fete', 'paques');
     await expect(page.locator('.chalet-poule')).toHaveCount(2);
     await page.goto('pages/projets.html');                                   // gardée pendant la visite
-    await expect(page.locator('html')).toHaveAttribute('data-saison', 'paques');
+    await expect(page.locator('html')).toHaveAttribute('data-fete', 'paques');
     await page.locator('.saison-test select').selectOption('auto');
-    await expect(page.locator('html')).not.toHaveAttribute('data-saison', /./);
+    await expect(page.locator('html')).toHaveAttribute('data-saison', 'automne');
+    await expect(page.locator('html')).not.toHaveAttribute('data-fete', /./);
   });
 
-  test('été : du 21 juin au 21 juillet, ardoises, arbres feuillus et lampions tout autour (#310)', async ({ page }) => {
+  test('temps forts : lampions du 21 juin au 21 juillet, traîneau du 6 au 24 décembre, étoile du berger jusqu\'à l\'Épiphanie (#312)', async ({ page }) => {
     await fixerDate(page, '2027-07-01T15:00:00');
     await page.goto('pages/univers.html');
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
+    await expect(page.locator('html')).toHaveAttribute('data-fete', 'lampions');
     await expect(page.locator('.chalet-lampions')).toHaveCount(4);
-    await expect(page.locator('.chalet-sapin[data-essence="tilleul"]')).not.toHaveCount(0);
-    await expect(page.locator('.chalet-lampe, .chalet-traineau')).toHaveCount(0);
-    expect(await page.locator('.chalet-pente').first().evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('ardoises');
+    await expect(page.locator('.chalet-lampe')).toHaveCount(1);                       // le lampadaire, toute l'année
     await fixerDate(page, '2027-07-22T15:00:00');
     await page.reload();
-    await expect(page.locator('html')).not.toHaveAttribute('data-saison', 'ete');
-  });
-
-  test('hors saison : ni flancs, ni combles, plafond du grenier à plat (#269)', async ({ page }) => {
-    await fixerDate(page, '2027-02-10T12:00:00');
-    await page.goto('pages/univers.html');
-    await expect(page.locator('.chalet-flanc, .chalet-rampant, .chalet-ferme')).toHaveCount(0);
-    await expect(page.locator('.piece-grenier .face-plafond')).toBeAttached();
-    expect(await page.locator('.piece-grenier .face-plafond').evaluate((e) => getComputedStyle(e).display)).not.toBe('none');
+    await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
+    await expect(page.locator('.chalet-lampions')).toHaveCount(0);
+    for (const [date, fete, traineau] of [['2026-12-05T20:00:00', null, 0], ['2026-12-06T20:00:00', 'noel', 1], ['2026-12-25T20:00:00', 'berger', 0], ['2027-01-07T20:00:00', null, 0]]) {
+      await fixerDate(page, date);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-saison', 'hiver');
+      if (fete) await expect(page.locator('html'), date).toHaveAttribute('data-fete', fete);
+      else await expect(page.locator('html'), date).not.toHaveAttribute('data-fete', /./);
+      await expect(page.locator('.chalet-ciel'), date).toHaveCount(traineau);            // le ciel où passe le traîneau
+    }
+    await fixerDate(page, '2026-12-28T20:00:00');
+    await page.reload();
+    expect(await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('radial-gradient');   // l'étoile du berger
   });
 
   test('effet drone : le ciel glisse avec la maison, moins que le paysage (#271, #299)', async ({ page }) => {

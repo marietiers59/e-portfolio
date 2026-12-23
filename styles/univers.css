@@ -574,143 +574,137 @@
 .cartel-retire strong { color: var(--sapin-700); }
 
 /* ---------- 9. Chalet enneigé, pendant la neige saisonnière (#255) ----------
-   html[data-saison="neige"] est posé par scripts/tete.js du 20 décembre au 3 janvier.
+   html[data-saison] (hiver, printemps, ete, automne) est posé par scripts/tete.js toute l'année (#312).
    Vrai paysage, sans table ni socle : ciel qui suit le thème (nuit étoilée en sombre, bleu d'hiver
-   en clair), montagnes enneigées et conifères (medias/univers/paysage.webp, provisoire en attendant
+   en clair), montagnes enneigées et conifères (medias/univers/paysage-hiver.webp, provisoire en attendant
    l'image IA), murs en rondins de résineux, toit en lauzes chargé de neige, lampadaire parisien
    des années 1920 dont le halo chaud ne s'allume que la nuit. Textures : outils/chalet/generer.mjs.
    Ciel, étoiles et paysage sont des arrière-plans de la scène, sans calque à part : sur téléphone,
    des calques de toute la hauteur faisaient clignoter la maison 3D (#259). Éléments ajoutés par
    scripts/univers.js : .chalet-lampe (dans .maison, il suit son balancement), .chalet-pente-g,
    .chalet-pente-d, .chalet-faite, et la variable --etoiles (motif de 600 px). Aucun ne reçoit de clic. */
-:root[data-saison="neige"] .section-univers {
-  /* textures en WebP précalculées (outils/chalet/matricer.mjs) : un SVG à filtres était redessiné
-     à chaque angle de la maison 3D, trop lentement sur téléphone (clignotement, #277) */
+/* Matériaux de la maison, toute l'année (#312) : rondins de résineux larges, veinés et vernis ; toit de
+   lauzes en écailles ; lambrequins de bois découpé sous les rives. Textures en WebP précalculées
+   (outils/chalet/matricer.mjs) : un SVG à filtres était redessiné à chaque angle de la maison 3D, trop
+   lentement sur téléphone (clignotement, #277). */
+:root[data-saison] .section-univers {
   --rondins: url("../medias/univers/rondins.webp");
   --bouts: url("../medias/univers/bouts.webp");
   --cotes: url("../medias/univers/cotes.webp");
-  --arbre-epicea: url("../medias/univers/arbre-epicea.webp");     /* trois essences (#295) */
-  --arbre-sapin: url("../medias/univers/arbre-sapin.webp");
-  --arbre-pin: url("../medias/univers/arbre-pin.webp");
-  --neige-plan: hsl(210 40% 97%);                                 /* sol de neige en 3D (#275) */
   --lauzes: url("../medias/univers/lauzes.webp");
-  --neige-toit: url("../medias/univers/neige-toit.webp");
-  --paysage: url("../medias/univers/paysage.webp");
+  --lambrequin: url("../medias/univers/lambrequin.webp");
+  --arbre-epicea: url("../medias/univers/arbre-epicea-vert.webp");   /* six essences (#295, #312) */
+  --arbre-sapin: url("../medias/univers/arbre-sapin-vert.webp");
+  --arbre-pin: url("../medias/univers/arbre-pin-vert.webp");
   --paysage-h: min(72%, 46rem);                                   /* hauteur du paysage, au bas de la scène */
   --nuit-etoiles: none;
   --nuit-constellations: none;
+  --astre: none;
   --mur-derriere: hsl(36 28% 84%);
+  --nuit-murs: linear-gradient(transparent, transparent);       /* voile du soir sur le bois : aucun le jour */
+  /* hors hiver : ciel bleu sans nuages, quel que soit le thème ; herbe au pied de la maison */
+  --ciel: linear-gradient(180deg, hsl(208 74% 54%) 0%, hsl(204 72% 66%) 42%, hsl(198 64% 80%) 76%, hsl(192 52% 88%) 100%);
+  --neige-sol: hsl(96 40% 42%);
+  --neige-plan: hsl(96 42% 44%);
+}
+:root[data-saison="printemps"] .section-univers {
+  --paysage: url("../medias/univers/paysage-printemps.webp");
+  --pre: url("../medias/univers/pre-printemps.webp");
+  --arbre-erable: url("../medias/univers/arbre-erable-printemps.webp");
+  --arbre-pommier: url("../medias/univers/arbre-pommier-printemps.webp");
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier-printemps.webp");
+}
+:root[data-saison="ete"] .section-univers {
+  --paysage: url("../medias/univers/paysage-ete.webp");
+  --pre: url("../medias/univers/pre-ete.webp");
+  --arbre-erable: url("../medias/univers/arbre-erable-ete.webp");
+  --arbre-pommier: url("../medias/univers/arbre-pommier-ete.webp");
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier-ete.webp");
+  --neige-sol: hsl(98 42% 38%);
+}
+:root[data-saison="automne"] .section-univers {
+  --paysage: url("../medias/univers/paysage-automne.webp");
+  --pre: url("../medias/univers/pre-automne.webp");
+  --arbre-erable: url("../medias/univers/arbre-erable-automne.webp");
+  --arbre-pommier: url("../medias/univers/arbre-pommier-automne.webp");
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier-automne.webp");
+  /* bleu plus clair, plus jaune à l'horizon */
+  --ciel: linear-gradient(180deg, hsl(206 62% 64%) 0%, hsl(200 56% 76%) 40%, hsl(52 52% 84%) 80%, hsl(44 66% 82%) 100%);
+  --neige-sol: hsl(70 30% 40%);
+}
+/* Hiver (#255, #312) : neige, branches nues, nuit étoilée en thème sombre (le thème par défaut l'hiver) */
+:root[data-saison="hiver"] .section-univers {
+  --arbre-epicea: url("../medias/univers/arbre-epicea.webp");
+  --arbre-sapin: url("../medias/univers/arbre-sapin.webp");
+  --arbre-pin: url("../medias/univers/arbre-pin.webp");
+  --arbre-erable: url("../medias/univers/arbre-erable-hiver.webp");
+  --arbre-pommier: url("../medias/univers/arbre-pommier-hiver.webp");
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier-hiver.webp");
+  --neige-plan: hsl(210 40% 97%);                                 /* sol de neige en 3D (#275) */
+  --neige-toit: url("../medias/univers/neige-toit.webp");
+  --paysage: url("../medias/univers/paysage-hiver.webp");
   --neige-sol: rgb(212 224 237);                                  /* bas du paysage, le jour */
   --ciel: linear-gradient(180deg, hsl(212 72% 50%) 0%, hsl(206 70% 64%) 40%, hsl(200 62% 82%) 72%, hsl(198 55% 90%) 100%);
-  --nuit-murs: linear-gradient(transparent, transparent);       /* voile du soir sur le bois : aucun le jour */
 }
-:root[data-saison="neige"][data-theme="sombre"] .section-univers {
+:root[data-saison="hiver"][data-theme="sombre"] .section-univers {
   --ciel: linear-gradient(180deg, hsl(230 55% 3%) 0%, hsl(226 50% 6%) 35%, hsl(222 45% 11%) 70%, hsl(218 40% 17%) 100%);
   --nuit-murs: linear-gradient(hsl(228 45% 8% / 0.42), hsl(228 45% 8% / 0.42));
-  --paysage: url("../medias/univers/paysage-nuit.webp");
-  /* bois, neige et sapin du soir précalculés : ni voile, ni filtre, ni masque à recalculer (#275) */
+  --paysage: url("../medias/univers/paysage-hiver-nuit.webp");
+  /* bois, neige et arbres du soir précalculés : ni voile, ni filtre, ni masque à recalculer (#275) */
   --rondins: url("../medias/univers/rondins-nuit.webp");
   --bouts: url("../medias/univers/bouts-nuit.webp");
   --cotes: url("../medias/univers/cotes-nuit.webp");
+  --lambrequin: url("../medias/univers/lambrequin-nuit.webp");
   --arbre-epicea: url("../medias/univers/arbre-epicea-nuit.webp");
   --arbre-sapin: url("../medias/univers/arbre-sapin-nuit.webp");
   --arbre-pin: url("../medias/univers/arbre-pin-nuit.webp");
+  --arbre-erable: url("../medias/univers/arbre-erable-hiver-nuit.webp");
+  --arbre-pommier: url("../medias/univers/arbre-pommier-hiver-nuit.webp");
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier-hiver-nuit.webp");
   --neige-toit: url("../medias/univers/neige-toit-nuit.webp");
   --neige-plan: rgb(66 84 136);
   --mur-derriere: hsl(245 14% 24%);
   --neige-sol: rgb(59 77 128);                                    /* le même, sous les étoiles */
 }
 /* posé sur la scène même : --etoiles y est défini par scripts/univers.js */
-:root[data-saison="neige"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); --nuit-constellations: var(--constellations, none); }
-/* ---------- 9 bis. Chaumière normande en fleurs, à Pâques (#309) ----------
-   html[data-saison="paques"] est posé par scripts/tete.js deux semaines avant le dimanche de Pâques
-   et jusqu'au lundi de Pâques. Même maquette 3D que le chalet enneigé ; seuls changent les matériaux
-   et le décor : pans de bois en chêne et torchis, toit de chaume, pré de
-   pâquerettes, cerisiers et pommiers en fleurs, lapins de garenne (scripts/univers.js), pétales qui
-   tombent (scripts/petales.js). Textures : outils/chalet/saisons.mjs, puis matricer.mjs. */
-:root:is([data-saison="paques"], [data-saison="ete"]) .section-univers {          /* maison à pans de bois : Pâques et été */
-  --rondins: url("../medias/univers/poutres.webp");               /* sablières et cloisons en chêne */
-  --bouts: url("../medias/univers/poteau.webp");                  /* poteaux corniers */
-  --cotes: url("../medias/univers/poteau.webp");
-  --colombage: url("../medias/univers/colombage.webp");           /* pignon et flancs : torchis entre les bois */
-  --paysage-h: min(72%, 46rem);
-  --nuit-etoiles: none;
-  --nuit-constellations: none;
-  --mur-derriere: hsl(40 35% 86%);
-  --nuit-murs: linear-gradient(transparent, transparent);
+:root[data-saison="hiver"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); --nuit-constellations: var(--constellations, none); }
+/* Du 25 décembre à l'Épiphanie, l'étoile du berger (Vénus) brille plus fort, bas sur l'horizon à l'ouest */
+:root[data-saison="hiver"][data-fete="berger"][data-theme="sombre"] .univers-scene {
+  --astre: radial-gradient(circle at calc(13% + var(--monde-x, 0px)) calc(34% + var(--monde-y, 0px)),
+    #fff 0 0.16rem, hsl(52 100% 92% / 0.95) 0.24rem, hsl(48 100% 82% / 0.45) 0.6rem, hsl(46 100% 76% / 0.14) 1.6rem, transparent 3.2rem);
 }
-:root[data-saison="paques"] .section-univers {
-  --arbre-cerisier: url("../medias/univers/arbre-cerisier.webp");
-  --arbre-pommier: url("../medias/univers/arbre-pommier.webp");
-  --lauzes: url("../medias/univers/chaume.webp");                 /* toit de chaume */
-  --neige-toit: url("../medias/univers/chaume-egout.webp");       /* épaisseur du chaume sur les pentes */
-  --pre: url("../medias/univers/pre.webp");
-  --paysage: url("../medias/univers/paysage-paques.webp");
-  --neige-sol: hsl(94 46% 50%);                                   /* bas de la scène : herbe */
-  --neige-plan: hsl(92 48% 50%);
-  --ciel: linear-gradient(180deg, hsl(205 68% 62%) 0%, hsl(201 66% 74%) 42%, hsl(196 58% 86%) 76%, hsl(188 48% 91%) 100%);
+/* Hors hiver : ni neige sur le toit ni sur le lampadaire ; faîtage de lauzes ; pré au pied de la maison */
+:root[data-saison]:not([data-saison="hiver"]) .chalet-pente::before { display: none; }
+:root[data-saison]:not([data-saison="hiver"]) .chalet-pan { --neige-pan: transparent; --neige-pan-bord: transparent; }
+:root[data-saison]:not([data-saison="hiver"]) .chalet-faite {
+  top: calc(var(--pente-e) * -0.85);
+  width: calc(var(--pente-e) * 1.5); height: calc(var(--pente-e) * 0.7);
+  border-radius: 50% 50% 30% 30% / 80% 80% 20% 20%;
+  background: radial-gradient(ellipse at 40% 30%, hsl(30 8% 62%), hsl(28 8% 42%) 70%, hsl(26 10% 28%));
 }
-:root:is([data-saison="paques"], [data-saison="ete"]) .maison .toit-pignon {   /* plus précis que la règle commune du pignon, plus bas */
-  background:
-    linear-gradient(180deg, hsl(30 40% 12% / 0.45), transparent 22%),       /* ombre sous l'avancée du chaume */
-    var(--colombage) 50% 100% / auto calc(var(--rondin) * 7.5);
-}
-:root:is([data-saison="paques"], [data-saison="ete"]) .toit-pignon::after { background: hsl(27 30% 22%); }
-:root:is([data-saison="paques"], [data-saison="ete"]) .maison .chalet-flanc { background: var(--colombage) 0 0 / auto calc(var(--rondin) * 7.5); }
-:root[data-saison="paques"] .chalet-pente { box-shadow: 0 0.35rem 0.6rem hsl(30 30% 10% / 0.35); }
-:root[data-saison="paques"] .chalet-pente::before { height: calc(var(--pente-e) * 1.6); }   /* chaume épais, égout arrondi */
-:root:is([data-saison="paques"], [data-saison="ete"]) .chalet-pan { --neige-pan: transparent; --neige-pan-bord: transparent; }
-:root[data-saison="paques"] .chalet-faite {        /* faîtage : boudin de paille arrondi qui couvre la jonction des deux pans */
-  top: calc(var(--pente-e) * -1.55);
-  width: calc(var(--pente-e) * 3.6); height: calc(var(--pente-e) * 2.1);
-  border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
-  background:
-    radial-gradient(ellipse at 42% 28%, hsl(44 60% 78% / 0.5), transparent 55%),
-    linear-gradient(180deg, transparent 40%, hsl(30 40% 18% / 0.45)),
-    var(--lauzes) 50% 50% / auto 160%;
-  box-shadow: 0 0.25rem 0.4rem hsl(30 30% 10% / 0.35);
-}
-:root:is([data-saison="paques"], [data-saison="ete"]) .chalet-sol {
+:root[data-saison]:not([data-saison="hiver"]) .chalet-lampadaire :is(.neige, .neige-fil) { display: none; }
+:root[data-saison]:not([data-saison="hiver"]) .chalet-lampadaire .dessus { fill: hsl(160 14% 26%); }
+:root[data-saison]:not([data-saison="hiver"]) .chalet-sol {
   background:
     radial-gradient(var(--pied-l, 6rem) var(--pied-p, 2rem) at 50% calc(100% - var(--pied, 50%)), hsl(100 40% 14% / 0.3), transparent),
     var(--pre) 50% 50% / 100% 100% no-repeat;
 }
-/* ---------- 9 ter. Été, du 21 juin au 21 juillet (#310) ----------
-   Même maison à pans de bois, sous un toit d'ardoises plates ; arbres en feuilles, pré de boutons d'or,
-   moutons en estive sur les montagnes, soleil rayonnant ; lampions en guirlande autour de la maison, à la
-   hauteur du plafond du rez-de-chaussée (.chalet-lampions, scripts/univers.js). */
-:root[data-saison="ete"] .section-univers {
-  --arbre-tilleul: url("../medias/univers/arbre-tilleul.webp");
-  --arbre-chene: url("../medias/univers/arbre-chene.webp");
-  --lauzes: url("../medias/univers/ardoises.webp");               /* ardoises plates */
-  --pre: url("../medias/univers/pre-ete.webp");
-  --paysage: url("../medias/univers/paysage-ete.webp");
-  --neige-sol: hsl(98 44% 40%);
-  --neige-plan: hsl(98 46% 42%);
-  --ciel: linear-gradient(180deg, hsl(210 82% 50%) 0%, hsl(204 80% 62%) 42%, hsl(198 72% 78%) 78%, hsl(192 60% 86%) 100%);
+/* Lambrequins : planche de bois découpé qui pend sous chaque rive du toit (#312) */
+.chalet-pente::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--pente-e) * 1.2); right: calc(var(--pente-e) * 0.3);
+  top: 100%;
+  height: calc(var(--pente-e) * 0.62);
+  background: var(--lambrequin) 0 0 / auto 100% repeat-x;
+  pointer-events: none;
 }
-/* soleil rayonnant, dans le ciel en haut à droite ; il glisse avec le ciel (effet drone) */
-:root[data-saison="ete"] .section-univers .univers-scene {   /* plus précis que le fond commun des saisons */
-  background:
-    linear-gradient(var(--neige-sol), var(--neige-sol)) 0 100% / 100% calc(var(--paysage-h) * 0.3) no-repeat,
-    url("../medias/univers/soleil.webp") calc(84% + var(--monde-x, 0px)) calc(6% + var(--monde-y, 0px)) / clamp(9rem, 16vw, 15rem) no-repeat,
-    var(--ciel);
-}
-:root[data-saison="ete"] .chalet-pente::before { display: none; }           /* ardoises : pas d'épaisseur de chaume */
-:root[data-saison="ete"] .chalet-pente { height: calc(var(--pente-e) * 0.7); top: calc(var(--pente-e) * -0.7); box-shadow: 0 0.2rem 0.4rem hsl(220 20% 10% / 0.35); }
-:root[data-saison="ete"] .chalet-faite {           /* faîtage : tuiles faîtières en terre cuite */
-  top: calc(var(--pente-e) * -0.95);
-  width: calc(var(--pente-e) * 1.7); height: calc(var(--pente-e) * 0.75);
-  border-radius: 50% 50% 30% 30% / 80% 80% 20% 20%;
-  background: radial-gradient(ellipse at 40% 30%, hsl(18 55% 58%), hsl(14 52% 40%) 70%, hsl(12 50% 30%));
-}
-.chalet-sapin[data-essence="tilleul"] { background-image: var(--arbre-tilleul); }
-.chalet-sapin[data-essence="chene"] { background-image: var(--arbre-chene); }
-/* Lampions : guirlande lâche, en vagues, tout autour de la maison (façade, flancs, arrière) */
-.chalet-lampions { position: absolute; left: 0; height: calc(var(--rondin, 1rem) * 4.4); pointer-events: none; backface-visibility: visible;
-  background: url("../medias/univers/lampions.webp") 0 0 / auto 100% repeat-x; }
-.chalet-sapin[data-essence="cerisier"] { background-image: var(--arbre-cerisier); }
+.chalet-sapin[data-essence="erable"] { background-image: var(--arbre-erable); }
 .chalet-sapin[data-essence="pommier"] { background-image: var(--arbre-pommier); }
+.chalet-sapin[data-essence="cerisier"] { background-image: var(--arbre-cerisier); }
+/* Lampions, du 21 juin au 21 juillet (#310) : guirlande lâche, en vagues, tout autour de la maison */
+.chalet-lampions { position: absolute; left: 0; height: calc(var(--rondin, 1rem) * 3.6); pointer-events: none; backface-visibility: visible;
+  background: url("../medias/univers/lampions.webp") 0 0 / auto 100% repeat-x; }
 /* Basse-cour de Pâques (#309) : lapins, poules suitées de poussins, œufs dans l'herbe ; face à la caméra
    comme les arbres. De temps en temps, un lapin bondit et une poule fait quelques pas. */
 .chalet-bete { position: absolute; bottom: 0; pointer-events: none; backface-visibility: visible; scale: var(--sens, 1) 1;
@@ -747,11 +741,12 @@
      glissent avec elle ; au bas de la scène, la neige du sol */
   background:
     linear-gradient(var(--neige-sol), var(--neige-sol)) 0 100% / 100% calc(var(--paysage-h) * 0.3) no-repeat,
+    var(--astre),                                                                            /* étoile du berger (#312) */
     var(--nuit-constellations) var(--monde-x, 0px) var(--monde-y, 0px) / var(--constellations-taille, 100% 60%) no-repeat,   /* (#287) */
     var(--nuit-etoiles) var(--monde-x, 0px) var(--monde-y, 0px) / 600px 600px repeat,
     var(--ciel);
 }
-:root[data-saison] .maison { --cloison: clamp(0.6rem, 1.6vw, 1rem); --rondin: var(--cloison); --pente-e: clamp(1.1rem, 2.6vw, 1.9rem); }
+:root[data-saison] .maison { --cloison: clamp(0.75rem, 2vw, 1.3rem); --rondin: var(--cloison); --pente-e: clamp(1.1rem, 2.6vw, 1.9rem); }   /* rondins de large diamètre (#312) */
 
 /* Plus de table : ni socle, ni ficelle, ni indices qui en dépendent */
 :root[data-saison] :is(.maison-socle, .toit-ficelle, [data-maquette]) { display: none; }

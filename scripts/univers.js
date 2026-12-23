@@ -34,10 +34,13 @@
   const contenu = cartel.querySelector('.cartel-contenu');
   const position = cartel.querySelector('.cartel-position');
   const message = racine.querySelector('.univers-message');
-  // Chalet saisonnier en 3D (#255) : neige l'hiver, chaumière en fleurs à Pâques (#309)
+  // Maison 3D dans son paysage, toute l'année (#312) : le terrain suit la saison (html[data-saison] :
+  // hiver, printemps, ete, automne) ; les temps forts s'y ajoutent (html[data-fete] : noel, berger,
+  // paques, lampions). Sans saison (script de saison absent), la maquette sur table d'origine.
   const saison = document.documentElement.dataset.saison || '';
+  const fete = document.documentElement.dataset.fete || '';
   const neige = saison !== '';                     // vrai pour toute saison : maquette 3D sans table
-  const hiver = saison === 'neige';
+  const hiver = saison === 'hiver';
   const indices = [...maison.querySelectorAll('.indice')].filter((b) => !(neige && 'maquette' in b.dataset));
   const compteur = racine.querySelector('[data-trouves]');
 
@@ -187,13 +190,14 @@
         }
       });
     }
-    // arbres fruitiers de Pâques : image 240 × 240 (#309) ; lapins 120 × 90, poules 220 × 130, œufs 140 × 80
-    const ratio = hiver ? 0.6 : 1;
+    // conifères : image 144 × 240 ; arbres à feuilles caduques : 240 × 240 (#312) ;
+    // lapins 120 × 90, poules 220 × 130, œufs 140 × 80
     const PROPORTIONS = { lapin: 4 / 3, poule: 22 / 13, oeufs: 7 / 4 };
+    const CADUCS = ['erable', 'pommier', 'cerisier'];
     maison.querySelectorAll('.chalet-sapin, .chalet-bete').forEach((a) => {
       const [fx, fz, fh] = a.dataset.place.split(' ').map(Number);
       const sorte = Object.keys(PROPORTIONS).find((k) => a.classList.contains(`chalet-${k}`));
-      const h = L * fh, w = h * (sorte ? PROPORTIONS[sorte] : ratio);
+      const h = L * fh, w = h * (sorte ? PROPORTIONS[sorte] : CADUCS.includes(a.dataset.essence) ? 1 : 0.6);
       a.style.height = `${h.toFixed(0)}px`;
       a.style.width = `${w.toFixed(0)}px`;
       a.style.left = `${(L * fx - w / 2).toFixed(0)}px`;
@@ -387,16 +391,12 @@
     }
     // [abscisse (en largeurs de maison, 0 = bord gauche), profondeur (en p, + = devant), hauteur (en largeurs),
     //  essence (#295) : épicéa, sapin pectiné ou pin sylvestre]
-    //  Pâques (#309) : cerisiers et pommiers en fleurs, plus larges que hauts comme des arbres fruitiers
-    const SAPINS = hiver
-      ? (large.matches
-        ? [[-0.42, -1.2, 0.34, 'epicea'], [-0.22, -2.4, 0.3, 'pin'], [-0.12, 0.6, 0.22, 'sapin'], [1.4, 0.5, 0.2, 'epicea'], [1.3, -1.6, 0.32, 'sapin'], [1.5, -2.6, 0.3, 'pin']]
-        : [[-0.06, -1.6, 0.42, 'sapin'], [1.08, 0.5, 0.3, 'epicea'], [1.12, -2.2, 0.48, 'pin']])
-      : (large.matches
-        ? [[-0.36, -0.9, 0.34, 'cerisier'], [-0.2, -2.5, 0.3, 'pommier'], [-0.72, -2.9, 0.38, 'pommier'], [1.36, -0.8, 0.32, 'pommier'], [1.24, -2.3, 0.3, 'cerisier'], [1.7, -3.1, 0.38, 'cerisier']]
-        : [[-0.08, -1.6, 0.4, 'cerisier'], [1.1, -0.6, 0.3, 'pommier'], [1.14, -2.2, 0.44, 'cerisier']]);
-    // Été (#310) : tilleuls et chênes en pleine feuille, aux mêmes places
-    if (saison === 'ete') SAPINS.forEach((a, i) => { a[3] = i % 2 ? 'chene' : 'tilleul'; a[2] *= 1.1; });
+    //  Les mêmes arbres toute l'année (#312) : sapins blancs, épicéas, pins, érables, pommiers, cerisiers ;
+    //  leur image suit la saison (feuilles, fleurs, couleurs d'automne, branches nues sous la neige)
+    const SAPINS = large.matches
+      ? [[-0.44, -1.3, 0.36, 'epicea'], [-0.24, -2.6, 0.3, 'sapin'], [-0.74, -3, 0.4, 'pin'], [-0.32, -0.4, 0.27, 'cerisier'], [-0.12, 0.7, 0.2, 'erable'],
+        [1.38, -0.7, 0.3, 'pommier'], [1.26, -2.3, 0.34, 'sapin'], [1.62, -2.9, 0.38, 'erable'], [1.5, 0.4, 0.22, 'epicea'], [1.85, -1.4, 0.36, 'cerisier']]
+      : [[-0.06, -1.6, 0.42, 'sapin'], [1.08, 0.5, 0.26, 'erable'], [1.12, -2.2, 0.48, 'epicea'], [-0.1, 0.4, 0.24, 'cerisier']];
     for (const [fx, fz, fh, essence] of SAPINS) {
       const a = document.createElement('span');
       a.className = 'chalet-sapin';
@@ -407,7 +407,7 @@
     }
     // Pâques (#309) : deux lapins, deux poules suitées de poussins, œufs colorés dans des touffes d'herbe
     // [abscisse, profondeur, hauteur (en largeurs de maison), sorte, variante, sens]
-    if (saison === 'paques') {
+    if (fete === 'paques') {
       const BETES = large.matches
         ? [[-0.2, 0.9, 0.085, 'lapin', 'assis', 1], [1.14, 0.5, 0.08, 'lapin', 'broute', 1],
           [0.16, 1.6, 0.11, 'poule', 'rousse', 1], [0.92, 1.3, 0.1, 'poule', 'blanche', -1],
@@ -427,7 +427,7 @@
       });
     }
     // Été (#310) : lampions en guirlande tout autour de la maison (façade, deux flancs, arrière)
-    if (saison === 'ete') {
+    if (fete === 'lampions') {
       for (const cote of ['avant', 'g', 'd', 'arriere']) {
         const g = document.createElement('span');
         g.className = `chalet-lampions chalet-lampions-${cote}`;
@@ -435,8 +435,8 @@
         maison.querySelector('.maison-pieces').append(g);
       }
     }
-    // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259) ; l'hiver seulement
-    if (hiver) {
+    // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259) ; toute l'année (#312)
+    {
       const lampe = document.createElement('div');
       lampe.className = 'chalet-lampe';
       lampe.setAttribute('aria-hidden', 'true');
@@ -650,7 +650,7 @@
   racine.querySelectorAll('[data-total-lettres]').forEach((el) => { el.textContent = totalLettres; });
   if (neige) {
     installerChalet();
-    if (hiver) installerTraineau();
+    if (fete === 'noel') installerTraineau();            // du 6 au 24 décembre (#312)
   }
 
   /* ----- État de la caméra : valeurs visées et valeurs affichées (rapprochées à chaque image) ----- */

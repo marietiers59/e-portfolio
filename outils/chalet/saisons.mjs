@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 /* =====================================================================
-   saisons.mjs — textures de la maison à pans de bois, Pâques (#309) et été (#310)
+   saisons.mjs — le terrain de la maison au fil des saisons (#312), et les temps forts
    ---------------------------------------------------------------------
-   Communes : poutres et poteau (chêne patiné), colombage (torchis entre les bois), pré.
-   Pâques   : chaume, chaume-egout, cerisiers et pommiers en fleurs, lapins, poules suitées,
-              œufs dans l'herbe, paysage-paques (bocage et montagnes au printemps).
-   Été      : ardoises, tilleul et chêne en feuilles, pre-ete, paysage-ete (estives et moutons),
-              soleil, lampions (guirlande en vagues).
-   Montagnes : relief.mjs, le même relief que l'hiver.
-   Le rendu fin (grain du bois, torchis, paille) vient de filtres de bruit : sans coût dans la page,
-   car matricer.mjs convertit ensuite chaque SVG en WebP une fois pour toutes.
+   La maison et son terrain sont les mêmes toute l'année ; seuls changent la végétation et la lumière.
+     · arbre-<erable|pommier|cerisier>-<printemps|ete|automne|hiver>(-nuit)  arbres à feuilles caduques :
+       le même squelette en toute saison (fleurs, feuilles, couleurs d'automne, branches nues enneigées)
+     · pre, pre-printemps, pre-automne       sol au pied de la maison : herbe non tondue, chemin, ruisseau
+     · paysage-<printemps|ete|automne|hiver>(-nuit)  le même relief (relief.mjs), village, chemin, ruisseau,
+       forêts mêlées (en altitude : sapins blancs et épicéas seulement), bétail en estive l'été
+     · temps forts : lapins, poules suitées, œufs dans l'herbe (Pâques, #309), lampions (21/6-21/7, #310)
+   Conifères isolés (sapin blanc, épicéa, pin) : outils/chalet/generer.mjs (arbre-*.svg, arbre-*-vert.svg).
+   Le rendu fin vient de filtres de bruit : sans coût dans la page, car matricer.mjs convertit ensuite
+   chaque SVG en WebP une fois pour toutes.
      node outils/chalet/saisons.mjs && node outils/chalet/matricer.mjs <noms…>
    ===================================================================== */
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -41,134 +43,6 @@ const bruit = (id, l, h, fx, fy, oct, matrice, graineBruit = 1) => `<filter id="
 const SOMBRE = (a) => `0 0 0 0 .16  0 0 0 0 .1  0 0 0 0 .06  ${a} 0 0 0 ${f(-a * 0.42)}`;
 const CLAIR = (a) => `0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .9  0 0 ${a} 0 ${f(-a * 0.45)}`;
 
-/* ---------- Chêne : une poutre horizontale de hauteur e, avec chanfreins, fil, fentes, chevilles ---------- */
-function poutre(h, x0, y0, l, e, teinte, id, dx = 0) {
-  const lum = 27 + h() * 6;
-  let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="hsl(${teinte} 22% ${f(lum + 16)}%)"/><stop offset=".12" stop-color="hsl(${teinte} 26% ${f(lum + 6)}%)"/>
-    <stop offset=".55" stop-color="hsl(${teinte} 28% ${f(lum)}%)"/><stop offset=".9" stop-color="hsl(${teinte} 30% ${f(lum - 8)}%)"/>
-    <stop offset="1" stop-color="hsl(${teinte} 32% ${f(lum - 15)}%)"/></linearGradient></defs>`;
-  s += `<rect x="${x0}" y="${y0}" width="${l}" height="${e}" fill="url(#${id})"/>`;
-  // fentes de séchage : longues et fines, raccordées d'un bord à l'autre
-  for (let k = 0; k < 2 + Math.floor(h() * 2); k++) {
-    const y = y0 + e * (0.25 + h() * 0.5), xa = x0 + h() * l, lg = l * (0.15 + h() * 0.35);
-    let d = `M${f(xa)} ${f(y)}`;
-    for (let x = 6; x <= lg; x += 6) d += `L${f(xa + x)} ${f(y + Math.sin(x / 9 + k) * 0.6)}`;
-    s += `<path d="${d}" stroke="hsl(${teinte} 40% 9% / .75)" stroke-width="${f(0.5 + h() * 0.5)}" fill="none"/>`;
-    if (dx) s += `<path d="${d}" transform="translate(${-dx} 0)" stroke="hsl(${teinte} 40% 9% / .75)" stroke-width=".6" fill="none"/>`;
-  }
-  return s;
-}
-
-/* ---------- 1. Poutres : 4 sablières de 24, motif 480 × 96 (comme les rondins, image de bordure) ---------- */
-{
-  const h = graine(311);
-  const L = 480, E = 24;
-  let corps = bruit('fil', L, E * 4, 0.006, 0.42, 4, SOMBRE(1.25), 7) + bruit('patine', L, E * 4, 0.05, 0.05, 3, CLAIR(0.55), 9);
-  for (let i = 0; i < 4; i++) corps += poutre(h, 0, i * E, L, E, 26 + h() * 6, `p${i}`, L);
-  corps += `<rect width="${L}" height="${E * 4}" filter="url(#fil)"/><rect width="${L}" height="${E * 4}" filter="url(#patine)" opacity=".5"/>`;
-  for (let i = 0; i < 4; i++) {
-    corps += `<rect y="${i * E}" width="${L}" height="1.2" fill="hsl(30 30% 62% / .35)"/><rect y="${i * E + E - 1.6}" width="${L}" height="1.6" fill="hsl(24 40% 8% / .7)"/>`;
-    for (const x of [60 + h() * 30, 300 + h() * 40]) {           // chevilles de chêne qui tiennent les assemblages
-      corps += `<circle cx="${f(x)}" cy="${f(i * E + E / 2)}" r="2.6" fill="hsl(30 30% 22%)"/><circle cx="${f(x - 0.6)}" cy="${f(i * E + E / 2 - 0.6)}" r="1.8" fill="hsl(32 26% 38%)"/>`;
-    }
-  }
-  ecrire('poutres.svg', L, E * 4, corps);
-}
-
-/* ---------- 2. Poteau cornier : motif 26 × 96, fil vertical ---------- */
-{
-  const h = graine(313);
-  const L = 26, H = 96;
-  let corps = bruit('filv', L, H, 0.5, 0.012, 4, SOMBRE(1.2), 3);
-  corps += `<defs><linearGradient id="pv" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="hsl(27 30% 16%)"/><stop offset=".12" stop-color="hsl(28 26% 36%)"/><stop offset=".45" stop-color="hsl(28 27% 31%)"/>
-    <stop offset=".85" stop-color="hsl(27 30% 22%)"/><stop offset="1" stop-color="hsl(26 32% 12%)"/></linearGradient></defs>
-    <rect width="${L}" height="${H}" fill="url(#pv)"/><rect width="${L}" height="${H}" filter="url(#filv)"/>`;
-  corps += `<path d="M9 0V${H}" stroke="hsl(26 40% 9% / .6)" stroke-width=".6"/><path d="M17 20V70" stroke="hsl(26 40% 9% / .5)" stroke-width=".5"/>`;
-  corps += `<circle cx="13" cy="48" r="2.4" fill="hsl(30 30% 20%)"/><circle cx="12.5" cy="47.4" r="1.6" fill="hsl(32 26% 38%)"/>`;
-  void h;
-  ecrire('poteau.svg', L, H, corps);
-}
-
-/* ---------- 3. Pan de colombage : motif 240 × 192 (pignon, flancs) ---------- */
-{
-  const h = graine(317);
-  const L = 240, H = 192;
-  let corps = bruit('torchis', L, H, 0.035, 0.035, 5, '0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  .55 0 0 0 -.2', 21)
-    + bruit('grains', L, H, 0.9, 0.9, 2, '0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  .5 0 0 0 -.22', 23)
-    + bruit('filc', L, H, 0.006, 0.4, 4, SOMBRE(1.3), 25)
-    + bruit('filcv', L, H, 0.4, 0.006, 4, SOMBRE(1.3), 27)
-    + '<filter id="ombrep" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>';
-  corps += `<rect width="${L}" height="${H}" fill="hsl(40 42% 88%)"/><rect width="${L}" height="${H}" filter="url(#torchis)"/><rect width="${L}" height="${H}" filter="url(#grains)"/>`;
-  // fissures du torchis
-  for (let k = 0; k < 6; k++) {
-    let x = h() * L, y = h() * H, d = `M${f(x)} ${f(y)}`;
-    for (let j = 0; j < 5; j++) { x += (h() - 0.5) * 14; y += 3 + h() * 6; d += `L${f(x)} ${f(y)}`; }
-    corps += `<path d="${d}" stroke="hsl(35 25% 52% / .55)" stroke-width=".6" fill="none"/>`;
-  }
-  // bois : poteaux (tous les 60), sablières (en haut, raccord en bas) et au milieu, écharpes dans deux travées
-  const bois = [];
-  const ep = 12;
-  for (const x of [0, 60, 120, 180, 240]) bois.push(`M${x - ep / 2} 0h${ep}v${H}h${-ep}Z`);
-  for (const y of [0, 96, 192]) bois.push(`M0 ${y - 7}h${L}v14h${-L}Z`);
-  const echarpe = (x1, y1, x2, y2) => {
-    const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a) * 5.5, ny = Math.cos(a) * 5.5;
-    return `M${f(x1 + nx)} ${f(y1 + ny)}L${f(x2 + nx)} ${f(y2 + ny)}L${f(x2 - nx)} ${f(y2 - ny)}L${f(x1 - nx)} ${f(y1 - ny)}Z`;
-  };
-  bois.push(echarpe(6, 7, 54, 89), echarpe(126, 185, 174, 103), echarpe(186, 89, 234, 7));
-  const d = bois.join('');
-  corps += `<path d="${d}" fill="hsl(25 40% 18% / .45)" filter="url(#ombrep)" transform="translate(1.6 2.4)"/>`;   // le bois déborde du torchis
-  corps += `<defs><clipPath id="bois"><path d="${d}"/></clipPath></defs><g clip-path="url(#bois)">
-    <rect width="${L}" height="${H}" fill="hsl(27 28% 28%)"/><rect width="${L}" height="${H}" filter="url(#filc)" opacity=".6"/><rect width="${L}" height="${H}" filter="url(#filcv)" opacity=".6"/></g>
-    <path d="${d}" fill="none" stroke="hsl(26 40% 10% / .55)" stroke-width="1"/>`;
-  ecrire('colombage.svg', L, H, corps);
-}
-
-/* ---------- 4. Chaume : rangs de paille, motif 420 × 100 ---------- */
-function paille(h, L, H, n, teintes, angle = 0) {
-  let s = '';
-  for (let i = 0; i < n; i++) {
-    const x = h() * L, y = h() * H, lg = 10 + h() * 22, a = angle + (h() - 0.5) * 0.35;
-    const c = teintes[Math.floor(h() * teintes.length)];
-    for (const dx of [0, -L, L]) {
-      if (x + dx + lg < 0 || x + dx - lg > L) continue;
-      s += `<path d="M${f(x + dx)} ${f(y)}l${f(Math.cos(a) * lg)} ${f(Math.sin(a) * lg)}" stroke="${c}" stroke-width="${f(0.5 + h() * 0.9)}"/>`;
-    }
-  }
-  return `<g stroke-linecap="round">${s}</g>`;
-}
-const TEINTES_PAILLE = ['hsl(40 52% 62%)', 'hsl(38 46% 52%)', 'hsl(36 40% 42%)', 'hsl(42 58% 70%)', 'hsl(34 36% 34%)', 'hsl(44 30% 58%)'];
-{
-  const h = graine(331);
-  const L = 420, H = 100;
-  let corps = bruit('mousse', L, H, 0.02, 0.06, 3, '0 0 0 0 .32  0 0 0 0 .34  0 0 0 0 .18  .9 0 0 0 -.48', 31);
-  corps += `<rect width="${L}" height="${H}" fill="hsl(36 40% 40%)"/>`;
-  // cinq rangs : chacun recouvre le bas du précédent, ombre au bord inférieur
-  for (let r = 0; r < 5; r++) {
-    const y0 = r * 20;
-    corps += `<g><rect y="${y0}" width="${L}" height="22" fill="hsl(${f(37 + h() * 3)} 44% ${f(48 + h() * 6)}%)"/>${paille(h, L, 20, 560, TEINTES_PAILLE, 0.12).replace(/M([\d.-]+) ([\d.-]+)/g, (m, x, y) => `M${x} ${f(Number(y) + y0)}`)}
-      <rect y="${y0 + 18}" width="${L}" height="4" fill="hsl(30 40% 18% / .35)"/></g>`;
-  }
-  corps += `<rect width="${L}" height="${H}" filter="url(#mousse)"/>`;     // patine verte de mousse, par endroits
-  ecrire('chaume.svg', L, H, corps);
-}
-
-/* ---------- 5. Épaisseur du chaume sur les pentes : bord bosselé, motif 400 × 60 (étiré) ---------- */
-{
-  const h = graine(337);
-  const L = 400, H = 60;
-  const ondes = Array.from({ length: 4 }, (_, k) => ({ per: [2, 3, 5, 8][k], amp: (0.8 + h() * 2) / (1 + k * 0.6), ph: h() * 6.3 }));
-  let haut = '';
-  for (let x = 0; x <= L; x += 5) haut += `${x ? 'L' : 'M'}${x} ${f(14 + ondes.reduce((s, o) => s + o.amp * Math.sin((2 * Math.PI * o.per * x) / L + o.ph), 0))}`;
-  const forme = `${haut}L${L} ${H}L0 ${H}Z`;
-  let corps = `<defs><linearGradient id="ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(42 55% 70%)"/>
-    <stop offset=".45" stop-color="hsl(38 46% 54%)"/><stop offset="1" stop-color="hsl(32 40% 30%)"/></linearGradient><clipPath id="cf"><path d="${forme}"/></clipPath></defs>`;
-  corps += `<path d="${forme}" fill="url(#ce)"/><g clip-path="url(#cf)">${paille(h, L, H, 1400, TEINTES_PAILLE, 0.08)}
-    <rect width="${L}" height="${H}" fill="url(#ce)" opacity=".35"/></g><path d="${haut}" fill="none" stroke="hsl(44 50% 76% / .7)" stroke-width="1.2"/>`;
-  ecrire('chaume-egout.svg', L, H, corps, ' preserveAspectRatio="none"');
-}
-
 /* ---------- Fleurs, herbe : éléments partagés ---------- */
 function paquerette(x, y, r, h, inclinaison = 1) {
   let p = `<g transform="translate(${f(x)} ${f(y)}) scale(1 ${f(inclinaison)})">`;
@@ -186,78 +60,6 @@ function fleurArbre(x, y, r, couleur, coeur, h) {
     p += `<circle cx="${f(x + Math.cos(a) * r * 0.55)}" cy="${f(y + Math.sin(a) * r * 0.55)}" r="${f(r * 0.5)}" fill="${couleur}"/>`;
   }
   return `${p}<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.22)}" fill="${coeur}"/>`;
-}
-
-/* ---------- 7. Pré : herbe tendre et pâquerettes, bords fondus, 1200 × 800 ---------- */
-{
-  const h = graine(353);
-  const L = 1200, H = 800;
-  let corps = `<defs><radialGradient id="fondu" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
-    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${L}" height="${H}"><rect width="${L}" height="${H}" fill="url(#fondu)"/></mask></defs>`
-    + bruit('herbe', L, H, 0.012, 0.03, 5, '0 0 0 0 .2  0 0 0 0 .36  0 0 0 0 .08  .9 0 0 0 -.3', 41)
-    + bruit('brins', L, H, 0.5, 0.12, 2, '0 0 0 0 .55  0 0 0 0 .8  0 0 0 0 .3  .8 0 0 0 -.3', 43);
-  let fleurs = '';
-  for (let k = 0; k < 900; k++) fleurs += paquerette(h() * L, h() * H, 2.4 + h() * 2.6, h);
-  for (let k = 0; k < 70; k++) {                                              // quelques pissenlits et trèfles
-    const x = h() * L, y = h() * H;
-    fleurs += h() < 0.5 ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.5 + h() * 2)}" fill="hsl(48 95% 55%)"/>` : `<g fill="hsl(105 40% 34%)"><circle cx="${f(x - 2)}" cy="${f(y)}" r="2.4"/><circle cx="${f(x + 2)}" cy="${f(y)}" r="2.4"/><circle cx="${f(x)}" cy="${f(y - 3)}" r="2.4"/></g>`;
-  }
-  corps += `<g mask="url(#m)"><rect width="${L}" height="${H}" fill="hsl(92 52% 52%)"/><rect width="${L}" height="${H}" filter="url(#herbe)"/>
-    <rect width="${L}" height="${H}" filter="url(#brins)" opacity=".7"/>${fleurs}</g>`;
-  ecrire('pre.svg', L, H, corps);
-}
-
-/* ---------- Arbres fruitiers en fleurs ---------- */
-function arbreFruitier(x, yBas, haut, sorte, h, loin = false) {
-  const cerisier = sorte === 'cerisier';
-  const ecorce = cerisier ? ['hsl(10 28% 24%)', 'hsl(12 24% 34%)'] : ['hsl(30 12% 30%)', 'hsl(32 10% 44%)'];
-  const fleurs = cerisier
-    ? ['hsl(342 78% 86%)', 'hsl(340 72% 80%)', 'hsl(345 82% 91%)', 'hsl(338 66% 74%)', 'hsl(350 85% 95%)']
-    : ['hsl(350 60% 97%)', 'hsl(345 55% 92%)', '#ffffff', 'hsl(340 50% 88%)', 'hsl(352 70% 95%)'];
-  const ombre = cerisier ? 'hsl(336 45% 62%)' : 'hsl(340 25% 78%)';
-  const feuille = cerisier ? ['hsl(24 40% 40%)', 'hsl(80 40% 42%)'] : ['hsl(92 45% 42%)', 'hsl(100 40% 34%)'];
-  const s = haut / 230, id = `t${Math.floor(h() * 1e6)}`;
-  let g = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${ecorce[1]}"/><stop offset=".6" stop-color="${ecorce[0]}"/><stop offset="1" stop-color="hsl(10 20% 14%)"/></linearGradient></defs>`;
-  // tronc court et charpentières qui s'ouvrent en coupe (arbre de plein vent taillé)
-  const yC = yBas - haut * 0.3;
-  g += `<path d="M${f(x - 11 * s)} ${f(yBas)}C${f(x - 7 * s)} ${f(yBas - 30 * s)} ${f(x - 13 * s)} ${f(yC + 22 * s)} ${f(x - 6 * s)} ${f(yC)}L${f(x + 7 * s)} ${f(yC)}C${f(x + 10 * s)} ${f(yC + 26 * s)} ${f(x + 7 * s)} ${f(yBas - 28 * s)} ${f(x + 13 * s)} ${f(yBas)}Z" fill="url(#${id})"/>`;
-  if (cerisier) for (let k = 0; k < 5; k++) g += `<path d="M${f(x - 9 * s)} ${f(yBas - (10 + k * 11) * s)}h${f(16 * s)}" stroke="hsl(20 20% 52% / .5)" stroke-width="${f(1.2 * s)}"/>`;   // lenticelles du cerisier
-  // bouts des charpentières : chacun porte un bouquet de fleurs (couronne irrégulière, branches visibles entre)
-  const bouts = [[-92, -96], [-70, -140], [-30, -168], [12, -176], [52, -156], [86, -124], [104, -84], [-104, -60], [-48, -112], [36, -110], [0, -134]]
-    .map(([bx, by]) => [x + (bx + (h() - 0.5) * 14) * s, yC + (by + (h() - 0.5) * 12) * s]);
-  // trois charpentières partent du tronc ; chaque rameau part de la plus proche
-  const charp = [[x - 30 * s, yC - 40 * s], [x + 4 * s, yC - 58 * s], [x + 34 * s, yC - 36 * s]];
-  let rameauxBase = charp.map(([cx2, cy2]) => `<path d="M${f(x + (cx2 - x) * 0.15)} ${f(yC + 4 * s)}Q${f(x + (cx2 - x) * 0.4)} ${f(yC - 14 * s)} ${f(cx2)} ${f(cy2)}" stroke="${ecorce[0]}" stroke-width="${f(9 * s)}" fill="none" stroke-linecap="round"/>`).join('');
-  const rameaux = rameauxBase + bouts.map(([ex, ey]) => {
-    const [ox, oy] = charp.reduce((m, c) => (Math.hypot(c[0] - ex, c[1] - ey) < Math.hypot(m[0] - ex, m[1] - ey) ? c : m));
-    const mx = ox + (ex - ox) * 0.45 + (h() - 0.5) * 12 * s, my = oy + (ey - oy) * 0.4 - 6 * s;
-    return `<path d="M${f(ox)} ${f(oy)}Q${f(mx)} ${f(my)} ${f(ex)} ${f(ey)}" stroke="${ecorce[0]}" stroke-width="${f((3.6 + h() * 2) * s)}" fill="none" stroke-linecap="round"/>`
-      + `<path d="M${f(ex)} ${f(ey)}l${f((h() - 0.5) * 30 * s)} ${f(-(8 + h() * 12) * s)}M${f(mx)} ${f(my)}l${f((ex - x) * 0.25)} ${f(-(10 + h() * 10) * s)}" stroke="${ecorce[0]}" stroke-width="${f(1.8 * s)}" fill="none" stroke-linecap="round"/>`;
-  }).join('');
-  const autour = ([bx, by], r) => { const a = h() * Math.PI * 2, d = Math.sqrt(h()) * r; return [bx + Math.cos(a) * d * s, by + Math.sin(a) * d * 0.75 * s]; };
-  let ombres = '', clairs = '', nettes = '', feuilles = '';
-  for (const bout of bouts) {
-    const r = 30 + h() * 14;
-    for (let k = 0; k < 10; k++) { const [px, py] = autour(bout, r); ombres += `<circle cx="${f(px + 3 * s)}" cy="${f(py + 7 * s)}" r="${f((8 + h() * 8) * s)}" fill="${ombre}"/>`; }
-    for (let k = 0; k < 5; k++) { const [px, py] = autour(bout, r * 0.9); feuilles += `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f((3 + h() * 2) * s)}" ry="${f(1.8 * s)}" transform="rotate(${f(h() * 180)} ${f(px)} ${f(py)})" fill="${feuille[Math.floor(h() * 2)]}"/>`; }
-    for (let k = 0; k < 22; k++) {
-      const [px, py] = autour(bout, r);
-      const clair = py < bout[1] || px < bout[0] - 4 * s;                    // lumière d'en haut à gauche
-      clairs += `<circle cx="${f(px)}" cy="${f(py)}" r="${f((5 + h() * 7) * s)}" fill="${fleurs[Math.floor(h() * (clair ? 3 : 5))]}"/>`;
-    }
-    if (!loin) for (let k = 0; k < 10; k++) { const [px, py] = autour(bout, r * 1.05); nettes += fleurArbre(px, py, (3.6 + h() * 2.6) * s, fleurs[Math.floor(h() * 3)], 'hsl(48 85% 60%)', h); }
-  }
-  g += ombres + rameaux + feuilles + clairs + nettes;
-  // touffe d'herbe et pétales tombés au pied
-  if (!loin) {
-    for (let k = 0; k < 26; k++) g += `<path d="M${f(x + (h() - 0.5) * 70 * s)} ${f(yBas)}q${f((h() - 0.5) * 4)} -${f(5 * s)} ${f((h() - 0.5) * 6)} -${f((6 + h() * 8) * s)}" stroke="hsl(${f(88 + h() * 20)} 48% ${f(36 + h() * 18)}%)" stroke-width="${f(1.4 * s)}" fill="none"/>`;
-    for (let k = 0; k < 14; k++) g += `<ellipse cx="${f(x + (h() - 0.5) * 110 * s)}" cy="${f(yBas - h() * 3)}" rx="${f(2.6 * s)}" ry="${f(1.4 * s)}" fill="${fleurs[0]}"/>`;
-  }
-  return g;
-}
-for (const sorte of ['cerisier', 'pommier']) {
-  const h = graine(sorte === 'cerisier' ? 359 : 367);
-  ecrire(`arbre-${sorte}.svg`, 240, 240, arbreFruitier(120, 236, 162, sorte, h));   // couronne entière dans l'image
 }
 
 /* ---------- Lapins de garenne : 120 × 90 ---------- */
@@ -294,59 +96,6 @@ function lapin(pose, h) {
   return corps;
 }
 for (const pose of ['assis', 'broute']) ecrire(`lapin-${pose}.svg`, 120, 90, lapin(pose, graine(pose === 'assis' ? 373 : 379)));
-
-/* ---------- 8. Paysage de Pâques, 1600 × 640, ciel transparent ----------
-   Mêmes montagnes que l'hiver (relief.mjs), vertes et boisées ; au pied, le bocage normand (prés, haies,
-   un peu de colza, fermes à pans de bois, clocher) ; au premier plan, pré de pâquerettes et vergers en fleurs. */
-function bocage(h, { colza, arbres, sorteArbres, fleurs }) {
-  const L = 1600, H = 640;
-  let corps = '';
-  // colline proche, au pied des montagnes : parcelles et haies
-  const pts = [];
-  for (let x = -20; x <= L + 20; x += 10) pts.push([x, 470 - 12 * Math.sin((2 * Math.PI * 2 * x) / L + 1.3) - 6 * Math.sin((2 * Math.PI * 5 * x) / L)]);
-  const forme = `${pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join('')}L${L} ${H}L0 ${H}Z`;
-  corps += `<defs><clipPath id="bc"><path d="${forme}"/></clipPath></defs><path d="${forme}" fill="hsl(96 40% 54%)"/><g clip-path="url(#bc)">`;
-  const pas = L / 16;
-  for (let k = 0; k < 16; k++) {
-    const x0 = k * pas;
-    const ton = h() < colza ? `hsl(54 88% ${f(62 + h() * 6)}%)` : `hsl(${f(86 + h() * 26)} ${f(32 + h() * 18)}% ${f(46 + h() * 14)}%)`;
-    corps += `<path d="M${f(x0)} 440L${f(x0 + pas + 4)} ${f(440 + (h() - 0.5) * 16)}L${f(x0 + pas + 10)} ${H}L${f(x0 - 6)} ${H}Z" fill="${ton}"/>`;
-    for (let y = 450; y < 560; y += 6) corps += `<circle cx="${f(x0 + (y - 450) * 0.12 + (h() - 0.5) * 3)}" cy="${f(y)}" r="${f(3 + h() * 2.5)}" fill="hsl(${f(105 + h() * 20)} 35% ${f(26 + h() * 10)}%)"/>`;
-    if (h() < 0.45) for (let r = 0; r < 5; r++) {
-      const ax = x0 + 10 + h() * (pas - 20), ay = 476 + h() * 30;
-      corps += `<rect x="${f(ax - 0.8)}" y="${f(ay)}" width="1.6" height="7" fill="hsl(28 20% 30%)"/><circle cx="${f(ax)}" cy="${f(ay - 2)}" r="${f(5 + h() * 2)}" fill="${fleurs ? (h() < 0.5 ? 'hsl(345 60% 90%)' : 'hsl(340 40% 96%)') : `hsl(${f(100 + h() * 20)} 40% ${f(30 + h() * 10)}%)`}"/>`;
-    }
-  }
-  corps += '</g>';
-  const ferme = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-30" y="-18" width="60" height="18" fill="hsl(40 40% 88%)"/>
-    <path d="M-30 -18h60M-30 -9h60M-20 -18v18M-10 -18v18M0 -18v18M10 -18v18M20 -18v18M-30 -18l10 9M10 -9l10 -9" stroke="hsl(26 30% 24%)" stroke-width="1.6"/>
-    <path d="M-36 -16L-24 -36H24L36 -16Z" fill="hsl(36 42% 46%)"/></g>`;
-  corps += ferme(330, 486, 0.8) + ferme(1190, 480, 0.65);
-  corps += `<g transform="translate(760 470)"><rect x="-6" y="-26" width="12" height="26" fill="hsl(36 14% 74%)"/><path d="M-7 -26L0 -52L7 -26Z" fill="hsl(220 10% 40%)"/><rect x="-18" y="-12" width="12" height="12" fill="hsl(36 14% 78%)"/></g>`;
-  // pré du premier plan (ligne de sol : 86 % de l'image, y = 550)
-  const pre = `M0 520Q260 508 520 516T1080 512T1600 520L${L} ${H}L0 ${H}Z`;
-  corps += `<defs><linearGradient id="pre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(92 46% 56%)"/><stop offset="1" stop-color="hsl(96 50% 46%)"/></linearGradient></defs><path d="${pre}" fill="url(#pre)"/>`;
-  for (let k = 0; k < 220; k++) {
-    const x = h() * L, y = 524 + h() * 110;
-    corps += paquerette(x, y, 1.2 + (y - 520) / 60, h, 0.55);
-  }
-  arbres.forEach(([x, haut], i) => { corps += arbreFruitier(x + (h() - 0.5) * 30, 556 + h() * 14, haut, sorteArbres[i % sorteArbres.length], h, true); });
-  return corps;
-}
-const VERGER = [[70, 170], [190, 140], [300, 110], [1250, 112], [1370, 150], [1500, 176]];
-{
-  const h = graine(383);
-  const teintes = [
-    { soleil: ['hsl(170 24% 84%)', 'hsl(160 22% 78%)'], ombre: ['hsl(192 18% 76%)', 'hsl(186 16% 72%)'], decal: [-36, 12] },
-    { soleil: ['hsl(96 34% 70%)', 'hsl(106 30% 58%)'], ombre: ['hsl(140 22% 54%)', 'hsl(150 22% 46%)'], decal: [-30, 12] },
-    { soleil: ['hsl(92 42% 64%)', 'hsl(104 36% 50%)'], ombre: ['hsl(130 28% 46%)', 'hsl(140 26% 38%)'], decal: [-26, 10] },
-  ];
-  const vegetation = (i, pts, hh) => (i === 0 ? '' : foret(pts, hh, i === 1
-    ? { loin: true, bas: 440, n: 1800, teinte: (g) => [118 + g() * 14, 22 + g() * 10, 40 + g() * 10] }
-    : { loin: false, bas: 482, n: 2400, teinte: (g) => [104 + g() * 22, 30 + g() * 14, 30 + g() * 12] }));
-  const corps = montagnes(teintes, vegetation, h) + bocage(h, { colza: 0.06, arbres: VERGER, sorteArbres: ['cerisier', 'pommier'], fleurs: true });
-  ecrire('paysage-paques.svg', 1600, 640, corps);
-}
 
 /* ---------- 9. Œufs de Pâques dans une touffe d'herbe : 140 × 80, trois variantes ---------- */
 function touffe(h, cx, base, larg, haut, n) {
@@ -435,170 +184,6 @@ function poule(h, robe, id) {
   ecrire(`poule-${robe}.svg`, 220, 130, corps);
 });
 
-/* =====================================================================
-   ÉTÉ (#310) — du 21 juin au 21 juillet
-   ===================================================================== */
-
-/* ---------- 11. Ardoises plates : 5 rangs de 20, motif 420 × 100 ---------- */
-{
-  const h = graine(421);
-  const L = 420, H = 20, N = 5;
-  let corps = bruit('schiste', L, H * N, 0.08, 0.5, 3, '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 .5 0 -.24', 43) + `<rect width="${L}" height="${H * N}" fill="hsl(215 14% 20%)"/>`;
-  // du bas vers le haut : chaque rang recouvre le haut du rang inférieur ; joints décalés d'une demi-ardoise
-  for (let i = N - 1; i >= 0; i--) {
-    const y0 = i * H, w = 28, dec = (i % 2) * (w / 2);
-    for (let x = -w + dec; x < L + w; x += w) {
-      const lum = 26 + h() * 9, t = 210 + h() * 14;
-      const a = x + 0.8, b = x + w - 0.8, bas = y0 + H + 3;
-      corps += `<path d="M${f(a)} ${y0 - 14}H${f(b)}V${f(bas - 2.5)}Q${f(b)} ${f(bas)} ${f(b - 2.5)} ${f(bas)}H${f(a + 2.5)}Q${f(a)} ${f(bas)} ${f(a)} ${f(bas - 2.5)}Z" fill="hsl(${f(t)} ${f(10 + h() * 8)}% ${f(lum)}%)"/>`;
-      corps += `<path d="M${f(a + 1.5)} ${f(bas - 1)}H${f(b - 1.5)}" stroke="hsl(210 20% 62% / .35)" stroke-width=".8"/>`;    // arête claire de la tranche
-      corps += `<rect x="${f(a)}" y="${f(bas)}" width="${f(w - 1.6)}" height="2.4" fill="hsl(220 20% 8% / .45)"/>`;          // ombre portée sur le rang du dessous
-    }
-  }
-  corps += `<rect width="${L}" height="${H * N}" filter="url(#schiste)" opacity=".35"/>`;
-  ecrire('ardoises.svg', L, H * N, corps);
-}
-
-/* ---------- 12. Arbres feuillus d'été, frondaison fournie : tilleul et chêne, 240 × 240 ---------- */
-function arbreFeuillu(x, yBas, haut, sorte, h, loin = false) {
-  const chene = sorte === 'chene';
-  const verts = chene
-    ? { ombre: ['hsl(118 34% 17%)', 'hsl(112 32% 22%)'], milieu: ['hsl(104 36% 30%)', 'hsl(98 38% 34%)', 'hsl(110 34% 28%)'], clair: ['hsl(88 46% 46%)', 'hsl(80 50% 52%)'] }
-    : { ombre: ['hsl(108 34% 19%)', 'hsl(100 30% 24%)'], milieu: ['hsl(92 40% 34%)', 'hsl(86 44% 38%)', 'hsl(96 38% 31%)'], clair: ['hsl(88 44% 46%)', 'hsl(82 46% 52%)'] };
-  const s = haut / 230, id = `f${Math.floor(h() * 1e6)}`;
-  let g = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(30 14% 40%)"/><stop offset=".6" stop-color="hsl(28 18% 26%)"/><stop offset="1" stop-color="hsl(24 20% 14%)"/></linearGradient></defs>`;
-  const yC = yBas - haut * (chene ? 0.28 : 0.32);
-  g += `<path d="M${f(x - 13 * s)} ${f(yBas)}C${f(x - 8 * s)} ${f(yBas - 30 * s)} ${f(x - 14 * s)} ${f(yC + 20 * s)} ${f(x - 7 * s)} ${f(yC)}L${f(x + 8 * s)} ${f(yC)}C${f(x + 12 * s)} ${f(yC + 24 * s)} ${f(x + 8 * s)} ${f(yBas - 28 * s)} ${f(x + 15 * s)} ${f(yBas)}Z" fill="url(#${id})"/>`;
-  // houppier : grosses masses arrondies (ombre dessous, milieu, lumière en haut à gauche), le tout fourni
-  const cx = x, cy = yC - 76 * s, rx = (chene ? 118 : 104) * s, ry = (chene ? 80 : 90) * s;
-  const masses = [];
-  for (let k = 0; k < 9; k++) {
-    const a = (k / 9) * Math.PI * 2 + h() * 0.4, d = 0.55 + h() * 0.25;
-    masses.push([cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d * 0.9, (34 + h() * 16) * s]);
-  }
-  masses.push([cx, cy, 50 * s], [cx - 20 * s, cy - 30 * s, 40 * s], [cx + 24 * s, cy - 24 * s, 40 * s]);
-  // branches visibles sous le houppier
-  for (const dx of [-40, -14, 16, 44]) g += `<path d="M${f(x)} ${f(yC + 6 * s)}Q${f(x + dx * 0.4 * s)} ${f(yC - 20 * s)} ${f(x + dx * s)} ${f(yC - 40 * s)}" stroke="hsl(28 18% 24%)" stroke-width="${f(6 * s)}" fill="none" stroke-linecap="round"/>`;
-  const touffe = (mx, my, r, teintes, n, dy = 0) => {
-    let t = '';
-    for (let k = 0; k < n; k++) {
-      const a = h() * Math.PI * 2, d = Math.sqrt(h()) * r;
-      t += `<circle cx="${f(mx + Math.cos(a) * d)}" cy="${f(my + Math.sin(a) * d * 0.85 + dy)}" r="${f(r * (0.26 + h() * 0.18))}" fill="${teintes[Math.floor(h() * teintes.length)]}"/>`;
-    }
-    return t;
-  };
-  for (const [mx, my, r] of masses) g += touffe(mx + 4 * s, my + 8 * s, r, verts.ombre, loin ? 8 : 16);
-  for (const [mx, my, r] of masses) g += touffe(mx, my, r * 0.9, verts.milieu, loin ? 10 : 22, -2 * s);
-  for (const [mx, my, r] of masses) g += touffe(mx - r * 0.28, my - r * 0.3, r * 0.5, verts.clair, loin ? 4 : 10);
-  if (!loin) {
-    // feuilles détachées : petits ovales, plus nombreux sur le pourtour
-    for (let k = 0; k < 220; k++) {
-      const a = h() * Math.PI * 2, d = 0.6 + h() * 0.5;
-      const px = cx + Math.cos(a) * rx * d, py = cy + Math.sin(a) * ry * d * 0.95;
-      const clair = Math.sin(a) < -0.2 || Math.cos(a) < -0.4;
-      g += `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f((chene ? 3.4 : 3) * s)}" ry="${f((chene ? 2 : 2.4) * s)}" transform="rotate(${f(h() * 180)} ${f(px)} ${f(py)})" fill="${(clair ? verts.clair : verts.milieu)[Math.floor(h() * 2)]}"/>`;
-    }
-    // ombre au pied et herbe
-    g += `<ellipse cx="${f(x + 10 * s)}" cy="${f(yBas - 1)}" rx="${f(70 * s)}" ry="${f(5 * s)}" fill="hsl(110 40% 16% / .3)"/>`;
-    for (let k = 0; k < 24; k++) g += `<path d="M${f(x + (h() - 0.5) * 80 * s)} ${f(yBas)}q${f((h() - 0.5) * 4)} -${f(5 * s)} ${f((h() - 0.5) * 6)} -${f((6 + h() * 8) * s)}" stroke="hsl(${f(90 + h() * 20)} 46% ${f(30 + h() * 16)}%)" stroke-width="${f(1.4 * s)}" fill="none"/>`;
-  }
-  return g;
-}
-for (const sorte of ['tilleul', 'chene']) ecrire(`arbre-${sorte}.svg`, 240, 240, arbreFeuillu(120, 236, 170, sorte, graine(sorte === 'chene' ? 431 : 433)));
-
-/* ---------- 13. Pré d'été : herbe drue, boutons d'or, trèfle, quelques pâquerettes, 1200 × 800 ---------- */
-{
-  const h = graine(439);
-  const L = 1200, H = 800;
-  let corps = `<defs><radialGradient id="fondu" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
-    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${L}" height="${H}"><rect width="${L}" height="${H}" fill="url(#fondu)"/></mask></defs>`
-    + bruit('herbe', L, H, 0.012, 0.03, 5, '0 0 0 0 .14  0 0 0 0 .3  0 0 0 0 .06  .9 0 0 0 -.3', 47)
-    + bruit('brins', L, H, 0.5, 0.12, 2, '0 0 0 0 .5  0 0 0 0 .72  0 0 0 0 .26  .8 0 0 0 -.3', 49);
-  let fleurs = '';
-  for (let k = 0; k < 260; k++) fleurs += paquerette(h() * L, h() * H, 2.2 + h() * 2, h);
-  for (let k = 0; k < 420; k++) {
-    const x = h() * L, y = h() * H, r = 2.2 + h() * 2;
-    fleurs += h() < 0.6
-      ? `<g>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${f(x + Math.cos(a * Math.PI / 180) * r * 0.55)}" cy="${f(y + Math.sin(a * Math.PI / 180) * r * 0.55)}" r="${f(r * 0.5)}" fill="hsl(52 96% 52%)"/>`).join('')}<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.25)}" fill="hsl(44 90% 40%)"/></g>`   // bouton d'or
-      : `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.8)}" fill="hsl(330 40% 80%)"/><circle cx="${f(x - r * 0.2)}" cy="${f(y - r * 0.2)}" r="${f(r * 0.35)}" fill="hsl(330 50% 90%)"/>`;   // trèfle en fleur
-  }
-  corps += `<g mask="url(#m)"><rect width="${L}" height="${H}" fill="hsl(100 48% 42%)"/><rect width="${L}" height="${H}" filter="url(#herbe)"/>
-    <rect width="${L}" height="${H}" filter="url(#brins)" opacity=".7"/>${fleurs}</g>`;
-  ecrire('pre-ete.svg', L, H, corps);
-}
-
-/* ---------- 14. Paysage d'été : estives et moutons sur les montagnes, blé mûr au pied, 1600 × 640 ---------- */
-function mouton(x, y, k, h) {
-  const sens = h() < 0.5 ? 1 : -1;
-  let s = `<g transform="translate(${f(x)} ${f(y)}) scale(${f(sens * k)} ${f(k)})">`;
-  s += `<path d="M-3 2v3M3 2v3" stroke="hsl(20 20% 18%)" stroke-width=".9"/>`;
-  s += `<ellipse cx="0" cy="0" rx="4.6" ry="3.2" fill="hsl(40 30% 96%)"/><circle cx="-2.4" cy="-1.6" r="1.6" fill="#fff"/><circle cx="1.6" cy="-1.8" r="1.7" fill="#fff"/>`;
-  s += `<ellipse cx="${h() < 0.5 ? 4.6 : 4.2}" cy="${h() < 0.5 ? 0.6 : 1.8}" rx="1.6" ry="1.2" fill="hsl(20 20% 16%)"/>`;   // tête, haute ou qui broute
-  return s + '</g>';
-}
-{
-  const h = graine(443);
-  const teintes = [
-    { soleil: ['hsl(160 26% 80%)', 'hsl(150 24% 72%)'], ombre: ['hsl(188 20% 70%)', 'hsl(182 18% 64%)'], decal: [-36, 12] },
-    { soleil: ['hsl(88 40% 62%)', 'hsl(100 36% 48%)'], ombre: ['hsl(130 26% 44%)', 'hsl(140 26% 36%)'], decal: [-30, 12] },
-    { soleil: ['hsl(84 44% 56%)', 'hsl(98 40% 42%)'], ombre: ['hsl(124 30% 38%)', 'hsl(134 30% 30%)'], decal: [-26, 10] },
-  ];
-  const vegetation = (i, pts, hh) => {
-    if (i === 0) return '';
-    let v = foret(pts, hh, i === 1
-      ? { loin: true, bas: 440, n: 1500, teinte: (g) => [120 + g() * 14, 28 + g() * 10, 30 + g() * 10] }
-      : { loin: false, bas: 482, n: 2200, teinte: (g) => [106 + g() * 20, 34 + g() * 14, 24 + g() * 12] });
-    // estives : troupeaux de moutons sur les hauts, au-dessus de la forêt
-    const troupeaux = i === 1 ? [[470, 6, 0.9], [880, 5, 0.85], [1250, 5, 0.85], [140, 4, 0.85]] : [[1010, 5, 1.15], [280, 4, 1.1], [1400, 4, 1.1]];
-    for (const [x0, n, k] of troupeaux) {
-      for (let m = 0; m < n * 3; m++) {
-        const x = x0 + (hh() - 0.5) * 120, y = creteEn(pts, x) + 10 + hh() * 22;
-        v += mouton(x, y, k, hh);
-      }
-    }
-    return v;
-  };
-  // au pied : prés verts et blé mûr, haies, fermes ; premier plan : tilleuls et chênes
-  let corps = montagnes(teintes, vegetation, h);
-  const L = 1600, H = 640;
-  const pts = [];
-  for (let x = -20; x <= L + 20; x += 10) pts.push([x, 470 - 12 * Math.sin((2 * Math.PI * 2 * x) / L + 1.3) - 6 * Math.sin((2 * Math.PI * 5 * x) / L)]);
-  const forme = `${pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join('')}L${L} ${H}L0 ${H}Z`;
-  corps += `<defs><clipPath id="be"><path d="${forme}"/></clipPath></defs><path d="${forme}" fill="hsl(96 42% 44%)"/><g clip-path="url(#be)">`;
-  const pas = L / 16;
-  for (let k = 0; k < 16; k++) {
-    const x0 = k * pas;
-    const ton = h() < 0.3 ? `hsl(${f(42 + h() * 6)} ${f(62 + h() * 14)}% ${f(62 + h() * 8)}%)` : `hsl(${f(88 + h() * 24)} ${f(36 + h() * 18)}% ${f(38 + h() * 14)}%)`;
-    corps += `<path d="M${f(x0)} 440L${f(x0 + pas + 4)} ${f(440 + (h() - 0.5) * 16)}L${f(x0 + pas + 10)} ${H}L${f(x0 - 6)} ${H}Z" fill="${ton}"/>`;
-    for (let y = 450; y < 560; y += 6) corps += `<circle cx="${f(x0 + (y - 450) * 0.12 + (h() - 0.5) * 3)}" cy="${f(y)}" r="${f(3.4 + h() * 2.6)}" fill="hsl(${f(108 + h() * 20)} 38% ${f(20 + h() * 10)}%)"/>`;
-  }
-  corps += '</g>';
-  const pre = `M0 520Q260 508 520 516T1080 512T1600 520L${L} ${H}L0 ${H}Z`;
-  corps += `<defs><linearGradient id="pre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(96 46% 46%)"/><stop offset="1" stop-color="hsl(100 50% 36%)"/></linearGradient></defs><path d="${pre}" fill="url(#pre)"/>`;
-  for (let k = 0; k < 160; k++) {
-    const x = h() * L, y = 524 + h() * 110, r = 1 + (y - 520) / 70;
-    corps += h() < 0.5 ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="hsl(52 96% 54%)"/>` : paquerette(x, y, r * 1.2, h, 0.55);
-  }
-  [[70, 180], [190, 150], [300, 118], [1250, 118], [1370, 160], [1500, 184]].forEach(([x, haut], i) => {
-    corps += arbreFeuillu(x + (h() - 0.5) * 30, 556 + h() * 14, haut, i % 2 ? 'chene' : 'tilleul', h, true);
-  });
-  ecrire('paysage-ete.svg', L, H, corps);
-}
-
-/* ---------- 15. Soleil rayonnant : 400 × 400, fond transparent ---------- */
-{
-  let corps = `<defs><radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="hsl(52 100% 92% / .95)"/><stop offset=".28" stop-color="hsl(48 100% 80% / .55)"/><stop offset=".6" stop-color="hsl(46 100% 76% / .16)"/><stop offset="1" stop-color="hsl(46 100% 76% / 0)"/></radialGradient>
-    <radialGradient id="disque" cx=".42" cy=".4" r=".6"><stop offset="0" stop-color="hsl(56 100% 96%)"/><stop offset=".6" stop-color="hsl(50 100% 74%)"/><stop offset="1" stop-color="hsl(42 100% 62%)"/></radialGradient>
-    <linearGradient id="rayon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(50 100% 86% / .75)"/><stop offset="1" stop-color="hsl(50 100% 86% / 0)"/></linearGradient></defs>`;
-  corps += `<circle cx="200" cy="200" r="200" fill="url(#halo)"/>`;
-  for (let k = 0; k < 16; k++) {
-    const lg = k % 2 ? 120 : 175, ep = k % 2 ? 7 : 11;
-    corps += `<path d="M232 ${200 - ep}L${232 + lg} 200L232 ${200 + ep}Z" fill="url(#rayon)" transform="rotate(${k * 22.5} 200 200)"/>`;
-  }
-  corps += `<circle cx="200" cy="200" r="44" fill="url(#disque)"/>`;
-  ecrire('soleil.svg', 400, 400, corps);
-}
-
 /* ---------- 16. Lampions en guirlande lâche : motif 480 × 140 (4 vagues, rouge, bleu, vert, jaune) ---------- */
 {
   const h = graine(457);
@@ -622,3 +207,337 @@ function mouton(x, y, k, h) {
   });
   ecrire('lampions.svg', L, 140, corps);
 }
+
+/* =====================================================================
+   LE TERRAIN AU FIL DES SAISONS (#312)
+   ===================================================================== */
+const SAISONS = ['printemps', 'ete', 'automne', 'hiver'];
+const NUIT = '<filter id="nuit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".26 0 0 0 .015  0 .31 0 0 .03  0 0 .46 0 .075  0 0 0 1 0"/></filter>';
+const deNuit = (corps) => `${NUIT}<g filter="url(#nuit)">${corps}</g>`;
+
+/* ---------- Arbres à feuilles caduques : érable, pommier, cerisier (240 × 240) ----------
+   Un squelette par essence, tiré d'un hasard fixe : c'est le même arbre en toute saison. */
+const ESSENCES_CADUQUES = {
+  erable:   { tronc: 66, ecart: 0.52, ratio: [0.7, 0.8], profondeur: 5, ecorce: ['hsl(30 10% 40%)', 'hsl(28 12% 28%)'], graine: 461 },
+  pommier:  { tronc: 44, ecart: 0.72, ratio: [0.68, 0.8], profondeur: 5, ecorce: ['hsl(28 16% 36%)', 'hsl(26 18% 24%)'], graine: 463, tordu: 0.35 },
+  cerisier: { tronc: 58, ecart: 0.42, ratio: [0.7, 0.8], profondeur: 5, ecorce: ['hsl(8 26% 34%)', 'hsl(6 28% 22%)'], graine: 467 },
+};
+function squelette(sorte, haut = 1) {
+  const es = ESSENCES_CADUQUES[sorte], h = graine(es.graine);
+  const segments = [], bouts = [];
+  const branche = (x, y, a, lg, ep, d) => {
+    const ex = x + Math.sin(a) * lg, ey = y - Math.cos(a) * lg;
+    const cx = (x + ex) / 2 + (h() - 0.5) * lg * (es.tordu || 0.18), cy = (y + ey) / 2 + (h() - 0.5) * lg * 0.12;
+    segments.push({ x, y, cx, cy, ex, ey, ep, d });
+    if (d === 0) { bouts.push([ex, ey, 1]); return; }
+    if (d <= 2) bouts.push([ex, ey, 0.6]);
+    const n = 2 + (h() < 0.45 ? 1 : 0);
+    for (let k = 0; k < n; k++) {
+      const da = (n === 3 && k === 1 ? 0 : (k === 0 ? -1 : 1)) * es.ecart * (0.55 + h() * 0.5) + (h() - 0.5) * 0.2;
+      branche(ex, ey, a * 0.55 + da, lg * (es.ratio[0] + h() * (es.ratio[1] - es.ratio[0])), ep * 0.66, d - 1);
+    }
+  };
+  branche(120, 236, 0, es.tronc * haut, 13 * haut, es.profondeur);
+  return { segments, bouts, h, es };
+}
+const FEUILLAGES = {
+  erable: {
+    printemps: { ombre: ['hsl(96 40% 30%)'], milieu: ['hsl(84 54% 44%)', 'hsl(78 58% 50%)'], clair: ['hsl(70 66% 60%)', 'hsl(62 70% 64%)'], r: 0.75 },
+    ete: { ombre: ['hsl(115 35% 17%)', 'hsl(108 32% 22%)'], milieu: ['hsl(100 40% 29%)', 'hsl(95 42% 34%)'], clair: ['hsl(86 46% 44%)', 'hsl(80 50% 50%)'], r: 1 },
+    automne: { ombre: ['hsl(6 60% 28%)', 'hsl(14 62% 32%)'], milieu: ['hsl(4 74% 44%)', 'hsl(16 82% 48%)', 'hsl(30 86% 50%)'], clair: ['hsl(44 94% 56%)', 'hsl(30 92% 58%)'], r: 0.92, tombees: ['hsl(10 70% 46%)', 'hsl(32 86% 52%)', 'hsl(44 90% 54%)'] },
+  },
+  pommier: {
+    printemps: { fleurs: ['hsl(350 60% 97%)', 'hsl(345 55% 92%)', '#ffffff', 'hsl(340 50% 88%)', 'hsl(352 70% 95%)'], ombre: ['hsl(340 25% 80%)'], feuilles: ['hsl(92 45% 42%)', 'hsl(100 40% 34%)'], r: 0.8 },
+    ete: { ombre: ['hsl(112 34% 20%)', 'hsl(104 32% 25%)'], milieu: ['hsl(96 38% 32%)', 'hsl(90 40% 37%)'], clair: ['hsl(82 44% 47%)'], fruits: ['hsl(80 55% 45%)', 'hsl(10 60% 46%)'], r: 0.95 },
+    automne: { ombre: ['hsl(40 40% 26%)'], milieu: ['hsl(44 66% 42%)', 'hsl(50 70% 46%)', 'hsl(36 58% 40%)'], clair: ['hsl(52 84% 58%)'], fruits: ['hsl(4 70% 44%)', 'hsl(14 76% 48%)'], r: 0.85, tombees: ['hsl(44 70% 46%)', 'hsl(36 60% 40%)'] },
+  },
+  cerisier: {
+    printemps: { fleurs: ['hsl(342 78% 86%)', 'hsl(340 72% 80%)', 'hsl(345 82% 91%)', 'hsl(338 66% 74%)', 'hsl(350 85% 95%)'], ombre: ['hsl(336 45% 62%)'], feuilles: ['hsl(24 40% 40%)', 'hsl(80 40% 42%)'], r: 0.8 },
+    ete: { ombre: ['hsl(116 34% 18%)', 'hsl(110 32% 23%)'], milieu: ['hsl(102 38% 30%)', 'hsl(96 40% 35%)'], clair: ['hsl(88 44% 45%)'], fruits: ['hsl(350 80% 36%)', 'hsl(355 76% 42%)'], r: 0.9 },
+    automne: { ombre: ['hsl(10 55% 28%)'], milieu: ['hsl(14 76% 44%)', 'hsl(24 84% 50%)', 'hsl(4 68% 42%)'], clair: ['hsl(36 92% 56%)', 'hsl(30 90% 60%)'], r: 0.85, tombees: ['hsl(16 76% 46%)', 'hsl(30 86% 52%)'] },
+  },
+};
+function arbreCaduc(sorte, saison, { x = 120, y = 236, echelle = 1, loin = false } = {}) {
+  const { segments, bouts, h } = squelette(sorte);
+  const es = ESSENCES_CADUQUES[sorte];
+  let g = '';
+  // écorce : chaque segment en courbe, plus clair côté soleil (gauche)
+  const bois = segments.map(({ x: a, y: b, cx, cy, ex, ey, ep }) => `<path d="M${f(a)} ${f(b)}Q${f(cx)} ${f(cy)} ${f(ex)} ${f(ey)}" stroke="${es.ecorce[1]}" stroke-width="${f(Math.max(0.8, ep))}" stroke-linecap="round" fill="none"/>`
+    + (ep > 3 ? `<path d="M${f(a - ep * 0.22)} ${f(b)}Q${f(cx - ep * 0.22)} ${f(cy)} ${f(ex - ep * 0.15)} ${f(ey)}" stroke="${es.ecorce[0]}" stroke-width="${f(ep * 0.35)}" stroke-linecap="round" fill="none"/>` : '')).join('');
+  // brindilles des branches nues
+  const brindilles = segments.filter((sg) => sg.d === 0).map(({ ex, ey }) => {
+    let t = '';
+    for (let k = 0; k < 3; k++) { const a = (h() - 0.5) * 2.2; t += `<path d="M${f(ex)} ${f(ey)}l${f(Math.sin(a) * (5 + h() * 6))} ${f(-Math.cos(a) * (5 + h() * 6))}" stroke="${es.ecorce[1]}" stroke-width=".7" stroke-linecap="round"/>`; }
+    return t;
+  }).join('');
+  const amas = (cx, cy, r, teintes, n, dy = 0) => {
+    let t = '';
+    for (let k = 0; k < n; k++) {
+      const a = h() * Math.PI * 2, d = Math.sqrt(h()) * r;
+      t += `<circle cx="${f(cx + Math.cos(a) * d)}" cy="${f(cy + Math.sin(a) * d * 0.85 + dy)}" r="${f(r * (0.28 + h() * 0.2))}" fill="${teintes[Math.floor(h() * teintes.length)]}"/>`;
+    }
+    return t;
+  };
+  if (saison === 'hiver') {
+    g += bois + brindilles;
+    // neige sur le dessus des branches épaisses
+    // neige : quelques paquets posés sur le dessus des branches maîtresses, pas tout le long
+    g += segments.filter((sg) => sg.ep > 2.4 && sg.d < 5 && sg.d > 1).map(({ x: a, y: b, cx, cy, ex, ey, ep }) => {
+      const u = 0.25 + h() * 0.4, v = Math.min(0.95, u + 0.2 + h() * 0.25);
+      const pt = (t) => [(1 - t) ** 2 * a + 2 * (1 - t) * t * cx + t * t * ex, (1 - t) ** 2 * b + 2 * (1 - t) * t * cy + t * t * ey];
+      const [p1x, p1y] = pt(u), [p2x, p2y] = pt(v), [mx, my] = pt((u + v) / 2);
+      return `<path d="M${f(p1x)} ${f(p1y - ep * 0.4)}Q${f(mx)} ${f(my - ep * 0.75)} ${f(p2x)} ${f(p2y - ep * 0.4)}" stroke="hsl(210 45% 97%)" stroke-width="${f(ep * 0.42)}" stroke-linecap="round" fill="none"/>`;
+    }).join('');
+    if (!loin) g += `<ellipse cx="${x}" cy="${y - 1}" rx="46" ry="4" fill="hsl(212 30% 70% / .4)"/>`;
+  } else {
+    const p = FEUILLAGES[sorte][saison];
+    const r0 = 24 * p.r;
+    if (p.fleurs) {
+      // printemps des fruitiers : fleurs serrées sur les rameaux, quelques jeunes feuilles
+      g += bois;
+      for (const [bx, by, k] of bouts) g += amas(bx + 3, by + 6, r0 * k, p.ombre, 6);
+      for (const [bx, by, k] of bouts) g += amas(bx, by, r0 * k * 0.6, p.feuilles, 2);
+      for (const [bx, by, k] of bouts) {
+        for (let n = 0; n < 9; n++) {
+          const a = h() * Math.PI * 2, d = Math.sqrt(h()) * r0 * k;
+          const clair = Math.sin(a) < 0 || Math.cos(a) < -0.3;
+          g += `<circle cx="${f(bx + Math.cos(a) * d)}" cy="${f(by + Math.sin(a) * d * 0.85)}" r="${f(r0 * k * (0.24 + h() * 0.18))}" fill="${p.fleurs[Math.floor(h() * (clair ? 3 : 5))]}"/>`;
+        }
+        if (!loin) for (let n = 0; n < 4; n++) { const a = h() * Math.PI * 2, d = (0.6 + h() * 0.5) * r0 * k; g += fleurArbre(bx + Math.cos(a) * d, by + Math.sin(a) * d * 0.85, 3 + h() * 2, p.fleurs[Math.floor(h() * 3)], 'hsl(48 85% 60%)', h); }
+      }
+    } else {
+      // feuillage : ombre dessous, milieu, lumière en haut à gauche ; les branches passent devant l'ombre
+      for (const [bx, by, k] of bouts) g += amas(bx + 3, by + 7, r0 * k, p.ombre, loin ? 5 : 9);
+      g += bois;
+      for (const [bx, by, k] of bouts) g += amas(bx, by, r0 * k * 0.92, p.milieu, loin ? 6 : 12, -2);
+      for (const [bx, by, k] of bouts) g += amas(bx - r0 * k * 0.25, by - r0 * k * 0.3, r0 * k * 0.5, p.clair, loin ? 2 : 5);
+      if (p.fruits && !loin) for (const [bx, by] of bouts) if (h() < 0.5) g += `<circle cx="${f(bx + (h() - 0.5) * 18)}" cy="${f(by + 4 + h() * 10)}" r="${f(sorte === 'cerisier' ? 1.8 : 3)}" fill="${p.fruits[Math.floor(h() * p.fruits.length)]}"/>`;
+      if (p.tombees && !loin) for (let n = 0; n < 26; n++) g += `<ellipse cx="${f(x + (h() - 0.5) * 120)}" cy="${f(y - h() * 4)}" rx="2.6" ry="1.3" fill="${p.tombees[Math.floor(h() * p.tombees.length)]}" transform="rotate(${f(h() * 180)} ${f(x + 0)} ${f(y)})" opacity=".9"/>`;
+    }
+    if (!loin) {
+      g = `<ellipse cx="${x + 10}" cy="${y - 1}" rx="64" ry="5" fill="hsl(110 40% 16% / .28)"/>` + g;
+      for (let k = 0; k < 22; k++) g += `<path d="M${f(x + (h() - 0.5) * 80)} ${f(y)}q${f((h() - 0.5) * 4)} -5 ${f((h() - 0.5) * 6)} -${f(6 + h() * 8)}" stroke="hsl(${f(88 + h() * 20)} 46% ${f(30 + h() * 16)}%)" stroke-width="1.4" fill="none"/>`;
+    }
+  }
+  // l'arbre est dessiné pour une base en (120, 236) ; ramené dans son cadre (la couronne entière, marge
+  // comprise), puis placé et mis à l'échelle
+  const marge = 24 * 1.05;
+  const ymin = Math.min(...bouts.map((b) => b[1])) - marge;
+  const dx = Math.max(...bouts.map((b) => Math.abs(b[0] - 120))) + marge;
+  const k = Math.min(1, 226 / (236 - ymin), 116 / dx) * echelle;
+  return `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k)}) translate(-120 -236)">${g}</g>`;
+}
+for (const sorte of Object.keys(ESSENCES_CADUQUES)) for (const saison of SAISONS) {
+  const corps = arbreCaduc(sorte, saison);
+  ecrire(`arbre-${sorte}-${saison}.svg`, 240, 240, corps);
+  if (saison === 'hiver') ecrire(`arbre-${sorte}-hiver-nuit.svg`, 240, 240, deNuit(corps));
+}
+
+/* ---------- Chemin rural et ruisseau : tracés partagés par le paysage et le sol ---------- */
+/** Bande le long d'une courbe de Bézier cubique, largeur qui varie de l0 à l1 (perspective). */
+function bande(p0, p1, p2, p3, l0, l1, decal = 0, n = 40) {
+  const pt = (t) => {
+    const u = 1 - t;
+    return [u ** 3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t ** 3 * p3[0], u ** 3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t ** 3 * p3[1]];
+  };
+  const g = [], d = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, [x, y] = pt(t), [x2, y2] = pt(Math.min(1, t + 0.01)), [x1, y1] = pt(Math.max(0, t - 0.01));
+    const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a), ny = Math.cos(a), l = l0 + (l1 - l0) * t;
+    const cx = x + nx * decal * l, cy = y + ny * decal * l;
+    g.push([cx + nx * l / 2, cy + ny * l / 2]); d.unshift([cx - nx * l / 2, cy - ny * l / 2]);
+  }
+  return { forme: [...g, ...d].map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join('') + 'Z', pt, bord: g };
+}
+const MATIERE = {
+  chemin: { printemps: ['hsl(36 20% 62%)', 'hsl(96 40% 48%)'], ete: ['hsl(38 24% 66%)', 'hsl(90 36% 46%)'], automne: ['hsl(34 22% 58%)', 'hsl(70 30% 44%)'], hiver: ['hsl(212 30% 90%)', 'hsl(212 24% 80%)'] },
+  eau: { printemps: 'hsl(198 52% 54%)', ete: 'hsl(196 50% 52%)', automne: 'hsl(200 36% 50%)', hiver: 'hsl(206 30% 72%)' },
+  jonc: { printemps: 'hsl(100 40% 26%)', ete: 'hsl(96 38% 24%)', automne: 'hsl(48 40% 40%)', hiver: 'hsl(36 24% 46%)' },
+};
+function cheminEtRuisseau(saison, h, { p0, p1, p2, p3, l0, l1, pierres, cote = -1 }) {
+  const [sol, herbe] = MATIERE.chemin[saison];
+  const ch = bande(p0, p1, p2, p3, l0, l1);
+  let s = `<path d="${ch.forme}" fill="${sol}"/>`;
+  // empierré : petites pierres ; herbeux : bande d'herbe au milieu, par endroits
+  for (let k = 0; k < pierres; k++) {
+    const t = h(), [x, y] = ch.pt(t), l = l0 + (l1 - l0) * t;
+    s += `<ellipse cx="${f(x + (h() - 0.5) * l * 0.8)}" cy="${f(y + (h() - 0.5) * l * 0.2)}" rx="${f(0.6 + l * 0.04 * h())}" ry="${f(0.4 + l * 0.025 * h())}" fill="hsl(${saison === 'hiver' ? 212 : 30} ${saison === 'hiver' ? 18 : 10}% ${f(saison === 'hiver' ? 78 : 48 + h() * 22)}%)"/>`;
+  }
+  if (saison !== 'hiver') {
+    const milieu = bande(p0, p1, p2, p3, l0 * 0.28, l1 * 0.28);
+    s += `<path d="${milieu.forme}" fill="${herbe}" opacity=".85" stroke="${herbe}" stroke-dasharray="${f(l1 * 0.6)} ${f(l1 * 0.3)}"/>`;
+  } else {
+    for (const dec of [-0.22, 0.22]) s += `<path d="${bande(p0, p1, p2, p3, l0 * 0.1, l1 * 0.1, dec * 4).forme}" fill="${herbe}"/>`;   // ornières dans la neige
+  }
+  // ruisseau à gauche du chemin : filet d'eau, reflets, berges, quelques joncs
+  const ru = bande(p0, p1, p2, p3, l0 * 0.32, l1 * 0.32, 2.4 * cote);
+  s += `<path d="${bande(p0, p1, p2, p3, l0 * 0.46, l1 * 0.46, 1.7 * cote).forme}" fill="hsl(${saison === 'hiver' ? '212 22% 82%' : '90 30% 32%'})" opacity=".55"/>`;
+  s += `<path d="${ru.forme}" fill="${MATIERE.eau[saison]}"/>`;
+  for (let k = 0; k < 26; k++) {
+    const t = h(), [x, y] = ru.pt(t), l = (l0 + (l1 - l0) * t) * 0.32;
+    s += `<path d="M${f(x - l * 0.2)} ${f(y)}h${f(l * 0.5)}" stroke="hsl(0 0% 100% / ${saison === 'hiver' ? '.7' : '.5'})" stroke-width="${f(Math.max(0.4, l * 0.08))}" stroke-linecap="round"/>`;
+  }
+  const jonc = MATIERE.jonc[saison];
+  for (let k = 0; k < 12; k++) {
+    const t = 0.25 + h() * 0.75, [x, y] = ru.pt(t), l = (l0 + (l1 - l0) * t);
+    const bx = x + cote * l * 0.75 * (h() < 0.5 ? 0.9 : 0.5), ht = l * (0.35 + h() * 0.3);
+    for (let j = 0; j < 5; j++) s += `<path d="M${f(bx + (j - 2) * l * 0.02)} ${f(y)}q${f((h() - 0.5) * l * 0.08)} ${f(-ht * 0.5)} ${f((h() - 0.5) * l * 0.12)} ${f(-ht)}" stroke="${jonc}" stroke-width="${f(Math.max(0.5, l * 0.012))}" fill="none"/>`;
+    if (saison === 'hiver') s += `<circle cx="${f(bx)}" cy="${f(y - ht)}" r="${f(l * 0.02)}" fill="hsl(210 45% 97%)"/>`;
+  }
+  return s;
+}
+
+/* ---------- Pré au pied de la maison : herbe non tondue, chemin, ruisseau, 1200 × 800 ----------
+   La maison est au milieu (en x, de 1/3 à 2/3) et son pied à environ 34 % du bas : le chemin arrive du
+   fond (en haut de l'image) et s'arrête au coin avant gauche ; le ruisseau longe le chemin. */
+function pre(saison) {
+  const h = graine({ printemps: 487, ete: 491, automne: 499 }[saison]);
+  const L = 1200, H = 800;
+  const fond = { printemps: 'hsl(94 46% 46%)', ete: 'hsl(96 42% 42%)', automne: 'hsl(76 34% 42%)' }[saison];
+  let corps = `<defs><radialGradient id="fondu" cx=".5" cy=".5" r=".5"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${L}" height="${H}"><rect width="${L}" height="${H}" fill="url(#fondu)"/></mask></defs>`
+    // herbe non tondue : fibres longues (bruit très étiré), deux sens mêlés
+    + bruit('fibres', L, H, 0.004, 0.22, 4, '0 0 0 0 .12  0 0 0 0 .24  0 0 0 0 .05  1.1 0 0 0 -.42', 51)
+    + bruit('fibres2', L, H, 0.22, 0.006, 3, '0 0 0 0 .5  0 0 0 0 .66  0 0 0 0 .28  1 0 0 0 -.5', 53)
+    + bruit('touffes', L, H, 0.02, 0.02, 3, '0 0 0 0 .3  0 0 0 0 .4  0 0 0 0 .1  .8 0 0 0 -.3', 55);
+  let deco = '';
+  const nb = saison === 'printemps' ? 700 : saison === 'ete' ? 220 : 120;
+  for (let k = 0; k < nb; k++) deco += paquerette(h() * L, h() * H, 2.2 + h() * 2.4, h);
+  if (saison === 'printemps') for (let k = 0; k < 260; k++) {
+    const x = h() * L, y = h() * H, r = 3 + h() * 2.6;                                   // pissenlits
+    deco += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="hsl(48 96% 54%)"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.55)}" fill="hsl(44 96% 46%)"/>`;
+  }
+  if (saison === 'automne') for (let k = 0; k < 220; k++) {
+    const x = h() * L, y = h() * H;
+    deco += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(3 + h() * 3)}" ry="${f(1.6 + h() * 1.4)}" transform="rotate(${f(h() * 180)} ${f(x)} ${f(y)})" fill="hsl(${f(8 + h() * 40)} ${f(60 + h() * 25)}% ${f(40 + h() * 14)}%)"/>`;
+  }
+  const voie = cheminEtRuisseau(saison, h, { p0: [880, -10], p1: [900, 200], p2: [860, 420], p3: [790, 600], l0: 34, l1: 64, pierres: 500, cote: 1 });
+  corps += `<g mask="url(#m)"><rect width="${L}" height="${H}" fill="${fond}"/><rect width="${L}" height="${H}" filter="url(#touffes)"/>
+    <rect width="${L}" height="${H}" filter="url(#fibres)"/><rect width="${L}" height="${H}" filter="url(#fibres2)" opacity=".6"/>${voie}${deco}</g>`;
+  ecrire(`pre-${saison}.svg`, L, H, corps);
+}
+for (const saison of ['printemps', 'ete', 'automne']) pre(saison);
+
+/* ---------- Paysages des quatre saisons, 1600 × 640, ciel transparent ---------- */
+function conifere(x, y, haut, essence, saison, h) {
+  // petit conifère de loin : étages en triangles, sombre ; enneigé l'hiver ; cônes sur les plus grands
+  const vert = essence === 'sapin' ? 'hsl(164 32% 16%)' : 'hsl(156 30% 19%)', clair = essence === 'sapin' ? 'hsl(160 26% 26%)' : 'hsl(150 26% 28%)';
+  const l = haut * (essence === 'sapin' ? 0.32 : 0.26);
+  let s = `<rect x="${f(x - haut * 0.02)}" y="${f(y - haut * 0.1)}" width="${f(haut * 0.04)}" height="${f(haut * 0.1)}" fill="hsl(24 26% 18%)"/>`;
+  for (let k = 0; k < 4; k++) {
+    const yb = y - haut * 0.08 - k * haut * 0.22, lk = l * (1 - k * 0.2);
+    s += `<path d="M${f(x)} ${f(yb - haut * 0.36)}L${f(x + lk)} ${f(yb)}H${f(x - lk)}Z" fill="${vert}"/><path d="M${f(x)} ${f(yb - haut * 0.36)}L${f(x - lk)} ${f(yb)}H${f(x - lk * 0.3)}Z" fill="${clair}"/>`;
+    if (saison === 'hiver') s += `<path d="M${f(x - lk * 0.8)} ${f(yb - haut * 0.04)}Q${f(x)} ${f(yb - haut * 0.12)} ${f(x + lk * 0.8)} ${f(yb - haut * 0.04)}" stroke="hsl(210 45% 97%)" stroke-width="${f(haut * 0.04)}" fill="none" stroke-linecap="round"/>`;
+  }
+  if (saison === 'hiver') s += `<path d="M${f(x)} ${f(y - haut * 1.03)}l${f(haut * 0.05)} ${f(haut * 0.12)}h${f(-haut * 0.1)}Z" fill="hsl(210 45% 97%)"/>`;
+  if (haut > 40) for (let k = 0; k < 3; k++) s += `<ellipse cx="${f(x + (h() - 0.5) * l)}" cy="${f(y - haut * (0.55 + h() * 0.3))}" rx="${f(haut * 0.012)}" ry="${f(haut * 0.03)}" fill="hsl(24 42% 30%)"/>`;
+  return s;
+}
+const TEINTES_MONTAGNES = {
+  printemps: [['hsl(170 24% 84%)', 'hsl(160 22% 78%)', 'hsl(192 18% 76%)', 'hsl(186 16% 72%)'], ['hsl(96 34% 70%)', 'hsl(106 30% 58%)', 'hsl(140 22% 54%)', 'hsl(150 22% 46%)'], ['hsl(92 42% 64%)', 'hsl(104 36% 50%)', 'hsl(130 28% 46%)', 'hsl(140 26% 38%)']],
+  ete: [['hsl(160 26% 80%)', 'hsl(150 24% 72%)', 'hsl(188 20% 70%)', 'hsl(182 18% 64%)'], ['hsl(88 40% 62%)', 'hsl(100 36% 48%)', 'hsl(130 26% 44%)', 'hsl(140 26% 36%)'], ['hsl(84 44% 56%)', 'hsl(98 40% 42%)', 'hsl(124 30% 38%)', 'hsl(134 30% 30%)']],
+  automne: [['hsl(44 26% 84%)', 'hsl(40 22% 78%)', 'hsl(200 14% 74%)', 'hsl(196 12% 70%)'], ['hsl(58 34% 64%)', 'hsl(66 30% 52%)', 'hsl(96 18% 44%)', 'hsl(106 18% 38%)'], ['hsl(50 40% 58%)', 'hsl(62 34% 46%)', 'hsl(84 20% 40%)', 'hsl(96 20% 32%)']],
+  hiver: [['hsl(216 34% 93%)', 'hsl(216 26% 86%)', 'hsl(220 26% 84%)', 'hsl(220 22% 80%)'], ['hsl(214 35% 97%)', 'hsl(214 25% 82%)', 'hsl(220 28% 80%)', 'hsl(220 22% 70%)'], ['hsl(212 40% 99%)', 'hsl(214 25% 84%)', 'hsl(220 30% 76%)', 'hsl(220 24% 66%)']],
+};
+const FEUILLUS_LOIN = {
+  printemps: [[90, 50, 50], [84, 56, 56], [345, 50, 88], [0, 0, 96], [96, 44, 44]],
+  ete: [[104, 36, 30], [98, 40, 34], [110, 34, 26]],
+  automne: [[8, 66, 44], [24, 78, 48], [40, 84, 50], [52, 70, 46], [90, 26, 36]],
+  hiver: [[28, 10, 52], [24, 12, 46]],
+};
+function foretMelee(pts, h, saison, { loin, bas, n }) {
+  const arbres = [];
+  for (let k = 0; k < n; k++) {
+    const x = h() * 1600, crete = creteEn(pts, x), t = h();
+    if (h() > t * 1.5) continue;
+    const y = crete + 26 + t * (bas - crete - 26);
+    if (y > bas || y < crete + 22) continue;
+    arbres.push([x, y, t]);
+  }
+  arbres.sort((a, b) => a[1] - b[1]);
+  let s = '';
+  const tons = FEUILLUS_LOIN[saison];
+  for (const [x, y, t] of arbres) {
+    const ht = (loin ? 5 : 8) + h() * (loin ? 4 : 7);
+    const resineux = t < 0.38 || h() < 0.45;            // en altitude : sapins blancs et épicéas seulement
+    if (resineux) {
+      s += `<path d="M${f(x)} ${f(y - ht)}L${f(x + ht * 0.3)} ${f(y)}H${f(x - ht * 0.3)}Z" fill="hsl(${f(160 + h() * 14)} ${f(22 + h() * 8)}% ${f((loin ? 30 : 18) + h() * 10)}%)"/>`;
+      if (saison === 'hiver' && h() < 0.7) s += `<path d="M${f(x)} ${f(y - ht)}l${f(ht * 0.1)} ${f(ht * 0.32)}h${f(-ht * 0.2)}Z" fill="hsl(210 40% 96%)"/>`;
+    } else {
+      const [tt, ss, ll] = tons[Math.floor(h() * tons.length)];
+      const r = ht * 0.42;
+      s += saison === 'hiver'
+        ? `<ellipse cx="${f(x)}" cy="${f(y - ht * 0.45)}" rx="${f(r)}" ry="${f(ht * 0.48)}" fill="hsl(${tt} ${ss}% ${ll}% / .55)"/>`      // branches nues : une brume brun gris
+        : `<ellipse cx="${f(x)}" cy="${f(y - ht * 0.45)}" rx="${f(r)}" ry="${f(ht * 0.48)}" fill="hsl(${tt} ${ss}% ${f(ll - (loin ? 0 : 6))}%)"/><ellipse cx="${f(x - r * 0.3)}" cy="${f(y - ht * 0.6)}" rx="${f(r * 0.45)}" ry="${f(ht * 0.22)}" fill="hsl(${tt} ${ss}% ${f(ll + 10)}%)"/>`;
+    }
+  }
+  return s;
+}
+function vache(x, y, k, h) {
+  const robe = h() < 0.6 ? 'hsl(18 56% 36%)' : 'hsl(30 20% 24%)', sens = h() < 0.5 ? 1 : -1;
+  return `<g transform="translate(${f(x)} ${f(y)}) scale(${f(sens * k)} ${f(k)})"><path d="M-4 1v3M-2 1v3M3 1v3M5 1v3" stroke="hsl(20 20% 18%)" stroke-width=".8"/>
+    <rect x="-5.5" y="-3.4" width="11" height="5" rx="2.2" fill="#f6f1e8"/><path d="M-5.5 -1.5q3 -2 5 0q1 2 -2 3.4h-3z" fill="${robe}"/><circle cx="3" cy="-1.6" r="1.4" fill="${robe}"/>
+    <rect x="5" y="-3.6" width="2.8" height="2.6" rx="1" fill="${robe}"/><rect x="6.2" y="-2" width="1.8" height="1.4" rx=".6" fill="#f2dccc"/></g>`;
+}
+function maisonVillage(x, y, k, saison, h) {
+  const bois = `hsl(${f(26 + h() * 8)} ${f(36 + h() * 12)}% ${f(32 + h() * 10)}%)`;
+  const toit = saison === 'hiver' ? 'hsl(210 40% 95%)' : `hsl(${f(210 + h() * 10)} 8% ${f(30 + h() * 10)}%)`;
+  return `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k)})"><rect x="-11" y="-6" width="22" height="6" fill="hsl(36 10% 62%)"/>
+    <rect x="-11" y="-15" width="22" height="9" fill="${bois}"/><rect x="-6" y="-12" width="3" height="3" fill="hsl(40 30% 82%)"/><rect x="3" y="-12" width="3" height="3" fill="hsl(40 30% 82%)"/>
+    <path d="M-14 -14L0 -25L14 -14Z" fill="${toit}"/><path d="M-14 -14L0 -25L14 -14" fill="none" stroke="hsl(26 30% 20%)" stroke-width=".8"/></g>`;
+}
+function village(saison, h) {
+  let s = '';
+  const maisons = [[1062, 486, 0.8], [1090, 478, 0.72], [1124, 490, 0.85], [1158, 480, 0.75], [1196, 488, 0.82], [1232, 478, 0.7], [1104, 500, 0.9], [1176, 500, 0.88], [1262, 492, 0.78]];
+  maisons.sort((a, b) => a[1] - b[1]);
+  // église de pierre et clocher à flèche, au milieu du village
+  const fleche = saison === 'hiver' ? 'hsl(210 40% 95%)' : 'hsl(216 10% 34%)';
+  s += `<g transform="translate(1146 486)"><rect x="-10" y="-14" width="20" height="14" fill="hsl(36 12% 70%)"/><path d="M-12 -13L0 -22L12 -13Z" fill="${fleche}"/>
+    <rect x="9" y="-30" width="8" height="30" fill="hsl(36 12% 74%)"/><rect x="11.5" y="-26" width="3" height="4" rx="1.5" fill="hsl(30 20% 30%)"/><path d="M8 -30L13 -48L18 -30Z" fill="${fleche}"/><path d="M13 -48v-4M11.5 -50.5h3" stroke="hsl(40 40% 40%)" stroke-width=".8"/></g>`;
+  for (const [x, y, k] of maisons) s += maisonVillage(x, y, k, saison, h);
+  // quelques arbres entre les maisons
+  for (let i = 0; i < 9; i++) {
+    const x = 1040 + h() * 250, y = 470 + h() * 30;
+    s += h() < 0.5 ? conifere(x, y, 12 + h() * 8, h() < 0.5 ? 'sapin' : 'epicea', saison, h)
+      : arbreCaduc(['erable', 'pommier', 'cerisier'][Math.floor(h() * 3)], saison, { x, y, echelle: 0.07 + h() * 0.03, loin: true });
+  }
+  return s;
+}
+function paysage(saison) {
+  const h = graine({ printemps: 503, ete: 509, automne: 521, hiver: 523 }[saison]);
+  const L = 1600, H = 640, hiver = saison === 'hiver';
+  const teintes = TEINTES_MONTAGNES[saison].map(([s0, s1, o0, o1], i) => ({ soleil: [s0, s1], ombre: [o0, o1], decal: [[-36, 12], [-30, 12], [-26, 10]][i] }));
+  const vegetation = (i, pts, hh) => {
+    if (i === 0) return '';
+    let v = foretMelee(pts, hh, saison, i === 1 ? { loin: true, bas: 440, n: 1800 } : { loin: false, bas: 482, n: 2400 });
+    if (saison === 'ete' && i === 1) for (const [x0, n] of [[430, 9], [300, 6]]) for (let m = 0; m < n; m++) {   // bétail en estive, au loin
+      const x = x0 + (hh() - 0.5) * 110;
+      v += vache(x, creteEn(pts, x) + 14 + hh() * 22, 0.85, hh);
+    }
+    return v;
+  };
+  let corps = montagnes(teintes, vegetation, h);
+  // fond de vallée : prés (ou neige), village au pied du versant, chemin et ruisseau jusqu'à la maison
+  const vallee = { printemps: ['hsl(94 42% 56%)', 'hsl(96 46% 48%)'], ete: ['hsl(92 40% 50%)', 'hsl(98 44% 40%)'], automne: ['hsl(64 34% 52%)', 'hsl(72 30% 44%)'], hiver: ['hsl(212 30% 92%)', 'hsl(212 35% 88%)'] }[saison];
+  const pts = [];
+  for (let x = -20; x <= L + 20; x += 10) pts.push([x, 470 - 10 * Math.sin((2 * Math.PI * 2 * x) / L + 1.3) - 5 * Math.sin((2 * Math.PI * 5 * x) / L)]);
+  corps += `<defs><linearGradient id="vallee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${vallee[0]}"/><stop offset="1" stop-color="${vallee[1]}"/></linearGradient></defs>
+    <path d="${pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join('')}L${L} ${H}L0 ${H}Z" fill="url(#vallee)"/>`;
+  corps += village(saison, h);
+  corps += cheminEtRuisseau(saison, h, { p0: [1112, 504], p1: [1060, 540], p2: [990, 560], p3: [1000, 650], l0: 4, l1: 52, pierres: 260, cote: 1 });
+  // fleurs du pré (pas l'hiver) ; arbres du premier plan, des six essences
+  if (!hiver) {
+    const nb = saison === 'printemps' ? 260 : 90;
+    for (let k = 0; k < nb; k++) { const x = h() * L, y = 520 + h() * 116; if (Math.abs(x - 1020) < 70) continue; corps += paquerette(x, y, 0.9 + (y - 500) / 70, h, 0.55); }
+    if (saison === 'printemps') for (let k = 0; k < 120; k++) { const x = h() * L, y = 520 + h() * 116; corps += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.8 + (y - 500) / 80)}" fill="hsl(48 96% 54%)"/>`; }
+    if (saison === 'automne') for (let k = 0; k < 140; k++) { const x = h() * L, y = 520 + h() * 116; corps += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(1 + (y - 500) / 60)}" ry="${f(0.6 + (y - 500) / 120)}" fill="hsl(${f(10 + h() * 36)} 70% 46%)"/>`; }
+  }
+  const premiers = [[60, 'sapin', 180], [150, 'erable', 150], [235, 'epicea', 140], [320, 'cerisier', 112], [400, 'pin', 104], [1230, 'pommier', 112], [1320, 'epicea', 150], [1410, 'erable', 160], [1500, 'sapin', 190], [1570, 'cerisier', 130]];
+  for (const [x, essence, haut] of premiers) {
+    const y = 560 + h() * 12;
+    corps += ['erable', 'pommier', 'cerisier'].includes(essence) ? arbreCaduc(essence, saison, { x, y, echelle: haut / 210, loin: true }) : conifere(x, y, haut * 0.9, essence === 'pin' ? 'sapin' : essence, saison, h);
+  }
+  ecrire(`paysage-${saison}.svg`, L, H, corps);
+  if (hiver) ecrire('paysage-hiver-nuit.svg', L, H, deNuit(corps));
+}
+for (const saison of SAISONS) paysage(saison);

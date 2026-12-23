@@ -21,19 +21,19 @@ const DOSSIER = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'media
 
 // nom → échelle (pixels de l'image par unité du SVG)
 const TEXTURES = {
+  // maison et conifères : outils/chalet/generer.mjs
   'rondins': 2, 'rondins-nuit': 2,
   'bouts': 3, 'bouts-nuit': 3,
   'cotes': 3, 'cotes-nuit': 3,
-  'lauzes': 2,
+  'lauzes': 2, 'lambrequin': 2, 'lambrequin-nuit': 2,
   'neige-toit': 2, 'neige-toit-nuit': 2,
   'arbre-epicea': 2, 'arbre-epicea-nuit': 2, 'arbre-sapin': 2, 'arbre-sapin-nuit': 2, 'arbre-pin': 2, 'arbre-pin-nuit': 2,
-  'paysage': 1.25, 'paysage-nuit': 1.25,
-  // Pâques (#309), écrites par outils/chalet/saisons.mjs
-  'poutres': 2, 'poteau': 3, 'colombage': 2, 'chaume': 2, 'chaume-egout': 2, 'pre': 1,
-  'arbre-cerisier': 2, 'arbre-pommier': 2, 'lapin-assis': 2, 'lapin-broute': 2, 'paysage-paques': 1.25,
-  'oeufs-a': 2, 'oeufs-b': 2, 'oeufs-c': 2, 'poule-rousse': 2, 'poule-blanche': 2,
-  // été (#310)
-  'ardoises': 2, 'arbre-tilleul': 2, 'arbre-chene': 2, 'pre-ete': 1, 'paysage-ete': 1.25, 'soleil': 1, 'lampions': 2,
+  'arbre-epicea-vert': 2, 'arbre-sapin-vert': 2, 'arbre-pin-vert': 2,
+  // terrain au fil des saisons et temps forts : outils/chalet/saisons.mjs (#312)
+  'paysage-printemps': 1.25, 'paysage-ete': 1.25, 'paysage-automne': 1.25, 'paysage-hiver': 1.25, 'paysage-hiver-nuit': 1.25,
+  'pre-printemps': 1, 'pre-ete': 1, 'pre-automne': 1,
+  ...Object.fromEntries(['erable', 'pommier', 'cerisier'].flatMap((a) => ['printemps', 'ete', 'automne', 'hiver', 'hiver-nuit'].map((s) => [`arbre-${a}-${s}`, 2]))),
+  'lapin-assis': 2, 'lapin-broute': 2, 'oeufs-a': 2, 'oeufs-b': 2, 'oeufs-c': 2, 'poule-rousse': 2, 'poule-blanche': 2, 'lampions': 2,
 };
 // noms donnés en argument : seulement ces textures (node outils/chalet/matricer.mjs poutres chaume …)
 const choisis = process.argv.slice(2);

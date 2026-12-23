@@ -33,16 +33,23 @@
     }
   }
 
-  /* ---------- Saison (#251, #253) ---------- */
+  /* ---------- Saison (#251, #253, #312) ---------- */
   // Calendrier civil, heure locale du visiteur, bornes incluses, chaque année.
-  // Pendant la saison : thème par défaut (un choix fait au bouton l'emporte toujours) et décor animé.
-  // Le décor n'est téléchargé qu'en saison, et seulement si l'appareil accepte les animations.
+  // La maison de « Mon univers » est la même toute l'année ; son terrain suit les saisons
+  // météorologiques (html[data-saison]) et s'orne des temps forts (html[data-fete]).
+  // L'hiver : neige qui tombe sur tout le site et thème sombre par défaut (un choix fait au bouton
+  // l'emporte toujours). Les décors animés ne sont téléchargés que si l'appareil accepte les animations.
   const SAISONS = [
-    { nom: 'neige', du: [12, 20], au: [1, 3], theme: 'sombre', script: 'saison.js?v=6' },   // neige : du 20 décembre au 3 janvier
-    // Pâques (#309) : de deux semaines avant le dimanche de Pâques jusqu'au lundi de Pâques (proposition)
-    { nom: 'paques', paques: [-14, 1], theme: 'clair', script: 'petales.js?v=1' },
-    // Été (#310) : du 21 juin au 21 juillet, maison à pans de bois sous les ardoises, lampions et soleil
-    { nom: 'ete', du: [6, 21], au: [7, 21], theme: 'clair' },
+    { nom: 'hiver', du: [12, 1], au: [2, 29], theme: 'sombre', script: 'saison.js?v=6' },
+    { nom: 'printemps', du: [3, 1], au: [5, 31] },
+    { nom: 'ete', du: [6, 1], au: [8, 31] },
+    { nom: 'automne', du: [9, 1], au: [11, 30] },
+  ];
+  const FETES = [
+    { nom: 'noel', du: [12, 6], au: [12, 24] },                        // le traîneau du Père Noël passe
+    { nom: 'berger', du: [12, 25], au: [1, 6] },                       // l'étoile du berger brille plus fort, jusqu'à l'Épiphanie
+    { nom: 'paques', paques: [-14, 1], script: 'petales.js?v=1' },     // œufs, poules, lapins, pétales (#309)
+    { nom: 'lampions', du: [6, 21], au: [7, 21] },                     // lampions autour de la maison (#310)
   ];
 
   /** Dimanche de Pâques (calendrier grégorien, méthode de Meeus) : [mois, jour]. */
@@ -54,10 +61,10 @@
     return [Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1];
   }
 
-  function saisonEnCours() {
+  function enCours(liste) {
     const aujourdhui = new Date();
     const jour = (aujourdhui.getMonth() + 1) * 100 + aujourdhui.getDate();   // 20 décembre → 1220
-    return SAISONS.find(({ du, au, paques }) => {
+    return liste.find(({ du, au, paques }) => {
       if (paques) {                              // bornes en jours autour du dimanche de Pâques de l'année
         const [mois, j] = dimancheDePaques(aujourdhui.getFullYear());
         const dimanche = new Date(aujourdhui.getFullYear(), mois - 1, j);
@@ -70,9 +77,9 @@
     }) ?? null;
   }
 
-  // Saison forcée pour tester les décors (#311) : ?saison=paques dans l'adresse, ou le menu discret posé
-  // en bas à gauche de la page ; gardée pour la visite (sessionStorage). « auto » revient à la date du jour,
-  // « aucune » montre la page hors saison.
+  // Saison forcée pour tester les décors (#311) : ?saison=ete ou ?saison=printemps:paques dans l'adresse,
+  // ou le menu discret posé en bas à gauche de la page ; gardée pour la visite (sessionStorage).
+  // « auto » revient à la date du jour.
   function saisonTestee() {
     const demandee = new URLSearchParams(location.search).get('saison');
     if (demandee === 'auto') sessionStorage.removeItem('saison-test');
@@ -81,6 +88,7 @@
   }
 
   let saison = null;
+  let fete = null;
   let testee = null;
   try {
     testee = saisonTestee();
@@ -88,25 +96,32 @@
     testee = null;                               // stockage indisponible : la date du jour décide
   }
   try {
-    saison = testee ? SAISONS.find(({ nom }) => nom === testee) ?? null : saisonEnCours();
+    if (testee) {
+      const [s, f] = testee.split(':');
+      saison = SAISONS.find(({ nom }) => nom === s) ?? null;
+      fete = FETES.find(({ nom }) => nom === f) ?? null;
+    } else {
+      saison = enCours(SAISONS);
+      fete = enCours(FETES);
+    }
   } catch {
     saison = null;                               // sans saison, la page reste la même
   }
-  if (saison) {
-    racine.dataset.saison = saison.nom;          // décors de saison des pages (Mon univers : chalet enneigé, #255)
-  }
+  if (saison) racine.dataset.saison = saison.nom;          // terrain de la maison (Mon univers)
+  if (fete) racine.dataset.fete = fete.nom;
   if (saison?.theme) {
     racine.dataset.themeSaison = saison.theme;   // lu par script.js (bascule, soleil, infobulle)
   }
 
   function decorDeSaison() {
-    if (!saison?.script || !balise?.src || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      return;
+    if (!balise?.src || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    for (const script of [saison?.script, fete?.script]) {
+      if (!script) continue;
+      const element = document.createElement('script');
+      element.src = new URL(script, balise.src).href;
+      element.async = true;
+      document.head.append(element);
     }
-    const element = document.createElement('script');
-    element.src = new URL(saison.script, balise.src).href;
-    element.async = true;
-    document.head.append(element);
   }
 
   /* ---------- Thème clair ou sombre ---------- */
@@ -216,8 +231,10 @@
   function menuSaisons() {
     const anglais = (racine.lang || '').startsWith('en');
     const NOMS = anglais
-      ? { auto: 'Season: today', aucune: 'No season', neige: 'Christmas snow', paques: 'Easter', ete: 'Summer' }
-      : { auto: 'Saison : du jour', aucune: 'Hors saison', neige: 'Neige de Noël', paques: 'Pâques', ete: 'Été' };
+      ? { auto: 'Season: today', hiver: 'Winter', 'hiver:noel': 'Winter + sleigh', 'hiver:berger': 'Winter + evening star', printemps: 'Spring',
+        'printemps:paques': 'Spring + Easter', ete: 'Summer', 'ete:lampions': 'Summer + lanterns', automne: 'Autumn' }
+      : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:noel': 'Hiver + traîneau', 'hiver:berger': 'Hiver + étoile du berger', printemps: 'Printemps',
+        'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions', automne: 'Automne' };
     const style = document.createElement('style');
     style.textContent = `
       .saison-test { position: fixed; left: 0.5rem; bottom: calc(var(--barre-h, 3rem) + 0.5rem); z-index: 97; opacity: 0.35; transition: opacity 0.2s; }
@@ -229,7 +246,7 @@
     document.head.append(style);
     const etiquette = document.createElement('label');
     etiquette.className = 'saison-test';
-    const choix = ['auto', 'aucune', ...SAISONS.map(({ nom }) => nom)];
+    const choix = Object.keys(NOMS);
     etiquette.innerHTML = `<span class="sr">${anglais ? 'Season shown (test)' : 'Saison affichée (test)'}</span><select>`
       + choix.map((c) => `<option value="${c}">${NOMS[c] || c}</option>`).join('') + '</select>';
     const menu = etiquette.querySelector('select');
