@@ -622,7 +622,71 @@
 }
 /* posé sur la scène même : --etoiles y est défini par scripts/univers.js */
 :root[data-saison="neige"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); --nuit-constellations: var(--constellations, none); }
-:root[data-saison="neige"] .univers-scene {
+/* ---------- 9 bis. Chaumière normande en fleurs, à Pâques (#309) ----------
+   html[data-saison="paques"] est posé par scripts/tete.js deux semaines avant le dimanche de Pâques
+   et jusqu'au lundi de Pâques. Même maquette 3D que le chalet enneigé ; seuls changent les matériaux
+   et le décor : pans de bois en chêne et torchis, toit de chaume au faîtage planté d'iris, pré de
+   pâquerettes, cerisiers et pommiers en fleurs, lapins de garenne (scripts/univers.js), pétales qui
+   tombent (scripts/petales.js). Textures : outils/chalet/paques.mjs, puis matricer.mjs. */
+:root[data-saison="paques"] .section-univers {
+  --rondins: url("../medias/univers/poutres.webp");               /* sablières et cloisons en chêne */
+  --bouts: url("../medias/univers/poteau.webp");                  /* poteaux corniers */
+  --cotes: url("../medias/univers/poteau.webp");
+  --colombage: url("../medias/univers/colombage.webp");           /* pignon et flancs : torchis entre les bois */
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier.webp");
+  --arbre-pommier: url("../medias/univers/arbre-pommier.webp");
+  --lauzes: url("../medias/univers/chaume.webp");                 /* toit de chaume */
+  --neige-toit: url("../medias/univers/chaume-egout.webp");       /* épaisseur du chaume sur les pentes */
+  --faitage: url("../medias/univers/faitage.webp");
+  --pre: url("../medias/univers/pre.webp");
+  --paysage: url("../medias/univers/paysage-paques.webp");
+  --paysage-h: min(72%, 46rem);
+  --nuit-etoiles: none;
+  --nuit-constellations: none;
+  --mur-derriere: hsl(40 35% 86%);
+  --neige-sol: hsl(94 46% 50%);                                   /* bas de la scène : herbe */
+  --neige-plan: hsl(92 48% 50%);
+  --ciel: linear-gradient(180deg, hsl(205 68% 62%) 0%, hsl(201 66% 74%) 42%, hsl(196 58% 86%) 76%, hsl(188 48% 91%) 100%);
+  --nuit-murs: linear-gradient(transparent, transparent);
+}
+:root[data-saison="paques"] .maison .toit-pignon {   /* plus précis que la règle commune du pignon, plus bas */
+  background:
+    linear-gradient(180deg, hsl(30 40% 12% / 0.45), transparent 22%),       /* ombre sous l'avancée du chaume */
+    var(--colombage) 50% 100% / auto calc(var(--rondin) * 7.5);
+}
+:root[data-saison="paques"] .toit-pignon::after { background: hsl(27 30% 22%); }
+:root[data-saison="paques"] .maison .chalet-flanc { background: var(--colombage) 0 0 / auto calc(var(--rondin) * 7.5); }
+:root[data-saison="paques"] .chalet-pente { box-shadow: 0 0.35rem 0.6rem hsl(30 30% 10% / 0.35); }
+:root[data-saison="paques"] .chalet-pente::before { height: calc(var(--pente-e) * 1.6); }   /* chaume épais, égout arrondi */
+:root[data-saison="paques"] .chalet-pan { --neige-pan: transparent; --neige-pan-bord: transparent; }
+:root[data-saison="paques"] .chalet-faite {        /* crête de terre plantée d'iris, comme sur les chaumières normandes */
+  top: calc(var(--pente-e) * -2.5);
+  width: calc(var(--pente-e) * 6.5); height: calc(var(--pente-e) * 2.25);
+  border-radius: 0;
+  background: var(--faitage) 50% 100% / contain no-repeat;
+}
+:root[data-saison="paques"] .chalet-sol {
+  background:
+    radial-gradient(var(--pied-l, 6rem) var(--pied-p, 2rem) at 50% calc(100% - var(--pied, 50%)), hsl(100 40% 14% / 0.3), transparent),
+    var(--pre) 50% 50% / 100% 100% no-repeat;
+}
+.chalet-sapin[data-essence="cerisier"] { background-image: var(--arbre-cerisier); }
+.chalet-sapin[data-essence="pommier"] { background-image: var(--arbre-pommier); }
+/* Lapins de garenne dans l'herbe (#309) : face à la caméra comme les arbres ; de temps en temps, un bond */
+.chalet-lapin { position: absolute; bottom: 0; pointer-events: none; backface-visibility: visible; scale: var(--sens, 1) 1;
+  background: url("../medias/univers/lapin-assis.webp") 50% 100% / contain no-repeat; }
+.chalet-lapin[data-pose="broute"] { background-image: url("../medias/univers/lapin-broute.webp"); }
+@media (prefers-reduced-motion: no-preference) {
+  .chalet-lapin { animation: lapin-bond 11s var(--saut-delai, 0s) ease-in-out infinite; }
+}
+@keyframes lapin-bond {
+  0%, 86%, 100% { translate: 0 0; }
+  89% { translate: 18% -55%; }
+  92% { translate: 36% 0; }
+  95% { translate: 52% -30%; }
+  97.5% { translate: 64% 0; }
+}
+:root[data-saison] .univers-scene {
   /* --monde-x, --monde-y : effet drone, le décor glisse avec la maison (#271) ; sous le paysage, de la
      neige continue le sol quand il remonte */
   /* le paysage est un décor 3D attaché à la maison (.chalet-decor, #275) ; ciel et étoiles, à l'infini,
@@ -633,20 +697,20 @@
     var(--nuit-etoiles) var(--monde-x, 0px) var(--monde-y, 0px) / 600px 600px repeat,
     var(--ciel);
 }
-:root[data-saison="neige"] .maison { --cloison: clamp(0.6rem, 1.6vw, 1rem); --rondin: var(--cloison); --pente-e: clamp(1.1rem, 2.6vw, 1.9rem); }
+:root[data-saison] .maison { --cloison: clamp(0.6rem, 1.6vw, 1rem); --rondin: var(--cloison); --pente-e: clamp(1.1rem, 2.6vw, 1.9rem); }
 
 /* Plus de table : ni socle, ni ficelle, ni indices qui en dépendent */
-:root[data-saison="neige"] :is(.maison-socle, .toit-ficelle, [data-maquette]) { display: none; }
+:root[data-saison] :is(.maison-socle, .toit-ficelle, [data-maquette]) { display: none; }
 
 /* Téléphone : marges autour du chalet pour voir la neige et la montagne, rez-de-chaussée compris (#259) */
 @media (max-width: 39.99em) {
-  :root[data-saison="neige"] .univers-scene { padding: 4.5rem 0 5.6rem; --paysage-h: 32rem; }   /* +2rem : la maison penchée vers l'arrière ne déborde pas (#267) */
-  :root[data-saison="neige"] .maison { width: 80%; }
+  :root[data-saison] .univers-scene { padding: 4.5rem 0 5.6rem; --paysage-h: 32rem; }   /* +2rem : la maison penchée vers l'arrière ne déborde pas (#267) */
+  :root[data-saison] .maison { width: 80%; }
 }
 
 /* Murs en rondins : façade (cadre), cloisons et pignon ; bouts de rondins sciés aux angles */
-:root[data-saison="neige"] .maison-pieces::before,
-:root[data-saison="neige"] .piece::before {
+:root[data-saison] .maison-pieces::before,
+:root[data-saison] .piece::before {
   /* image de bordure : les rondins du motif découpés en bords (haut et bas : un rondin ; côtés :
      rondins empilés), sans masque à recalculer quand la maison bouge (#275) */
   border-color: transparent;
@@ -658,9 +722,9 @@
    les côtés sont peints avec les bouts (::after), même taille et même départ. Cloisons (bordure deux
    fois plus fine) : découpe deux fois plus fine, pour des rondins de même diamètre (un demi-rondin en
    haut et en bas de chaque pièce : deux pièces voisines en font un entier). */
-:root[data-saison="neige"] .maison-pieces::before { border-image-width: 1 0; }
-:root[data-saison="neige"] .piece::before { border-image-slice: 24; }
-:root[data-saison="neige"] .maison-pieces::after {
+:root[data-saison] .maison-pieces::before { border-image-width: 1 0; }
+:root[data-saison] .piece::before { border-image-slice: 24; }
+:root[data-saison] .maison-pieces::after {
   content: '';
   position: absolute;
   inset: 0 calc(var(--cloison) * -0.5);
@@ -673,13 +737,13 @@
     var(--cotes) right calc(var(--cloison) * 0.5) top 0 / var(--cloison) calc(var(--rondin) * 4) no-repeat round;
   pointer-events: none;
 }
-:root[data-saison="neige"] .toit-pignon {
+:root[data-saison] .toit-pignon {
   background:
     linear-gradient(180deg, hsl(25 40% 10% / 0.45), transparent 28%),       /* ombre sous l'avancée du toit */
     var(--rondins) 0 100% / auto calc(var(--rondin) * 4);
 }
-:root[data-saison="neige"] .toit-pignon::after { background: hsl(25 40% 18%); }
-:root[data-saison="neige"] .toit-enseigne { background: hsl(32 45% 82%); color: hsl(25 45% 22%); box-shadow: 0 1px 0 hsl(25 40% 20%), 0 0.2rem 0.5rem hsl(0 0% 0% / 0.3); }
+:root[data-saison] .toit-pignon::after { background: hsl(25 40% 18%); }
+:root[data-saison] .toit-enseigne { background: hsl(32 45% 82%); color: hsl(25 45% 22%); box-shadow: 0 1px 0 hsl(25 40% 20%), 0 0.2rem 0.5rem hsl(0 0% 0% / 0.3); }
 
 /* Toit en lauzes, deux pentes posées sur les bords du pignon ; neige accumulée par-dessus */
 .chalet-pente {
@@ -776,8 +840,8 @@
 /* ---------- 10. Easter egg saisonnier : le traîneau du Père Noël (#263) ----------
    Passe de temps en temps dans le ciel, derrière le chalet, au-dessus du toit (scripts/univers.js).
    De profil et à l'horizontale ; rennes au galop (deux poses en alternance) ; traînée d'étoiles dorées. */
-:root[data-saison="neige"] .univers-scene { padding-top: 10.5rem; }
-@media (max-width: 39.99em) { :root[data-saison="neige"] .univers-scene { padding-top: 8rem; } }
+:root[data-saison] .univers-scene { padding-top: 10.5rem; }
+@media (max-width: 39.99em) { :root[data-saison] .univers-scene { padding-top: 8rem; } }
 .chalet-ciel { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .chalet-traineau { position: absolute; left: 0; top: 0; width: clamp(7rem, 12vw, 11rem); opacity: 0.85; will-change: transform; }   /* discret (#275) */
 .traineau-dessin { display: block; width: 100%; height: auto; overflow: visible; animation: traineau-houle 1.7s ease-in-out infinite alternate; }
@@ -840,7 +904,7 @@
 :root[data-theme="sombre"] .chalet-pan { --neige-pan: hsl(218 34% 70%); --neige-pan-bord: hsl(220 28% 56%); }
 
 /* Combles : plafond plat remplacé par deux rampants lambrissés, chevrons visibles */
-:root[data-saison="neige"] .piece-grenier .face-plafond { display: none; }
+:root[data-saison] .piece-grenier .face-plafond { display: none; }
 .chalet-rampant {
   position: absolute;
   left: 50%; top: 0;
@@ -874,17 +938,17 @@
 /* Combles (#269, #271) : le grenier remplit le pignon, juste sous le toit ; l'ouverture épouse les
    rampants (genou calculé par scripts/univers.js), les murs ne montent que jusqu'au genou, le mur
    du fond est taillé en pignon. L'enseigne est fixée sur la ferme du faîte. */
-:root[data-saison="neige"] .maison { --ga: 94%; --gh: calc(100% - var(--pente-e) * 0.55); }
-:root[data-saison="neige"] .toit-pignon {
+:root[data-saison] .maison { --ga: 94%; --gh: calc(100% - var(--pente-e) * 0.55); }
+:root[data-saison] .toit-pignon {
   clip-path: polygon(0 100%, 50% 0, 100% 100%,
     calc(50% + var(--ga) / 2) 100%, calc(50% + var(--ga) / 2) calc(100% - var(--gh) + var(--genou-toit, 0px)),
     50% calc(100% - var(--gh)),
     calc(50% - var(--ga) / 2) calc(100% - var(--gh) + var(--genou-toit, 0px)), calc(50% - var(--ga) / 2) 100%);
 }
-:root[data-saison="neige"] .piece-grenier :is(.face-gauche, .face-droite) { top: var(--genou, 0px); }
-:root[data-saison="neige"] .piece-grenier :is(.face-fond, .chalet-fond-murs) { clip-path: polygon(0 100%, 0 var(--genou, 0px), 50% 0, 100% var(--genou, 0px), 100% 100%); }
-:root[data-saison="neige"] .toit-enseigne { bottom: auto; top: calc(100% - var(--gh) + var(--gh) * 0.2); }
-:root[data-saison="neige"] .piece-grenier::before { display: none; }
+:root[data-saison] .piece-grenier :is(.face-gauche, .face-droite) { top: var(--genou, 0px); }
+:root[data-saison] .piece-grenier :is(.face-fond, .chalet-fond-murs) { clip-path: polygon(0 100%, 0 var(--genou, 0px), 50% 0, 100% var(--genou, 0px), 100% 100%); }
+:root[data-saison] .toit-enseigne { bottom: auto; top: calc(100% - var(--gh) + var(--gh) * 0.2); }
+:root[data-saison] .piece-grenier::before { display: none; }
 
 /* Appui maintenu sur la maison = la faire tourner (#273) : ni menu contextuel ni sélection de texte
    (le cartel, lui, reste sélectionnable) */
@@ -903,7 +967,7 @@
     radial-gradient(farthest-side, var(--neige-plan) 62%, transparent);
 }
 .chalet-decor { background: var(--paysage) no-repeat; }   /* taille et position posées par univers.js */
-.chalet-sapin { bottom: 0; background: var(--arbre-epicea) center bottom / contain no-repeat; }
+.chalet-sapin { bottom: 0; background-image: var(--arbre-epicea); background-position: center bottom; background-size: contain; background-repeat: no-repeat; }   /* propriétés séparées : l'image change selon la saison (#309) */
 .chalet-sapin[data-essence="sapin"] { background-image: var(--arbre-sapin); }
 .chalet-sapin[data-essence="pin"] { background-image: var(--arbre-pin); }
 
@@ -915,7 +979,7 @@
    dessiner une tranche dès que sa pièce dépasse le haut de l'écran. Leurs grandes parties
    transparentes ou unies ne coûtent presque rien en mémoire. */
 @media (max-width: 39.99em) {
-  :root[data-saison="neige"] .piece[data-loin] .piece-boite { visibility: hidden; }
+  :root[data-saison] .piece[data-loin] .piece-boite { visibility: hidden; }
 }
 
 /* ---------- 15. Téléphone : inclinaison jouée par le processeur graphique (#281) ----------
@@ -930,8 +994,8 @@
    --page-l (largeur de la page sans la barre de défilement) est posé par scripts/univers.js. La
    largeur de la maison, qui fait tenir tout le chalet à l'écran, aussi. */
 @media (min-width: 40em) {
-  :root[data-saison="neige"] .univers-cadre { margin-inline: calc((100% - var(--page-l, 100%)) / 2); }
-  :root[data-saison="neige"] .univers-scene { border-radius: 0; }
+  :root[data-saison] .univers-cadre { margin-inline: calc((100% - var(--page-l, 100%)) / 2); }
+  :root[data-saison] .univers-scene { border-radius: 0; }
 }
 /* petite maison (écran bas, #293) : les noms des pièces tiennent sans chevaucher le badge provisoire */
 .maison[data-compact] .face-fond .pastille-bientot { display: none; }
@@ -940,8 +1004,8 @@
 /* Chalet moins haut et plus large sur écran large (#301) : pièces panoramiques, l'intérieur se voit
    en plus grand ; la largeur de la maison suit (ajusterChalet, scripts/univers.js) */
 @media (min-width: 40em) {
-  :root[data-saison="neige"] .maison-pieces .piece { aspect-ratio: 16 / 9; }
-  :root[data-saison="neige"] .maison-pieces .piece-large { aspect-ratio: 9 / 2; }
+  :root[data-saison] .maison-pieces .piece { aspect-ratio: 16 / 9; }
+  :root[data-saison] .maison-pieces .piece-large { aspect-ratio: 9 / 2; }
 }
 
 /* Galerie de photos dans le cartel (sellerie, #303) : vignettes légendées qui ouvrent la photo en grand */

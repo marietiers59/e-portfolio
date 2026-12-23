@@ -39,12 +39,29 @@
   // Le décor n'est téléchargé qu'en saison, et seulement si l'appareil accepte les animations.
   const SAISONS = [
     { nom: 'neige', du: [12, 20], au: [1, 3], theme: 'sombre', script: 'saison.js?v=6' },   // neige : du 20 décembre au 3 janvier
+    // Pâques (#309) : de deux semaines avant le dimanche de Pâques jusqu'au lundi de Pâques (proposition)
+    { nom: 'paques', paques: [-14, 1], theme: 'clair', script: 'petales.js?v=1' },
   ];
+
+  /** Dimanche de Pâques (calendrier grégorien, méthode de Meeus) : [mois, jour]. */
+  function dimancheDePaques(an) {
+    const a = an % 19, b = Math.floor(an / 100), c = an % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    return [Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1];
+  }
 
   function saisonEnCours() {
     const aujourdhui = new Date();
     const jour = (aujourdhui.getMonth() + 1) * 100 + aujourdhui.getDate();   // 20 décembre → 1220
-    return SAISONS.find(({ du, au }) => {
+    return SAISONS.find(({ du, au, paques }) => {
+      if (paques) {                              // bornes en jours autour du dimanche de Pâques de l'année
+        const [mois, j] = dimancheDePaques(aujourdhui.getFullYear());
+        const dimanche = new Date(aujourdhui.getFullYear(), mois - 1, j);
+        const ecart = Math.round((new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate()) - dimanche) / 864e5);
+        return ecart >= paques[0] && ecart <= paques[1];
+      }
       const debut = du[0] * 100 + du[1];
       const fin = au[0] * 100 + au[1];
       return debut <= fin ? jour >= debut && jour <= fin : jour >= debut || jour <= fin;   // à cheval sur deux années

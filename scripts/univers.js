@@ -34,7 +34,10 @@
   const contenu = cartel.querySelector('.cartel-contenu');
   const position = cartel.querySelector('.cartel-position');
   const message = racine.querySelector('.univers-message');
-  const neige = document.documentElement.dataset.saison === 'neige';
+  // Chalet saisonnier en 3D (#255) : neige l'hiver, chaumière en fleurs à Pâques (#309)
+  const saison = document.documentElement.dataset.saison || '';
+  const neige = saison !== '';                     // vrai pour toute saison : maquette 3D sans table
+  const hiver = saison === 'neige';
   const indices = [...maison.querySelectorAll('.indice')].filter((b) => !(neige && 'maquette' in b.dataset));
   const compteur = racine.querySelector('[data-trouves]');
 
@@ -158,11 +161,15 @@
       + `transform:translateZ(${devant.toFixed(0)}px) rotateX(90deg);`
       + `--pied:${((devant + p / 2) / prof * 100).toFixed(1)}%;--pied-l:${(L / 3 / 2 * 1.15).toFixed(0)}px;--pied-p:${(p * 0.75).toFixed(0)}px`;
     // sapins : position en fractions de la largeur de la maison, profondeur en multiples de p
-    maison.querySelectorAll('.chalet-sapin').forEach((a) => {
+    // arbres fruitiers de Pâques : image 240 × 240 (#309) ; lapins : 120 × 90
+    const ratio = hiver ? 0.6 : 1;
+    maison.querySelectorAll('.chalet-sapin, .chalet-lapin').forEach((a) => {
       const [fx, fz, fh] = a.dataset.place.split(' ').map(Number);
-      const h = L * fh;
-      a.style.cssText = `height:${h.toFixed(0)}px;width:${(h * 0.6).toFixed(0)}px;`         // image 144 × 240 (#283)
-        + `left:${(L * fx - h * 0.3).toFixed(0)}px;transform:translateZ(${(p * fz).toFixed(0)}px)`;
+      const h = L * fh, w = h * (a.classList.contains('chalet-lapin') ? 4 / 3 : ratio);
+      a.style.height = `${h.toFixed(0)}px`;
+      a.style.width = `${w.toFixed(0)}px`;
+      a.style.left = `${(L * fx - w / 2).toFixed(0)}px`;
+      a.style.transform = `translateZ(${(p * fz).toFixed(0)}px)`;
     });
   }
 
@@ -352,9 +359,14 @@
     }
     // [abscisse (en largeurs de maison, 0 = bord gauche), profondeur (en p, + = devant), hauteur (en largeurs),
     //  essence (#295) : épicéa, sapin pectiné ou pin sylvestre]
-    const SAPINS = large.matches
-      ? [[-0.42, -1.2, 0.34, 'epicea'], [-0.22, -2.4, 0.3, 'pin'], [-0.12, 0.6, 0.22, 'sapin'], [1.4, 0.5, 0.2, 'epicea'], [1.3, -1.6, 0.32, 'sapin'], [1.5, -2.6, 0.3, 'pin']]
-      : [[-0.06, -1.6, 0.42, 'sapin'], [1.08, 0.5, 0.3, 'epicea'], [1.12, -2.2, 0.48, 'pin']];
+    //  Pâques (#309) : cerisiers et pommiers en fleurs, plus larges que hauts comme des arbres fruitiers
+    const SAPINS = hiver
+      ? (large.matches
+        ? [[-0.42, -1.2, 0.34, 'epicea'], [-0.22, -2.4, 0.3, 'pin'], [-0.12, 0.6, 0.22, 'sapin'], [1.4, 0.5, 0.2, 'epicea'], [1.3, -1.6, 0.32, 'sapin'], [1.5, -2.6, 0.3, 'pin']]
+        : [[-0.06, -1.6, 0.42, 'sapin'], [1.08, 0.5, 0.3, 'epicea'], [1.12, -2.2, 0.48, 'pin']])
+      : (large.matches
+        ? [[-0.36, -0.9, 0.34, 'cerisier'], [-0.2, -2.5, 0.3, 'pommier'], [-0.72, -2.9, 0.38, 'pommier'], [1.36, -0.8, 0.32, 'pommier'], [1.24, -2.3, 0.3, 'cerisier'], [1.7, -3.1, 0.38, 'cerisier']]
+        : [[-0.08, -1.6, 0.4, 'cerisier'], [1.1, -0.6, 0.3, 'pommier'], [1.14, -2.2, 0.44, 'cerisier']]);
     for (const [fx, fz, fh, essence] of SAPINS) {
       const a = document.createElement('span');
       a.className = 'chalet-sapin';
@@ -363,12 +375,30 @@
       a.setAttribute('aria-hidden', 'true');
       maison.append(a);
     }
-    // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259)
-    const lampe = document.createElement('div');
-    lampe.className = 'chalet-lampe';
-    lampe.setAttribute('aria-hidden', 'true');
-    lampe.innerHTML = `<span class="chalet-flaque"></span>${LAMPADAIRE}<span class="chalet-halo"></span>`;
-    maison.append(lampe);
+    // Lapins dans l'herbe, à Pâques (#309) : [abscisse, profondeur, hauteur (en largeurs), pose, sens]
+    if (saison === 'paques') {
+      const LAPINS = large.matches
+        ? [[-0.16, 0.9, 0.085, 'assis', 1], [0.1, 1.5, 0.08, 'broute', -1], [1.16, 0.6, 0.08, 'broute', 1], [1.08, 1.4, 0.085, 'assis', -1], [-0.3, -0.5, 0.07, 'broute', 1]]
+        : [[0.1, 1.2, 0.1, 'assis', 1], [0.9, 0.9, 0.1, 'broute', -1]];
+      LAPINS.forEach(([fx, fz, fh, pose, sens], i) => {
+        const l = document.createElement('span');
+        l.className = 'chalet-lapin';
+        l.dataset.pose = pose;
+        l.dataset.place = [fx, fz, fh].join(' ');
+        l.style.setProperty('--sens', sens);
+        l.style.setProperty('--saut-delai', `${(-i * 3.7).toFixed(1)}s`);     // sauts décalés
+        l.setAttribute('aria-hidden', 'true');
+        maison.append(l);
+      });
+    }
+    // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259) ; l'hiver seulement
+    if (hiver) {
+      const lampe = document.createElement('div');
+      lampe.className = 'chalet-lampe';
+      lampe.setAttribute('aria-hidden', 'true');
+      lampe.innerHTML = `<span class="chalet-flaque"></span>${LAMPADAIRE}<span class="chalet-halo"></span>`;
+      maison.append(lampe);
+    }
     for (const cote of ['g', 'd']) {
       const pente = document.createElement('span');
       pente.className = `chalet-pente chalet-pente-${cote}`;
@@ -576,7 +606,7 @@
   racine.querySelectorAll('[data-total-lettres]').forEach((el) => { el.textContent = totalLettres; });
   if (neige) {
     installerChalet();
-    installerTraineau();
+    if (hiver) installerTraineau();
   }
 
   /* ----- État de la caméra : valeurs visées et valeurs affichées (rapprochées à chaque image) ----- */
