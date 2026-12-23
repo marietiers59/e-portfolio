@@ -1,5 +1,6 @@
-"""Image de la sellerie (#303) : mur de planches et les cinq photos retouchées, encadrées et accrochées,
-dans la zone centrale (la pièce, en 4:3 sur téléphone, n'en montre que le milieu).
+"""Image de la sellerie (#303, #317) : mur de planches, trois portes de box coupées en deux dans la hauteur
+(vantail du haut, vantail du bas, loquets à barre), et sur chacune la plaque et les photos de son cheval.
+Tout dans la zone centrale x 200-1400 (la pièce, en 4:3, n'en montre que le milieu).
     python3 outils/sellerie/mur.py medias/univers/sellerie medias/univers/sellerie.webp
 """
 import sys
@@ -73,22 +74,74 @@ def plaque(nom, officiel, cx, cy):
     fond.alpha_composite(o.filter(ImageFilter.GaussianBlur(4)), (cx - l // 2 + 3, cy - h // 2 + 5))
     fond.alpha_composite(p, (cx - l // 2, cy - h // 2))
 
-# Groupé par équidé (#303) : les deux photos de la pur-sang arabe à gauche, le shetland au centre, les
-# deux de la Deutsches Reitpony à droite ; une plaque de box sous chaque groupe (#303) : Chipie
-# (Volka de Venoy), Uno (Uno d'Argent), Lily (Liberty Lily). Tout dans la zone
-# centrale x 210-1390 ; 13 % de marge en haut (sur téléphone, la poutre cache le haut du mur).
+# Trois portes de box (#317), centrées sur x = 378, 800, 1222 : Chipie, Uno, Lily
+PORTE_L, HAUT, COUPE, BAS = 384, 66, 478, 900
+def porte(cx, graine):
+    r = np.random.default_rng(graine)
+    x0, x1 = cx - PORTE_L // 2, cx + PORTE_L // 2
+    # bois de la porte : planches verticales plus claires et plus étroites que le mur
+    l_tot, y_tot = x1 - x0, BAS - HAUT
+    bois = np.zeros((y_tot, l_tot, 3), np.float32)
+    x = 0
+    while x < l_tot:
+        l = int(r.integers(52, 64))
+        base = np.array([150, 104, 62], np.float32) * r.uniform(0.9, 1.08)
+        fib = cv2.resize(r.normal(0, 1, (y_tot // 3, max(2, l // 2))).astype(np.float32), (l, y_tot), interpolation=cv2.INTER_LINEAR)
+        bande = base[None, None, :] * (1 + 0.045 * fib[..., None])
+        bois[:, x:x + l] = bande[:, :min(l, l_tot - x)]
+        bois[:, x:x + 2] *= 0.5
+        x += l
+    Y = np.arange(y_tot)[:, None, None]
+    bois *= (1.06 - 0.16 * Y / y_tot)
+    img = Image.fromarray(np.clip(bois, 0, 255).astype(np.uint8)).convert('RGBA')
+    d = ImageDraw.Draw(img)
+    cadre_c, ferr = (98, 64, 36), (30, 28, 27)
+    for (ya, yb) in ((0, COUPE - HAUT), (COUPE - HAUT, y_tot)):
+        # cadre de chaque vantail (montants et traverses), écharpe en biais, ombre sous la traverse haute
+        d.rectangle([0, ya, l_tot - 1, ya + 26], fill=cadre_c); d.rectangle([0, yb - 26, l_tot - 1, yb - 1], fill=cadre_c)
+        d.rectangle([0, ya, 24, yb - 1], fill=cadre_c); d.rectangle([l_tot - 25, ya, l_tot - 1, yb - 1], fill=cadre_c)
+        d.line([24, yb - 30, l_tot - 26, ya + 30], fill=cadre_c, width=26)
+        d.rectangle([24, ya + 26, l_tot - 26, ya + 31], fill=(60, 38, 22, 150))
+        d.line([0, ya, l_tot - 1, ya], fill=(176, 130, 84), width=2)                     # arête éclairée
+        # pentures (gonds à gauche) et loquet à barre (à droite)
+        for yh in (ya + 13, yb - 13):
+            d.rounded_rectangle([-6, yh - 7, 120, yh + 7], 6, fill=ferr); d.ellipse([110, yh - 9, 128, yh + 9], fill=ferr)
+            for vx in (20, 60, 100): d.ellipse([vx - 3, yh - 3, vx + 3, yh + 3], fill=(96, 92, 88))
+        ym = (ya + yb) // 2
+        d.rounded_rectangle([l_tot - 96, ym - 14, l_tot - 40, ym + 14], 4, fill=ferr)                 # platine du verrou
+        d.rounded_rectangle([l_tot - 110, ym - 6, l_tot + 4, ym + 6], 5, fill=(58, 56, 54))            # la barre, qui entre dans la gâche
+        d.line([l_tot - 104, ym - 5, l_tot - 6, ym - 5], fill=(120, 118, 114), width=2)
+        d.rounded_rectangle([l_tot - 82, ym - 30, l_tot - 72, ym - 6], 4, fill=(58, 56, 54))           # la poignée de la barre
+    d.rectangle([0, COUPE - HAUT - 4, l_tot - 1, COUPE - HAUT + 2], fill=(24, 14, 8))                   # jour entre les vantaux
+    d.rectangle([-2, COUPE - HAUT + 2, l_tot + 2, COUPE - HAUT + 12], fill=(170, 122, 76))              # rebord du vantail du bas
+    # chambranle et ombre portée de la porte sur le mur
+    o = Image.new('RGBA', (l_tot + 24, y_tot + 10), (0, 0, 0, 0)); ImageDraw.Draw(o).rectangle([10, 6, l_tot + 14, y_tot + 10], fill=(0, 0, 0, 120))
+    fond.alpha_composite(o.filter(ImageFilter.GaussianBlur(8)), (x0 - 4, HAUT - 2))
+    dd = ImageDraw.Draw(fond)
+    dd.rectangle([x0 - 16, HAUT - 16, x1 + 16, BAS], fill=(58, 37, 22)); dd.rectangle([x0 - 16, HAUT - 16, x1 + 16, HAUT - 12], fill=(120, 84, 50))
+    for gx in (x1 + 2, x1 + 14):                                                                         # gâches du verrou
+        pass
+    fond.alpha_composite(img, (x0, HAUT))
+    for ym in ((HAUT + COUPE) // 2, (COUPE + BAS) // 2):
+        dd.rounded_rectangle([x1 - 2, ym - 10, x1 + 14, ym + 10], 3, fill=(30, 28, 27))
+for cx, g in ((378, 11), (800, 12), (1222, 13)):
+    porte(cx, g)
+
+# Sur chaque porte (#317) : une photo sur le vantail du haut, la plaque de box en haut du vantail du bas,
+# puis la seconde photo (pur-sang arabe à gauche, shetland au centre, Deutsches Reitpony à droite). Sur
+# téléphone, le plafond cache le haut du mur : les plaques restent bien visibles plus bas.
 # (photo, largeur de l'image, angle, centre x, centre y)
-PLACES = [('arabe-trot', 300, 1.6, 378, 268), ('arabe-calin', 190, -1.4, 378, 565),
-          ('shetland', 300, -1.2, 800, 330),
-          ('reitpony-galop', 300, -1.5, 1222, 268), ('reitpony-calin', 205, 1.3, 1222, 565)]
+PLACES = [('arabe-trot', 268, 1.4, 378, 290), ('arabe-calin', 150, -1.2, 378, 738),
+          ('shetland', 268, -1.0, 800, 290),
+          ('reitpony-galop', 268, -1.3, 1222, 290), ('reitpony-calin', 158, 1.2, 1222, 738)]
 for nom, l, a, cx, cy in PLACES:
     c, o = cadre(nom, l, a)
     fond.alpha_composite(o, (cx - c.width // 2 + 7, cy - c.height // 2 + 10))
     fond.alpha_composite(c, (cx - c.width // 2, cy - c.height // 2))
     d = ImageDraw.Draw(fond)                         # le clou qui le tient
     d.ellipse([cx - 5, cy - c.height // 2 - 4, cx + 5, cy - c.height // 2 + 6], fill=(150, 146, 140), outline=(60, 58, 55))
-plaque('Chipie', 'Volka de Venoy', 378, 772)
-plaque('Uno', 'Uno d’Argent', 800, 505)
-plaque('Lily', 'Liberty Lily', 1222, 772)
+plaque('Chipie', 'Volka de Venoy', 378, 556)
+plaque('Uno', 'Uno d’Argent', 800, 556)
+plaque('Lily', 'Liberty Lily', 1222, 556)
 fond.convert('RGB').save(SORTIE, quality=86, method=6)
 print('ok')
