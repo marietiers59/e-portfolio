@@ -1113,14 +1113,13 @@
   :root .maison-pieces .piece.piece-sellerie { aspect-ratio: 4 / 3; }
   :root .maison-pieces .piece.piece-large { aspect-ratio: auto; }
 }
-/* Écurie (#313) : façade et murs en planches verticales, litière de paille ; dehors, sur le flanc gauche,
-   bardage de planches et porte d'écurie, le vantail du haut ouvert */
-:root[data-saison] .piece-sellerie::before { border-image: var(--planches) 40 repeat; }
-:root[data-saison] .piece-sellerie :is(.face-gauche, .face-droite) { background: var(--nuit-murs), var(--planches) 0 0 / auto 100% repeat-x; }
+/* Écurie (#313, #315) : façade en rondins comme le reste ; seul le mur gauche est en planches, avec la
+   porte d'écurie (dedans, et dehors sur le flanc) ; sol en béton gris lisse */
 :root[data-saison] .piece-sellerie .face-gauche { background: var(--nuit-murs), var(--porte-ecurie) 50% 100% / auto 82% no-repeat, var(--planches) 0 0 / auto 100% repeat-x; }
 :root[data-saison] .piece-sellerie .face-sol {
-  background: var(--nuit-murs), repeating-linear-gradient(100deg, hsl(44 62% 58% / .5) 0 2px, transparent 2px 7px), repeating-linear-gradient(80deg, hsl(38 56% 44% / .45) 0 1px, transparent 1px 5px), hsl(42 52% 50%);
+  background: var(--nuit-murs), radial-gradient(120% 90% at 40% 30%, hsl(210 6% 74%), hsl(210 5% 62%));
 }
+:root[data-saison][data-theme="sombre"] .piece-sellerie .face-sol { background: var(--nuit-murs), radial-gradient(120% 90% at 40% 30%, hsl(215 8% 40%), hsl(215 8% 30%)); }
 .chalet-ecurie {
   position: absolute; left: 0; right: 0; bottom: 0; height: var(--rdc, 30%);
   background: var(--nuit-murs), var(--porte-ecurie) 50% 100% / auto 78% no-repeat, var(--planches) 0 100% / auto calc(var(--rdc, 8rem) * 1) repeat-x;
