@@ -25,7 +25,7 @@
   <script src="{{racine}}scripts/tete.js?v=14" data-zoom data-apparition data-balayage="{{page:index}}"></script>
 
   <link rel="stylesheet" href="{{racine}}styles/style.css?v=63">
-  <link rel="stylesheet" href="{{racine}}styles/univers.css?v=36">
+  <link rel="stylesheet" href="{{racine}}styles/univers.css?v=38">
   <script src="{{racine}}scripts/rideau.js?v=8" defer></script>
   <script src="{{racine}}scripts/script.js?v=28" defer></script>
   <script src="{{racine}}scripts/apparition.js?v=4" defer></script>
@@ -33,7 +33,7 @@
   <script src="{{racine}}scripts/carte-zone.js?v=5" defer></script>
   <script src="{{racine}}scripts/balayage.js?v=8" defer></script>
   <script src="{{racine}}scripts/contact-eggs.js?v=16" defer></script>
-  <script src="{{racine}}scripts/univers.js?v=40" defer></script>
+  <script src="{{racine}}scripts/univers.js?v=41" defer></script>
 </head>
 
 <body id="haut">
@@ -248,6 +248,35 @@
                       </ul>
                     </div>
                   </li>
+                  <li class="piece piece-piste" data-piece="piste" data-image="" style="--teinte-100:var(--rose-100);--teinte-200:var(--rose-200);--teinte-400:var(--rose-400)">
+                    <div class="piece-boite" aria-hidden="true">
+                      <span class="face face-fond"><svg class="piece-picto" viewBox="0 0 24 24" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><em class="pastille-bientot">Image <!--fr-->à venir<!--en-->coming soon<!--/--></em></span>
+                      <span class="face face-sol"></span><span class="face face-plafond"></span><span class="face face-gauche"></span><span class="face face-droite"></span>
+                    </div>
+                    <div class="piece-calque">
+                      <button class="objet" type="button" data-objet="1" style="--x:14%;--y:40%" tabindex="-1"><span aria-hidden="true">1</span><span class="sr"><!--fr-->Objet 1 : Le pupitre<!--en-->Item 1: The music stand<!--/--></span></button>
+                      <button class="objet" type="button" data-objet="2" style="--x:38%;--y:64%" tabindex="-1"><span aria-hidden="true">2</span><span class="sr"><!--fr-->Objet 2 : Les<!--en-->Item 2: The<!--/--> instruments</span></button>
+                      <button class="objet" type="button" data-objet="3" style="--x:62%;--y:80%" tabindex="-1"><span aria-hidden="true">3</span><span class="sr"><!--fr-->Objet 3 : Les chaussons de danse<!--en-->Item 3: The dance shoes<!--/--></span></button>
+                      <button class="objet" type="button" data-objet="4" style="--x:84%;--y:62%" tabindex="-1"><span aria-hidden="true">4</span><span class="sr"><!--fr-->Objet 4 : Le billet de concert<!--en-->Item 4: The concert ticket<!--/--></span></button>
+                      <button class="objet" type="button" data-objet="5" style="--x:56%;--y:26%" tabindex="-1"><span aria-hidden="true">5</span><span class="sr"><!--fr-->Objet 5 : Le micro<!--en-->Item 5: The microphone<!--/--></span></button>
+                      <button class="indice" type="button" data-indice="piste" data-texte="<!--fr-->Le juke-box est une boîte d’allumettes peinte : regardez le grattoir sur le côté <!--en-->The jukebox is a painted matchbox: look at the striker on its side<!--/-->!" style="--x:24%;--y:58%;--r:12%" tabindex="-1"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
+                    </div>
+                    <button class="piece-ouvrir" type="button" aria-controls="cartel" aria-expanded="false"><span class="piece-plaque"><!--fr-->La scène</span><span class="sr"> : Musique, danse et théâtre<!--en-->The stage</span><span class="sr">: Music, dance and drama<!--/--></span></button>
+                    <div class="piece-texte" hidden>
+                      <p class="cartel-surtitre"><!--fr-->Musique, danse et théâtre<!--en-->Music, dance and drama<!--/--></p>
+                      <h2 class="cartel-titre" tabindex="-1"><!--fr-->La scène<!--en-->The stage<!--/--></h2>
+                      <p><!--fr-->J’ai chanté une dizaine d’années et appris la <strong class="kw">batterie</strong>, le <strong class="kw">violon</strong> et le <strong class="kw">piano</strong>. Je suis montée sur scène en <strong class="kw">chant</strong>, en <strong class="kw">danse</strong> et en <strong class="kw">théâtre</strong>. Aujourd’hui, place au karaoké et aux tubes des années 80-90, applaudis <strong class="kw">au premier rang</strong> de <i>Stars 80 vs Stars 90 :<!--en-->I sang for about ten years and learnt the <strong class="kw">drums</strong>, the <strong class="kw">violin</strong> and the <strong class="kw">piano</strong>. I have performed on stage in <strong class="kw">singing</strong>, <strong class="kw">dance</strong> and <strong class="kw">drama</strong>. These days it is karaoke and 80s-90s hits, which I cheered on <strong class="kw">from the front row</strong> at <i lang="fr">Stars 80 vs Stars 90 :<!--/--> La Grande Battle</i>.</p>
+                      <p class="cartel-retire"><strong><!--fr-->Ce que j’en retire</strong> : l’aisance à l’oral et devant un public, et l’écoute du groupe.<!--en-->What I take from it</strong>: confidence when speaking in front of an audience, and listening to the group.<!--/--></p>
+                      <h3 class="cartel-sous-titre"><!--fr-->Objets à explorer<!--en-->Things to explore<!--/--></h3>
+                      <ul class="cartel-objets">
+                        <li data-objet="1"><span class="cartel-num" aria-hidden="true">1</span> <span><strong><!--fr-->Le pupitre</strong> : une dizaine d’années de chant : chorale à l’école primaire, puis association et école municipale de musique.<!--en-->The music stand</strong>: about ten years of singing: a choir at primary school, then an association and a municipal music school.<!--/--></span></li>
+                        <li data-objet="2"><span class="cartel-num" aria-hidden="true">2</span> <span><strong><!--fr-->Les instruments</strong> : batterie (2 ans, école municipale de musique), violon (2 ans, cours particuliers), piano (1 an, seule puis en école privée).<!--en-->The instruments</strong>: drums (2 years, municipal music school), violin (2 years, private lessons), piano (1 year, self-taught then at a private music school).<!--/--></span></li>
+                        <li data-objet="3"><span class="cartel-num" aria-hidden="true">3</span> <span><strong><!--fr-->Les chaussons de danse</strong> : club de danse folklorique et club de zumba.<!--en-->The dance shoes</strong>: a folk dance club and a Zumba club.<!--/--></span></li>
+                        <li data-objet="4"><span class="cartel-num" aria-hidden="true">4</span> <span><strong><!--fr-->Le billet de concert</strong> : <i>Stars 80 vs Stars 90 : La Grande Battle</i>, 7 juin 2025, premier rang, en direct sur<!--en-->The concert ticket</strong>: <i lang="fr">Stars 80 vs Stars 90 : La Grande Battle</i>, 7 June 2025, front row, broadcast live on the French TV channel<!--/--> M6.</span></li>
+                        <li data-objet="5"><span class="cartel-num" aria-hidden="true">5</span> <span><strong><!--fr-->Le micro</strong> : pour les karaokés.<!--en-->The microphone</strong>: for karaoke nights.<!--/--></span></li>
+                      </ul>
+                    </div>
+                  </li>
                   <li class="piece piece-atelier" data-piece="atelier" data-image="" style="--teinte-100:var(--lavande-100);--teinte-200:var(--lavande-200);--teinte-400:var(--lavande-400)">
                     <div class="piece-boite" aria-hidden="true">
                       <span class="face face-fond"><svg class="piece-picto" viewBox="0 0 24 24" focusable="false"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3M4 20l1-4"/></svg><em class="pastille-bientot">Image <!--fr-->à venir<!--en-->coming soon<!--/--></em></span>
@@ -278,6 +307,69 @@
                       </ul>
                     </div>
                   </li>
+                  <li class="piece piece-etabli" data-piece="etabli" data-image="" style="--teinte-100:var(--indigo-100);--teinte-200:var(--indigo-200);--teinte-400:var(--indigo-400)">
+                    <div class="piece-boite" aria-hidden="true">
+                      <span class="face face-fond"><svg class="piece-picto" viewBox="0 0 24 24" focusable="false"><path d="M14.5 4.2a4.5 4.5 0 0 0-5.3 6L3.5 16l3.5 3.5 5.8-5.7a4.5 4.5 0 0 0 6-5.3l-2.8 2.8-2.7-.7-.7-2.7z"/></svg><em class="pastille-bientot">Image <!--fr-->à venir<!--en-->coming soon<!--/--></em></span>
+                      <span class="face face-sol"></span><span class="face face-plafond"></span><span class="face face-gauche"></span><span class="face face-droite"></span>
+                    </div>
+                    <div class="piece-calque">
+                      <button class="objet" type="button" data-objet="1" style="--x:22%;--y:66%" tabindex="-1"><span aria-hidden="true">1</span><span class="sr"><!--fr-->Objet 1 : La boîte à outils<!--en-->Item 1: The toolbox<!--/--></span></button>
+                      <button class="objet" type="button" data-objet="2" style="--x:50%;--y:40%" tabindex="-1"><span aria-hidden="true">2</span><span class="sr"><!--fr-->Objet 2 : Le carnet d’inventions<!--en-->Item 2: The invention notebook<!--/--></span></button>
+                      <button class="objet" type="button" data-objet="3" style="--x:76%;--y:62%" tabindex="-1"><span aria-hidden="true">3</span><span class="sr"><!--fr-->Objet 3 : Le fer à souder<!--en-->Item 3: The soldering iron<!--/--></span></button>
+                      <button class="indice" type="button" data-indice="etabli" data-texte="<!--fr-->Le bout du doigt de la maquettiste dépasse par la fenêtre <!--en-->The model maker’s fingertip is poking through the window<!--/-->!" style="--x:80%;--y:22%;--r:11%" tabindex="-1"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
+                    </div>
+                    <button class="piece-ouvrir" type="button" aria-controls="cartel" aria-expanded="false"><span class="piece-plaque"><!--fr-->L’établi de l’inventeuse<!--en-->The inventor’s workbench<!--/--></span><span class="sr"><!--fr--> : Bricolage et<!--en-->: DIY and<!--/--> invention</span></button>
+                    <div class="piece-texte" hidden>
+                      <p class="cartel-surtitre"><!--fr-->Bricolage et<!--en-->DIY and<!--/--> invention</p>
+                      <h2 class="cartel-titre" tabindex="-1"><!--fr-->L’établi de l’inventeuse<!--en-->The inventor’s workbench<!--/--></h2>
+                      <!--fr-->
+                      <p><strong class="kw">Bricoleuse</strong> et <strong class="kw">inventeuse</strong> : j’aime réparer, fabriquer et imaginer mes propres solutions, des outils à la main jusqu’au clavier.<!-- à compléter : une invention ou un bricolage à présenter --></p>
+                      <p class="cartel-retire"><strong>Ce que j’en retire</strong> : le réflexe de chercher la cause d’une panne avant de la contourner : un bon réflexe de testeuse.</p>
+                      <!--en-->
+                      <p><strong class="kw">Handywoman</strong> and <strong class="kw">inventor</strong>: I love repairing, making and coming up with my own solutions, from hand tools to the keyboard.<!-- à compléter : une invention ou un bricolage à présenter --></p>
+                      <p class="cartel-retire"><strong>What I take from it</strong>: the habit of finding the cause of a fault before working around it: a good habit for a tester.</p>
+                      <!--/-->
+                      <h3 class="cartel-sous-titre"><!--fr-->Objets à explorer<!--en-->Things to explore<!--/--></h3>
+                      <ul class="cartel-objets">
+                        <li data-objet="1"><span class="cartel-num" aria-hidden="true">1</span> <span><strong><!--fr-->La boîte à outils<!--en-->The toolbox<!--/--></strong><!--fr--> : toujours ouverte<!--en-->: always open<!--/-->.</span></li>
+                        <li data-objet="2"><span class="cartel-num" aria-hidden="true">2</span> <span><strong><!--fr-->Le carnet d’inventions<!--en-->The invention notebook<!--/--></strong><!--fr--> : des idées plein les pages<!--en-->: pages full of ideas<!--/-->.</span></li>
+                        <li data-objet="3"><span class="cartel-num" aria-hidden="true">3</span> <span><strong><!--fr-->Le fer à souder<!--en-->The soldering iron<!--/--></strong><!--fr--> : et ses petits composants<!--en-->: and its tiny components<!--/-->.</span></li>
+                      </ul>
+                    </div>
+                  </li>
+                  <li class="piece piece-refuge" data-piece="refuge" data-image="" style="--teinte-100:var(--sapin-100);--teinte-200:var(--sapin-200);--teinte-400:var(--sapin-400)">
+                    <div class="piece-boite" aria-hidden="true">
+                      <span class="face face-fond"><svg class="piece-picto" viewBox="0 0 24 24" focusable="false"><path d="M12 3l5 7h-3l4 6H6l4-6H7zM12 16v4"/></svg><em class="pastille-bientot">Image <!--fr-->à venir<!--en-->coming soon<!--/--></em></span>
+                      <span class="face face-sol"></span><span class="face face-plafond"></span><span class="face face-gauche"></span><span class="face face-droite"></span>
+                    </div>
+                    <div class="piece-calque">
+                      <button class="objet" type="button" data-objet="1" style="--x:26%;--y:32%" tabindex="-1"><span aria-hidden="true">1</span><span class="sr"><!--fr-->Objet 1 : La carte annotée<!--en-->Item 1: The annotated map<!--/--></span></button>
+                      <button class="objet" type="button" data-objet="2" style="--x:62%;--y:58%" tabindex="-1"><span aria-hidden="true">2</span><span class="sr"><!--fr-->Objet 2 : Les jumelles et la loupe<!--en-->Item 2: The binoculars and magnifying glass<!--/--></span></button>
+                      <button class="objet" type="button" data-objet="3" style="--x:82%;--y:70%" tabindex="-1"><span aria-hidden="true">3</span><span class="sr"><!--fr-->Objet 3 : Le sac à dos<!--en-->Item 3: The backpack<!--/--></span></button>
+                      <button class="objet" type="button" data-objet="4" style="--x:50%;--y:22%" tabindex="-1"><span aria-hidden="true">4</span><span class="sr"><!--fr-->Objet 4 : L’appareil photo et la lunette<!--en-->Item 4: The camera and the telescope<!--/--></span></button>
+                      <button class="objet" type="button" data-objet="5" style="--x:40%;--y:80%" tabindex="-1"><span aria-hidden="true">5</span><span class="sr"><!--fr-->Objet 5 : La carte de mes voyages<!--en-->Item 5: The map of my travels<!--/--></span></button>
+                      <button class="indice" type="button" data-indice="refuge" data-texte="<!--fr-->Un arbre en lichen, comme sur les maquettes de train électrique <!--en-->A lichen tree, just like on model railways<!--/-->!" style="--x:14%;--y:62%;--r:12%" tabindex="-1"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
+                    </div>
+                    <button class="piece-ouvrir" type="button" aria-controls="cartel" aria-expanded="false"><span class="piece-plaque"><!--fr-->Le refuge de la baroudeuse<!--en-->The adventurer’s refuge<!--/--></span><span class="sr"><!--fr--> : Nature, aventure et cartographie<!--en-->: Nature, adventure and mapping<!--/--></span></button>
+                    <div class="piece-texte" hidden>
+                      <p class="cartel-surtitre">Nature, <!--fr-->aventure et cartographie<!--en-->adventure and mapping<!--/--></p>
+                      <h2 class="cartel-titre" tabindex="-1"><!--fr-->Le refuge de la baroudeuse<!--en-->The adventurer’s refuge<!--/--></h2>
+                      <p><!--fr-->Avant l’informatique, j’étais <strong class="kw">guide nature</strong> et <strong class="kw">guide conférencière</strong>, et j’ai <strong class="kw">encadré une équipe de dix personnes</strong> sur une mission de cartographie. En promenade, je cherche encore à reconnaître chaque plante et à comprendre son utilité pour le vivant. Sac sur le dos, j’ai parcouru 88 des 96 départements de métropole et de Corse, et 22 pays et territoires d’Europe.<!--en-->Before computing, I was a <strong class="kw">nature guide</strong> and a <strong class="kw">tour guide</strong>, and I <strong class="kw">led a team of ten</strong> on a mapping assignment. On walks, I still try to identify every plant and understand what it does for living things. Backpack on, I have travelled through 88 of the 96 <i lang="fr">départements</i> of mainland France and Corsica, and 22 European countries and territories.<!--/--></p>
+                      <p class="cartel-retire"><strong><!--fr-->Ce que j’en retire</strong> : l’autonomie, le sens de l’orientation, et l’art d’expliquer simplement des choses complexes.<!--en-->What I take from it</strong>: independence, a good sense of direction, and the knack of explaining complex things simply.<!--/--></p>
+                      <h3 class="cartel-sous-titre"><!--fr-->Objets à explorer<!--en-->Things to explore<!--/--></h3>
+                      <ul class="cartel-objets">
+                        <li data-objet="1"><span class="cartel-num" aria-hidden="true">1</span> <span><strong><!--fr-->La carte annotée<!--en-->The annotated map<!--/--></strong><!--fr--> : la mission de cartographie, avec une équipe de dix personnes<!--en-->: the mapping assignment, with a team of ten<!--/-->.</span></li>
+                        <!--fr-->
+                        <li data-objet="2"><span class="cartel-num" aria-hidden="true">2</span> <span><strong>Les jumelles et la loupe</strong> : DEUST Guide Nature Multilingue, et formation de garde-chasse et garde-pêche (assermentation à venir).</span></li>
+                        <!--en-->
+                        <li data-objet="2"><span class="cartel-num" aria-hidden="true">2</span> <span><strong>The binoculars and magnifying glass</strong>: a two-year multilingual nature guide diploma (DEUST, a French university diploma), and training as a game and fishing warden (swearing-in to come).</span></li>
+                        <!--/-->
+                        <li data-objet="3"><span class="cartel-num" aria-hidden="true">3</span> <span><strong><!--fr-->Le sac à dos<!--en-->The backpack<!--/--></strong><!--fr--> : celui des visites guidées, pour les offices de tourisme des 4 Rivières et de<!--en-->: from my guided tours for the 4 Rivières and<!--/--> Sambre-Avesnois<!--en--> tourist offices<!--/-->.</span></li>
+                        <li data-objet="4"><span class="cartel-num" aria-hidden="true">4</span> <span><strong><!--fr-->L’appareil photo et la lunette</strong> : des paysages photographiés pour faire connaître des lieux (j’ai créé de la documentation et de la signalisation touristiques), et l’astronomie, les nuits claires.<!--en-->The camera and the telescope</strong>: landscapes photographed to promote places (I have created tourist documentation and signage), and astronomy on clear nights.<!--/--></span></li>
+                        <li data-objet="5"><span class="cartel-num" aria-hidden="true">5</span> <span><strong><!--fr-->La carte de mes voyages</strong> : <a class="cartel-carte" href="{{racine}}medias/carte-voyages.svg" data-carte-voyages>voir la carte</a> · Allemagne, Andorre, Angleterre, Autriche, Belgique, Danemark, Espagne, Finlande, Hongrie, Irlande, Lettonie, Luxembourg, Monaco, Pays-Bas, Portugal, République tchèque, Slovaquie, Suisse et Vatican, sans oublier Jersey et<!--en-->The map of my travels</strong>: <a class="cartel-carte" href="{{racine}}medias/carte-voyages.svg" data-carte-voyages>see the map</a> · Andorra, Austria, Belgium, the Czech Republic, Denmark, England, Finland, Germany, Hungary, Ireland, Latvia, Luxembourg, Monaco, the Netherlands, Portugal, Slovakia, Spain, Switzerland and the Vatican, not forgetting Jersey and<!--/--> Gibraltar.</span></li>
+                      </ul>
+                    </div>
+                  </li>
                   <li class="piece piece-cabinet" data-piece="cabinet" data-image="" style="--teinte-100:var(--bleu-100);--teinte-200:var(--bleu-200);--teinte-400:var(--bleu-400)">
                     <div class="piece-boite" aria-hidden="true">
                       <span class="face face-fond"><svg class="piece-picto" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="10" r="6"/><path d="M6 10h12M12 4c-2.2 2-2.2 10 0 12M12 4c2.2 2 2.2 10 0 12M6.5 16.5a8 8 0 0 0 11 0M12 18v3M9 21h6"/></svg><em class="pastille-bientot">Image <!--fr-->à venir<!--en-->coming soon<!--/--></em></span>
@@ -305,35 +397,6 @@
                         <li data-objet="1"><span class="cartel-num" aria-hidden="true">1</span> <span><strong><!--fr-->Le<!--en-->The<!--/--> globe</strong><!--fr--> : une année Erasmus en Espagne, et l’envie de découvrir d’autres<!--en-->: an Erasmus year in Spain, and a longing to discover other<!--/--> cultures.</span></li>
                         <li data-objet="2"><span class="cartel-num" aria-hidden="true">2</span> <span><strong><!--fr-->Les dictionnaires<!--en-->The dictionaries<!--/--></strong><!--fr--> : anglais, espagnol, allemand, néerlandais et chinois en cours (au moins un an chacune), plus un guide de conversation italien<!--en-->: English, Spanish, German, Dutch and Chinese in class (at least a year each), plus an Italian phrasebook<!--/-->.</span></li>
                         <li data-objet="3"><span class="cartel-num" aria-hidden="true">3</span> <span><strong><!--fr-->Les certificats de langues<!--en-->The language certificates<!--/--></strong><!--fr--> <!--/-->: Cambridge FCE <!--fr-->et CLES 2 en anglais, DELE B2 en espagnol<!--en-->and CLES 2 (a French university language certificate) in English, DELE B2 in Spanish<!--/-->.</span></li>
-                      </ul>
-                    </div>
-                  </li>
-                  <li class="piece piece-piste" data-piece="piste" data-image="" style="--teinte-100:var(--rose-100);--teinte-200:var(--rose-200);--teinte-400:var(--rose-400)">
-                    <div class="piece-boite" aria-hidden="true">
-                      <span class="face face-fond"><svg class="piece-picto" viewBox="0 0 24 24" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><em class="pastille-bientot">Image <!--fr-->à venir<!--en-->coming soon<!--/--></em></span>
-                      <span class="face face-sol"></span><span class="face face-plafond"></span><span class="face face-gauche"></span><span class="face face-droite"></span>
-                    </div>
-                    <div class="piece-calque">
-                      <button class="objet" type="button" data-objet="1" style="--x:14%;--y:40%" tabindex="-1"><span aria-hidden="true">1</span><span class="sr"><!--fr-->Objet 1 : Le pupitre<!--en-->Item 1: The music stand<!--/--></span></button>
-                      <button class="objet" type="button" data-objet="2" style="--x:38%;--y:64%" tabindex="-1"><span aria-hidden="true">2</span><span class="sr"><!--fr-->Objet 2 : Les<!--en-->Item 2: The<!--/--> instruments</span></button>
-                      <button class="objet" type="button" data-objet="3" style="--x:62%;--y:80%" tabindex="-1"><span aria-hidden="true">3</span><span class="sr"><!--fr-->Objet 3 : Les chaussons de danse<!--en-->Item 3: The dance shoes<!--/--></span></button>
-                      <button class="objet" type="button" data-objet="4" style="--x:84%;--y:62%" tabindex="-1"><span aria-hidden="true">4</span><span class="sr"><!--fr-->Objet 4 : Le billet de concert<!--en-->Item 4: The concert ticket<!--/--></span></button>
-                      <button class="objet" type="button" data-objet="5" style="--x:56%;--y:26%" tabindex="-1"><span aria-hidden="true">5</span><span class="sr"><!--fr-->Objet 5 : Le micro<!--en-->Item 5: The microphone<!--/--></span></button>
-                      <button class="indice" type="button" data-indice="piste" data-texte="<!--fr-->Le juke-box est une boîte d’allumettes peinte : regardez le grattoir sur le côté <!--en-->The jukebox is a painted matchbox: look at the striker on its side<!--/-->!" style="--x:24%;--y:58%;--r:12%" tabindex="-1"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
-                    </div>
-                    <button class="piece-ouvrir" type="button" aria-controls="cartel" aria-expanded="false"><span class="piece-plaque"><!--fr-->La scène</span><span class="sr"> : Musique, danse et théâtre<!--en-->The stage</span><span class="sr">: Music, dance and drama<!--/--></span></button>
-                    <div class="piece-texte" hidden>
-                      <p class="cartel-surtitre"><!--fr-->Musique, danse et théâtre<!--en-->Music, dance and drama<!--/--></p>
-                      <h2 class="cartel-titre" tabindex="-1"><!--fr-->La scène<!--en-->The stage<!--/--></h2>
-                      <p><!--fr-->J’ai chanté une dizaine d’années et appris la <strong class="kw">batterie</strong>, le <strong class="kw">violon</strong> et le <strong class="kw">piano</strong>. Je suis montée sur scène en <strong class="kw">chant</strong>, en <strong class="kw">danse</strong> et en <strong class="kw">théâtre</strong>. Aujourd’hui, place au karaoké et aux tubes des années 80-90, applaudis <strong class="kw">au premier rang</strong> de <i>Stars 80 vs Stars 90 :<!--en-->I sang for about ten years and learnt the <strong class="kw">drums</strong>, the <strong class="kw">violin</strong> and the <strong class="kw">piano</strong>. I have performed on stage in <strong class="kw">singing</strong>, <strong class="kw">dance</strong> and <strong class="kw">drama</strong>. These days it is karaoke and 80s-90s hits, which I cheered on <strong class="kw">from the front row</strong> at <i lang="fr">Stars 80 vs Stars 90 :<!--/--> La Grande Battle</i>.</p>
-                      <p class="cartel-retire"><strong><!--fr-->Ce que j’en retire</strong> : l’aisance à l’oral et devant un public, et l’écoute du groupe.<!--en-->What I take from it</strong>: confidence when speaking in front of an audience, and listening to the group.<!--/--></p>
-                      <h3 class="cartel-sous-titre"><!--fr-->Objets à explorer<!--en-->Things to explore<!--/--></h3>
-                      <ul class="cartel-objets">
-                        <li data-objet="1"><span class="cartel-num" aria-hidden="true">1</span> <span><strong><!--fr-->Le pupitre</strong> : une dizaine d’années de chant : chorale à l’école primaire, puis association et école municipale de musique.<!--en-->The music stand</strong>: about ten years of singing: a choir at primary school, then an association and a municipal music school.<!--/--></span></li>
-                        <li data-objet="2"><span class="cartel-num" aria-hidden="true">2</span> <span><strong><!--fr-->Les instruments</strong> : batterie (2 ans, école municipale de musique), violon (2 ans, cours particuliers), piano (1 an, seule puis en école privée).<!--en-->The instruments</strong>: drums (2 years, municipal music school), violin (2 years, private lessons), piano (1 year, self-taught then at a private music school).<!--/--></span></li>
-                        <li data-objet="3"><span class="cartel-num" aria-hidden="true">3</span> <span><strong><!--fr-->Les chaussons de danse</strong> : club de danse folklorique et club de zumba.<!--en-->The dance shoes</strong>: a folk dance club and a Zumba club.<!--/--></span></li>
-                        <li data-objet="4"><span class="cartel-num" aria-hidden="true">4</span> <span><strong><!--fr-->Le billet de concert</strong> : <i>Stars 80 vs Stars 90 : La Grande Battle</i>, 7 juin 2025, premier rang, en direct sur<!--en-->The concert ticket</strong>: <i lang="fr">Stars 80 vs Stars 90 : La Grande Battle</i>, 7 June 2025, front row, broadcast live on the French TV channel<!--/--> M6.</span></li>
-                        <li data-objet="5"><span class="cartel-num" aria-hidden="true">5</span> <span><strong><!--fr-->Le micro</strong> : pour les karaokés.<!--en-->The microphone</strong>: for karaoke nights.<!--/--></span></li>
                       </ul>
                     </div>
                   </li>
@@ -383,69 +446,6 @@
                       <ul class="cartel-galerie">
                         <li><a href="../medias/univers/sellerie/reitpony-galop.webp" target="_blank" rel="noopener"><img src="../medias/univers/sellerie/reitpony-galop-vignette.webp" width="560" height="346" loading="lazy" decoding="async" alt="<!--fr-->Moi, en balade dans un bois, montée sur Lily, jument alezan brûlé de type Deutsches Reitpony<!--en-->Me, out for a ride in the woods on Lily, a liver chestnut Deutsches Reitpony type mare<!--/-->"><span class="sr"><!--fr--> (nouvel onglet)<!--en--> (new tab)<!--/--></span></a><span class="cartel-legende"><!--fr-->En balade dans les bois<!--en-->Out riding in the woods<!--/--></span></li>
                         <li><a href="../medias/univers/sellerie/reitpony-calin.webp" target="_blank" rel="noopener"><img src="../medias/univers/sellerie/reitpony-calin-vignette.webp" width="476" height="560" loading="lazy" decoding="async" alt="<!--fr-->Moi, souriante, avec Lily, alezan brûlé à liste blanche, la tête posée sur mon épaule<!--en-->Me, smiling, with Lily, liver chestnut with a white blaze, resting her head on my shoulder<!--/-->"><span class="sr"><!--fr--> (nouvel onglet)<!--en--> (new tab)<!--/--></span></a><span class="cartel-legende"><!--fr-->Câlin, tête sur mon épaule<!--en-->A cuddle, her head on my shoulder<!--/--></span></li>
-                      </ul>
-                    </div>
-                  </li>
-                  <li class="piece piece-refuge" data-piece="refuge" data-image="" style="--teinte-100:var(--sapin-100);--teinte-200:var(--sapin-200);--teinte-400:var(--sapin-400)">
-                    <div class="piece-boite" aria-hidden="true">
-                      <span class="face face-fond"><svg class="piece-picto" viewBox="0 0 24 24" focusable="false"><path d="M12 3l5 7h-3l4 6H6l4-6H7zM12 16v4"/></svg><em class="pastille-bientot">Image <!--fr-->à venir<!--en-->coming soon<!--/--></em></span>
-                      <span class="face face-sol"></span><span class="face face-plafond"></span><span class="face face-gauche"></span><span class="face face-droite"></span>
-                    </div>
-                    <div class="piece-calque">
-                      <button class="objet" type="button" data-objet="1" style="--x:26%;--y:32%" tabindex="-1"><span aria-hidden="true">1</span><span class="sr"><!--fr-->Objet 1 : La carte annotée<!--en-->Item 1: The annotated map<!--/--></span></button>
-                      <button class="objet" type="button" data-objet="2" style="--x:62%;--y:58%" tabindex="-1"><span aria-hidden="true">2</span><span class="sr"><!--fr-->Objet 2 : Les jumelles et la loupe<!--en-->Item 2: The binoculars and magnifying glass<!--/--></span></button>
-                      <button class="objet" type="button" data-objet="3" style="--x:82%;--y:70%" tabindex="-1"><span aria-hidden="true">3</span><span class="sr"><!--fr-->Objet 3 : Le sac à dos<!--en-->Item 3: The backpack<!--/--></span></button>
-                      <button class="objet" type="button" data-objet="4" style="--x:50%;--y:22%" tabindex="-1"><span aria-hidden="true">4</span><span class="sr"><!--fr-->Objet 4 : L’appareil photo et la lunette<!--en-->Item 4: The camera and the telescope<!--/--></span></button>
-                      <button class="objet" type="button" data-objet="5" style="--x:40%;--y:80%" tabindex="-1"><span aria-hidden="true">5</span><span class="sr"><!--fr-->Objet 5 : La carte de mes voyages<!--en-->Item 5: The map of my travels<!--/--></span></button>
-                      <button class="indice" type="button" data-indice="refuge" data-texte="<!--fr-->Un arbre en lichen, comme sur les maquettes de train électrique <!--en-->A lichen tree, just like on model railways<!--/-->!" style="--x:14%;--y:62%;--r:12%" tabindex="-1"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
-                    </div>
-                    <button class="piece-ouvrir" type="button" aria-controls="cartel" aria-expanded="false"><span class="piece-plaque"><!--fr-->Le refuge de la baroudeuse<!--en-->The adventurer’s refuge<!--/--></span><span class="sr"><!--fr--> : Nature, aventure et cartographie<!--en-->: Nature, adventure and mapping<!--/--></span></button>
-                    <div class="piece-texte" hidden>
-                      <p class="cartel-surtitre">Nature, <!--fr-->aventure et cartographie<!--en-->adventure and mapping<!--/--></p>
-                      <h2 class="cartel-titre" tabindex="-1"><!--fr-->Le refuge de la baroudeuse<!--en-->The adventurer’s refuge<!--/--></h2>
-                      <p><!--fr-->Avant l’informatique, j’étais <strong class="kw">guide nature</strong> et <strong class="kw">guide conférencière</strong>, et j’ai <strong class="kw">encadré une équipe de dix personnes</strong> sur une mission de cartographie. En promenade, je cherche encore à reconnaître chaque plante et à comprendre son utilité pour le vivant. Sac sur le dos, j’ai parcouru 88 des 96 départements de métropole et de Corse, et 22 pays et territoires d’Europe.<!--en-->Before computing, I was a <strong class="kw">nature guide</strong> and a <strong class="kw">tour guide</strong>, and I <strong class="kw">led a team of ten</strong> on a mapping assignment. On walks, I still try to identify every plant and understand what it does for living things. Backpack on, I have travelled through 88 of the 96 <i lang="fr">départements</i> of mainland France and Corsica, and 22 European countries and territories.<!--/--></p>
-                      <p class="cartel-retire"><strong><!--fr-->Ce que j’en retire</strong> : l’autonomie, le sens de l’orientation, et l’art d’expliquer simplement des choses complexes.<!--en-->What I take from it</strong>: independence, a good sense of direction, and the knack of explaining complex things simply.<!--/--></p>
-                      <h3 class="cartel-sous-titre"><!--fr-->Objets à explorer<!--en-->Things to explore<!--/--></h3>
-                      <ul class="cartel-objets">
-                        <li data-objet="1"><span class="cartel-num" aria-hidden="true">1</span> <span><strong><!--fr-->La carte annotée<!--en-->The annotated map<!--/--></strong><!--fr--> : la mission de cartographie, avec une équipe de dix personnes<!--en-->: the mapping assignment, with a team of ten<!--/-->.</span></li>
-                        <!--fr-->
-                        <li data-objet="2"><span class="cartel-num" aria-hidden="true">2</span> <span><strong>Les jumelles et la loupe</strong> : DEUST Guide Nature Multilingue, et formation de garde-chasse et garde-pêche (assermentation à venir).</span></li>
-                        <!--en-->
-                        <li data-objet="2"><span class="cartel-num" aria-hidden="true">2</span> <span><strong>The binoculars and magnifying glass</strong>: a two-year multilingual nature guide diploma (DEUST, a French university diploma), and training as a game and fishing warden (swearing-in to come).</span></li>
-                        <!--/-->
-                        <li data-objet="3"><span class="cartel-num" aria-hidden="true">3</span> <span><strong><!--fr-->Le sac à dos<!--en-->The backpack<!--/--></strong><!--fr--> : celui des visites guidées, pour les offices de tourisme des 4 Rivières et de<!--en-->: from my guided tours for the 4 Rivières and<!--/--> Sambre-Avesnois<!--en--> tourist offices<!--/-->.</span></li>
-                        <li data-objet="4"><span class="cartel-num" aria-hidden="true">4</span> <span><strong><!--fr-->L’appareil photo et la lunette</strong> : des paysages photographiés pour faire connaître des lieux (j’ai créé de la documentation et de la signalisation touristiques), et l’astronomie, les nuits claires.<!--en-->The camera and the telescope</strong>: landscapes photographed to promote places (I have created tourist documentation and signage), and astronomy on clear nights.<!--/--></span></li>
-                        <li data-objet="5"><span class="cartel-num" aria-hidden="true">5</span> <span><strong><!--fr-->La carte de mes voyages</strong> : <a class="cartel-carte" href="{{racine}}medias/carte-voyages.svg" data-carte-voyages>voir la carte</a> · Allemagne, Andorre, Angleterre, Autriche, Belgique, Danemark, Espagne, Finlande, Hongrie, Irlande, Lettonie, Luxembourg, Monaco, Pays-Bas, Portugal, République tchèque, Slovaquie, Suisse et Vatican, sans oublier Jersey et<!--en-->The map of my travels</strong>: <a class="cartel-carte" href="{{racine}}medias/carte-voyages.svg" data-carte-voyages>see the map</a> · Andorra, Austria, Belgium, the Czech Republic, Denmark, England, Finland, Germany, Hungary, Ireland, Latvia, Luxembourg, Monaco, the Netherlands, Portugal, Slovakia, Spain, Switzerland and the Vatican, not forgetting Jersey and<!--/--> Gibraltar.</span></li>
-                      </ul>
-                    </div>
-                  </li>
-                  <li class="piece piece-etabli" data-piece="etabli" data-image="" style="--teinte-100:var(--indigo-100);--teinte-200:var(--indigo-200);--teinte-400:var(--indigo-400)">
-                    <div class="piece-boite" aria-hidden="true">
-                      <span class="face face-fond"><svg class="piece-picto" viewBox="0 0 24 24" focusable="false"><path d="M14.5 4.2a4.5 4.5 0 0 0-5.3 6L3.5 16l3.5 3.5 5.8-5.7a4.5 4.5 0 0 0 6-5.3l-2.8 2.8-2.7-.7-.7-2.7z"/></svg><em class="pastille-bientot">Image <!--fr-->à venir<!--en-->coming soon<!--/--></em></span>
-                      <span class="face face-sol"></span><span class="face face-plafond"></span><span class="face face-gauche"></span><span class="face face-droite"></span>
-                    </div>
-                    <div class="piece-calque">
-                      <button class="objet" type="button" data-objet="1" style="--x:22%;--y:66%" tabindex="-1"><span aria-hidden="true">1</span><span class="sr"><!--fr-->Objet 1 : La boîte à outils<!--en-->Item 1: The toolbox<!--/--></span></button>
-                      <button class="objet" type="button" data-objet="2" style="--x:50%;--y:40%" tabindex="-1"><span aria-hidden="true">2</span><span class="sr"><!--fr-->Objet 2 : Le carnet d’inventions<!--en-->Item 2: The invention notebook<!--/--></span></button>
-                      <button class="objet" type="button" data-objet="3" style="--x:76%;--y:62%" tabindex="-1"><span aria-hidden="true">3</span><span class="sr"><!--fr-->Objet 3 : Le fer à souder<!--en-->Item 3: The soldering iron<!--/--></span></button>
-                      <button class="indice" type="button" data-indice="etabli" data-texte="<!--fr-->Le bout du doigt de la maquettiste dépasse par la fenêtre <!--en-->The model maker’s fingertip is poking through the window<!--/-->!" style="--x:80%;--y:22%;--r:11%" tabindex="-1"><span class="sr"><!--fr-->Examiner ce détail<!--en-->Look at this detail<!--/--></span></button>
-                    </div>
-                    <button class="piece-ouvrir" type="button" aria-controls="cartel" aria-expanded="false"><span class="piece-plaque"><!--fr-->L’établi de l’inventeuse<!--en-->The inventor’s workbench<!--/--></span><span class="sr"><!--fr--> : Bricolage et<!--en-->: DIY and<!--/--> invention</span></button>
-                    <div class="piece-texte" hidden>
-                      <p class="cartel-surtitre"><!--fr-->Bricolage et<!--en-->DIY and<!--/--> invention</p>
-                      <h2 class="cartel-titre" tabindex="-1"><!--fr-->L’établi de l’inventeuse<!--en-->The inventor’s workbench<!--/--></h2>
-                      <!--fr-->
-                      <p><strong class="kw">Bricoleuse</strong> et <strong class="kw">inventeuse</strong> : j’aime réparer, fabriquer et imaginer mes propres solutions, des outils à la main jusqu’au clavier.<!-- à compléter : une invention ou un bricolage à présenter --></p>
-                      <p class="cartel-retire"><strong>Ce que j’en retire</strong> : le réflexe de chercher la cause d’une panne avant de la contourner : un bon réflexe de testeuse.</p>
-                      <!--en-->
-                      <p><strong class="kw">Handywoman</strong> and <strong class="kw">inventor</strong>: I love repairing, making and coming up with my own solutions, from hand tools to the keyboard.<!-- à compléter : une invention ou un bricolage à présenter --></p>
-                      <p class="cartel-retire"><strong>What I take from it</strong>: the habit of finding the cause of a fault before working around it: a good habit for a tester.</p>
-                      <!--/-->
-                      <h3 class="cartel-sous-titre"><!--fr-->Objets à explorer<!--en-->Things to explore<!--/--></h3>
-                      <ul class="cartel-objets">
-                        <li data-objet="1"><span class="cartel-num" aria-hidden="true">1</span> <span><strong><!--fr-->La boîte à outils<!--en-->The toolbox<!--/--></strong><!--fr--> : toujours ouverte<!--en-->: always open<!--/-->.</span></li>
-                        <li data-objet="2"><span class="cartel-num" aria-hidden="true">2</span> <span><strong><!--fr-->Le carnet d’inventions<!--en-->The invention notebook<!--/--></strong><!--fr--> : des idées plein les pages<!--en-->: pages full of ideas<!--/-->.</span></li>
-                        <li data-objet="3"><span class="cartel-num" aria-hidden="true">3</span> <span><strong><!--fr-->Le fer à souder<!--en-->The soldering iron<!--/--></strong><!--fr--> : et ses petits composants<!--en-->: and its tiny components<!--/-->.</span></li>
                       </ul>
                     </div>
                   </li>

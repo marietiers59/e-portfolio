@@ -604,6 +604,7 @@
   --nuit-constellations: none;
   --astre: none;
   --joncs-a: url("../medias/univers/joncs-a-vert.webp"); --joncs-b: url("../medias/univers/joncs-b-vert.webp");   /* joncs du fossé (#312) */
+  --planches: url("../medias/univers/planches.webp"); --porte-ecurie: url("../medias/univers/porte-ecurie.webp");   /* écurie de la sellerie (#313) */
   --mur-derriere: hsl(36 28% 84%);
   --nuit-murs: linear-gradient(transparent, transparent);       /* voile du soir sur le bois : aucun le jour */
   /* hors hiver : ciel bleu sans nuages, quel que soit le thème ; herbe au pied de la maison */
@@ -653,6 +654,7 @@
   --ciel: linear-gradient(180deg, hsl(212 72% 50%) 0%, hsl(206 70% 64%) 40%, hsl(200 62% 82%) 72%, hsl(198 55% 90%) 100%);
 }
 :root[data-saison="hiver"][data-theme="sombre"] .section-univers {
+  --planches: url("../medias/univers/planches-nuit.webp"); --porte-ecurie: url("../medias/univers/porte-ecurie-nuit.webp");
   --joncs-a: url("../medias/univers/joncs-a-neige-nuit.webp"); --joncs-b: url("../medias/univers/joncs-b-neige-nuit.webp");
   --ciel: linear-gradient(180deg, hsl(230 55% 3%) 0%, hsl(226 50% 6%) 35%, hsl(222 45% 11%) 70%, hsl(218 40% 17%) 100%);
   --nuit-murs: linear-gradient(hsl(228 45% 8% / 0.42), hsl(228 45% 8% / 0.42));
@@ -857,7 +859,7 @@
 /* Lampadaire, posé sur le sol avec la maison (il suit son balancement) : à droite du chalet sur
    grand écran, dans la marge de gauche sur téléphone (jamais devant une pièce) */
 /* face à la caméra : il compense la rotation de la maison, comme une colonne ronde vue de partout (#283) */
-.chalet-lampe { position: absolute; transform: translateZ(4px) rotateY(calc(var(--ry, 0deg) * -1)); transform-origin: 50% 100%; transform-style: preserve-3d; left: calc(100% + clamp(1.5rem, 4vw, 4rem)); bottom: 0; height: min(42%, 21rem); aspect-ratio: 64 / 280; pointer-events: none; }
+.chalet-lampe { position: absolute; transform: translateZ(4px) rotateY(calc(var(--ry, 0deg) * -1)); transform-origin: 50% 100%; transform-style: preserve-3d; left: 122%; bottom: 0; height: min(42%, 21rem); aspect-ratio: 64 / 280; pointer-events: none; }
 @media (max-width: 39.99em) { .chalet-lampe { left: auto; right: calc(100% + 0.15rem); height: 8rem; } }
 .chalet-lampadaire { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
 .chalet-lampadaire .fonte { fill: url(#chalet-cyl); }      /* fonte en relief : ombrage de cylindre (#283) */
@@ -1099,6 +1101,27 @@
 @media (min-width: 40em) {
   :root[data-saison] .maison-pieces .piece { aspect-ratio: 16 / 9; }
   :root[data-saison] .maison-pieces .piece-large { aspect-ratio: 9 / 2; }
+}
+/* Deux étages de quatre salles en enfilade ; au rez-de-chaussée, la sellerie en petite écurie (un quart)
+   à gauche de la salle commune (#313) */
+@media (min-width: 40em) {
+  .maison-pieces { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .maison-pieces .piece-sellerie { grid-column: 1; grid-row: 3; }
+  .maison-pieces .piece-commune { grid-column: 2 / -1; grid-row: 3; }
+  :root .maison-pieces .piece.piece-sellerie { aspect-ratio: 4 / 3; }
+  :root .maison-pieces .piece.piece-large { aspect-ratio: auto; }
+}
+/* Écurie (#313) : façade et murs en planches verticales, litière de paille ; dehors, sur le flanc gauche,
+   bardage de planches et porte d'écurie, le vantail du haut ouvert */
+:root[data-saison] .piece-sellerie::before { border-image: var(--planches) 40 repeat; }
+:root[data-saison] .piece-sellerie :is(.face-gauche, .face-droite) { background: var(--nuit-murs), var(--planches) 0 0 / auto 100% repeat-x; }
+:root[data-saison] .piece-sellerie .face-gauche { background: var(--nuit-murs), var(--porte-ecurie) 50% 100% / auto 82% no-repeat, var(--planches) 0 0 / auto 100% repeat-x; }
+:root[data-saison] .piece-sellerie .face-sol {
+  background: var(--nuit-murs), repeating-linear-gradient(100deg, hsl(44 62% 58% / .5) 0 2px, transparent 2px 7px), repeating-linear-gradient(80deg, hsl(38 56% 44% / .45) 0 1px, transparent 1px 5px), hsl(42 52% 50%);
+}
+.chalet-ecurie {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--rdc, 30%);
+  background: var(--nuit-murs), var(--porte-ecurie) 50% 100% / auto 78% no-repeat, var(--planches) 0 100% / auto calc(var(--rdc, 8rem) * 1) repeat-x;
 }
 
 /* Galerie de photos dans le cartel (sellerie, #303) : vignettes légendées qui ouvrent la photo en grand */

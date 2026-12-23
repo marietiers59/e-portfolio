@@ -173,6 +173,48 @@ const ecrire = (nom, svg) => {
   ecrire('lauzes-tranche-nuit.svg', deSoir(svg));
 }
 
+/* ---------- 3 ter. Écurie de la sellerie (#313) : bardage de planches verticales (240 × 240, raccord
+   dans les deux sens) et porte d'écurie à deux vantaux, le haut ouvert (200 × 280) ---------- */
+{
+  const hp = graine(331);
+  let c = '';
+  for (let i = 0; i < 6; i++) {                               // six planches de 40, teintes un peu différentes
+    const x = i * 40, l = 36 + hp() * 10, t = 26 + hp() * 8;
+    c += `<rect x="${x}" y="0" width="40" height="240" fill="hsl(${f(t)} ${f(30 + hp() * 10)}% ${f(l)}%)"/>`;
+    for (let k = 0; k < 7; k++) {                             // fil du bois, ondulé
+      const gx = x + 4 + hp() * 32, o = (hp() - 0.5) * 3;
+      c += `<path d="M${f(gx)} 0C${f(gx + o)} 60 ${f(gx - o)} 180 ${f(gx)} 240" stroke="hsl(${f(t - 4)} 34% ${f(l - 9)}% / .55)" stroke-width="${f(0.6 + hp() * 0.8)}" fill="none"/>`;
+    }
+    if (hp() < 0.6) { const ny = 30 + hp() * 180; c += `<ellipse cx="${f(x + 8 + hp() * 24)}" cy="${f(ny)}" rx="2.6" ry="4.2" fill="hsl(${f(t - 6)} 40% ${f(l - 16)}%)"/>`; }
+    c += `<rect x="${x}" y="0" width="2.4" height="240" fill="hsl(24 40% 12% / .8)"/><rect x="${x + 2.4}" y="0" width="1.6" height="240" fill="hsl(36 40% 70% / .25)"/>`;
+    for (const ny of [20, 140]) c += `<circle cx="${x + 20}" cy="${ny}" r="1.6" fill="hsl(20 10% 22%)"/>`;   // clous des traverses
+  }
+  const planches = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">${c}</svg>`;
+  ecrire('planches.svg', planches);
+  ecrire('planches-nuit.svg', deSoir(planches));
+  // porte d'écurie : cadre, vantail du bas fermé (planches, écharpe en Z, pentures), haut ouvert sur
+  // l'intérieur sombre (paille, mangeoire), vantail du haut rabattu contre le mur à gauche
+  const W = 200, H = 280, bas = 150;
+  let d = `<rect x="18" y="10" width="${W - 36}" height="${H - 10}" fill="hsl(26 36% 20%)"/>`;                       // cadre
+  d += `<rect x="30" y="22" width="${W - 60}" height="${bas - 22}" fill="hsl(28 30% 9%)"/>`;                          // intérieur
+  d += `<path d="M30 ${bas}L30 ${bas - 26}Q${W / 2} ${bas - 40} ${W - 30} ${bas - 22}L${W - 30} ${bas}Z" fill="hsl(44 60% 46%)"/>`;   // paille
+  for (let k = 0; k < 30; k++) { const x = 34 + hp() * (W - 68), y = bas - 6 - hp() * 26; d += `<path d="M${f(x)} ${f(y)}l${f((hp() - 0.5) * 14)} ${f(-4 - hp() * 6)}" stroke="hsl(${f(40 + hp() * 10)} 70% ${f(54 + hp() * 16)}%)" stroke-width="1.2"/>`; }
+  d += `<rect x="${W - 92}" y="${bas - 56}" width="52" height="20" rx="3" fill="hsl(26 30% 28%)"/><path d="M${W - 88} ${bas - 56}l6 -12M${W - 74} ${bas - 56}l4 -14M${W - 60} ${bas - 56}l-2 -12" stroke="hsl(46 60% 58%)" stroke-width="2"/>`;   // mangeoire, foin
+  d += `<rect x="30" y="22" width="${W - 60}" height="10" fill="hsl(40 50% 70% / .18)"/>`;                           // jour du haut
+  for (let i = 0; i < 4; i++) {                              // vantail du bas : 4 planches
+    const x = 30 + i * (W - 60) / 4;
+    d += `<rect x="${f(x)}" y="${bas}" width="${f((W - 60) / 4)}" height="${H - bas - 6}" fill="hsl(${f(28 + hp() * 6)} 34% ${f(38 + hp() * 8)}%)"/><rect x="${f(x)}" y="${bas}" width="2" height="${H - bas - 6}" fill="hsl(24 40% 14% / .8)"/>`;
+  }
+  d += `<path d="M34 ${bas + 14}H${W - 34}M34 ${H - 22}H${W - 34}" stroke="hsl(26 36% 26%)" stroke-width="12"/><path d="M38 ${H - 22}L${W - 38} ${bas + 14}" stroke="hsl(26 36% 26%)" stroke-width="11"/>`;   // traverses et écharpe
+  d += `<rect x="24" y="${bas - 4}" width="${W - 48}" height="9" rx="2" fill="hsl(28 40% 46%)"/>`;                    // appui du vantail
+  for (const y of [bas + 14, H - 22]) d += `<path d="M30 ${y}h46" stroke="hsl(20 8% 16%)" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="${y}" r="2.4" fill="hsl(20 6% 40%)"/>`;   // pentures
+  d += `<rect x="${W - 46}" y="${bas + 40}" width="14" height="6" rx="2" fill="hsl(20 8% 16%)"/>`;                    // loquet
+  d += `<path d="M0 22L18 26L18 ${bas - 2}L0 ${bas + 6}Z" fill="hsl(28 32% 34%)"/><path d="M6 24V${bas + 4}M12 25V${bas}" stroke="hsl(24 40% 16% / .7)" stroke-width="1.5"/>`;   // vantail du haut, rabattu
+  const porte = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${d}</svg>`;
+  ecrire('porte-ecurie.svg', porte);
+  ecrire('porte-ecurie-nuit.svg', deSoir(porte));
+}
+
 /* ---------- 3 bis. Lambrequins de bois découpé (#312), sous les rives du toit : motif 240 × 52 ----------
    Planche fine, bord inférieur découpé en festons et gouttes, un petit jour en cœur dans chaque feston. */
 {

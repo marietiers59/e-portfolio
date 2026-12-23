@@ -89,7 +89,12 @@
   function mesurer() {
     ajusterChalet();
     const largeur = maison.querySelector('.maison-pieces .piece').offsetWidth;   // une pièce d'étage (le grenier est plus large)
-    maison.style.setProperty('--p', `${(largeur * 0.32).toFixed(1)}px`);
+    // profondeur : la même part de la largeur de la maison, qu'il y ait 3 ou 4 salles par étage (#313)
+    const etagesEl = maison.querySelector('.maison-pieces');
+    const colonnes = getComputedStyle(etagesEl).gridTemplateColumns.split(' ').length;
+    maison.style.setProperty('--p', `${(largeur * 0.32 * (colonnes > 1 ? colonnes / 3 : 1)).toFixed(1)}px`);
+    const sellerie = etagesEl.querySelector('.piece-sellerie');          // hauteur du rez-de-chaussée, pour l'écurie (#313)
+    if (sellerie) etagesEl.style.setProperty('--rdc', `${(etagesEl.offsetHeight - sellerie.offsetTop + parseFloat(getComputedStyle(sellerie).getPropertyValue('--cloison') || 0) / 2).toFixed(0)}px`);
     if (neige) {
       poserPentes();
       poserCombles();
@@ -480,6 +485,11 @@
       flanc.className = `chalet-flanc chalet-flanc-${cote}`;
       flanc.setAttribute('aria-hidden', 'true');
       etages.prepend(flanc);
+      if (cote === 'g') {                                             // écurie de la sellerie, au rez-de-chaussée (#313)
+        const ecurie = document.createElement('span');
+        ecurie.className = 'chalet-ecurie';
+        flanc.append(ecurie);
+      }
       const pan = document.createElement('span');                     // pan de toit qui part en profondeur
       pan.className = `chalet-pan chalet-pan-${cote}`;
       pan.setAttribute('aria-hidden', 'true');
