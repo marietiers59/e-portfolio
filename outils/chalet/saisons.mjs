@@ -5,8 +5,8 @@
    La maison et son terrain sont les mêmes toute l'année ; seuls changent la végétation et la lumière.
      · arbre-<erable|pommier|cerisier>-<printemps|ete|automne|hiver>(-nuit)  arbres à feuilles caduques :
        le même squelette en toute saison (fleurs, feuilles, couleurs d'automne, branches nues enneigées)
-     · pre, pre-printemps, pre-automne       sol au pied de la maison : herbe non tondue, chemin, ruisseau
-     · paysage-<printemps|ete|automne|hiver>(-nuit)  le même relief (relief.mjs), village, chemin, ruisseau,
+     · pre, pre-printemps, pre-automne       sol au pied de la maison : herbe non tondue, chemin, fossé herbeux
+     · paysage-<printemps|ete|automne|hiver>(-nuit)  le même relief (relief.mjs), village, chemin, fossé,
        forêts mêlées (en altitude : sapins blancs et épicéas seulement), bétail en estive l'été
      · temps forts : lapins, poules suitées, œufs dans l'herbe (Pâques, #309), lampions (21/6-21/7, #310)
    Conifères isolés (sapin blanc, épicéa, pin) : outils/chalet/generer.mjs (arbre-*.svg, arbre-*-vert.svg).
@@ -351,9 +351,14 @@ function bande(p0, p1, p2, p3, l0, l1, decal = 0, n = 40) {
 }
 const MATIERE = {
   chemin: { printemps: ['hsl(36 20% 62%)', 'hsl(96 40% 48%)'], ete: ['hsl(38 24% 66%)', 'hsl(90 36% 46%)'], automne: ['hsl(34 22% 58%)', 'hsl(70 30% 44%)'], hiver: ['hsl(212 30% 90%)', 'hsl(212 24% 80%)'] },
-  eau: { printemps: 'hsl(198 52% 54%)', ete: 'hsl(196 50% 52%)', automne: 'hsl(200 36% 50%)', hiver: 'hsl(206 30% 72%)' },
+  // fossé en sillon (#312) : rebord, pente à l'ombre, fond humide, pente au soleil, touffes ; jamais d'eau visible
+  fosse: { printemps: ['hsl(92 34% 40%)', 'hsl(98 36% 28%)', 'hsl(104 38% 20%)', 'hsl(84 42% 52%)', 'hsl(92 44% 36%)'],
+    ete: ['hsl(88 32% 40%)', 'hsl(94 34% 27%)', 'hsl(100 36% 19%)', 'hsl(80 40% 50%)', 'hsl(88 40% 34%)'],
+    automne: ['hsl(66 30% 40%)', 'hsl(72 30% 28%)', 'hsl(80 30% 20%)', 'hsl(56 40% 50%)', 'hsl(60 36% 36%)'],
+    hiver: ['hsl(214 16% 84%)', 'hsl(216 16% 74%)', 'hsl(218 16% 68%)', 'hsl(210 40% 96%)', 'hsl(36 20% 52%)'] },
   jonc: { printemps: 'hsl(100 40% 26%)', ete: 'hsl(96 38% 24%)', automne: 'hsl(48 40% 40%)', hiver: 'hsl(36 24% 46%)' },
 };
+const hf = graine(107);                                    // touffes du fossé : hasard à part (#312)
 function cheminEtRuisseau(saison, h, { p0, p1, p2, p3, l0, l1, pierres, cote = -1 }) {
   const [sol, herbe] = MATIERE.chemin[saison];
   const ch = bande(p0, p1, p2, p3, l0, l1);
@@ -369,13 +374,21 @@ function cheminEtRuisseau(saison, h, { p0, p1, p2, p3, l0, l1, pierres, cote = -
   } else {
     for (const dec of [-0.22, 0.22]) s += `<path d="${bande(p0, p1, p2, p3, l0 * 0.1, l1 * 0.1, dec * 4).forme}" fill="${herbe}"/>`;   // ornières dans la neige
   }
-  // ruisseau à gauche du chemin : filet d'eau, reflets, berges, quelques joncs
-  const ru = bande(p0, p1, p2, p3, l0 * 0.32, l1 * 0.32, 2.4 * cote);
-  s += `<path d="${bande(p0, p1, p2, p3, l0 * 0.46, l1 * 0.46, 1.7 * cote).forme}" fill="hsl(${saison === 'hiver' ? '212 22% 82%' : '90 30% 32%'})" opacity=".55"/>`;
-  s += `<path d="${ru.forme}" fill="${MATIERE.eau[saison]}"/>`;
-  for (let k = 0; k < 26; k++) {
-    const t = h(), [x, y] = ru.pt(t), l = (l0 + (l1 - l0) * t) * 0.32;
-    s += `<path d="M${f(x - l * 0.2)} ${f(y)}h${f(l * 0.5)}" stroke="hsl(0 0% 100% / ${saison === 'hiver' ? '.7' : '.5'})" stroke-width="${f(Math.max(0.4, l * 0.08))}" stroke-linecap="round"/>`;
+  // fossé le long du chemin (#312) : un sillon creusé et herbeux, sans eau visible ; on voit la pente à
+  // l'ombre côté chemin, le fond plus sombre et humide, la pente au soleil en face, des touffes qui débordent
+  const [rebord, ombre, fond, soleil, touffe] = MATIERE.fosse[saison], dc = 2.4 * cote;
+  const ru = bande(p0, p1, p2, p3, l0 * 0.32, l1 * 0.32, dc);
+  s += `<path d="${bande(p0, p1, p2, p3, l0 * 0.62, l1 * 0.62, dc).forme}" fill="${rebord}" opacity=".45"/>`;
+  s += `<path d="${bande(p0, p1, p2, p3, l0 * 0.42, l1 * 0.42, dc - 0.04 * cote).forme}" fill="${ombre}" opacity=".8"/>`;
+  s += `<path d="${bande(p0, p1, p2, p3, l0 * 0.16, l1 * 0.16, dc + 0.02 * cote).forme}" fill="${fond}" opacity=".85"/>`;
+  s += `<path d="${bande(p0, p1, p2, p3, l0 * 0.13, l1 * 0.13, dc + 0.15 * cote).forme}" fill="${soleil}" opacity=".6"/>`;
+  for (let k = 0; k < 26; k++) {                           // touffes d'herbe à cheval sur les bords (même tirage qu'avant)
+    const t = h();
+    for (let m = 0; m < 3; m++) {
+      const tt = Math.min(1, Math.max(0, t + (hf() - 0.5) * 0.04)), [x, y] = ru.pt(tt), l = l0 + (l1 - l0) * tt;
+      const bx = x + (hf() - 0.5) * l * 0.4, ht = l * (0.06 + hf() * 0.08);
+      s += `<path d="M${f(bx - ht * 0.4)} ${f(y - ht)}L${f(bx)} ${f(y)}L${f(bx + ht * 0.1)} ${f(y - ht * 1.1)}M${f(bx)} ${f(y)}L${f(bx + ht * 0.5)} ${f(y - ht * 0.9)}" stroke="${m ? touffe : soleil}" stroke-width="${f(Math.max(0.5, l * 0.012))}" stroke-linecap="round" fill="none"/>`;
+    }
   }
   const jonc = MATIERE.jonc[saison];
   for (let k = 0; k < 12; k++) {

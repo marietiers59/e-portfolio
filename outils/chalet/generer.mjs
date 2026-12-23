@@ -257,6 +257,7 @@ const ecrire = (nom, svg) => {
   // opts.neige (vrai par défaut) : neige sur les branches ; opts.cones : cônes pendants (épicéa) ou dressés
   // (sapin blanc), tirés d'un hasard à part (hc) pour ne rien déplacer d'autre (#312)
   const hc = graine(101);
+  const ha = graine(103);
   function arbre(x, yBas, haut, sombre, essence, opts = {}) {
     return essence === 'pin' ? pin(x, yBas, haut, sombre, opts) : resineux(x, yBas, haut, sombre, ESSENCES[essence] || ESSENCES.epicea, opts, essence);
   }
@@ -313,7 +314,8 @@ const ecrire = (nom, svg) => {
             haut_.push([px, py - haut * 0.006]);
             bas.unshift([px - cote * L * 0.04 * u - cote * haut * 0.012 * (1 - u), py + epais * (1 - 0.65 * u) + haut * 0.01 * Math.sin(u * 9 + k)]);
           }
-          masses.push([[...haut_, ...bas], hs() < 0.6 ? 1 : 0]);
+          hs();                                                // (tirage gardé : le reste de l'arbre ne bouge pas)
+          masses.push([[...haut_, ...bas], 1]);               // pas de masse plus sombre : seul son bout, au ras du tronc, se voyait, en raie noire au milieu de l'arbre
         }
         const n = Math.max(4, Math.round((L / (1.15 * e)) * fin));
         for (let j = 0; j < n; j++) {
@@ -323,7 +325,7 @@ const ecrire = (nom, svg) => {
           for (const sens of [1, -1, 1]) {                    // aiguilles de part et d'autre, tombantes
             const ang = (sens > 0 ? 1.15 : 0.55) + (hs() - 0.5) * 0.6;
             const dx = cote * Math.cos(ang) * lg * (sens > 0 ? 0.55 : 1), dy = Math.sin(ang) * lg * (sens > 0 ? 1 : -0.35);
-            const c = Math.max(0, Math.min(3, Math.floor(u * 2.4 + hs() * 1.5 + (sens < 0 ? 0.5 : -0.3) + (cote < 0 ? 0.4 : -0.4))));
+            const c = Math.max(0, Math.min(3, Math.floor(Math.max(u, 0.4) * 2.4 + hs() * 1.5 + (sens < 0 ? 0.5 : -0.3) + (cote < 0 ? 0.4 : -0.4))));   // près du tronc, pas plus sombre qu'au milieu de la branche : sinon une raie noire au milieu de l'arbre
             traits[c].push(`M${f(px)} ${f(py)}l${f(dx)} ${f(dy)}`);
           }
         }
@@ -338,6 +340,16 @@ const ecrire = (nom, svg) => {
             u = v + 0.12 + hs() * 0.25 / es.neige;
           }
         }
+      }
+    }
+    // aiguilles au ras du tronc, là où les branches de gauche et de droite se rejoignent : sans elles, on y
+    // voyait le fond sombre des masses, en raie noire au milieu de l'arbre (#312) ; hasard à part (ha)
+    for (let y = cime + haut * 0.04; y < pied; y += haut * 0.009 / fin) {
+      const t = (y - cime) / (pied - cime), w = haut * (0.012 + 0.05 * t);
+      for (let k = 0; k < 2; k++) {
+        const cote = ha() < 0.5 ? -1 : 1, px = x - cote * haut * 0.012 + cote * ha() * w, lg = haut * (0.02 + ha() * 0.02);   // part d'un peu au-delà de l'axe : le couvre
+        const ang = 0.5 + ha() * 0.7;
+        traits[ha() < (cote < 0 ? 0.3 : 0.7) ? 2 : 3].push(`M${f(px)} ${f(y)}l${f(cote * Math.cos(ang) * lg)} ${f(Math.sin(ang) * lg)}`);
       }
     }
     s += masses.map(([pts, c]) => `<path d="${pts.map(([px, py], i) => `${i ? 'L' : 'M'}${f(px)} ${f(py)}`).join('')}Z" fill="${teintes[c]}"/>`).join('');
