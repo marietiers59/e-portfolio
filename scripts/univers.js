@@ -92,7 +92,7 @@
     // profondeur : la même part de la largeur de la maison, qu'il y ait 3 ou 4 salles par étage (#313)
     const etagesEl = maison.querySelector('.maison-pieces');
     const colonnes = getComputedStyle(etagesEl).gridTemplateColumns.split(' ').length;
-    maison.style.setProperty('--p', `${(largeur * 0.32 * (colonnes > 2 ? colonnes / 3 : 1)).toFixed(1)}px`);   // téléphone : 2 colonnes au rez-de-chaussée seulement
+    maison.style.setProperty('--p', `${(largeur * 0.32 * (colonnes > 1 ? colonnes / 3 : 1)).toFixed(1)}px`);
     const sellerie = etagesEl.querySelector('.piece-sellerie');          // hauteur du rez-de-chaussée, pour l'écurie (#313)
     if (sellerie) etagesEl.style.setProperty('--rdc', `${(etagesEl.offsetHeight - sellerie.offsetTop + parseFloat(getComputedStyle(sellerie).getPropertyValue('--cloison') || 0) / 2).toFixed(0)}px`);
     if (neige) {
@@ -734,18 +734,9 @@
   let derniere = 0;
 
   function viser(i) {
-    const demi = i >= 0 && !large.matches && pieces[i].offsetWidth < maison.offsetWidth * 0.7;   // téléphone : sellerie ou salle commune, en demi-largeur (#319)
-    if (i < 0 || (!large.matches && !demi)) { Object.assign(cible, { zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 }); return; }
+    if (i < 0 || !large.matches) { Object.assign(cible, { zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 }); return; }
     const li = pieces[i];
     const L = maison.offsetWidth, H = maison.offsetHeight;
-    if (demi) {                                                   // agrandie à la largeur de l'écran, à sa place
-      const coin = decalage(li, maison), sw = scene.clientWidth;
-      const zoom = Math.min((sw * 0.94) / li.offsetWidth, 2.4);
-      const hx = maison.offsetLeft + L / 2, hy = maison.offsetTop + H / 2;
-      Object.assign(cible, { zoom, dx: -(coin.x + li.offsetWidth / 2 - L / 2), dy: -(coin.y + li.offsetHeight / 2 - H / 2),
-        ox: sw / 2 - hx, oy: maison.offsetTop + coin.y + li.offsetHeight / 2 - hy });
-      return;
-    }
     const coin = decalage(li, maison);
     const cx = coin.x + li.offsetWidth / 2 - L / 2;
     const cy = coin.y + li.offsetHeight / 2 - H / 2;
@@ -764,7 +755,7 @@
   function hautPage(e) { let y = 0; for (let n = e; n; n = n.offsetParent) y += n.offsetTop; return y; }
   function penteTelephone() {
     const haut = maison.querySelector('.piece-grenier') || pieces[0];
-    const bas = pieces[pieces.length - 1];
+    const bas = pieces.reduce((a, b) => (b.offsetTop > a.offsetTop ? b : a));   // la plus basse à l'écran (sur téléphone, la sellerie, #321)
     const ya = hautPage(haut) + haut.offsetHeight / 2;
     const yb = hautPage(bas) + bas.offsetHeight / 2;
     const milieu = window.scrollY + window.innerHeight / 2;
@@ -903,8 +894,7 @@
     demarrer();
     if (!large.matches) {
       const barre = document.querySelector('.barre-haut');
-      const r = pieces[i].getBoundingClientRect();                  // pièce en demi-largeur : agrandie autour de son centre (#319)
-      const haut = r.top + window.scrollY - (barre ? barre.offsetHeight : 0) - 12 - (cible.zoom > 1 ? (cible.zoom - 1) * r.height / 2 : 0);
+      const haut = pieces[i].getBoundingClientRect().top + window.scrollY - (barre ? barre.offsetHeight : 0) - 12;
       window.scrollTo({ top: haut, behavior: reduit.matches ? 'auto' : 'smooth' });
     }
     if (focus) contenu.querySelector('.cartel-titre')?.focus({ preventScroll: true });

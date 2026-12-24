@@ -1104,13 +1104,9 @@
   :root[data-saison] .maison-pieces .piece { aspect-ratio: 16 / 9; }
   :root[data-saison] .maison-pieces .piece-large { aspect-ratio: 9 / 2; }
 }
-/* Téléphone (#319) : une salle par étage, mais au rez-de-chaussée la sellerie et la salle commune côte à
-   côte, à parts égales, en 4:3 (la sellerie y montre ses trois portes de box) */
+/* Téléphone (#321) : une salle par étage ; la sellerie, au rez-de-chaussée, passe sous la salle commune */
 @media (max-width: 39.99em) {
-  .maison-pieces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .maison-pieces .piece { grid-column: 1 / -1; }
-  .maison-pieces .piece.piece-sellerie { grid-column: 1; }
-  .maison-pieces .piece.piece-commune { grid-column: 2; aspect-ratio: 4 / 3; }
+  .maison-pieces .piece-sellerie { order: 1; }
 }
 /* Deux étages de quatre salles en enfilade ; au rez-de-chaussée, la sellerie en petite écurie (un quart)
    à gauche de la salle commune (#313) */
