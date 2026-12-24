@@ -683,6 +683,13 @@
   --astre: radial-gradient(circle at calc(13% + var(--monde-x, 0px)) calc(34% + var(--monde-y, 0px)),
     #fff 0 0.16rem, hsl(52 100% 92% / 0.95) 0.24rem, hsl(48 100% 82% / 0.45) 0.6rem, hsl(46 100% 76% / 0.14) 1.6rem, transparent 3.2rem);
 }
+/* Téléphone (#328) : la maison couvre presque toute la largeur ; l'étoile monte dans le ciel au-dessus du toit */
+@media (max-width: 39.99em) {
+  :root[data-saison="hiver"][data-fete="berger"][data-theme="sombre"] .univers-scene {
+    --astre: radial-gradient(circle at 16% var(--astre-y, 4%),
+      #fff 0 0.16rem, hsl(52 100% 92% / 0.95) 0.24rem, hsl(48 100% 82% / 0.45) 0.6rem, hsl(46 100% 76% / 0.14) 1.6rem, transparent 3.2rem);
+  }
+}
 /* Hors hiver : ni neige sur le toit ni sur le lampadaire ; faîtage de lauzes ; pré au pied de la maison */
 :root[data-saison]:not([data-saison="hiver"]) .chalet-pente::before { display: none; }
 :root[data-saison]:not([data-saison="hiver"]) .chalet-pan { --neige-pan: transparent; --neige-pan-bord: transparent; }
