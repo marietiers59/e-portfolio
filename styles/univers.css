@@ -773,6 +773,9 @@
 /* Vue un peu plongeante sur grand écran (#312) : l'œil au-dessus du faîtage, les deux pans de lauzes fuient
    vers l'arrière en perspective ; le dessous de l'avancée se découvre quand on lève la souris */
 @media (min-width: 40em) { :root[data-saison] .univers-scene { perspective-origin: 50% -38%; } }
+/* Téléphone (#323) : la maison fait plusieurs écrans de haut, l'œil est loin du rez-de-chaussée et du grenier ;
+   une perspective plus longue adoucit la plongée : le haut des murs du fond (photos de la sellerie) reste visible */
+@media (max-width: 39.99em) { .univers-scene { perspective: 2600px; } }
 :root[data-saison] .maison { --cloison: clamp(0.75rem, 2vw, 1.3rem); --rondin: var(--cloison); --rive: clamp(1.1rem, 2.6vw, 1.9rem); --pente-e: calc(var(--rive) * 0.6);   /* rive : 3 épaisseurs de lauzes au lieu de 5 (#312) ; --rive garde la taille des pierres, de la neige, des lambrequins */ --avancee: calc(var(--p, 60px) * 0.5); }   /* rondins de large diamètre ; avancée du toit (#312) */   /* rondins de large diamètre (#312) */
 
 /* Plus de table : ni socle, ni ficelle, ni indices qui en dépendent */
