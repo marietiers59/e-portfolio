@@ -172,15 +172,18 @@ dc.line(P(727, 634, 712, 744), fill=(220, 180, 30), width=K * 2)
 flot(748, 712, 30, (40, 86, 196), (24, 54, 140), 1)
 flot(706, 680, 27, (214, 48, 46), (150, 28, 30), 2)
 flot(712, 756, 25, (236, 196, 46), (184, 146, 22), 3)
-# la bombe, pendue à un crochet par sa jugulaire : calotte ronde de velours noir, visière courte devant
+# la bombe, pendue à un crochet par sa jugulaire : la mentonnière la fait pendre à l'envers, la calotte de
+# velours noir en bas, l'ouverture (doublure) en haut, la visière qui pointe vers le haut
 hx = 858
-dc.arc(P(hx - 8, 624, hx + 8, 640), 180, 360, fill=(40, 38, 36), width=K * 3); dc.line(P(hx + 8, 632, hx + 8, 648), fill=(40, 38, 36), width=K * 3)
-dc.line(P(hx + 8, 646, hx - 30, 712), fill=(54, 40, 30), width=K * 3); dc.line(P(hx + 8, 646, hx + 40, 710), fill=(54, 40, 30), width=K * 3)
-dc.pieslice(P(hx - 46, 664, hx + 46, 756), 180, 360, fill=(26, 26, 30))                        # calotte
-dc.rectangle(P(hx - 46, 708, hx + 46, 714), fill=(40, 40, 46))                                 # bord
-dc.ellipse(P(hx - 30, 674, hx - 6, 690), fill=(74, 74, 84))                                    # reflet du velours
-dc.pieslice(P(hx - 64, 700, hx + 4, 724), 0, 180, fill=(14, 14, 16))                           # visière, vers la gauche, sous le bord
-dc.ellipse(P(hx - 4, 662, hx + 4, 670), fill=(44, 44, 50))                                     # bouton
+dc.arc(P(hx - 8, 618, hx + 8, 634), 180, 360, fill=(40, 38, 36), width=K * 3); dc.line(P(hx + 8, 626, hx + 8, 640), fill=(40, 38, 36), width=K * 3)
+dc.line(P(hx + 8, 638, hx - 36, 690), fill=(54, 40, 30), width=K * 3); dc.line(P(hx + 8, 638, hx + 40, 690), fill=(54, 40, 30), width=K * 3)   # jugulaire
+dc.line(P(hx - 36, 690, hx - 20, 700), fill=(54, 40, 30), width=K * 3); dc.line(P(hx + 40, 690, hx + 24, 700), fill=(54, 40, 30), width=K * 3)
+dc.pieslice(P(hx - 46, 648, hx + 46, 748), 0, 180, fill=(26, 26, 30))                          # calotte, en bas
+dc.ellipse(P(hx - 46, 690, hx + 46, 708), fill=(60, 44, 34))                                   # l'ouverture : doublure
+dc.ellipse(P(hx - 38, 693, hx + 38, 705), fill=(36, 26, 20))
+dc.ellipse(P(hx - 26, 716, hx - 4, 730), fill=(74, 74, 84))                                    # reflet du velours
+dc.polygon(P(hx - 34, 700, hx - 46, 694, hx - 70, 668, hx - 62, 664, hx - 40, 690), fill=(14, 14, 16))   # visière, vers le haut, côté gauche (loin du verrou)
+dc.ellipse(P(hx - 4, 740, hx + 4, 748), fill=(44, 44, 50))                                     # bouton, au fond
 # les bottes d'équitation, posées au pied de la porte : tige haute, cheville, pied, talon
 for bx, decale in ((836, 0), (884, 6)):
     tige = [(bx, 778 + decale), (bx + 36, 778 + decale), (bx + 33, 846), (bx + 31, 860), (bx + 66, 866), (bx + 72, 878),
