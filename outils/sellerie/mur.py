@@ -143,5 +143,56 @@ for nom, l, a, cx, cy in PLACES:
 plaque('Chipie', 'Volka de Venoy', 378, 556)
 plaque('Uno', 'Uno d’Argent', 800, 556)
 plaque('Lily', 'Liberty Lily', 1222, 556)
+
+# Objets des bulles 2 et 3 (#319), sur le vantail du bas de la porte d'Uno : les flots de classement à un
+# clou (bulle 2, vers x 728), la bombe à un crochet et les bottes au pied de la porte (bulle 3, vers x 872).
+# Dessinés trois fois plus grands puis réduits, pour des bords lisses.
+import math
+K = 3
+calque = Image.new('RGBA', (W * K, H * K), (0, 0, 0, 0))
+dc = ImageDraw.Draw(calque)
+def P(*v): return [round(x * K) for x in v]
+def flot(cx, cy, r, couleur, sombre, rang):
+    for q, dx in ((-1, -0.42), (1, 0.42)):                     # deux flammes, coupées en V
+        x0 = cx + dx * r
+        dc.polygon(P(x0 - 0.3 * r, cy + 0.2 * r, x0 + 0.3 * r, cy + 0.2 * r, x0 + 0.36 * r + q * 0.1 * r, cy + 2.3 * r,
+                     x0 + q * 0.06 * r, cy + 2.0 * r, x0 - 0.36 * r + q * 0.1 * r, cy + 2.3 * r), fill=sombre)
+        dc.line(P(x0, cy + 0.3 * r, x0 + q * 0.06 * r, cy + 2.0 * r), fill=couleur, width=K * 3)
+    n = 22                                                      # couronne plissée
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        dc.polygon(P(cx, cy, cx + r * math.cos(a0), cy + r * math.sin(a0), cx + r * math.cos(a1), cy + r * math.sin(a1)),
+                   fill=couleur if k % 2 else sombre)
+    dc.ellipse(P(cx - 0.62 * r, cy - 0.62 * r, cx + 0.62 * r, cy + 0.62 * r), fill=(238, 214, 140), outline=(150, 116, 50), width=K * 2)
+    f = ImageFont.truetype(POLICE, int(0.62 * r * K))
+    dc.text((cx * K, cy * K), str(rang), font=f, anchor='mm', fill=(96, 68, 24))
+dc.ellipse(P(722, 628, 732, 638), fill=(150, 146, 140), outline=(60, 58, 55))        # le clou
+dc.line(P(727, 634, 706, 668), fill=(200, 40, 40), width=K * 2); dc.line(P(727, 634, 748, 698), fill=(30, 70, 170), width=K * 2)
+dc.line(P(727, 634, 712, 744), fill=(220, 180, 30), width=K * 2)
+flot(748, 712, 30, (40, 86, 196), (24, 54, 140), 1)
+flot(706, 680, 27, (214, 48, 46), (150, 28, 30), 2)
+flot(712, 756, 25, (236, 196, 46), (184, 146, 22), 3)
+# la bombe, pendue à un crochet par sa jugulaire : calotte ronde de velours noir, visière courte devant
+hx = 858
+dc.arc(P(hx - 8, 624, hx + 8, 640), 180, 360, fill=(40, 38, 36), width=K * 3); dc.line(P(hx + 8, 632, hx + 8, 648), fill=(40, 38, 36), width=K * 3)
+dc.line(P(hx + 8, 646, hx - 30, 712), fill=(54, 40, 30), width=K * 3); dc.line(P(hx + 8, 646, hx + 40, 710), fill=(54, 40, 30), width=K * 3)
+dc.pieslice(P(hx - 46, 664, hx + 46, 756), 180, 360, fill=(26, 26, 30))                        # calotte
+dc.rectangle(P(hx - 46, 708, hx + 46, 714), fill=(40, 40, 46))                                 # bord
+dc.ellipse(P(hx - 30, 674, hx - 6, 690), fill=(74, 74, 84))                                    # reflet du velours
+dc.pieslice(P(hx - 64, 700, hx + 4, 724), 0, 180, fill=(14, 14, 16))                           # visière, vers la gauche, sous le bord
+dc.ellipse(P(hx - 4, 662, hx + 4, 670), fill=(44, 44, 50))                                     # bouton
+# les bottes d'équitation, posées au pied de la porte : tige haute, cheville, pied, talon
+for bx, decale in ((836, 0), (884, 6)):
+    tige = [(bx, 778 + decale), (bx + 36, 778 + decale), (bx + 33, 846), (bx + 31, 860), (bx + 66, 866), (bx + 72, 878),
+            (bx + 66, 888), (bx + 12, 888), (bx + 2, 884), (bx + 2, 846)]
+    dc.polygon([(round(x * K), round(y * K)) for x, y in tige], fill=(22, 20, 20))
+    dc.rectangle(P(bx + 2, 884, bx + 20, 894), fill=(44, 32, 24))                               # talon
+    dc.ellipse(P(bx - 1, 774 + decale, bx + 37, 784 + decale), fill=(34, 30, 30))               # ouverture de la tige
+    dc.line(P(bx + 9, 786 + decale, bx + 8, 852), fill=(86, 86, 92), width=K * 3)                # reflet du cuir
+    dc.line(P(bx + 40, 870, bx + 62, 872), fill=(76, 76, 82), width=K * 2)
+petit = calque.resize((W, H), Image.LANCZOS)
+ombre = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ombre.putalpha(petit.getchannel('A').point(lambda v: int(v * 0.5)))
+fond.alpha_composite(ombre.filter(ImageFilter.GaussianBlur(5)), (5, 7))
+fond.alpha_composite(petit)
 fond.convert('RGB').save(SORTIE, quality=86, method=6)
 print('ok')
