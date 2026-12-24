@@ -704,7 +704,8 @@
 :root[data-saison]:not([data-saison="hiver"]) .chalet-sol {
   background:
     radial-gradient(var(--pied-l, 6rem) var(--pied-p, 2rem) at 50% calc(100% - var(--pied, 50%)), hsl(100 40% 14% / 0.3), transparent),
-    var(--pre) 50% 50% / 100% 100% no-repeat;
+    var(--pre) 50% 50% / var(--pre-l, 100%) 100% no-repeat,
+    var(--herbe-fond, var(--neige-sol));                     /* fond opaque : le ciel ne passe jamais à travers le sol (#325) */
 }
 /* Lambrequins : planche de bois découpé qui pend sous chaque rive du toit (#312) */
 .chalet-pente::after {

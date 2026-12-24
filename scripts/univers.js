@@ -140,7 +140,7 @@
        de sol est à la hauteur du pied de la maison (vue d'en haut, elle paraît donc plus haute, au bout
        du sol de neige, comme vue d'un drone).
      · Sapins : quelques arbres plantés dans la neige autour du chalet. */
-  const PERSPECTIVE = 1400;                     // = perspective de .univers-scene
+  let PERSPECTIVE = 1400;                       // = perspective de .univers-scene (2600 sur téléphone, #323), relue par poserSolEtDecor
   let mondeLoin = 230;                          // déplacement apparent du paysage par unité de sin(angle)
   function poserSolEtDecor() {
     const sol = maison.querySelector('.chalet-sol');
@@ -148,6 +148,7 @@
     if (!sol || !decor) return;
     const p = parseFloat(maison.style.getPropertyValue('--p')) || 80;
     const L = maison.offsetWidth;
+    PERSPECTIVE = parseFloat(getComputedStyle(scene).perspective) || 1400;
     const loin = Math.max(220, p * 3.2);                         // profondeur du paysage derrière la façade
     const f = PERSPECTIVE / (PERSPECTIVE + loin);                // réduction due à l'éloignement
     mondeLoin = loin * f;                                        // pour le glissement du ciel (#299)
@@ -171,7 +172,10 @@
     // sol : de l'avant (devant = 1,6 p) jusqu'au pied du paysage
     const devant = p * 1.6, prof = devant + loin + p;
     const marge = large_ ? 1 : 0.6;
-    sol.style.cssText = `width:${(L * (1 + 2 * marge)).toFixed(0)}px;height:${prof.toFixed(0)}px;left:${(-L * marge).toFixed(0)}px;`
+    // le sol couvre toute la largeur du paysage (#325) : sur les côtés, plus de ciel entre l'herbe et le décor ;
+    // l'image du pré garde sa largeur (3 maisons) au centre, le reste est un fond d'herbe uni et opaque
+    const lSol = Math.max(L * (1 + 2 * marge), W * 1.05), lPre = L * (1 + 2 * marge);
+    sol.style.cssText = `width:${lSol.toFixed(0)}px;height:${prof.toFixed(0)}px;left:${(L / 2 - lSol / 2).toFixed(0)}px;--pre-l:${lPre.toFixed(0)}px;`
       + `transform:translateZ(${devant.toFixed(0)}px) rotateX(90deg);`
       + `--pied:${((devant + p / 2) / prof * 100).toFixed(1)}%;--pied-l:${(L / 3 / 2 * 1.15).toFixed(0)}px;--pied-p:${(p * 0.75).toFixed(0)}px`;
     // sapins : position en fractions de la largeur de la maison, profondeur en multiples de p
@@ -773,7 +777,9 @@
     // Grand écran, pièce ouverte : posée exactement de face (#307). Sous la perspective, Chrome dessine
     // une maison inclinée à la taille de sa mise en page puis l'étire au zoom (photos floues) ; à 0°
     // il la dessine à sa taille réelle.
-    if (ouverte >= 0 && large.matches) { cible.rx = 0; cible.ry = 0; return; }
+    // Téléphone aussi (#326) : la pièce ouverte reste immobile, de face ; le balancement redessinait tout à
+    // chaque image et le paysage clignotait
+    if (ouverte >= 0) { cible.rx = 0; cible.ry = 0; return; }
     const base = reposX();
     const ampleur = 1;
     if (reduit.matches || pause) { cible.rx = base; cible.ry = 0; return; }
@@ -864,7 +870,7 @@
     }
     appliquer();
     // sur téléphone, la maison ne bouge que pour rejoindre sa cible (défilement, gyroscope, doigt)
-    const immobile = reduit.matches || pause || (!large.matches && ouverte < 0) || (large.matches && ouverte >= 0);
+    const immobile = reduit.matches || pause || !large.matches || ouverte >= 0;
     if (visible && (!immobile || (pointeur && ouverte < 0) || doigt !== null || ecart > 0.004)) idImage = requestAnimationFrame(image);
   }
   function demarrer() {

@@ -664,3 +664,16 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
   });
 });
 
+
+test.describe('pelouse sans trouée de ciel (#326)', () => {
+  for (const [largeur, hauteur] of [[1366, 768], [2560, 1300]]) {
+    test(`le sol couvre toute la largeur du paysage, sur fond opaque (${largeur} px)`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto('pages/univers.html?saison=ete');
+      const sol = page.locator('.chalet-sol'), decor = page.locator('.chalet-decor');
+      await expect.poll(async () => (await sol.evaluate((e) => e.offsetWidth)) >= (await decor.evaluate((e) => e.offsetWidth))).toBe(true);
+      const fond = await sol.evaluate((e) => getComputedStyle(e).backgroundColor);
+      expect(fond).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    });
+  }
+});
