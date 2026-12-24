@@ -627,7 +627,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
     await expect(page.locator('.chalet-lampions')).toHaveCount(0);
-    for (const [date, fete, traineau] of [['2026-12-05T20:00:00', null, 0], ['2026-12-06T20:00:00', 'noel', 1], ['2026-12-25T20:00:00', 'berger', 0], ['2027-01-07T20:00:00', null, 0]]) {
+    for (const [date, fete, traineau] of [['2026-12-05T20:00:00', null, 0], ['2026-12-06T20:00:00', 'noel', 1], ['2026-12-25T20:00:00', 'jour-de-noel', 0], ['2026-12-26T20:00:00', 'berger', 0], ['2027-01-07T20:00:00', null, 0]]) {
       await fixerDate(page, date);
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('data-saison', 'hiver');
@@ -676,4 +676,26 @@ test.describe('pelouse sans trouée de ciel (#326)', () => {
       expect(fond).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
     });
   }
+});
+
+test.describe('salle commune meublée (#330)', () => {
+  test('tapis et fauteuil toute l\'année ; sapin au temps du traîneau et à Noël ; cadeau le 25/12 seulement', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    for (const [q, sapin, cadeau] of [['ete', false, false], ['hiver:noel', true, false], ['hiver:jour-de-noel', true, true], ['hiver:berger', false, false]]) {
+      await page.goto(`pages/univers.html?saison=${q}`);
+      await expect(page.locator('.piece-commune .meuble-fauteuil'), q).toBeVisible();
+      await expect(page.locator('.piece-commune .meuble-table'), q).toBeVisible();
+      expect(await page.locator('.piece-commune .face-sol').evaluate((e) => getComputedStyle(e).backgroundImage), q).toContain('tapis');
+      if (sapin) await expect(page.locator('.meuble-sapin'), q).toBeVisible(); else await expect(page.locator('.meuble-sapin'), q).toBeHidden();
+      if (cadeau) await expect(page.locator('.meuble-cadeau'), q).toBeVisible(); else await expect(page.locator('.meuble-cadeau'), q).toBeHidden();
+    }
+    await page.goto('pages/univers.html?saison=hiver:jour-de-noel');
+    await page.locator('.piece-commune .piece-ouvrir').click({ force: true });
+    await page.locator('.meuble-cadeau').click();
+    await expect(page.getByRole('dialog')).toContainText('La façon de donner vaut mieux que ce qu’on donne');
+    await expect(page.getByRole('dialog')).toContainText('Corneille');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.billet')).toHaveCount(0);
+    await page.goto('pages/univers.html?saison=auto');
+  });
 });
