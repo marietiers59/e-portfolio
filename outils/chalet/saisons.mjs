@@ -127,6 +127,43 @@ function lapin(pose, h) {
   return corps;
 }
 for (const pose of ['assis', 'broute']) ecrire(`lapin-${pose}.svg`, 120, 90, lapin(pose, graine(pose === 'assis' ? 373 : 379)));
+/* Poses du bond (#325) : accroupi (postérieurs ramenés sous le corps), détente (poussée des postérieurs,
+   corps allongé, antérieurs tendus vers l'avant, oreilles couchées), réception (sur les antérieurs, croupe
+   haute, postérieurs qui passent devant, queue relevée : on voit son dessous blanc). Même fourrure. */
+const POSES_BOND = {
+  accroupi: {
+    sil: 'M20 88C8 87 7 72 14 63C21 53 36 48 52 49C60 45 66 43 72 43C70 36 68 28 70 23C73 21 76 29 77 35C78 27 82 20 85 22C86 28 83 36 81 42C89 44 96 50 96 57C96 63 91 67 85 67C83 74 80 80 77 85C81 86 80 89 76 89Z',
+    oeil: [86, 53], nez: [95, 58], queue: [14, 70, 6.5, 6], ombre: 64 },
+  detente: {
+    sil: 'M4 88C8 84 14 80 22 72C26 64 28 58 32 50C36 44 46 38 60 36C72 34 82 34 90 30C94 26 100 22 106 24C112 26 114 32 110 36C106 40 100 42 96 44C102 46 110 48 116 52C116 55 112 56 106 54C100 53 94 52 88 52C80 56 68 60 56 62C46 64 40 68 34 72C28 78 20 84 12 88Z',
+    oeil: [103, 29], nez: [113, 32], queue: [30, 46, 6, 5.5], ombre: 58, oreilles: 'M96 26C88 20 78 16 70 15C68 17 70 19 74 20C82 22 88 26 94 30Z' },
+  reception: {
+    sil: 'M94 88C96 86 96 84 93 83L92 70C96 64 102 58 104 52C108 52 113 48 113 44C113 38 108 34 102 34C96 34 92 36 88 38C78 34 64 26 50 20C40 16 30 14 24 18C18 22 18 32 24 38C30 44 38 46 44 48C52 50 60 52 66 54C70 55 70 58 66 58C58 58 50 56 44 54C52 60 62 64 72 66C78 68 82 70 84 74L86 83C84 84 82 86 84 88Z',
+    oeil: [104, 41], nez: [112, 45], queue: [21, 17, 7, 7], ombre: 72, blanc: true,
+    oreilles: 'M98 36C94 28 90 18 84 10C81 9 81 12 83 15C87 22 90 30 92 38Z' },
+};
+function lapinBond(pose, h) {
+  const { sil, oeil, nez, queue, ombre, oreilles, blanc } = POSES_BOND[pose];
+  const fourrure = bruit('poil', 120, 90, 0.6, 0.18, 3, '0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .05  .9 0 0 0 -.25', 61);
+  let c = `<defs><radialGradient id="corps" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="hsl(30 32% 58%)"/><stop offset=".6" stop-color="hsl(28 30% 44%)"/><stop offset="1" stop-color="hsl(26 30% 30%)"/></radialGradient>
+    <clipPath id="silhouette"><path d="${sil}"/></clipPath>${fourrure}</defs>`;
+  c += `<ellipse cx="60" cy="88" rx="${pose === 'detente' ? 30 : 40}" ry="2.6" fill="hsl(100 40% 18% / .25)"/>`;
+  if (oreilles) c += `<path d="${oreilles}" fill="hsl(27 30% 34%)"/>`;
+  c += `<path d="${sil}" fill="url(#corps)"/><g clip-path="url(#silhouette)"><rect width="120" height="90" filter="url(#poil)"/>`;
+  for (let k = 0; k < 200; k++) {
+    const x = 4 + h() * 112, y = 4 + h() * 84;
+    c += `<path d="M${f(x)} ${f(y)}l${f(-2 - h() * 2)} ${f(0.5 + h())}" stroke="hsl(${f(26 + h() * 8)} ${f(20 + h() * 20)}% ${f(h() < 0.5 ? 28 : 66)}% / .55)" stroke-width=".6"/>`;
+  }
+  c += `<rect y="${ombre}" width="120" height="30" fill="hsl(26 30% 16% / .25)"/></g>`;
+  if (oreilles) c += `<path d="${oreilles}" fill="none" stroke="hsl(350 35% 70% / .7)" stroke-width="1.4"/>`;
+  const [qx, qy, qr, qr2] = queue;                         // queue : le dessous blanc se voit à la réception
+  c += blanc ? `<ellipse cx="${qx}" cy="${qy}" rx="${qr}" ry="${qr2}" fill="#fdfcf8"/><ellipse cx="${qx + 2}" cy="${qy - 3}" rx="${qr * 0.55}" ry="${qr2 * 0.4}" fill="hsl(28 26% 46%)"/>`
+    : `<ellipse cx="${qx}" cy="${qy}" rx="${qr}" ry="${qr2}" fill="#f4efe6"/>`;
+  c += `<ellipse cx="${oeil[0]}" cy="${oeil[1]}" rx="2.3" ry="2.5" fill="hsl(20 40% 8%)"/><circle cx="${oeil[0] + 0.6}" cy="${oeil[1] - 0.8}" r=".8" fill="#fff"/>`;
+  c += `<path d="M${nez[0]} ${nez[1]}l-2 1" stroke="hsl(350 30% 40%)" stroke-width="1.3"/>`;
+  return c;
+}
+for (const pose of Object.keys(POSES_BOND)) ecrire(`lapin-${pose}.svg`, 120, 90, lapinBond(pose, graine(383)));
 
 /* ---------- 9. Œufs de Pâques dans une touffe d'herbe : 140 × 80, trois variantes ---------- */
 function touffe(h, cx, base, larg, haut, n) {
