@@ -598,13 +598,13 @@ function pre(saison) {
     const x = h() * L, y = h() * H, r = 3.6 + h() * 3.4;
     if (y > RIVE_PARVIS(x) && hg() < 0.75) continue;   // gazon tondu : peu de fleurs
     if (surLeChemin(x, y)) continue;
-    deco += `<path d="M${f(x)} ${f(y + r * 5)}q${f(r * 0.3)} ${f(-r * 2.5)} 0 ${f(-r * 5)}" stroke="hsl(100 40% 26%)" stroke-width="1.1" fill="none"/>` + paquerette(x, y, r, h, 2.2);
+    deco += `<path d="M${f(x)} ${f(y + r * 3.2)}q${f(r * 0.3)} ${f(-r * 1.6)} 0 ${f(-r * 3.2)}" stroke="hsl(100 40% 26%)" stroke-width="1.1" fill="none"/>` + paquerette(x, y, r, h, 1.35);
   }
   if (saison === 'printemps') for (let k = 0; k < 260; k++) {
     const x = h() * L, y = h() * H, r = 4.4 + h() * 3.4;                                 // pissenlits, sur leur tige
     if (y > RIVE_PARVIS(x) && hg() < 0.75) continue;
     if (surLeChemin(x, y)) continue;
-    deco += `<path d="M${f(x)} ${f(y + r * 5)}q${f(-r * 0.3)} ${f(-r * 2.5)} 0 ${f(-r * 5)}" stroke="hsl(100 40% 28%)" stroke-width="1.2" fill="none"/>` + pissenlit(x, y, r, h, 2.2);
+    deco += `<path d="M${f(x)} ${f(y + r * 3.2)}q${f(-r * 0.3)} ${f(-r * 1.6)} 0 ${f(-r * 3.2)}" stroke="hsl(100 40% 28%)" stroke-width="1.2" fill="none"/>` + pissenlit(x, y, r, h, 1.35);
   }
   if (saison === 'automne') for (let k = 0; k < 220; k++) {
     const x = h() * L, y = h() * H;

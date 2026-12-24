@@ -181,7 +181,10 @@
     // sapins : position en fractions de la largeur de la maison, profondeur en multiples de p
     // lampions (#310) : à la hauteur du plafond du rez-de-chaussée (haut de la salle commune), un peu
     // en avant des murs ; sur les flancs, toute la profondeur ; à l'arrière, retournés
-    const commune = maison.querySelector('.maison-pieces .piece-large');
+    // sur téléphone, la sellerie passe sous la salle commune (#321) : les lampions vont au plafond du
+    // rez-de-chaussée réel, en haut de la pièce la plus basse (#328)
+    const commune = large.matches ? maison.querySelector('.maison-pieces .piece-large')
+      : [...maison.querySelectorAll('.maison-pieces .piece')].reduce((a, b) => (b.offsetTop > a.offsetTop ? b : a), maison.querySelector('.maison-pieces .piece-large'));
     if (commune) {
       const y = commune.offsetTop - 2, l = maison.querySelector('.maison-pieces').offsetWidth;
       maison.querySelectorAll('.chalet-lampions').forEach((g) => {
