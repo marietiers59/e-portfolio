@@ -47,7 +47,8 @@
   ];
   const FETES = [
     { nom: 'noel', du: [12, 6], au: [12, 24] },                        // le traîneau du Père Noël passe
-    { nom: 'berger', du: [12, 25], au: [1, 6] },                       // l'étoile du berger brille plus fort, jusqu'à l'Épiphanie
+    { nom: 'jour-de-noel', du: [12, 25], au: [12, 25] },                // cadeau au pied du sapin, étoile du berger (#330)
+    { nom: 'berger', du: [12, 26], au: [1, 6] },                       // l'étoile du berger brille plus fort, jusqu'à l'Épiphanie
     { nom: 'paques', paques: [-14, 1], script: 'petales.js?v=1' },     // œufs, poules, lapins, pétales (#309)
     { nom: 'lampions', du: [6, 21], au: [7, 21] },                     // lampions autour de la maison (#310)
   ];
@@ -231,9 +232,9 @@
   function menuSaisons() {
     const anglais = (racine.lang || '').startsWith('en');
     const NOMS = anglais
-      ? { auto: 'Season: today', hiver: 'Winter', 'hiver:noel': 'Winter + sleigh', 'hiver:berger': 'Winter + evening star', printemps: 'Spring',
+      ? { auto: 'Season: today', hiver: 'Winter', 'hiver:noel': 'Winter + sleigh', 'hiver:jour-de-noel': 'Winter + Christmas Day', 'hiver:berger': 'Winter + evening star', printemps: 'Spring',
         'printemps:paques': 'Spring + Easter', ete: 'Summer', 'ete:lampions': 'Summer + lanterns', automne: 'Autumn' }
-      : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:noel': 'Hiver + traîneau', 'hiver:berger': 'Hiver + étoile du berger', printemps: 'Printemps',
+      : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:noel': 'Hiver + traîneau', 'hiver:jour-de-noel': 'Hiver + jour de Noël', 'hiver:berger': 'Hiver + étoile du berger', printemps: 'Printemps',
         'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions', automne: 'Automne' };
     const style = document.createElement('style');
     style.textContent = `

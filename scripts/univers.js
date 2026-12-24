@@ -448,6 +448,23 @@
       a.setAttribute('aria-hidden', 'true');
       maison.append(a);
     }
+    // Salle commune meublée (#330) : sapin (et ses LED), cadeau, fauteuil, table et mug ; l'affichage du
+    // sapin et du cadeau suit le temps fort (CSS)
+    const boiteCommune = maison.querySelector('.piece-commune .piece-boite');
+    if (boiteCommune && !boiteCommune.querySelector('.meuble')) {
+      for (const nom of ['sapin', 'cadeau', 'fauteuil', 'table']) {
+        const m = document.createElement(nom === 'cadeau' ? 'button' : 'span');
+        m.className = `meuble meuble-${nom}`;
+        if (nom === 'cadeau') {                                   // le 25/12, un billet à ouvrir (#330)
+          m.type = 'button'; m.tabIndex = -1;
+          m.setAttribute('aria-label', anglais ? 'Open the present' : 'Ouvrir le cadeau');
+          m.addEventListener('click', (e) => { e.stopPropagation(); ouvrirBillet(m); });
+        } else m.setAttribute('aria-hidden', 'true');
+        boiteCommune.append(m);
+      }
+      boiteCommune.removeAttribute('aria-hidden');                // le cadeau doit rester atteignable
+      boiteCommune.querySelectorAll('.face').forEach((f) => f.setAttribute('aria-hidden', 'true'));
+    }
     // Joncs et roseaux qui émergent du fossé (#312), grand écran : [u, v] = place sur l'image du sol
     // (0 à 1 en largeur et en profondeur, 1 = devant), le long du fossé ; posés par poserSolEtDecor
     if (large.matches) {
@@ -880,6 +897,36 @@
     if (idImage === null && visible) { derniere = 0; idImage = requestAnimationFrame(image); }
   }
 
+  /* ----- Billet du cadeau de Noël (#330) : un proverbe calligraphié, en calque sur toute la page ----- */
+  function ouvrirBillet(cadeau) {
+    if (document.querySelector('.billet')) return;
+    const billet = document.createElement('div');
+    billet.className = 'billet';
+    billet.setAttribute('role', 'dialog');
+    billet.setAttribute('aria-modal', 'true');
+    billet.setAttribute('aria-labelledby', 'billet-texte');
+    billet.innerHTML = `<div class="billet-papier">
+        <p class="billet-texte" id="billet-texte" lang="fr">Tel donne à pleines mains qui n’oblige personne&#8239;:<br>La façon de donner vaut mieux que ce qu’on donne.</p>
+        ${anglais ? '<p class="billet-traduction">Some give with open hands yet oblige no one: the way of giving is worth more than what is given.</p>' : ''}
+        <p class="billet-auteur">Pierre Corneille, <cite lang="fr">Le Menteur</cite> (1644), ${anglais ? 'act I, scene 1' : 'acte I, scène 1'}</p>
+        <button class="billet-fermer" type="button">${anglais ? 'Close' : 'Refermer'}</button>
+      </div>`;
+    const fermerBillet = () => {
+      billet.classList.add('sortie');
+      document.removeEventListener('keydown', touche, true);
+      setTimeout(() => billet.remove(), reduit.matches ? 0 : 400);
+      cadeau.focus({ preventScroll: true });
+    };
+    const touche = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermerBillet(); }
+      if (e.key === 'Tab') { e.preventDefault(); billet.querySelector('.billet-fermer').focus(); }   // le focus reste dans le billet
+    };
+    billet.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === billet || e.target.closest('.billet-fermer')) fermerBillet(); });
+    document.addEventListener('keydown', touche, true);
+    document.body.append(billet);
+    billet.querySelector('.billet-fermer').focus({ preventScroll: true });
+  }
+
   /* ----- Ouvrir / fermer une pièce ----- */
   /** Nom de la pièce au milieu d'une phrase : « du côté de l'atelier » (la plaque porte une majuscule, #181). */
   function nomPiece(li) {
@@ -894,7 +941,7 @@
       const elle = j === i;
       li.classList.toggle('ouverte', elle);
       li.querySelector('.piece-ouvrir').setAttribute('aria-expanded', String(elle));
-      li.querySelectorAll('.objet, .indice').forEach((b) => { b.tabIndex = elle ? 0 : -1; });
+      li.querySelectorAll('.objet, .indice, .meuble-cadeau').forEach((b) => { b.tabIndex = elle ? 0 : -1; });
     });
     contenu.innerHTML = pieces[i].querySelector('.piece-texte').innerHTML;
     position.textContent = position.dataset.modele.replace('{i}', String(i + 1));
@@ -916,7 +963,7 @@
     pieces.forEach((li) => {
       li.classList.remove('ouverte');
       li.querySelector('.piece-ouvrir').setAttribute('aria-expanded', 'false');
-      li.querySelectorAll('.objet, .indice').forEach((b) => { b.tabIndex = -1; });
+      li.querySelectorAll('.objet, .indice, .meuble-cadeau').forEach((b) => { b.tabIndex = -1; });
     });
     cartel.hidden = true;
     viser(-1);

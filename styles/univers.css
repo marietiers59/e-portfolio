@@ -678,14 +678,14 @@
 }
 /* posé sur la scène même : --etoiles y est défini par scripts/univers.js */
 :root[data-saison="hiver"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); --nuit-constellations: var(--constellations, none); }
-/* Du 25 décembre à l'Épiphanie, l'étoile du berger (Vénus) brille plus fort, bas sur l'horizon à l'ouest */
-:root[data-saison="hiver"][data-fete="berger"][data-theme="sombre"] .univers-scene {
+/* Du 25 décembre (jour de Noël compris, #330) à l'Épiphanie, l'étoile du berger (Vénus) brille plus fort, bas sur l'horizon à l'ouest */
+:root[data-saison="hiver"]:is([data-fete="berger"], [data-fete="jour-de-noel"])[data-theme="sombre"] .univers-scene {
   --astre: radial-gradient(circle at calc(13% + var(--monde-x, 0px)) calc(34% + var(--monde-y, 0px)),
     #fff 0 0.16rem, hsl(52 100% 92% / 0.95) 0.24rem, hsl(48 100% 82% / 0.45) 0.6rem, hsl(46 100% 76% / 0.14) 1.6rem, transparent 3.2rem);
 }
 /* Téléphone (#328) : la maison couvre presque toute la largeur ; l'étoile monte dans le ciel au-dessus du toit */
 @media (max-width: 39.99em) {
-  :root[data-saison="hiver"][data-fete="berger"][data-theme="sombre"] .univers-scene {
+  :root[data-saison="hiver"]:is([data-fete="berger"], [data-fete="jour-de-noel"])[data-theme="sombre"] .univers-scene {
     --astre: radial-gradient(circle at 16% var(--astre-y, 4%),
       #fff 0 0.16rem, hsl(52 100% 92% / 0.95) 0.24rem, hsl(48 100% 82% / 0.45) 0.6rem, hsl(46 100% 76% / 0.14) 1.6rem, transparent 3.2rem);
   }
@@ -1162,3 +1162,71 @@
 .cartel-galerie-titre { margin: 0.7rem 0 0.35rem; font-size: 0.85rem; font-weight: 700; }   /* un groupe par équidé (#303) */
 @media (prefers-reduced-motion: reduce) { .cartel-galerie img { transition: none; } }
 
+
+/* ---------- Salle commune meublée (#330) ----------
+   Toute l'année : tapis persan au sol, fauteuil bergère et son plaid, table basse et mug fumant.
+   Traîneau et jour de Noël : sapin décoré dans l'angle du fond, à gauche, ses LED blanc chaud qui
+   scintillent ; le 25/12, un cadeau à son pied. Debout dans la boîte de la pièce, face à l'ouverture. */
+.piece.piece-commune .face-sol {
+  background: url("../medias/univers/tapis.webp") 50% 52% / 74% 80% no-repeat,
+    repeating-linear-gradient(90deg, hsl(var(--ombre-teinte) / 0.12) 0 1px, transparent 1px 9%),
+    linear-gradient(0deg, hsl(32 40% 78%), hsl(32 36% 70%));
+}
+:root[data-theme="sombre"] .piece.piece-commune .face-sol {
+  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), url("../medias/univers/tapis.webp") 50% 52% / 74% 80% no-repeat,
+    repeating-linear-gradient(90deg, hsl(0 0% 0% / 0.2) 0 1px, transparent 1px 9%), linear-gradient(0deg, hsl(30 16% 30%), hsl(30 14% 25%));
+}
+.meuble {
+  position: absolute; bottom: 0; display: block; pointer-events: none; backface-visibility: visible;
+  background: var(--image) 50% 100% / contain no-repeat;
+  transform-origin: 50% 100%;
+  transform: translateZ(calc(var(--p) * var(--z) * -1));
+}
+.meuble-sapin { --image: url("../medias/univers/sapin-noel.webp"); --z: 0.8; left: 2%; height: 94%; aspect-ratio: 320 / 440; }
+.meuble-sapin::after { content: ''; position: absolute; inset: 0; background: url("../medias/univers/sapin-noel-led.webp") 50% 100% / contain no-repeat; }
+.meuble-cadeau { --image: url("../medias/univers/cadeau.webp"); --z: 0.5; left: 12%; height: 22%; aspect-ratio: 1; padding: 0; border: 0; background-color: transparent; }
+.piece.ouverte .meuble-cadeau { pointer-events: auto; cursor: pointer; }
+.meuble-cadeau:focus-visible { outline: 3px solid hsl(26 100% 54%); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .piece.ouverte .meuble-cadeau { animation: cadeau-appel 2.8s ease-in-out infinite; } }
+@keyframes cadeau-appel { 0%, 80%, 100% { scale: 1; } 86% { scale: 1.08 0.94; } 92% { scale: 0.97 1.05; } }
+.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp"); --z: 0.5; right: 15%; height: 58%; aspect-ratio: 360 / 340; }
+.meuble-table { --image: url("../medias/univers/table-mug.webp"); --z: 0.42; right: 4%; height: 32%; aspect-ratio: 1; }
+:root:not([data-fete="noel"]):not([data-fete="jour-de-noel"]) .meuble-sapin,
+:root:not([data-fete="jour-de-noel"]) .meuble-cadeau { display: none; }
+:root[data-theme="sombre"] .meuble { filter: brightness(0.86); }
+:root[data-theme="sombre"] .meuble-sapin::after { filter: brightness(1.25); }
+@media (prefers-reduced-motion: no-preference) {
+  .meuble-sapin::after { animation: led-scintille 2.6s ease-in-out infinite alternate; }
+}
+@keyframes led-scintille { 0% { opacity: 1; } 45% { opacity: 0.55; } 70% { opacity: 0.95; } 100% { opacity: 0.7; } }
+
+/* Billet du cadeau (#330) : papier crème, encre sépia, plume à bec carré (Fondamento italique, SIL OFL) */
+@font-face { font-family: "Fondamento"; font-style: italic; font-weight: 400; font-display: swap; src: url("../medias/polices/fondamento-italique.woff2") format("woff2"); }
+.billet {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem;
+  background: radial-gradient(ellipse at 50% 45%, hsl(30 30% 12% / 0.45), hsl(30 30% 6% / 0.72));
+  animation: billet-entree 0.5s ease-out both;
+}
+.billet.sortie { animation: billet-sortie 0.4s ease-in both; }
+.billet-papier {
+  position: relative; width: min(36rem, 100%); padding: clamp(1.6rem, 5vw, 3rem) clamp(1.4rem, 5vw, 3.2rem) 1.6rem;
+  color: hsl(24 48% 24%); text-align: center; border-radius: 0.3rem;
+  background: radial-gradient(ellipse at 30% 20%, hsl(42 64% 94%), hsl(38 46% 84%) 70%, hsl(34 40% 74%));
+  box-shadow: 0 0.4rem 1.6rem hsl(0 0% 0% / 0.35), inset 0 0 2.4rem hsl(30 40% 50% / 0.25);
+  transform: rotate(-1.2deg);
+}
+.billet-texte { margin: 0; font-family: "Fondamento", "Palatino Linotype", serif; font-style: italic; font-size: clamp(1.45rem, 1rem + 2.4vw, 2.3rem); line-height: 1.35; letter-spacing: 0.01em; text-shadow: 0 0 0.5px hsl(24 50% 20% / 0.8); }
+.billet-texte::first-letter { font-size: 1.6em; color: hsl(8 60% 34%); }
+.billet-traduction { margin: 0.8rem 0 0; font-style: italic; font-size: 0.95rem; color: hsl(24 34% 34%); }
+.billet-auteur { margin: 1.1rem 0 0; font-family: "Fondamento", serif; font-style: italic; font-size: 1.05rem; color: hsl(24 40% 32%); }
+.billet-auteur::before { content: "— "; }
+.billet-fermer { margin-top: 1.2rem; font: inherit; font-size: 0.9rem; padding: 0.35rem 1rem; border-radius: 999px; border: 1px solid hsl(24 40% 40% / 0.5); background: hsl(40 50% 92%); color: hsl(24 48% 24%); cursor: pointer; }
+.billet-fermer:focus-visible { outline: 2px solid hsl(24 60% 40%); outline-offset: 2px; }
+@keyframes billet-entree { from { opacity: 0; } to { opacity: 1; } }
+@keyframes billet-sortie { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .billet, .billet.sortie { animation: none; } }
+@media (max-width: 39.99em) {                 /* pièce en 4:3 sur téléphone : meubles un peu plus petits (#330) */
+  .meuble-fauteuil { height: 44%; right: 20%; }
+  .meuble-table { height: 26%; right: 3%; }
+  .meuble-cadeau { left: 16%; height: 18%; }
+}
