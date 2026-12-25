@@ -389,6 +389,11 @@
     const t = l2 ? Math.max(0, Math.min(1, ((px - ax) * bx + (py - ay) * by) / l2)) : 1;
     return Math.hypot(px - ax - t * bx, py - ay - t * by);
   }
+  function plusProche(px, py, s) {
+    const ax = s.x0, ay = s.y0, bx = s.x - ax, by = s.y - ay, l2 = bx * bx + by * by;
+    const t = l2 ? Math.max(0, Math.min(1, ((px - ax) * bx + (py - ay) * by) / l2)) : 1;
+    return { x: ax + t * bx, y: ay + t * by };
+  }
   function turbulence() {
     if (!souffle) return;
     const { x, y, vx, vy } = souffle;
@@ -398,7 +403,10 @@
     const vus = new Set();
     for (const f of flocons) {
       const p = pose(f);
-      const rx = p.x - x, ry = p.y - y, d = Math.hypot(rx, ry);
+      // point du trajet le plus proche (#357) : un doigt qui fait défiler la page n'envoie qu'un point de loin
+      // en loin ; un tracé qui passe juste contre un flocon, entre deux points, le fait donc tourbillonner aussi
+      const q = plusProche(p.x, p.y, trajet);
+      const rx = p.x - q.x, ry = p.y - q.y, d = Math.hypot(rx, ry);
       if (d >= RAYON) continue;
       const c = corps(f);
       if (vus.has(c) || c.colle) continue;
@@ -423,10 +431,10 @@
       const derive = Math.min(vitesse * (0.04 + 0.06 * vif), 25 + 80 * vif) * k;   // px/s, bornée : pas de balle de fusil
       const t = c.tour;
       if (!t || Math.abs(om) >= Math.abs(t.om) * 0.8) {
-        c.tour = { x, y, om, kOm: 2.6 - 1.2 * vif, kDerive: 5 - 4.4 * vif,
+        c.tour = { x: q.x, y: q.y, om, kOm: 2.6 - 1.2 * vif, kDerive: 5 - 4.4 * vif,
           dx: (vitesse ? vx / vitesse : 0) * derive, dy: (vitesse ? vy / vitesse : 0) * derive };
       } else {
-        t.x = x; t.y = y;                                       // le curseur reste là : le tourbillon le suit
+        t.x = q.x; t.y = q.y;                                   // le curseur reste là : le tourbillon le suit
       }
       c.w += om * 12;                                           // le flocon pivote dans le sens du tourbillon
       calque.dataset.remous = 'actif';
@@ -441,7 +449,7 @@
     if (precedent && t > precedent.t) {
       const dt = Math.max(0.008, (t - precedent.t) / 1000);
       const borne = (v) => Math.max(-2500, Math.min(2500, v));
-      souffle = { x, y, x0: precedent.x, y0: precedent.y,
+      souffle = { x, y, x0: souffle ? souffle.x0 : precedent.x, y0: souffle ? souffle.y0 : precedent.y,   // trajet depuis la dernière image
         vx: borne((x - precedent.x) / dt), vy: borne((y - precedent.y) / dt) };
       Object.assign(souris, { vx: souffle.vx, vy: souffle.vy });
     }
