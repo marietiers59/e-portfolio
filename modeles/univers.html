@@ -25,15 +25,15 @@
   <script src="{{racine}}scripts/tete.js?v=18" data-zoom data-apparition data-balayage="{{page:index}}"></script>
 
   <link rel="stylesheet" href="{{racine}}styles/style.css?v=63">
-  <link rel="stylesheet" href="{{racine}}styles/univers.css?v=63">
+  <link rel="stylesheet" href="{{racine}}styles/univers.css?v=65">
   <script src="{{racine}}scripts/rideau.js?v=8" defer></script>
   <script src="{{racine}}scripts/script.js?v=28" defer></script>
   <script src="{{racine}}scripts/apparition.js?v=4" defer></script>
-  <script src="{{racine}}scripts/zoom.js?v=2" defer></script>
+  <script src="{{racine}}scripts/zoom.js?v=3" defer></script>
   <script src="{{racine}}scripts/carte-zone.js?v=5" defer></script>
   <script src="{{racine}}scripts/balayage.js?v=8" defer></script>
   <script src="{{racine}}scripts/contact-eggs.js?v=16" defer></script>
-  <script src="{{racine}}scripts/univers.js?v=57" defer></script>
+  <script src="{{racine}}scripts/univers.js?v=58" defer></script>
 </head>
 
 <body id="haut">
@@ -510,15 +510,22 @@
             <!--en-->
             <!-- Cartel : étiquette de musée de la pièce ouverte (contenu recopié depuis .piece-texte) -->
             <!--/-->
+            <div class="zoom univers-loupe" role="group" aria-label="<!--fr-->Zoom sur la maison et le paysage (ou pincer avec deux doigts, Ctrl + molette)<!--en-->Zoom on the house and landscape (or pinch with two fingers, Ctrl + wheel)<!--/-->" hidden>
+              <span class="zoom-plateau" aria-hidden="true"></span>
+              <button class="zoom-cote zoom-moins" type="button" data-loupe="moins" aria-label="<!--fr-->Dézoomer la maison<!--en-->Zoom out on the house<!--/-->" title="<!--fr-->Dézoomer la maison<!--en-->Zoom out on the house<!--/-->">
+                <svg class="zoom-loupe" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2M7.8 10.5h5.4"/></svg>
+                <span class="zoom-demi" aria-hidden="true"></span>
+              </button>
+              <button class="zoom-crete" type="button" data-loupe="normal" aria-label="<!--fr-->Maison à taille normale<!--en-->House at normal size<!--/-->" title="<!--fr-->Taille normale<!--en-->Normal size<!--/-->"><span aria-hidden="true"></span></button>
+              <button class="zoom-cote zoom-plus" type="button" data-loupe="plus" aria-label="<!--fr-->Zoomer sur la maison<!--en-->Zoom in on the house<!--/-->" title="<!--fr-->Zoomer sur la maison<!--en-->Zoom in on the house<!--/-->">
+                <span class="zoom-demi" aria-hidden="true"></span>
+                <svg class="zoom-loupe" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2M7.8 10.5h5.4M10.5 7.8v5.4"/></svg>
+              </button>
+            </div>
             <div class="cartel" id="cartel" role="region" aria-label="<!--fr-->Cartel de la pièce<!--en-->Room label<!--/-->" hidden>
               <button class="cartel-fermer" type="button" aria-label="<!--fr-->Revenir à la vue d’ensemble<!--en-->Back to the overview<!--/-->">×</button>
               <p class="cartel-position" data-modele="<!--fr-->Pièce {i} sur<!--en-->Room {i} of<!--/--> 11"></p>
               <div class="cartel-contenu"></div>
-            </div>
-            <div class="univers-loupe" role="group" aria-label="<!--fr-->Loupe sur la maison et le paysage<!--en-->Magnifier for the house and landscape<!--/-->" hidden>
-              <button class="univers-loupe-bouton" type="button" data-loupe="plus" title="<!--fr-->Zoomer (ou pincer avec deux doigts, Ctrl + molette)<!--en-->Zoom in (or pinch with two fingers, Ctrl + wheel)<!--/-->"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20 20M10.5 7.8v5.4M7.8 10.5h5.4"/></svg><span class="sr"><!--fr-->Zoomer<!--en-->Zoom in<!--/--></span></button>
-              <button class="univers-loupe-bouton" type="button" data-loupe="moins" title="<!--fr-->Dézoomer<!--en-->Zoom out<!--/-->"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20 20M7.8 10.5h5.4"/></svg><span class="sr"><!--fr-->Dézoomer<!--en-->Zoom out<!--/--></span></button>
-              <button class="univers-loupe-bouton" type="button" data-loupe="normal" title="<!--fr-->Taille normale<!--en-->Normal size<!--/-->"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="sr"><!--fr-->Taille normale<!--en-->Normal size<!--/--></span></button>
             </div>
             <p class="univers-message" role="status" aria-live="polite"></p>
           </div>

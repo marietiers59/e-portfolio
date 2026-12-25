@@ -19,7 +19,7 @@
   'use strict';
 
   const racine = document.documentElement;
-  const bloc = document.querySelector('.zoom');
+  const bloc = document.querySelector('.zoom:not(.univers-loupe)');   // pas la bascule de la maison (univers.js)
   if (!bloc) return;
 
   const anglais = racine.lang.startsWith('en');

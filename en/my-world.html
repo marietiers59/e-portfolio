@@ -22,15 +22,15 @@
   <script src="../scripts/tete.js?v=18" data-zoom data-apparition data-balayage="index.html"></script>
 
   <link rel="stylesheet" href="../styles/style.css?v=63">
-  <link rel="stylesheet" href="../styles/univers.css?v=63">
+  <link rel="stylesheet" href="../styles/univers.css?v=65">
   <script src="../scripts/rideau.js?v=8" defer></script>
   <script src="../scripts/script.js?v=28" defer></script>
   <script src="../scripts/apparition.js?v=4" defer></script>
-  <script src="../scripts/zoom.js?v=2" defer></script>
+  <script src="../scripts/zoom.js?v=3" defer></script>
   <script src="../scripts/carte-zone.js?v=5" defer></script>
   <script src="../scripts/balayage.js?v=8" defer></script>
   <script src="../scripts/contact-eggs.js?v=16" defer></script>
-  <script src="../scripts/univers.js?v=57" defer></script>
+  <script src="../scripts/univers.js?v=58" defer></script>
 </head>
 
 <body id="haut">
@@ -436,15 +436,22 @@
             </div>
 
             <!-- Cartel : étiquette de musée de la pièce ouverte (contenu recopié depuis .piece-texte) -->
+            <div class="zoom univers-loupe" role="group" aria-label="Zoom on the house and landscape (or pinch with two fingers, Ctrl + wheel)" hidden>
+              <span class="zoom-plateau" aria-hidden="true"></span>
+              <button class="zoom-cote zoom-moins" type="button" data-loupe="moins" aria-label="Zoom out on the house" title="Zoom out on the house">
+                <svg class="zoom-loupe" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2M7.8 10.5h5.4"/></svg>
+                <span class="zoom-demi" aria-hidden="true"></span>
+              </button>
+              <button class="zoom-crete" type="button" data-loupe="normal" aria-label="House at normal size" title="Normal size"><span aria-hidden="true"></span></button>
+              <button class="zoom-cote zoom-plus" type="button" data-loupe="plus" aria-label="Zoom in on the house" title="Zoom in on the house">
+                <span class="zoom-demi" aria-hidden="true"></span>
+                <svg class="zoom-loupe" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2M7.8 10.5h5.4M10.5 7.8v5.4"/></svg>
+              </button>
+            </div>
             <div class="cartel" id="cartel" role="region" aria-label="Room label" hidden>
               <button class="cartel-fermer" type="button" aria-label="Back to the overview">×</button>
               <p class="cartel-position" data-modele="Room {i} of 11"></p>
               <div class="cartel-contenu"></div>
-            </div>
-            <div class="univers-loupe" role="group" aria-label="Magnifier for the house and landscape" hidden>
-              <button class="univers-loupe-bouton" type="button" data-loupe="plus" title="Zoom in (or pinch with two fingers, Ctrl + wheel)"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20 20M10.5 7.8v5.4M7.8 10.5h5.4"/></svg><span class="sr">Zoom in</span></button>
-              <button class="univers-loupe-bouton" type="button" data-loupe="moins" title="Zoom out"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20 20M7.8 10.5h5.4"/></svg><span class="sr">Zoom out</span></button>
-              <button class="univers-loupe-bouton" type="button" data-loupe="normal" title="Normal size"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="sr">Normal size</span></button>
             </div>
             <p class="univers-message" role="status" aria-live="polite"></p>
           </div>
