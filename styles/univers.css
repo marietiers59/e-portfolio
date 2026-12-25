@@ -1168,12 +1168,12 @@
    Traîneau et jour de Noël : sapin décoré dans l'angle du fond, à gauche, ses LED blanc chaud qui
    scintillent ; le 25/12, un cadeau à son pied. Debout dans la boîte de la pièce, face à l'ouverture. */
 .piece.piece-commune .face-sol {
-  background: url("../medias/univers/tapis.webp?v=2") 50% 52% / 74% 80% no-repeat,
+  background: url("../medias/univers/tapis.webp?v=3") 50% 52% / 74% 80% no-repeat,
     repeating-linear-gradient(90deg, hsl(var(--ombre-teinte) / 0.12) 0 1px, transparent 1px 9%),
     linear-gradient(0deg, hsl(32 40% 78%), hsl(32 36% 70%));
 }
 :root[data-theme="sombre"] .piece.piece-commune .face-sol {
-  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), url("../medias/univers/tapis.webp?v=2") 50% 52% / 74% 80% no-repeat,
+  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), url("../medias/univers/tapis.webp?v=3") 50% 52% / 74% 80% no-repeat,
     repeating-linear-gradient(90deg, hsl(0 0% 0% / 0.2) 0 1px, transparent 1px 9%), linear-gradient(0deg, hsl(30 16% 30%), hsl(30 14% 25%));
 }
 .meuble {
@@ -1189,7 +1189,7 @@
 .meuble-cadeau:focus-visible { outline: 3px solid hsl(26 100% 54%); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .piece.ouverte .meuble-cadeau { animation: cadeau-appel 2.8s ease-in-out infinite; } }
 @keyframes cadeau-appel { 0%, 80%, 100% { scale: 1; } 86% { scale: 1.08 0.94; } 92% { scale: 0.97 1.05; } }
-.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp"); --z: 0.5; right: 15%; height: 58%; aspect-ratio: 360 / 340; }
+.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp?v=2"); --z: 0.5; right: 15%; height: 58%; aspect-ratio: 360 / 340; }
 .meuble-table { --image: url("../medias/univers/table-mug.webp"); --z: 0.42; right: 4%; height: 32%; aspect-ratio: 1; }
 :root:not([data-fete="noel"]):not([data-fete="jour-de-noel"]) .meuble-sapin,
 :root:not([data-fete="jour-de-noel"]) .meuble-cadeau { display: none; }

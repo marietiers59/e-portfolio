@@ -73,16 +73,11 @@ const ecrire = (nom, l, h, corps) => {
   c += `<rect x="${b2 - 46}" y="${b2}" width="${L - 2 * (b2 - 46)}" height="${H - 2 * b2}" fill="url(#chevrons)"/>`;
   const x0 = b2 - 46 + 12, y0 = g3, Lc = L - 2 * x0, Hc = H - 2 * y0;
   c += `<rect x="${x0}" y="${y0}" width="${Lc}" height="${Hc}" fill="${C.rouge}"/>`;
-  // écoinçons bruns, cernés d'un rinceau jaune
-  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-    const ox = sx > 0 ? x0 : x0 + Lc, oy = sy > 0 ? y0 : y0 + Hc;
-    const d = `M${ox} ${oy}h${sx * 230}c${-sx * 20} ${sy * 30} ${-sx * 70} ${sy * 30} ${-sx * 110} ${sy * 60}c${-sx * 40} ${sy * 30} ${-sx * 70} ${sy * 70} ${-sx * 120} ${sy * 80}z`;
-    c += `<path d="${d}" fill="${C.brun}" stroke="${C.jaune}" stroke-width="4"/>`;
-  }
-  // fond semé (hors médaillon), fleurs et feuilles
-  const horsMed = (x, y) => x > x0 + 8 && x < x0 + Lc - 8 && y > y0 + 8 && y < y0 + Hc - 8;
-  c += `<clipPath id="champ"><rect x="${x0}" y="${y0}" width="${Lc}" height="${Hc}"/></clipPath><g clip-path="url(#champ)">${semis(620, horsMed, [C.rose, C.ivoire, C.marine, C.orange, C.rougeVif], 6, 12, [x0, y0, x0 + Lc, y0 + Hc])}</g>`;
-  // médaillon : losange festonné à pendentifs
+  // champ (#334) : zones de couleur fondues les unes dans les autres (écoinçons bruns, médaillon rouge vif,
+  // anneau ivoire, cœur aubergine), puis un treillis serré de tiges entrelacées, petites fleurs et feuilles
+  c += `<clipPath id="champ"><rect x="${x0}" y="${y0}" width="${Lc}" height="${Hc}"/></clipPath>
+    <filter id="fondu" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="fondu2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12"/></filter>`;
   const lob = (rx, ry, n, amp) => {
     let d = '';
     for (let k = 0; k <= 72; k++) {
@@ -91,18 +86,47 @@ const ecrire = (nom, l, h, corps) => {
     }
     return d + 'Z';
   };
-  c += `<path d="M${cx - 360} ${cy}c20 -26 40 -22 60 -16l14 16l-14 16c-20 6 -40 10 -60 -16zM${cx + 360} ${cy}c-20 -26 -40 -22 -60 -16l-14 16l14 16c20 6 40 10 60 -16z" fill="${C.ivoire}" stroke="${C.brun}" stroke-width="3"/>`;   // pendentifs
-  c += rosace(cx - 330, cy, 10, C.rougeVif, C.jaune, 6) + rosace(cx + 330, cy, 10, C.rougeVif, C.jaune, 6);
-  // chaque anneau : sa forme, puis ses motifs découpés à cette forme (l'anneau suivant les recouvre au centre)
-  const anneau = (id, d, fond, trait, ep, n, palette, rmin, rmax, bx, by) => {
-    let a = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${fond}"/>`;
-    a += `<g clip-path="url(#${id})">${semis(n, () => true, palette, rmin, rmax, [cx - bx, cy - by, cx + bx, cy + by])}</g>`;
-    return a + `<path d="${d}" fill="none" stroke="${trait}" stroke-width="${ep}"/>`;
+  let z = '';
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const ox = sx > 0 ? x0 : x0 + Lc, oy = sy > 0 ? y0 : y0 + Hc;
+    z += `<ellipse cx="${ox}" cy="${oy}" rx="230" ry="150" fill="${C.brun}"/>`;
+  }
+  z += `<path d="${lob(285, 200, 14, 0.05)}" fill="${C.rougeVif}" filter="url(#fondu2)"/>`;
+  z += `<path d="${lob(215, 150, 16, 0.06)}" fill="${C.ivoire}" filter="url(#fondu2)"/>`;
+  z += `<path d="${lob(135, 96, 12, 0.08)}" fill="${C.aubergine}" filter="url(#fondu2)"/>`;
+  c += `<g clip-path="url(#champ)"><g filter="url(#fondu)">${z.slice(0, z.indexOf('<path'))}</g>${z.slice(z.indexOf('<path'))}`;
+  // treillis de tiges : rinceaux en spirale qui se croisent, chacun porte feuilles et fleurettes
+  const tons = (x, y) => {                                     // couleurs lisibles selon la zone
+    const e = ((x - cx) / 215) ** 2 + ((y - cy) / 150) ** 2, e2 = ((x - cx) / 135) ** 2 + ((y - cy) / 96) ** 2;
+    if (e2 < 1) return [C.rose, C.ivoire, C.jaune, 'hsl(96 30% 52%)'];
+    if (e < 1) return [C.rouge, C.marine, C.rose, C.vert];
+    return [C.ivoire, C.rose, C.marine, 'hsl(96 26% 46%)', C.jaune];
   };
-  c += anneau('medR', lob(285, 200, 14, 0.05), C.rougeVif, C.brun, 5, 230, [C.rose, C.marine, C.ivoire, C.brun], 6, 11, 330, 210);
-  c += anneau('medI', lob(215, 150, 16, 0.06), C.ivoire, C.rouge, 4, 220, [C.rose, C.marine, C.rouge, C.aubergine], 5, 10, 250, 155);
-  c += anneau('medA', lob(135, 96, 12, 0.08), C.aubergine, C.ivoire, 3, 120, [C.rose, C.ivoire, C.jaune, C.marine], 5, 9, 160, 100);
-  c += rosace(cx, cy, 36, C.ivoire, C.rouge, 12) + rosace(cx, cy, 18, C.rose, C.aubergine, 8) + `<circle cx="${cx}" cy="${cy}" r="4" fill="${C.ivoire}"/>`;
+  const tiges = [];
+  for (let k = 0; k < 720; k++) {
+    let x = x0 + h() * Lc, y = y0 + h() * Hc, a = h() * 6.3, d = `M${f(x)} ${f(y)}`;
+    const pal = tons(x, y), tige = pal[pal.length - 1 - (k % 2)];
+    const pas = 7 + h() * 5, n = 7 + Math.floor(h() * 8), tour = (h() < 0.5 ? -1 : 1) * (0.18 + h() * 0.25);
+    let deco = '';
+    for (let m = 0; m < n; m++) {
+      const nx = x + Math.cos(a) * pas, ny = y + Math.sin(a) * pas;
+      d += `Q${f(x + Math.cos(a + tour) * pas * 0.7)} ${f(y + Math.sin(a + tour) * pas * 0.7)} ${f(nx)} ${f(ny)}`;
+      x = nx; y = ny; a += tour * (1 + m * 0.08);
+      const p2 = tons(x, y);
+      if (m % 2) deco += `<path d="M0 0q4 -3 8.5 0q-4.5 3 -8.5 0z" transform="translate(${f(x)} ${f(y)}) rotate(${f(a * 57.3 + (m % 4 ? 60 : -60))})" fill="${p2[3] || C.vert}"/>`;
+      if (m === n - 1 || h() < 0.24) {                       // fleurette : 5 pétales, cœur jaune
+        const r = 2.4 + h() * 2.2, col = p2[Math.floor(h() * (p2.length - 1))];
+        for (let q = 0; q < 5; q++) { const b = q * 1.2566; deco += `<circle cx="${f(x + Math.cos(b) * r * 0.7)}" cy="${f(y + Math.sin(b) * r * 0.7)}" r="${f(r * 0.5)}" fill="${col}"/>`; }
+        deco += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.32)}" fill="${C.jaune}"/>`;
+      }
+    }
+    tiges.push(`<path d="${d}" stroke="${tige}" stroke-width="1.3" fill="none" stroke-linecap="round"/>${deco}`);
+  }
+  c += tiges.join('');
+  // rosace centrale et palmettes aux pointes du médaillon
+  c += rosace(cx, cy, 30, C.ivoire, C.rouge, 12) + rosace(cx, cy, 15, C.rose, C.aubergine, 8) + `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${C.ivoire}"/>`;
+  for (const sx of [-1, 1]) c += rosace(cx + sx * 300, cy, 12, C.ivoire, C.rougeVif, 8) + boteh(cx + sx * 250, cy - 40, 1.2, sx * 60, C.marine, C.ivoire) + boteh(cx + sx * 250, cy + 40, 1.2, sx * 120, C.marine, C.ivoire);
+  c += '</g>';
   c += `<rect width="${L}" height="${H}" fill="#000" filter="url(#laine)"/>`;
   ecrire('tapis.svg', L, H, c);
 }
@@ -122,11 +146,25 @@ const ecrire = (nom, l, h, corps) => {
   c += `<path d="M30 160h40M290 160h40" stroke="${bois}" stroke-width="12" stroke-linecap="round"/>`;
   c += `<path d="M58 196Q180 176 302 196L310 252Q180 270 50 252Z" fill="${tissu}"/>`;                                                  // coussin d'assise
   c += `<path d="M54 252Q180 272 306 252L304 274Q180 292 56 274Z" fill="${bois}"/>`;                                                   // ceinture
-  // plaid écru jeté pêle-mêle : sur le dossier, puis qui retombe sur l'assise et l'accoudoir droit
-  c += `<path d="M190 34Q240 26 282 48Q300 96 292 150Q300 210 318 250L296 290Q268 280 250 300Q236 260 206 254Q170 246 150 214Q170 170 200 156Q178 110 190 34Z" fill="url(#plaid)"/>`;
-  c += `<path d="M206 60Q230 110 220 160M240 54Q262 120 258 200M220 180Q250 220 262 280M180 220Q220 230 238 256" stroke="hsl(36 22% 70%)" stroke-width="3" fill="none"/>`;   // plis
-  for (let x = 252; x <= 316; x += 7) c += `<path d="M${x} ${f(286 + (x - 252) * -0.4)}l${f(-1 + (x % 3))} 12" stroke="hsl(40 30% 86%)" stroke-width="2"/>`;   // franges
-  c += `<path d="M196 40l90 10M194 70l96 8" stroke="hsl(36 30% 84% / .7)" stroke-width="2"/>`;                                       // côtes du tricot
+  // plaid écru jeté pêle-mêle, en fausse fourrure façon chinchilla (#334) : poil dense et doux, ombres de plis
+  // fondues, bord duveteux (contour déplacé par un bruit fin)
+  const plaid = 'M190 34Q240 26 282 48Q300 96 292 150Q300 210 318 250L296 290Q268 280 250 300Q236 260 206 254Q170 246 150 214Q170 170 200 156Q178 110 190 34Z';
+  const hp = graine(557);
+  c += `<defs><clipPath id="plaidClip"><path d="${plaid}"/></clipPath>
+    <filter id="duvet" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+    <filter id="pli" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
+  let fourrure = `<path d="${plaid}" fill="url(#plaid)"/>`;
+  fourrure += `<g clip-path="url(#plaidClip)"><g filter="url(#pli)" fill="none" stroke-linecap="round">`
+    + `<path d="M206 60Q232 110 220 160" stroke="hsl(34 24% 62% / .55)" stroke-width="9"/><path d="M240 54Q264 120 258 200" stroke="hsl(34 24% 60% / .6)" stroke-width="11"/>`
+    + `<path d="M220 182Q252 222 264 282" stroke="hsl(34 24% 60% / .55)" stroke-width="10"/><path d="M182 222Q222 232 240 258" stroke="hsl(34 24% 62% / .5)" stroke-width="8"/>`
+    + `<path d="M222 70Q244 120 236 170" stroke="hsl(42 50% 97% / .7)" stroke-width="7"/><path d="M276 70Q290 140 300 230" stroke="hsl(42 50% 97% / .6)" stroke-width="8"/></g>`;
+  const poils = [[], [], [], []], tonsPoil = ['hsl(40 36% 95%)', 'hsl(38 26% 84%)', 'hsl(36 20% 72%)', 'hsl(42 40% 99%)'];
+  for (let k = 0; k < 2600; k++) {                         // poils courts, couchés vers le bas, en tous petits épis
+    const x = 146 + hp() * 176, y = 26 + hp() * 278, a = 1.35 + Math.sin(x / 9 + y / 23) * 0.5 + (hp() - 0.5) * 0.5, l = 3 + hp() * 4;
+    poils[Math.floor(hp() * 4)].push(`M${f(x)} ${f(y)}l${f(Math.cos(a) * l)} ${f(Math.sin(a) * l)}`);
+  }
+  fourrure += poils.map((d, q) => `<path d="${d.join('')}" stroke="${tonsPoil[q]}" stroke-width="${q === 3 ? 0.7 : 1}" stroke-linecap="round" opacity=".62"/>`).join('') + '</g>';
+  c += `<g filter="url(#duvet)">${fourrure}</g>`;
   ecrire('fauteuil.svg', 360, 340, c);
 }
 
