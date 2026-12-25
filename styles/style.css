@@ -3309,3 +3309,21 @@ html.apparition-attente :is(.une, body > main, body > footer) { opacity: 0; }
 }
 .chantier-fermer:hover { border-color: var(--lavande-400); color: var(--encre); }
 @media print { .chantier { display: none !important; } }
+
+/* ---------- CV vidéo : bouton Partager et ses options (#356, scripts/video-partage.js) ---------- */
+.video-partage { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: 0.8rem; }
+.video-partage-groupe { display: inline-flex; border-radius: 999px; box-shadow: var(--ombre-legere); }
+.video-partage-groupe button {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0.3rem 0.95rem;
+  border: 1px solid var(--trait); background: var(--carte); color: var(--encre); font: 700 0.92rem var(--police-interface, inherit); cursor: pointer;
+}
+.video-partage-copier { border-radius: 999px 0 0 999px; }
+.video-partage-plus { border-radius: 0 999px 999px 0; border-left: 0 !important; padding-inline: 0.6rem !important; }
+.video-partage-groupe svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.video-partage-plus svg { fill: currentColor; stroke: none; transition: transform var(--duree, 0.2s); }
+.video-partage-plus[aria-expanded="true"] svg { transform: rotate(180deg); }
+.video-partage-groupe button:hover { border-color: var(--lavande-400, currentColor); }
+.video-partage-options[hidden] { display: none; }
+.video-partage-options { display: inline-flex; align-items: center; gap: 0.5rem; }
+.video-partage-temps { width: 5.5em; padding: 0.3rem 0.5rem; border: 1px solid var(--trait); border-radius: 0.5rem; font: inherit; }
+.video-partage-message { flex-basis: 100%; margin: 0; min-height: 1.2em; font-size: 0.9rem; color: var(--encre-douce, inherit); }

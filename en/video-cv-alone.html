@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Page générée à partir de modeles/video-seule.html par outils/pages/construire.mjs : modifier le modèle, pas ce fichier. -->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video CV · Marie Tiers</title>
+  <meta name="description" content="Video CV of Marie Tiers, full screen: a link shared from her e-portfolio.">
+  <meta name="robots" content="noindex">
+  <!-- Page « vidéo seule » (#356) : ouverte par le lien que copie le bouton Partager de la page CV vidéo.
+       ?t=90 (ou ?t=1m30s) fait démarrer la vidéo à la seconde voulue. Un bouton en surimpression ramène au site. -->
+  <link rel="stylesheet" href="../styles/video-seule.css?v=1">
+  <script src="../scripts/video-seule.js?v=1" defer></script>
+</head>
+<body class="video-seule">
+  <main class="vs-cadre">
+    <video class="vs-video" data-protege controls controlslist="nodownload" disablepictureinpicture preload="metadata" playsinline poster="../medias/cv-video-affiche.jpg">
+      <source src="../medias/cv-video.mp4" type="video/mp4">
+      <track kind="captions" src="../medias/cv-video-en.vtt" srclang="en" label="English" default>
+    </video>
+    <p class="vs-attente" hidden>The video is coming soon: filming is in preparation.</p>
+    <a class="vs-portfolio" href="index.html">Open the e-portfolio</a>
+  </main>
+</body>
+</html>

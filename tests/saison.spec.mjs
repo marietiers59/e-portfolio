@@ -750,3 +750,22 @@ test.describe('loupe sur la maison et le paysage (#342)', () => {
     });
   }
 });
+
+test('CV vidéo : page « vidéo seule » avec le bouton vers le site, et bouton Partager (#356)', async ({ page }) => {
+  await page.goto('pages/cv-video-seule.html?t=90');
+  await expect(page.locator('.vs-portfolio')).toHaveAttribute('href', '../index.html');
+  await page.goto('en/video-cv-alone.html');
+  await expect(page.locator('.vs-portfolio')).toHaveText('Open the e-portfolio');
+  await page.route('**/pages/cv-video.html', async (route) => {
+    const r = await route.fetch();
+    let h = await r.text();
+    const k = h.lastIndexOf('<div class="video-cadre video-attente">');
+    h = `${h.slice(0, k)}<figure class="video-cadre"><video controls></video></figure>${h.slice(k)}`;
+    await route.fulfill({ response: r, body: h });
+  });
+  await page.goto('pages/cv-video.html');
+  await page.locator('.video-partage-plus').click();
+  await page.locator('.video-partage-temps').fill('1:30');
+  await page.locator('.video-partage-copier').click();
+  await expect(page.locator('.video-partage')).toHaveAttribute('data-lien', /cv-video-seule\.html\?t=90$/);
+});

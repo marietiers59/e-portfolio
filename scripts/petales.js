@@ -67,7 +67,8 @@
     if (precedent && t > precedent.t) {
       const dt = Math.max(0.008, (t - precedent.t) / 1000);
       const borne = (v) => Math.max(-2500, Math.min(2500, v));
-      souffle = { x, y, vx: borne((x - precedent.x) / dt), vy: borne((y - precedent.y) / dt) };
+      souffle = { x, y, x0: souffle ? souffle.x0 : precedent.x, y0: souffle ? souffle.y0 : precedent.y,
+        vx: borne((x - precedent.x) / dt), vy: borne((y - precedent.y) / dt) };
     }
     precedent = { x, y, t };
   }
@@ -75,15 +76,21 @@
   addEventListener('touchstart', (e) => { const d = e.touches[0]; if (d) { precedent = null; passage(d.clientX, d.clientY, e.timeStamp); } }, { passive: true });
   addEventListener('touchmove', (e) => { const d = e.touches[0]; if (d) passage(d.clientX, d.clientY, e.timeStamp); }, { passive: true });
   addEventListener('touchend', () => { precedent = null; }, { passive: true });
+  function plusProche(px, py, s) {
+    const bx = s.x - s.x0, by = s.y - s.y0, l2 = bx * bx + by * by;
+    const t = l2 ? Math.max(0, Math.min(1, ((px - s.x0) * bx + (py - s.y0) * by) / l2)) : 1;
+    return { x: s.x0 + t * bx, y: s.y0 + t * by };
+  }
   const affiche = (p) => ({ x: p.x + Math.sin(p.phase) * p.ampli, y: p.y });
   function turbulence() {
     if (!souffle) return;
-    const { x, y, vx, vy } = souffle;
+    const { x, y, x0, y0, vx, vy } = souffle;
     souffle = null;
     const vitesse = Math.hypot(vx, vy);
     const vif = Math.max(0, Math.min(1, (vitesse - 150) / 1200));
     for (const p of petales) {
-      const q = affiche(p), rx = q.x - x, ry = q.y - y, d = Math.hypot(rx, ry);
+      const q = affiche(p), pr = plusProche(q.x, q.y, { x, y, x0: x0 ?? x, y0: y0 ?? y });   // point du trajet le plus proche (#357)
+      const rx = q.x - pr.x, ry = q.y - pr.y, d = Math.hypot(rx, ry);
       if (d >= RAYON) continue;
       const k = (1 - d / RAYON) ** 1.5;
       if (k < 0.04) continue;
@@ -91,9 +98,9 @@
       const om = sens * (1.8 + 2.4 * vif) * k;
       const derive = Math.min(vitesse * (0.04 + 0.06 * vif), 25 + 80 * vif) * k;
       if (!p.remous || Math.abs(om) >= Math.abs(p.remous.om) * 0.8) {
-        p.remous = { x, y, om, kOm: 2.6 - 1.2 * vif, kDerive: 5 - 4.4 * vif,
+        p.remous = { x: pr.x, y: pr.y, om, kOm: 2.6 - 1.2 * vif, kDerive: 5 - 4.4 * vif,
           dx: (vitesse ? vx / vitesse : 0) * derive, dy: (vitesse ? vy / vitesse : 0) * derive };
-      } else { p.remous.x = x; p.remous.y = y; }
+      } else { p.remous.x = pr.x; p.remous.y = pr.y; }
       p.vTour += om * 40;                                    // il pivote dans le sens du tourbillon
       p.vFlip += Math.abs(om) * 1.5;
     }

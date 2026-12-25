@@ -22,9 +22,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Nunito:wght@600;800&amp;display=swap">
 
   <!-- Réglages posés avant l'affichage : thème, zoom mémorisé, apparition, retour à l'accueil (scripts/tete.js) -->
-  <script src="{{racine}}scripts/tete.js?v=18" data-zoom data-apparition data-balayage="{{page:index}}"></script>
+  <script src="{{racine}}scripts/tete.js?v=19" data-zoom data-apparition data-balayage="{{page:index}}"></script>
 
-  <link rel="stylesheet" href="{{racine}}styles/style.css?v=63">
+  <link rel="stylesheet" href="{{racine}}styles/style.css?v=64">
   <script src="{{racine}}scripts/rideau.js?v=8" defer></script>
   <script src="{{racine}}scripts/script.js?v=28" defer></script>
   <script src="{{racine}}scripts/apparition.js?v=4" defer></script>
@@ -32,6 +32,7 @@
   <script src="{{racine}}scripts/carte-zone.js?v=5" defer></script>
   <script src="{{racine}}scripts/balayage.js?v=8" defer></script>
   <script src="{{racine}}scripts/contact-eggs.js?v=16" defer></script>
+  <script src="{{racine}}scripts/video-partage.js?v=1" defer></script>
 </head>
 
 <body id="haut">
@@ -111,6 +112,9 @@
                     title="<!--fr-->CV vidéo de<!--en-->Video CV of<!--/--> Marie Tiers" loading="lazy"
                     allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </figure>
+
+          Avec l'option A, scripts/video-partage.js ajoute sous la vidéo le bouton « Partager le lien » et son
+          triangle d'options (démarrer à…) ; le lien ouvre la page « vidéo seule » (modeles/video-seule.html, #356).
 
           Accessibilité (RGAA 4.1 et 4.3) : garder des sous-titres et ajouter la transcription sous la vidéo :
           <details class="video-transcription">
