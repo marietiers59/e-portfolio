@@ -136,8 +136,11 @@ const ecrire = (nom, l, h, corps) => {
   const bois = 'hsl(30 46% 36%)', boisClair = 'hsl(32 50% 50%)', tissu = 'hsl(18 40% 52%)', tissuSombre = 'hsl(16 38% 40%)';
   let c = `<defs><linearGradient id="dos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tissu}"/><stop offset="1" stop-color="${tissuSombre}"/></linearGradient>
     <linearGradient id="plaid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(42 40% 92%)"/><stop offset="1" stop-color="hsl(38 30% 78%)"/></linearGradient></defs>`;
-  c += `<ellipse cx="180" cy="334" rx="150" ry="6" fill="hsl(0 0% 0% / .25)"/>`;
-  c += `<path d="M66 330l10-70M294 330l-10-70M110 330l4-50M250 330l-4-50" stroke="${bois}" stroke-width="12" stroke-linecap="round"/>`;   // pieds cambrés
+  c += `<ellipse cx="180" cy="322" rx="148" ry="15" fill="hsl(0 0% 0% / .22)"/>`;
+  // pieds en perspective (#350) : vu d'un peu au-dessus, les pieds arrière, plus loin, se posent plus haut
+  // sur le plancher, plus fins et plus sombres ; les pieds avant, au premier plan, touchent le bas
+  c += `<path d="M112 312l3-40M248 312l-3-40" stroke="hsl(30 44% 26%)" stroke-width="9" stroke-linecap="round"/>`;
+  c += `<path d="M66 332l10-72M294 332l-10-72" stroke="${bois}" stroke-width="12" stroke-linecap="round"/>`;
   c += `<path d="M70 30Q180 -6 290 30Q312 90 300 190L60 190Q48 90 70 30Z" fill="${boisClair}"/>`;                                      // cadre du dossier
   c += `<path d="M84 44Q180 14 276 44Q294 100 284 186L76 186Q66 100 84 44Z" fill="url(#dos)"/>`;                                       // dossier capitonné
   for (const [x, y] of [[130, 80], [180, 70], [230, 80], [150, 130], [210, 130]]) c += `<circle cx="${x}" cy="${y}" r="4" fill="${tissuSombre}"/><path d="M${x} ${y}l-14 -14M${x} ${y}l14 -14M${x} ${y}l-14 14M${x} ${y}l14 14" stroke="hsl(16 36% 44% / .5)" stroke-width="2"/>`;
@@ -173,9 +176,12 @@ const ecrire = (nom, l, h, corps) => {
 /* ---------- Table basse ronde en bois et mug fumant, 220 × 220 ---------- */
 {
   let c = `<defs><linearGradient id="plateau" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(28 46% 30%)"/><stop offset=".5" stop-color="hsl(30 50% 44%)"/><stop offset="1" stop-color="hsl(28 46% 30%)"/></linearGradient></defs>`;
-  c += `<ellipse cx="110" cy="214" rx="80" ry="5" fill="hsl(0 0% 0% / .25)"/>`;
-  c += `<path d="M60 128L48 212M160 128L172 212M90 130L88 206M130 130L132 206" stroke="hsl(28 46% 28%)" stroke-width="10" stroke-linecap="round"/>`;
-  c += `<path d="M58 176h104" stroke="hsl(28 44% 32%)" stroke-width="6"/>`;
+  c += `<ellipse cx="110" cy="204" rx="80" ry="12" fill="hsl(0 0% 0% / .22)"/>`;
+  // pieds en perspective (#350) : les deux du fond se posent plus haut, plus fins et plus sombres
+  c += `<path d="M84 124L80 194M136 124L140 194" stroke="hsl(28 40% 20%)" stroke-width="7" stroke-linecap="round"/>`;
+  c += `<path d="M82 168h56" stroke="hsl(28 40% 22%)" stroke-width="4"/>`;
+  c += `<path d="M60 128L50 214M160 128L170 214" stroke="hsl(28 46% 28%)" stroke-width="10" stroke-linecap="round"/>`;
+  c += `<path d="M56 180h108" stroke="hsl(28 44% 32%)" stroke-width="6"/>`;
   c += `<ellipse cx="110" cy="126" rx="84" ry="22" fill="hsl(28 46% 26%)"/><ellipse cx="110" cy="120" rx="84" ry="22" fill="url(#plateau)"/>`;
   c += `<ellipse cx="110" cy="120" rx="60" ry="14" fill="none" stroke="hsl(30 40% 36% / .6)" stroke-width="2"/>`;
   // mug de céramique ivoire un peu irrégulier (#336) : un écureuil roux en relief qui tient une noisette,
