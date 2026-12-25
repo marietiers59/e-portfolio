@@ -1168,12 +1168,12 @@
    Traîneau et jour de Noël : sapin décoré dans l'angle du fond, à gauche, ses LED blanc chaud qui
    scintillent ; le 25/12, un cadeau à son pied. Debout dans la boîte de la pièce, face à l'ouverture. */
 .piece.piece-commune .face-sol {
-  background: url("../medias/univers/tapis.webp") 50% 52% / 74% 80% no-repeat,
+  background: url("../medias/univers/tapis.webp?v=2") 50% 52% / 74% 80% no-repeat,
     repeating-linear-gradient(90deg, hsl(var(--ombre-teinte) / 0.12) 0 1px, transparent 1px 9%),
     linear-gradient(0deg, hsl(32 40% 78%), hsl(32 36% 70%));
 }
 :root[data-theme="sombre"] .piece.piece-commune .face-sol {
-  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), url("../medias/univers/tapis.webp") 50% 52% / 74% 80% no-repeat,
+  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), url("../medias/univers/tapis.webp?v=2") 50% 52% / 74% 80% no-repeat,
     repeating-linear-gradient(90deg, hsl(0 0% 0% / 0.2) 0 1px, transparent 1px 9%), linear-gradient(0deg, hsl(30 16% 30%), hsl(30 14% 25%));
 }
 .meuble {
