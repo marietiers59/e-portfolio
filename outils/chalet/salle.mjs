@@ -150,6 +150,7 @@ const ecrire = (nom, l, h, corps) => {
   c += `<path d="M60 178H300V204H60Z" fill="${tissuSombre}"/>`;   // fond de l'assise : plus de jour entre dossier et coussin (#338)
   c += `<path d="M58 196Q180 176 302 196L310 252Q180 270 50 252Z" fill="${tissu}"/>`;                                                  // coussin d'assise
   c += `<path d="M54 252Q180 272 306 252L304 274Q180 292 56 274Z" fill="${bois}"/>`;                                                   // ceinture
+  ecrire('fauteuil-nu.svg', 360, 340, c);        // le même, sans plaid (#351)
   // plaid écru jeté pêle-mêle, en fausse fourrure façon chinchilla (#334) : poil dense et doux, ombres de plis
   // fondues, bord duveteux (contour déplacé par un bruit fin)
   const plaid = 'M190 34Q240 26 282 48Q300 96 292 150Q300 210 318 250L296 290Q268 280 250 300Q236 260 206 254Q170 246 150 214Q170 170 200 156Q178 110 190 34Z';
@@ -173,6 +174,28 @@ const ecrire = (nom, l, h, corps) => {
   ecrire('fauteuil.svg', 360, 340, c);
 }
 
+/* ---------- La même bergère, vue de profil (tournée vers la gauche), sans plaid, 300 × 340 (#351) ----------
+   Dossier capitonné un peu incliné à droite, accoudoir plein qui cache le coussin, manchette en volute à
+   l'avant ; pieds cambrés, ceux du côté éloigné plus hauts, plus fins et plus sombres (perspective). */
+{
+  const bois = 'hsl(30 46% 36%)', boisClair = 'hsl(32 50% 50%)', tissu = 'hsl(18 40% 52%)', tissuSombre = 'hsl(16 38% 40%)';
+  let c = `<defs><linearGradient id="dosP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tissu}"/><stop offset="1" stop-color="${tissuSombre}"/></linearGradient>
+    <linearGradient id="flanc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(18 40% 56%)"/><stop offset="1" stop-color="hsl(16 38% 44%)"/></linearGradient></defs>`;
+  c += `<ellipse cx="152" cy="322" rx="122" ry="14" fill="hsl(0 0% 0% / .22)"/>`;
+  c += `<path d="M84 312l3-42M226 310l-3-42" stroke="hsl(30 44% 26%)" stroke-width="9" stroke-linecap="round"/>`;   // pieds du côté éloigné
+  c += `<path d="M226 34Q256 22 270 40Q286 124 268 236L232 236Q246 132 226 34Z" fill="${boisClair}"/>`;                          // cadre du dossier, de profil
+  c += `<path d="M232 44Q254 36 262 50Q274 128 260 232L240 232Q250 132 232 44Z" fill="url(#dosP)"/>`;                           // dossier capitonné
+  for (const y of [80, 130, 180]) c += `<circle cx="${250 - (y - 80) * 0.02}" cy="${y}" r="3" fill="${tissuSombre}"/>`;
+  c += `<path d="M44 206Q150 194 242 204L244 222Q150 214 46 224Z" fill="${tissu}"/>`;                                            // dessus du coussin, entre les accoudoirs
+  c += `<path d="M54 160Q150 150 244 158L246 258Q150 268 52 258Z" fill="url(#flanc)"/>`;                                         // accoudoir plein (flanc)
+  c += `<path d="M66 176Q150 168 232 174L232 244Q150 252 66 244Z" fill="none" stroke="hsl(16 36% 40% / .45)" stroke-width="3"/>`;   // passepoil
+  c += `<path d="M34 156Q140 140 250 150" stroke="${boisClair}" stroke-width="11" stroke-linecap="round" fill="none"/>`;      // dessus d'accoudoir en bois
+  c += `<path d="M42 158Q30 204 50 254L66 254Q50 204 58 160Z" fill="${bois}"/><circle cx="38" cy="156" r="9" fill="${bois}"/><circle cx="38" cy="156" r="4" fill="${boisClair}"/>`;   // manchette en volute
+  c += `<path d="M46 256Q150 266 256 256L254 278Q150 288 48 278Z" fill="${bois}"/>`;                                            // ceinture
+  c += `<path d="M62 332l9-72M250 332l-7-72" stroke="${bois}" stroke-width="12" stroke-linecap="round"/>`;                     // pieds du côté proche
+  ecrire('fauteuil-profil.svg', 300, 340, c);
+}
+
 /* ---------- Table basse ronde en bois et mug fumant, 220 × 220 ---------- */
 {
   let c = `<defs><linearGradient id="plateau" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(28 46% 30%)"/><stop offset=".5" stop-color="hsl(30 50% 44%)"/><stop offset="1" stop-color="hsl(28 46% 30%)"/></linearGradient></defs>`;
@@ -188,17 +211,21 @@ const ecrire = (nom, l, h, corps) => {
   // sa queue en panache fait l'anse ; deux amanites rouges à pois blancs ; vapeur
   c += `<defs><linearGradient id="ceram" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(40 30% 82%)"/><stop offset=".4" stop-color="hsl(42 40% 96%)"/><stop offset="1" stop-color="hsl(38 24% 78%)"/></linearGradient>
     <linearGradient id="roux" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(28 78% 58%)"/><stop offset="1" stop-color="hsl(20 70% 34%)"/></linearGradient></defs>`;
-  c += `<path d="M93 66Q92 60 98 59Q113 57 128 59Q134 60 133 66L131 108Q130 118 120 118L104 118Q95 118 94 108Z" fill="url(#ceram)"/>`;   // corps
-  c += `<ellipse cx="113" cy="62" rx="18" ry="4.5" fill="hsl(24 40% 22%)"/><path d="M95 62Q113 56 131 62" stroke="hsl(42 40% 98%)" stroke-width="1.5" fill="none"/>`;
-  c += `<path d="M94 72C82 64 76 74 80 84C84 94 92 96 95 104C88 102 80 96 78 88C74 76 82 62 95 66Z" fill="url(#roux)"/><path d="M84 72Q80 82 88 92" stroke="hsl(30 80% 70% / .7)" stroke-width="1.5" fill="none"/>`;   // queue-anse
-  c += `<path d="M110 112C104 110 104 100 108 95C107 91 110 88 113 89L114 86L116 89C120 90 121 95 119 98C123 102 122 110 116 112Z" fill="url(#roux)"/>`;   // écureuil
-  c += `<circle cx="116" cy="92.5" r=".9" fill="hsl(20 30% 10%)"/><ellipse cx="120" cy="104" rx="2.6" ry="2.2" fill="hsl(28 50% 32%)"/>`;     // œil, noisette
-  for (const [x, y] of [[101, 82], [127, 78]]) c += `<path d="M${x - 4} ${y}Q${x} ${y - 6} ${x + 4} ${y}Z" fill="hsl(358 74% 50%)"/><circle cx="${x - 1}" cy="${y - 2.4}" r=".8" fill="#fff"/><circle cx="${x + 1.6}" cy="${y - 1.4}" r=".6" fill="#fff"/><path d="M${x} ${y}v4" stroke="hsl(40 30% 86%)" stroke-width="1.6"/>`;   // amanites
-  c += `<path d="M98 70Q97 90 99 110" stroke="hsl(0 0% 100% / .6)" stroke-width="2.5" fill="none"/>`;                                  // reflet émaillé
+  // trois tasses identiques (#351) : une au fond, deux devant
+  let m = '';
+  m += `<path d="M93 66Q92 60 98 59Q113 57 128 59Q134 60 133 66L131 108Q130 118 120 118L104 118Q95 118 94 108Z" fill="url(#ceram)"/>`;   // corps
+  m += `<ellipse cx="113" cy="62" rx="18" ry="4.5" fill="hsl(24 40% 22%)"/><path d="M95 62Q113 56 131 62" stroke="hsl(42 40% 98%)" stroke-width="1.5" fill="none"/>`;
+  m += `<path d="M94 72C82 64 76 74 80 84C84 94 92 96 95 104C88 102 80 96 78 88C74 76 82 62 95 66Z" fill="url(#roux)"/><path d="M84 72Q80 82 88 92" stroke="hsl(30 80% 70% / .7)" stroke-width="1.5" fill="none"/>`;   // queue-anse
+  m += `<path d="M110 112C104 110 104 100 108 95C107 91 110 88 113 89L114 86L116 89C120 90 121 95 119 98C123 102 122 110 116 112Z" fill="url(#roux)"/>`;   // écureuil
+  m += `<circle cx="116" cy="92.5" r=".9" fill="hsl(20 30% 10%)"/><ellipse cx="120" cy="104" rx="2.6" ry="2.2" fill="hsl(28 50% 32%)"/>`;     // œil, noisette
+  for (const [x, y] of [[101, 82], [127, 78]]) m += `<path d="M${x - 4} ${y}Q${x} ${y - 6} ${x + 4} ${y}Z" fill="hsl(358 74% 50%)"/><circle cx="${x - 1}" cy="${y - 2.4}" r=".8" fill="#fff"/><circle cx="${x + 1.6}" cy="${y - 1.4}" r=".6" fill="#fff"/><path d="M${x} ${y}v4" stroke="hsl(40 30% 86%)" stroke-width="1.6"/>`;   // amanites
+  m += `<path d="M98 70Q97 90 99 110" stroke="hsl(0 0% 100% / .6)" stroke-width="2.5" fill="none"/>`;                                  // reflet émaillé
   // vapeur diffuse (#340) : volutes larges, floues, qui s'estompent en montant
-  c += `<defs><filter id="buee" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  m += `<defs><filter id="buee" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
     <linearGradient id="monte" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-  c += `<g fill="none" stroke="url(#monte)" stroke-linecap="round" filter="url(#buee)"><path d="M104 58q-10 -12 -1 -24t-2 -26" stroke-width="9"/><path d="M120 56q10 -13 1 -25t3 -22" stroke-width="8"/><path d="M112 50q-4 -14 4 -26" stroke-width="6"/></g>`;
+  m += `<g fill="none" stroke="url(#monte)" stroke-linecap="round" filter="url(#buee)"><path d="M104 58q-10 -12 -1 -24t-2 -26" stroke-width="9"/><path d="M120 56q10 -13 1 -25t3 -22" stroke-width="8"/><path d="M112 50q-4 -14 4 -26" stroke-width="6"/></g>`;
+  c += `<defs><g id="mug">${m}</g></defs>`;
+  for (const [x, y, k] of [[112, 113, 0.56], [80, 130, 0.62], [142, 131, 0.62]]) c += `<use href="#mug" transform="translate(${x} ${y}) scale(${k}) translate(-113 -118)"/>`;
   ecrire('table-mug.svg', 220, 220, c);
 }
 
@@ -250,25 +277,31 @@ const ecrire = (nom, l, h, corps) => {
   ecrire('sapin-noel-led.svg', W, H, led);
 }
 
-/* ---------- Cadeau cubique violet luisant, ruban orange vif, 200 × 200 (cube vu de trois quarts) ---------- */
-{
-  const o = 'hsl(26 100% 54%)', oc = 'hsl(30 100% 66%)';
-  let c = `<defs><linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(276 70% 58%)"/><stop offset=".5" stop-color="hsl(278 64% 42%)"/><stop offset="1" stop-color="hsl(280 60% 28%)"/></linearGradient>
-    <linearGradient id="cote" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(278 58% 36%)"/><stop offset="1" stop-color="hsl(282 56% 20%)"/></linearGradient>
-    <linearGradient id="dessus" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(274 80% 76%)"/><stop offset="1" stop-color="hsl(278 64% 52%)"/></linearGradient></defs>`;
+/* ---------- Cadeau cubique violet luisant, ruban orange vif, 200 × 200 (cube vu de trois quarts) ----------
+   Deux petits cadeaux d'autres couleurs, derrière lui (#353) : même dessin, autres teintes */
+function dessinCadeau(id, T, o, oc, nd) {
+  let c = `<defs><linearGradient id="face${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${T - 2} 70% 58%)"/><stop offset=".5" stop-color="hsl(${T} 64% 42%)"/><stop offset="1" stop-color="hsl(${T + 2} 60% 28%)"/></linearGradient>
+    <linearGradient id="cote${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${T} 58% 36%)"/><stop offset="1" stop-color="hsl(${T + 4} 56% 20%)"/></linearGradient>
+    <linearGradient id="dessus${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${T - 4} 80% 76%)"/><stop offset="1" stop-color="hsl(${T} 64% 52%)"/></linearGradient></defs>`;
   c += `<ellipse cx="100" cy="194" rx="80" ry="5" fill="hsl(0 0% 0% / .3)"/>`;
-  c += `<path d="M30 92L120 92L120 190L30 190Z" fill="url(#face)"/>`;
-  c += `<path d="M120 92L172 66L172 160L120 190Z" fill="url(#cote)"/>`;
-  c += `<path d="M30 92L82 66L172 66L120 92Z" fill="url(#dessus)"/>`;
+  c += `<path d="M30 92L120 92L120 190L30 190Z" fill="url(#face${id})"/>`;
+  c += `<path d="M120 92L172 66L172 160L120 190Z" fill="url(#cote${id})"/>`;
+  c += `<path d="M30 92L82 66L172 66L120 92Z" fill="url(#dessus${id})"/>`;
   c += `<path d="M42 100L52 100L42 170Z" fill="hsl(0 0% 100% / .35)"/><path d="M60 78L110 78L96 86L46 86Z" fill="hsl(0 0% 100% / .4)"/>`;   // reflets (luisant)
   c += `<path d="M75 92V190M146 79V175" stroke="${o}" stroke-width="12"/><path d="M75 92L127 66M56 79L146 79" stroke="${o}" stroke-width="10"/>`;   // ruban croisé : face, côté, dessus
   c += `<path d="M71 92V190" stroke="${oc}" stroke-width="3"/>`;
   // nœud
   c += `<path transform="translate(1 7)" d="M100 72C80 50 60 52 66 66C70 76 90 76 100 72Z" fill="${o}"/><path transform="translate(1 7)" d="M100 72C120 48 144 52 136 68C130 78 110 76 100 72Z" fill="${o}"/>`;
   c += `<path d="M101 79C92 92 86 106 82 116M101 79C112 92 118 104 124 110" stroke="${o}" stroke-width="7" fill="none"/>`;
-  c += `<ellipse cx="101" cy="79" rx="9" ry="7" fill="hsl(22 100% 46%)"/><path d="M76 60C80 56 88 60 90 66M124 58C120 56 112 60 110 66" stroke="${oc}" stroke-width="2.5" fill="none"/>`;
-  ecrire('cadeau.svg', 200, 200, c);
+  c += `<ellipse cx="101" cy="79" rx="9" ry="7" fill="${nd}"/><path d="M76 60C80 56 88 60 90 66M124 58C120 56 112 60 110 66" stroke="${oc}" stroke-width="2.5" fill="none"/>`;
+  return c;
 }
+ecrire('cadeau.svg', 200, 200, dessinCadeau('', 278, 'hsl(26 100% 54%)', 'hsl(30 100% 66%)', 'hsl(22 100% 46%)'));
+// derrière : un vert sapin à ruban doré (à gauche), un bleu nuit à ruban argenté (à droite), plus petits
+ecrire('cadeaux-petits.svg', 280, 200,
+  `<g transform="translate(0 60) scale(.7)">${dessinCadeau('V', 150, 'hsl(44 86% 56%)', 'hsl(48 96% 74%)', 'hsl(40 80% 44%)')}</g>`
+  + `<g transform="translate(130 74) scale(.63)">${dessinCadeau('B', 218, 'hsl(210 10% 82%)', 'hsl(0 0% 98%)', 'hsl(210 8% 64%)')}</g>`);
+
 
 /* ---------- Porte de pièce (#336), 180 × 400 : chambranle, deux panneaux moulurés, poignée ---------- */
 {
