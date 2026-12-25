@@ -726,9 +726,9 @@ test.describe('loupe sur la maison et le paysage (#342)', () => {
       await page.locator('.univers-scene').scrollIntoViewIfNeeded();
       const plus = page.locator('[data-loupe="plus"]');
       await expect(plus).toBeVisible();
-      await expect(page.locator('[data-loupe="moins"]')).toBeDisabled();
-      for (let i = 0; i < 10 && await plus.isEnabled(); i++) await plus.click();
-      await expect(plus).toBeDisabled();
+      await expect(page.locator('[data-loupe="moins"]')).toHaveAttribute('aria-disabled', 'true');
+      for (let i = 0; i < 10 && await plus.getAttribute('aria-disabled') !== 'true'; i++) await plus.click();
+      await expect(plus).toHaveAttribute('aria-disabled', 'true');
       await expect(page.locator('.maison')).toHaveAttribute('data-loupe', '');
       // le zoom glisse jusqu'à sa cible : on attend qu'il soit posé
       await expect.poll(async () => page.evaluate(() => {
@@ -743,7 +743,7 @@ test.describe('loupe sur la maison et le paysage (#342)', () => {
       expect(await page.locator('.cheminee-portrait').evaluate((e) => getComputedStyle(e).filter)).toContain('blur');
       await page.locator('[data-loupe="normal"]').click();
       await expect(page.locator('.maison')).not.toHaveAttribute('data-loupe', '');
-      await expect(page.locator('[data-loupe="moins"]')).toBeDisabled();
+      await expect(page.locator('[data-loupe="moins"]')).toHaveAttribute('aria-disabled', 'true');
       await page.goto('pages/univers.html?saison=auto');
     });
   }

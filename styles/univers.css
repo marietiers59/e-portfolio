@@ -1189,8 +1189,8 @@
 .meuble-cadeau:focus-visible { outline: 3px solid hsl(26 100% 54%); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .piece.ouverte .meuble-cadeau { animation: cadeau-appel 2.8s ease-in-out infinite; } }
 @keyframes cadeau-appel { 0%, 80%, 100% { scale: 1; } 86% { scale: 1.08 0.94; } 92% { scale: 0.97 1.05; } }
-.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp?v=4"); --z: 0.5; right: 15%; height: 58%; aspect-ratio: 360 / 340; }
-.meuble-table { --image: url("../medias/univers/table-mug.webp?v=3"); --z: 0.42; right: 4%; height: 32%; aspect-ratio: 1; }
+.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp?v=5"); --z: 0.5; right: 15%; height: 58%; aspect-ratio: 360 / 340; }
+.meuble-table { --image: url("../medias/univers/table-mug.webp?v=4"); --z: 0.42; right: 4%; height: 32%; aspect-ratio: 1; }
 :root:not([data-fete="noel"]):not([data-fete="jour-de-noel"]) .meuble-sapin,
 :root:not([data-fete="jour-de-noel"]) .meuble-cadeau { display: none; }
 :root[data-theme="sombre"] .meuble { filter: brightness(0.86); }
@@ -1226,9 +1226,12 @@
 @keyframes billet-sortie { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .billet, .billet.sortie { animation: none; } }
 @media (max-width: 39.99em) {                 /* pièce en 4:3 sur téléphone : meubles un peu plus petits (#330) */
-  .meuble-fauteuil { height: 44%; right: 20%; }
-  .meuble-table { height: 26%; right: 3%; }
-  .meuble-cadeau { left: 16%; height: 18%; }
+  /* Sapin et bergère amincis (#350), calés de part et d'autre : la cheminée reste dégagée */
+  .meuble-sapin { left: 0.5%; height: 84%; aspect-ratio: 0.44; background-size: 100% 100%; }
+  .meuble-sapin::after { background-size: 100% 100%; }
+  .meuble-fauteuil { height: 46%; right: 13%; aspect-ratio: 0.74; background-size: 100% 100%; }
+  .meuble-table { height: 26%; right: 2%; }
+  .meuble-cadeau { left: 9%; height: 17%; }
 }
 
 /* Porte du fond (#336) : même taille partout (--porte-h, posé par le script), contre le mur du fond, à
@@ -1261,19 +1264,20 @@
 /* Plafonnier (#340) : petite ampoule ronde au bout d'un fil, au milieu du plafond, lumière blanc chaud diffuse */
 .plafonnier {                                  /* plafonnier plat contre le plafond (#344) : ni fil ni ampoule qui pend */
   position: absolute; top: 0; left: 50%; width: calc(var(--porte-h, 4rem) * 0.14); aspect-ratio: 2.4;
-  translate: -50% 0; transform: translateZ(calc(var(--p) * -0.5)); pointer-events: none;
+  translate: -50% 0; transform: translateZ(calc(var(--p) * -1 + 2px)); transform-style: preserve-3d; pointer-events: none;   /* au fond, contre le plafond : visible sous la bande du plafond sur téléphone */
 }
 .plafonnier::before {                          /* demi-globe de verre opalin, collé au plafond */
   content: ''; position: absolute; inset: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%;
   background: radial-gradient(ellipse 70% 120% at 45% 0%, #fff, hsl(44 100% 90%) 45%, hsl(40 85% 76%) 100%);
   box-shadow: 0 0.1rem 0.45rem 0.12rem hsl(42 100% 82% / 0.75);
 }
-.plafonnier::after {                           /* halo blanc chaud diffus */
-  content: ''; position: absolute; left: 50%; top: -60%; width: 520%; aspect-ratio: 1.4; translate: -50% 0; border-radius: 50%;
+.plafonnier::after {                           /* halo blanc chaud diffus, posé sur le mur du fond */
+  content: ''; position: absolute; left: 50%; top: -40%; width: 620%; aspect-ratio: 1.3; translate: -50% 0; border-radius: 50%;
+  transform: translateZ(-1px);
   background: radial-gradient(closest-side, hsl(42 100% 84% / 0.5), hsl(40 100% 78% / 0.18) 55%, transparent);
 }
 /* Grenier : sous le faîtage, pas de plafond plat ; applique ronde posée à plat sur le pignon du fond */
-.piece-grenier .plafonnier { top: 41%; aspect-ratio: 1; width: calc(var(--porte-h, 4rem) * 0.09); transform: translateZ(calc(var(--p) * -1 + 1px)); }
+.piece-grenier .plafonnier { top: 41%; aspect-ratio: 1; width: calc(var(--porte-h, 4rem) * 0.09); }
 .piece-grenier .plafonnier::before { border-radius: 50%; }
 :root[data-theme="sombre"] .plafonnier::after { background: radial-gradient(closest-side, hsl(42 100% 80% / 0.5), hsl(40 100% 72% / 0.16) 55%, transparent); }
 
@@ -1304,31 +1308,23 @@
 /* ---------- Loupe sur la maison et le paysage (#342) ----------
    scripts/univers.js : boutons, pincement à deux doigts, Ctrl + molette, glisser pour se déplacer.
    Maximum : l'écran ne montre plus que les deux tiers d'une pièce d'étage. */
-.univers-loupe {
-  position: fixed;
-  z-index: 42;
-  right: 0.6rem;
-  top: calc(var(--barre-h) + 3.6rem);
-  display: flex; flex-direction: column; gap: 0.4rem;
-}
-.univers-loupe[hidden] { display: none; }
-.univers-loupe-bouton {
-  display: grid; place-items: center;
-  width: 2.75rem; height: 2.75rem;
-  padding: 0;
-  border: 1px solid var(--trait);
-  border-radius: 50%;
+.univers-loupe {                               /* même bascule que le zoom du pied de page, posée dans l'image */
+  position: sticky;                              /* collée en bas à gauche de l'image ; quand ce coin sort de
+                                                    l'écran, elle suit le bas de la fenêtre (#349) */
+  z-index: 45;                                   /* au premier plan, au-dessus du cartel */
+  bottom: calc(var(--barre-h) + 0.6rem);
+  left: 0.6rem;
+  display: flex;                                 /* boîte de bloc : sinon posée sur une ligne de texte, trop bas */
+  width: max-content;
+  margin: calc(-2.6rem - 0.6rem) 0 0.6rem 0.6rem;
+  padding: 0.2rem 0.35rem 0.2rem 0.55rem;
+  border-radius: 999px;
   background: var(--carte);
-  color: var(--encre);
   box-shadow: var(--ombre-legere);
-  cursor: pointer;
-  transition: border-color var(--duree), opacity var(--duree);
+  transition: opacity 0.25s;
 }
-.univers-loupe-bouton:hover:not(:disabled) { border-color: var(--lavande-400); }
-.univers-loupe-bouton:disabled { opacity: 0.4; cursor: default; }
-@media (min-width: 40em) {
-  .univers-loupe { right: auto; left: 0.9rem; top: auto; bottom: calc(var(--barre-h) + 0.9rem); flex-direction: row; }
-}
+.univers-loupe[data-colle] { opacity: 0.72; }   /* suit la fenêtre : on devine l'image derrière */
+.univers-loupe[data-colle]:is(:hover, :focus-within) { opacity: 1; }
 .univers-scene[data-loupe] { touch-action: none; cursor: grab; }
 .univers-scene[data-tire] { cursor: grabbing; }
 .maison[data-glisse="net"], .maison[data-glisse="net"] .chalet-lampe { transition: none; }
@@ -1339,3 +1335,4 @@
 /* Loupe posée : la maison n'est plus « en mouvement » pour le navigateur, qui la redessine à la taille
    affichée au lieu d'étirer l'image d'avant (textes et contours nets) */
 .maison[data-loupe]:not([data-geste]) { will-change: auto; }
+@media (max-width: 39.99em) { .cartel { padding-bottom: 3.6rem; } }   /* la bascule de zoom ne cache pas la fin du texte */

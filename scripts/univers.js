@@ -881,9 +881,9 @@
   function majBoutonsLoupe() {
     if (!boutonsLoupe) return;
     const maxi = zoomMaxi();
-    boutonsLoupe.plus.disabled = loupe.L >= maxi - 0.001;
-    boutonsLoupe.moins.disabled = !loupeActive();
-    boutonsLoupe.normal.disabled = !loupeActive();
+    boutonsLoupe.plus.setAttribute('aria-disabled', String(loupe.L >= maxi - 0.001));
+    boutonsLoupe.moins.setAttribute('aria-disabled', String(!loupeActive()));
+    boutonsLoupe.bloc.classList.toggle('zoom-modifie', loupeActive());
   }
 
   /* Téléphone (#267) : inclinaison selon l'endroit lu. Grenier au milieu de l'écran : penchée vers
@@ -1275,23 +1275,42 @@
   addEventListener('pointerup', lacherSouris);
   addEventListener('pointercancel', lacherSouris);
 
-  // Boutons de la loupe : petite grappe fixe, visible tant que la scène est à l'écran
+  // Bascule de la loupe (#349) : la même que le zoom du pied de page, collée en bas à gauche de l'image ;
+  // quand ce coin sort de l'écran, elle suit le bas de la fenêtre (position: sticky), un peu transparente
   const grappe = racine.querySelector('.univers-loupe');
   if (grappe) {
+    grappe.hidden = false;
     boutonsLoupe = {
+      bloc: grappe,
       plus: grappe.querySelector('[data-loupe="plus"]'),
       moins: grappe.querySelector('[data-loupe="moins"]'),
       normal: grappe.querySelector('[data-loupe="normal"]'),
     };
+    let relache = 0;
     grappe.addEventListener('click', (e) => {
       const b = e.target.closest('[data-loupe]');
-      if (!b) return;
+      if (!b || b.getAttribute('aria-disabled') === 'true') return;
       const c = centreVisible();
-      if (b.dataset.loupe === 'plus') zoomer(1.6, c.x, c.y);
-      else if (b.dataset.loupe === 'moins') zoomer(1 / 1.6, c.x, c.y);
-      else remettreLoupe();
+      if (b.dataset.loupe === 'normal') {
+        remettreLoupe();
+        b.classList.remove('zoom-pulse'); void b.offsetWidth; b.classList.add('zoom-pulse');
+      } else {
+        zoomer(b.dataset.loupe === 'plus' ? 1.6 : 1 / 1.6, c.x, c.y);
+        grappe.dataset.appui = b.dataset.loupe;    // la crête file du côté pressé, puis revient (ressort)
+        clearTimeout(relache);
+        relache = setTimeout(() => { delete grappe.dataset.appui; }, 220);
+      }
       demarrer();
     });
+    grappe.addEventListener('contextmenu', (e) => e.preventDefault());   // appui long sur écran tactile
+    const barreBas = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barre-h')) * 16 || 48;
+    const surveillerColle = () => {
+      const bas = scene.getBoundingClientRect().bottom;
+      grappe.toggleAttribute('data-colle', bas > innerHeight - barreBas() + 2);
+    };
+    addEventListener('scroll', surveillerColle, { passive: true });
+    addEventListener('resize', surveillerColle);
+    surveillerColle();
     majBoutonsLoupe();
   }
 
@@ -1437,7 +1456,6 @@
   reduit.addEventListener('change', demarrer);
   new IntersectionObserver((entrees) => {
     visible = entrees[0].isIntersecting;
-    if (grappe) grappe.hidden = !visible;
     if (visible) demarrer();
   }).observe(scene);
 
