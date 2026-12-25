@@ -22,35 +22,88 @@ const ecrire = (nom, l, h, corps) => {
   console.log(`medias/univers/${nom}`);
 };
 
-/* ---------- Tapis persan, 800 × 500 : bordures, médaillon, écoinçons, franges ---------- */
+/* ---------- Tapis persan façon Bakhtiari (#332), 1000 × 640, posé en long devant la caméra ----------
+   Fond rouge semé de fleurs et de feuilles ; médaillon festonné (anneau ivoire, cœur aubergine, rosace
+   étoilée) avec pendentifs ; écoinçons bruns cernés de rinceaux jaunes ; bordure rouge à botehs et
+   rosaces entre deux galons ivoire à chevrons ; franges aux extrémités. Dessin original, motifs
+   traditionnels. */
 {
-  const L = 800, H = 500, h = graine(503);
-  const rouge = 'hsl(356 58% 34%)', marine = 'hsl(222 48% 22%)', ivoire = 'hsl(40 46% 82%)', or = 'hsl(38 62% 52%)', vert = 'hsl(164 30% 30%)';
-  let c = `<defs><pattern id="motif" width="28" height="28" patternUnits="userSpaceOnUse">
-    <rect width="28" height="28" fill="${rouge}"/><path d="M14 4l5 10-5 10-5-10z" fill="hsl(356 50% 28%)"/>
-    <circle cx="14" cy="14" r="2.4" fill="${or}"/><circle cx="0" cy="0" r="3" fill="${marine}"/><circle cx="28" cy="0" r="3" fill="${marine}"/>
-    <circle cx="0" cy="28" r="3" fill="${marine}"/><circle cx="28" cy="28" r="3" fill="${marine}"/></pattern>
-    <pattern id="frise" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="${marine}"/>
-    <path d="M0 18h8l6-8 6 8 6-8 6 8h4" stroke="${or}" stroke-width="3" fill="none"/><circle cx="14" cy="26" r="3" fill="${ivoire}"/><circle cx="26" cy="26" r="3" fill="${rouge}"/></pattern>
-    <filter id="laine"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>`;
-  // franges aux deux extrémités
-  for (let x = 10; x < L - 10; x += 5) c += `<path d="M${x} 0v14M${x} ${H}v-14" stroke="${ivoire}" stroke-width="2"/>`;
-  c += `<rect x="0" y="12" width="${L}" height="${H - 24}" fill="url(#frise)"/>`;
-  c += `<rect x="40" y="52" width="${L - 80}" height="${H - 104}" fill="${ivoire}"/>`;
-  c += `<rect x="52" y="64" width="${L - 104}" height="${H - 128}" fill="url(#motif)"/>`;
-  // médaillon central, en losange à pointes
-  const cx = L / 2, cy = H / 2;
-  c += `<path d="M${cx - 230} ${cy}L${cx - 150} ${cy - 40}L${cx - 110} ${cy - 120}L${cx} ${cy - 150}L${cx + 110} ${cy - 120}L${cx + 150} ${cy - 40}L${cx + 230} ${cy}L${cx + 150} ${cy + 40}L${cx + 110} ${cy + 120}L${cx} ${cy + 150}L${cx - 110} ${cy + 120}L${cx - 150} ${cy + 40}Z" fill="${marine}" stroke="${or}" stroke-width="5"/>`;
-  c += `<ellipse cx="${cx}" cy="${cy}" rx="120" ry="80" fill="${ivoire}" stroke="${rouge}" stroke-width="8"/>`;
-  c += `<ellipse cx="${cx}" cy="${cy}" rx="60" ry="40" fill="${rouge}"/>`;
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; c += `<ellipse cx="${f(cx + Math.cos(a) * 88)}" cy="${f(cy + Math.sin(a) * 58)}" rx="14" ry="8" transform="rotate(${f(a * 180 / Math.PI)} ${f(cx + Math.cos(a) * 88)} ${f(cy + Math.sin(a) * 58)})" fill="${vert}"/>`; }
-  c += `<circle cx="${cx}" cy="${cy}" r="14" fill="${or}"/>`;
-  // écoinçons
-  for (const [x, y, sx, sy] of [[52, 64, 1, 1], [L - 52, 64, -1, 1], [52, H - 64, 1, -1], [L - 52, H - 64, -1, -1]]) {
-    c += `<path d="M${x} ${y}h${110 * sx}q${-40 * sx} ${30 * sy} ${-50 * sx} ${70 * sy}q${-30 * sx} ${-6 * sy} ${-60 * sx} ${10 * sy}z" fill="${marine}" stroke="${or}" stroke-width="3"/>`;
+  const L = 1000, H = 640, h = graine(541), cx = L / 2, cy = H / 2;
+  const C = { rouge: 'hsl(358 70% 40%)', rougeVif: 'hsl(2 76% 48%)', brun: 'hsl(8 42% 17%)', ivoire: 'hsl(40 48% 86%)', marine: 'hsl(222 44% 22%)',
+    rose: 'hsl(352 52% 72%)', jaune: 'hsl(38 82% 62%)', orange: 'hsl(24 82% 56%)', vert: 'hsl(96 22% 42%)', aubergine: 'hsl(350 40% 20%)' };
+  const rosace = (x, y, r, petale, coeur, n = 6) => {
+    let d = '';
+    for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n; d += `<ellipse cx="${f(x + Math.cos(a) * r * 0.55)}" cy="${f(y + Math.sin(a) * r * 0.55)}" rx="${f(r * 0.48)}" ry="${f(r * 0.28)}" transform="rotate(${f(a * 180 / Math.PI)} ${f(x + Math.cos(a) * r * 0.55)} ${f(y + Math.sin(a) * r * 0.55)})" fill="${petale}"/>`; }
+    return d + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.32)}" fill="${coeur}"/>`;
+  };
+  const feuille = (x, y, l, a, c) => `<path d="M0 0q${f(l * 0.5)} ${f(-l * 0.32)} ${f(l)} 0q${f(-l * 0.5)} ${f(l * 0.32)} ${f(-l)} 0z" transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" fill="${c}"/>`;
+  const boteh = (x, y, s, a, c, c2) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f(s)})"><path d="M0 10C-9 10 -12 0 -8 -6C-4 -12 6 -12 8 -18C10 -8 9 4 2 9Z" fill="${c}"/><path d="M-1 6C-6 6 -7 0 -4 -3C-2 -6 3 -6 5 -10C6 -4 5 2 1 5Z" fill="${c2}"/></g>`;
+  const semis = (n, zone, palette, rmin, rmax, [bx0, by0, bx1, by1] = [0, 0, L, H]) => {   // fleurs, feuilles, botehs, tiges
+    let d = '';
+    for (let k = 0, essais = 0; k < n && essais < n * 30; essais++) {
+      const x = bx0 + h() * (bx1 - bx0), y = by0 + h() * (by1 - by0); if (!zone(x, y)) continue;
+      k++;
+      if (h() < 0.18) { const a = h() * 6.3, l = rmax * 1.8; d += `<path d="M${f(x)} ${f(y)}q${f(Math.cos(a + 1) * l)} ${f(Math.sin(a + 1) * l)} ${f(Math.cos(a) * l * 1.6)} ${f(Math.sin(a) * l * 1.6)}" stroke="${C.vert}" stroke-width="1.6" fill="none"/>`; }
+      const t = h();
+      if (t < 0.45) d += rosace(x, y, rmin + h() * (rmax - rmin), palette[Math.floor(h() * palette.length)], C.jaune, 5 + Math.floor(h() * 3));
+      else if (t < 0.8) d += feuille(x, y, rmin * 1.6 + h() * rmax, h() * 360, h() < 0.5 ? C.vert : C.marine);
+      else d += boteh(x, y, 0.5 + h() * 0.4, h() * 360, palette[Math.floor(h() * palette.length)], C.ivoire);
+    }
+    return d;
+  };
+  let c = `<defs><filter id="laine"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .2 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <pattern id="chevrons" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="${C.ivoire}"/><path d="M2 9l6-5 6 5" stroke="${C.marine}" stroke-width="2.4" fill="none"/></pattern>
+    <pattern id="chevronsV" width="12" height="16" patternUnits="userSpaceOnUse"><rect width="12" height="16" fill="${C.ivoire}"/><path d="M9 2l-5 6 5 6" stroke="${C.marine}" stroke-width="2.4" fill="none"/></pattern></defs>`;
+  for (let x = 6; x < L - 6; x += 5) c += `<path d="M${x} 0v12M${x} ${H}v-12" stroke="${C.ivoire}" stroke-width="2"/>`;   // franges
+  const B = 12;                                                             // bord du velours
+  c += `<rect x="0" y="${B}" width="${L}" height="${H - 2 * B}" fill="${C.brun}"/>`;
+  // galon extérieur à chevrons, bordure principale rouge, galon intérieur
+  const g1 = B + 4, g2 = g1 + 14, b2 = g2 + 62, g3 = b2 + 14;
+  c += `<rect x="4" y="${g1}" width="${L - 8}" height="${H - 2 * g1}" fill="url(#chevrons)"/>`;
+  c += `<rect x="18" y="${g2}" width="${L - 36}" height="${H - 2 * g2}" fill="${C.rouge}"/>`;
+  // bordure : botehs alternés et rosaces, tout autour
+  const tour = (pas, fn) => {
+    let d = '';
+    for (let x = 60; x < L - 40; x += pas) { d += fn(x, g2 + 31, 0); d += fn(x, H - g2 - 31, 180); }
+    for (let y = 70; y < H - 60; y += pas) { d += fn(40, y, 90); d += fn(L - 40, y, 270); }
+    return d;
+  };
+  c += tour(46, (x, y, a) => { const i = Math.round((a % 180 ? y : x) / 46);
+    return i % 2 ? boteh(x, y, 1.5, a + 90, i % 4 === 1 ? C.marine : C.rose, C.ivoire) : rosace(x, y, 11, i % 4 ? C.ivoire : C.orange, C.rouge, 8); });
+  c += `<rect x="${b2 - 46}" y="${b2}" width="${L - 2 * (b2 - 46)}" height="${H - 2 * b2}" fill="url(#chevrons)"/>`;
+  const x0 = b2 - 46 + 12, y0 = g3, Lc = L - 2 * x0, Hc = H - 2 * y0;
+  c += `<rect x="${x0}" y="${y0}" width="${Lc}" height="${Hc}" fill="${C.rouge}"/>`;
+  // écoinçons bruns, cernés d'un rinceau jaune
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const ox = sx > 0 ? x0 : x0 + Lc, oy = sy > 0 ? y0 : y0 + Hc;
+    const d = `M${ox} ${oy}h${sx * 230}c${-sx * 20} ${sy * 30} ${-sx * 70} ${sy * 30} ${-sx * 110} ${sy * 60}c${-sx * 40} ${sy * 30} ${-sx * 70} ${sy * 70} ${-sx * 120} ${sy * 80}z`;
+    c += `<path d="${d}" fill="${C.brun}" stroke="${C.jaune}" stroke-width="4"/>`;
   }
+  // fond semé (hors médaillon), fleurs et feuilles
+  const horsMed = (x, y) => x > x0 + 8 && x < x0 + Lc - 8 && y > y0 + 8 && y < y0 + Hc - 8;
+  c += `<clipPath id="champ"><rect x="${x0}" y="${y0}" width="${Lc}" height="${Hc}"/></clipPath><g clip-path="url(#champ)">${semis(620, horsMed, [C.rose, C.ivoire, C.marine, C.orange, C.rougeVif], 6, 12, [x0, y0, x0 + Lc, y0 + Hc])}</g>`;
+  // médaillon : losange festonné à pendentifs
+  const lob = (rx, ry, n, amp) => {
+    let d = '';
+    for (let k = 0; k <= 72; k++) {
+      const a = k / 72 * 2 * Math.PI, pointe = Math.pow(Math.abs(Math.cos(a)), 6) * 0.22, fest = 1 + amp * Math.cos(a * n);
+      d += `${k ? 'L' : 'M'}${f(cx + Math.cos(a) * rx * (fest + pointe))} ${f(cy + Math.sin(a) * ry * fest)}`;
+    }
+    return d + 'Z';
+  };
+  c += `<path d="M${cx - 360} ${cy}c20 -26 40 -22 60 -16l14 16l-14 16c-20 6 -40 10 -60 -16zM${cx + 360} ${cy}c-20 -26 -40 -22 -60 -16l-14 16l14 16c20 6 40 10 60 -16z" fill="${C.ivoire}" stroke="${C.brun}" stroke-width="3"/>`;   // pendentifs
+  c += rosace(cx - 330, cy, 10, C.rougeVif, C.jaune, 6) + rosace(cx + 330, cy, 10, C.rougeVif, C.jaune, 6);
+  // chaque anneau : sa forme, puis ses motifs découpés à cette forme (l'anneau suivant les recouvre au centre)
+  const anneau = (id, d, fond, trait, ep, n, palette, rmin, rmax, bx, by) => {
+    let a = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${fond}"/>`;
+    a += `<g clip-path="url(#${id})">${semis(n, () => true, palette, rmin, rmax, [cx - bx, cy - by, cx + bx, cy + by])}</g>`;
+    return a + `<path d="${d}" fill="none" stroke="${trait}" stroke-width="${ep}"/>`;
+  };
+  c += anneau('medR', lob(285, 200, 14, 0.05), C.rougeVif, C.brun, 5, 230, [C.rose, C.marine, C.ivoire, C.brun], 6, 11, 330, 210);
+  c += anneau('medI', lob(215, 150, 16, 0.06), C.ivoire, C.rouge, 4, 220, [C.rose, C.marine, C.rouge, C.aubergine], 5, 10, 250, 155);
+  c += anneau('medA', lob(135, 96, 12, 0.08), C.aubergine, C.ivoire, 3, 120, [C.rose, C.ivoire, C.jaune, C.marine], 5, 9, 160, 100);
+  c += rosace(cx, cy, 36, C.ivoire, C.rouge, 12) + rosace(cx, cy, 18, C.rose, C.aubergine, 8) + `<circle cx="${cx}" cy="${cy}" r="4" fill="${C.ivoire}"/>`;
   c += `<rect width="${L}" height="${H}" fill="#000" filter="url(#laine)"/>`;
-  void h;
   ecrire('tapis.svg', L, H, c);
 }
 
