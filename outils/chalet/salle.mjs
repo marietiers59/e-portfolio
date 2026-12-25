@@ -157,6 +157,7 @@ const ecrire = (nom, l, h, corps) => {
   fourrure += `<g clip-path="url(#plaidClip)"><g filter="url(#pli)" fill="none" stroke-linecap="round">`
     + `<path d="M206 60Q232 110 220 160" stroke="hsl(34 24% 62% / .55)" stroke-width="9"/><path d="M240 54Q264 120 258 200" stroke="hsl(34 24% 60% / .6)" stroke-width="11"/>`
     + `<path d="M220 182Q252 222 264 282" stroke="hsl(34 24% 60% / .55)" stroke-width="10"/><path d="M182 222Q222 232 240 258" stroke="hsl(34 24% 62% / .5)" stroke-width="8"/>`
+    + `<path d="M150 200Q200 186 300 192" stroke="hsl(30 26% 40% / .75)" stroke-width="12"/><path d="M156 186Q210 172 300 178" stroke="hsl(42 50% 98% / .7)" stroke-width="6"/>`   // pli entre dossier et assise (#336)
     + `<path d="M222 70Q244 120 236 170" stroke="hsl(42 50% 97% / .7)" stroke-width="7"/><path d="M276 70Q290 140 300 230" stroke="hsl(42 50% 97% / .6)" stroke-width="8"/></g>`;
   const poils = [[], [], [], []], tonsPoil = ['hsl(40 36% 95%)', 'hsl(38 26% 84%)', 'hsl(36 20% 72%)', 'hsl(42 40% 99%)'];
   for (let k = 0; k < 2600; k++) {                         // poils courts, couchés vers le bas, en tous petits épis
@@ -176,11 +177,18 @@ const ecrire = (nom, l, h, corps) => {
   c += `<path d="M58 176h104" stroke="hsl(28 44% 32%)" stroke-width="6"/>`;
   c += `<ellipse cx="110" cy="126" rx="84" ry="22" fill="hsl(28 46% 26%)"/><ellipse cx="110" cy="120" rx="84" ry="22" fill="url(#plateau)"/>`;
   c += `<ellipse cx="110" cy="120" rx="60" ry="14" fill="none" stroke="hsl(30 40% 36% / .6)" stroke-width="2"/>`;
-  // mug de céramique vert sapin, anse, café, vapeur
-  c += `<path d="M94 82h36v34q0 8 -8 8h-20q-8 0 -8 -8z" fill="hsl(158 36% 34%)"/><ellipse cx="112" cy="82" rx="18" ry="5" fill="hsl(24 40% 20%)"/>`;
-  c += `<path d="M130 90q14 0 14 12t-14 12" stroke="hsl(158 36% 30%)" stroke-width="5" fill="none"/>`;
-  c += `<path d="M98 92v24" stroke="hsl(158 30% 56% / .6)" stroke-width="3"/>`;
-  c += `<g fill="none" stroke="hsl(0 0% 100% / .75)" stroke-linecap="round"><path d="M104 74q-8 -12 0 -22t0 -22" stroke-width="3.5"/><path d="M118 72q8 -12 0 -22t2 -20" stroke-width="3"/></g>`;
+  // mug de céramique ivoire un peu irrégulier (#336) : un écureuil roux en relief qui tient une noisette,
+  // sa queue en panache fait l'anse ; deux amanites rouges à pois blancs ; vapeur
+  c += `<defs><linearGradient id="ceram" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(40 30% 82%)"/><stop offset=".4" stop-color="hsl(42 40% 96%)"/><stop offset="1" stop-color="hsl(38 24% 78%)"/></linearGradient>
+    <linearGradient id="roux" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(28 78% 58%)"/><stop offset="1" stop-color="hsl(20 70% 34%)"/></linearGradient></defs>`;
+  c += `<path d="M93 66Q92 60 98 59Q113 57 128 59Q134 60 133 66L131 108Q130 118 120 118L104 118Q95 118 94 108Z" fill="url(#ceram)"/>`;   // corps
+  c += `<ellipse cx="113" cy="62" rx="18" ry="4.5" fill="hsl(24 40% 22%)"/><path d="M95 62Q113 56 131 62" stroke="hsl(42 40% 98%)" stroke-width="1.5" fill="none"/>`;
+  c += `<path d="M94 72C82 64 76 74 80 84C84 94 92 96 95 104C88 102 80 96 78 88C74 76 82 62 95 66Z" fill="url(#roux)"/><path d="M84 72Q80 82 88 92" stroke="hsl(30 80% 70% / .7)" stroke-width="1.5" fill="none"/>`;   // queue-anse
+  c += `<path d="M110 112C104 110 104 100 108 95C107 91 110 88 113 89L114 86L116 89C120 90 121 95 119 98C123 102 122 110 116 112Z" fill="url(#roux)"/>`;   // écureuil
+  c += `<circle cx="116" cy="92.5" r=".9" fill="hsl(20 30% 10%)"/><ellipse cx="120" cy="104" rx="2.6" ry="2.2" fill="hsl(28 50% 32%)"/>`;     // œil, noisette
+  for (const [x, y] of [[101, 82], [127, 78]]) c += `<path d="M${x - 4} ${y}Q${x} ${y - 6} ${x + 4} ${y}Z" fill="hsl(358 74% 50%)"/><circle cx="${x - 1}" cy="${y - 2.4}" r=".8" fill="#fff"/><circle cx="${x + 1.6}" cy="${y - 1.4}" r=".6" fill="#fff"/><path d="M${x} ${y}v4" stroke="hsl(40 30% 86%)" stroke-width="1.6"/>`;   // amanites
+  c += `<path d="M98 70Q97 90 99 110" stroke="hsl(0 0% 100% / .6)" stroke-width="2.5" fill="none"/>`;                                  // reflet émaillé
+  c += `<g fill="none" stroke="hsl(0 0% 100% / .75)" stroke-linecap="round"><path d="M106 54q-8 -12 0 -22t0 -22" stroke-width="3.5"/><path d="M120 52q8 -12 0 -22t2 -20" stroke-width="3"/></g>`;
   ecrire('table-mug.svg', 220, 220, c);
 }
 
@@ -250,4 +258,22 @@ const ecrire = (nom, l, h, corps) => {
   c += `<path d="M101 79C92 92 86 106 82 116M101 79C112 92 118 104 124 110" stroke="${o}" stroke-width="7" fill="none"/>`;
   c += `<ellipse cx="101" cy="79" rx="9" ry="7" fill="hsl(22 100% 46%)"/><path d="M76 60C80 56 88 60 90 66M124 58C120 56 112 60 110 66" stroke="${oc}" stroke-width="2.5" fill="none"/>`;
   ecrire('cadeau.svg', 200, 200, c);
+}
+
+/* ---------- Porte de pièce (#336), 180 × 400 : chambranle, deux panneaux moulurés, poignée ---------- */
+{
+  const W = 180, H = 400;
+  let c = `<defs><linearGradient id="bois" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(28 44% 34%)"/><stop offset=".5" stop-color="hsl(30 48% 42%)"/><stop offset="1" stop-color="hsl(27 44% 32%)"/></linearGradient>
+    <linearGradient id="panneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(30 46% 38%)"/><stop offset="1" stop-color="hsl(26 44% 28%)"/></linearGradient></defs>`;
+  c += `<rect width="${W}" height="${H}" fill="hsl(26 40% 22%)"/>`;                                     // chambranle
+  c += `<rect x="12" y="12" width="${W - 24}" height="${H - 12}" fill="url(#bois)"/>`;                  // vantail
+  const hp = graine(563);
+  for (let k = 0; k < 40; k++) { const x = 14 + hp() * (W - 28); c += `<path d="M${f(x)} 12C${f(x + 3)} 120 ${f(x - 3)} 260 ${f(x)} ${H}" stroke="hsl(26 40% 26% / .35)" stroke-width="${f(0.6 + hp())}" fill="none"/>`; }
+  for (const [y, h2] of [[34, 150], [208, 166]]) {                                                    // panneaux moulurés
+    c += `<rect x="30" y="${y}" width="${W - 60}" height="${h2}" rx="3" fill="url(#panneau)" stroke="hsl(26 40% 20%)" stroke-width="3"/>`;
+    c += `<path d="M33 ${y + h2 - 3}V${y + 3}H${W - 33}" stroke="hsl(34 50% 56% / .6)" stroke-width="2" fill="none"/>`;
+  }
+  c += `<rect x="${W - 40}" y="196" width="12" height="34" rx="4" fill="hsl(40 40% 28%)"/><circle cx="${W - 34}" cy="208" r="7" fill="hsl(42 66% 54%)"/><circle cx="${W - 36}" cy="206" r="2.5" fill="hsl(46 90% 84%)"/>`;   // poignée en laiton
+  c += `<rect x="12" y="${H - 6}" width="${W - 24}" height="6" fill="hsl(0 0% 0% / .25)"/>`;
+  ecrire('porte-piece.svg', W, H, c);
 }
