@@ -6,6 +6,9 @@
    De temps en temps (toutes les 1,5 à 4 s), un pétale se détache : il descend
    lentement en se balançant et en se retournant sur lui-même, puis disparaît
    en bas de l'écran. Jamais plus de 7 à la fois. Calque sans clic.
+   Comme les flocons de l'hiver (saison.js), la souris, le stylet et le doigt
+   soulèvent des turbulences (#347) : les pétales proches tourbillonnent autour
+   du geste, pivotent, puis la brise reprend.
    ===================================================================== */
 (() => {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -49,7 +52,65 @@
       vent: hasard(-10, 14),                               // brise légère
       tour: hasard(0, 360), vTour: hasard(-90, 90),        // rotation dans le plan
       flip: hasard(0, 6.3), vFlip: hasard(1.6, 3.4),       // se retourne : vu de face, de profil, de dos
+      remous: null,
     });
+    const p = petales[petales.length - 1];
+    p.vTour0 = p.vTour; p.vFlip0 = p.vFlip;                 // rythmes de repos, retrouvés après un tourbillon
+  }
+
+  /* Turbulences (#347) : mêmes règles que pour la neige. Un tourbillon naît là où passe le geste ; les
+     pétales à moins de RAYON px tournent autour (vitesse angulaire amortie), avec une dérive bornée dans le
+     sens du geste ; un geste vif tourne plus vite et s'amortit plus lentement. */
+  const RAYON = 150;
+  let souffle = null, precedent = null;
+  function passage(x, y, t) {
+    if (precedent && t > precedent.t) {
+      const dt = Math.max(0.008, (t - precedent.t) / 1000);
+      const borne = (v) => Math.max(-2500, Math.min(2500, v));
+      souffle = { x, y, vx: borne((x - precedent.x) / dt), vy: borne((y - precedent.y) / dt) };
+    }
+    precedent = { x, y, t };
+  }
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') passage(e.clientX, e.clientY, e.timeStamp); }, { passive: true });
+  addEventListener('touchstart', (e) => { const d = e.touches[0]; if (d) { precedent = null; passage(d.clientX, d.clientY, e.timeStamp); } }, { passive: true });
+  addEventListener('touchmove', (e) => { const d = e.touches[0]; if (d) passage(d.clientX, d.clientY, e.timeStamp); }, { passive: true });
+  addEventListener('touchend', () => { precedent = null; }, { passive: true });
+  const affiche = (p) => ({ x: p.x + Math.sin(p.phase) * p.ampli, y: p.y });
+  function turbulence() {
+    if (!souffle) return;
+    const { x, y, vx, vy } = souffle;
+    souffle = null;
+    const vitesse = Math.hypot(vx, vy);
+    const vif = Math.max(0, Math.min(1, (vitesse - 150) / 1200));
+    for (const p of petales) {
+      const q = affiche(p), rx = q.x - x, ry = q.y - y, d = Math.hypot(rx, ry);
+      if (d >= RAYON) continue;
+      const k = (1 - d / RAYON) ** 1.5;
+      if (k < 0.04) continue;
+      const sens = Math.sign(rx * vy - ry * vx) || 1;
+      const om = sens * (1.8 + 2.4 * vif) * k;
+      const derive = Math.min(vitesse * (0.04 + 0.06 * vif), 25 + 80 * vif) * k;
+      if (!p.remous || Math.abs(om) >= Math.abs(p.remous.om) * 0.8) {
+        p.remous = { x, y, om, kOm: 2.6 - 1.2 * vif, kDerive: 5 - 4.4 * vif,
+          dx: (vitesse ? vx / vitesse : 0) * derive, dy: (vitesse ? vy / vitesse : 0) * derive };
+      } else { p.remous.x = x; p.remous.y = y; }
+      p.vTour += om * 40;                                    // il pivote dans le sens du tourbillon
+      p.vFlip += Math.abs(om) * 1.5;
+    }
+  }
+  function remous(p, dt) {
+    const r = p.remous;
+    if (!r) return;
+    r.y += p.vy * dt * 0.8;                                  // le centre descend avec le pétale
+    const q = affiche(p), rx = q.x - r.x, ry = q.y - r.y;
+    const a = r.om * dt, c = Math.cos(a), s = Math.sin(a);
+    p.x += (rx * c - ry * s) * 0.985 - rx + r.dx * dt;       // légère aspiration : une spirale
+    p.y += (rx * s + ry * c) * 0.985 - ry + r.dy * dt;
+    r.om *= Math.exp(-r.kOm * dt);
+    r.dx *= Math.exp(-r.kDerive * dt); r.dy *= Math.exp(-r.kDerive * dt);
+    p.vTour += (p.vTour0 - p.vTour) * (1 - Math.exp(-1.5 * dt));
+    p.vFlip += (p.vFlip0 - p.vFlip) * (1 - Math.exp(-1.5 * dt));
+    if (Math.abs(r.om) < 0.05 && Math.hypot(r.dx, r.dy) < 1) p.remous = null;
   }
 
   let avant = performance.now(), prochain = avant + hasard(600, 1800);
@@ -57,8 +118,10 @@
     const dt = Math.min(0.05, (maintenant - avant) / 1000);
     avant = maintenant;
     if (maintenant >= prochain) { lacher(); prochain = maintenant + hasard(1500, 4000); }
+    turbulence();
     for (let i = petales.length - 1; i >= 0; i--) {
       const p = petales[i];
+      remous(p, dt);
       p.y += p.vy * dt * (0.75 + 0.35 * Math.abs(Math.cos(p.flip)));   // de profil, il tombe un peu plus vite
       p.phase += p.freq * 2 * Math.PI * dt;
       p.x += p.vent * dt;
