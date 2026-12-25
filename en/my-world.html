@@ -19,10 +19,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Nunito:wght@600;800&amp;display=swap">
 
   <!-- Réglages posés avant l'affichage : thème, zoom mémorisé, apparition, retour à l'accueil (scripts/tete.js) -->
-  <script src="../scripts/tete.js?v=15" data-zoom data-apparition data-balayage="index.html"></script>
+  <script src="../scripts/tete.js?v=17" data-zoom data-apparition data-balayage="index.html"></script>
 
   <link rel="stylesheet" href="../styles/style.css?v=63">
-  <link rel="stylesheet" href="../styles/univers.css?v=54">
+  <link rel="stylesheet" href="../styles/univers.css?v=61">
   <script src="../scripts/rideau.js?v=8" defer></script>
   <script src="../scripts/script.js?v=28" defer></script>
   <script src="../scripts/apparition.js?v=4" defer></script>
@@ -30,7 +30,7 @@
   <script src="../scripts/carte-zone.js?v=5" defer></script>
   <script src="../scripts/balayage.js?v=8" defer></script>
   <script src="../scripts/contact-eggs.js?v=16" defer></script>
-  <script src="../scripts/univers.js?v=54" defer></script>
+  <script src="../scripts/univers.js?v=56" defer></script>
 </head>
 
 <body id="haut">
@@ -353,7 +353,7 @@
                       </ul>
                     </div>
                   </li>
-                  <li class="piece piece-sellerie" data-piece="sellerie" data-image="../medias/univers/sellerie.webp?v=4" style="--teinte-100:var(--anis-100);--teinte-200:var(--anis-200);--teinte-400:var(--anis-400)">
+                  <li data-protege class="piece piece-sellerie" data-piece="sellerie" data-image="../medias/univers/sellerie.webp?v=4" style="--teinte-100:var(--anis-100);--teinte-200:var(--anis-200);--teinte-400:var(--anis-400)">
                     <div class="piece-boite" aria-hidden="true">
                       <span class="face face-fond"><svg class="piece-picto" viewBox="0 0 24 24" focusable="false"><path d="M7 20v-8a5 5 0 0 1 10 0v8M7 20h2.5M14.5 20H17"/><circle cx="8.6" cy="14" r=".6"/><circle cx="15.4" cy="14" r=".6"/><circle cx="9.6" cy="10" r=".6"/><circle cx="14.4" cy="10" r=".6"/></svg><em class="pastille-bientot">Image coming soon</em></span>
                       <span class="face face-sol"></span><span class="face face-plafond"></span><span class="face face-gauche"></span><span class="face face-droite"></span>
@@ -378,16 +378,16 @@
                       </ul>
                       <h3 class="cartel-sous-titre">My horses in pictures</h3>
                       <h4 class="cartel-galerie-titre">Chipie (Volka de Venoy), flea-bitten grey purebred Arabian mare</h4>
-                      <ul class="cartel-galerie">
+                      <ul class="cartel-galerie" data-protege>
                         <li><a href="../medias/univers/sellerie/arabe-trot.webp" target="_blank" rel="noopener"><img src="../medias/univers/sellerie/arabe-trot-vignette.webp" width="560" height="334" loading="lazy" decoding="async" alt="Chipie, my flea-bitten grey purebred Arabian mare, trotting on the lunge in a meadow"><span class="sr"> (new tab)</span></a><span class="cartel-legende">Trotting on the lunge</span></li>
                         <li><a href="../medias/univers/sellerie/arabe-calin.webp" target="_blank" rel="noopener"><img src="../medias/univers/sellerie/arabe-calin-vignette.webp" width="427" height="560" loading="lazy" decoding="async" alt="Me, cheek to cheek with Chipie, my grey Arabian mare, in a meadow in spring"><span class="sr"> (new tab)</span></a><span class="cartel-legende">A cuddle in the meadow</span></li>
                       </ul>
                       <h4 class="cartel-galerie-titre">Uno (Uno d’Argent), leopard-spotted miniature Shetland, male, unknown pedigree</h4>
-                      <ul class="cartel-galerie">
+                      <ul class="cartel-galerie" data-protege>
                         <li><a href="../medias/univers/sellerie/shetland.webp" target="_blank" rel="noopener"><img src="../medias/univers/sellerie/shetland-vignette.webp" width="560" height="350" loading="lazy" decoding="async" alt="Uno, a leopard-spotted miniature Shetland, white with black spots, led on a road"><span class="sr"> (new tab)</span></a><span class="cartel-legende">Out for a walk in hand</span></li>
                       </ul>
                       <h4 class="cartel-galerie-titre">Lily (Liberty Lily), liver chestnut Deutsches Reitpony type mare with a white blaze, unrecorded pedigree</h4>
-                      <ul class="cartel-galerie">
+                      <ul class="cartel-galerie" data-protege>
                         <li><a href="../medias/univers/sellerie/reitpony-galop.webp" target="_blank" rel="noopener"><img src="../medias/univers/sellerie/reitpony-galop-vignette.webp" width="560" height="346" loading="lazy" decoding="async" alt="Me, out for a ride in the woods on Lily, a liver chestnut Deutsches Reitpony type mare"><span class="sr"> (new tab)</span></a><span class="cartel-legende">Out riding in the woods</span></li>
                         <li><a href="../medias/univers/sellerie/reitpony-calin.webp" target="_blank" rel="noopener"><img src="../medias/univers/sellerie/reitpony-calin-vignette.webp" width="476" height="560" loading="lazy" decoding="async" alt="Me, smiling, with Lily, liver chestnut with a white blaze, resting her head on my shoulder"><span class="sr"> (new tab)</span></a><span class="cartel-legende">A cuddle, her head on my shoulder</span></li>
                       </ul>
@@ -400,10 +400,10 @@
                     </div>
                     <div class="piece-calque">
                       <button class="objet" type="button" data-objet="1" style="--x:25%;--y:56%" tabindex="-1"><span aria-hidden="true">1</span><span class="sr">Item 1: The work-camp suitcase</span></button>
-                      <button class="objet" type="button" data-objet="2" style="--x:30%;--y:42%" tabindex="-1"><span aria-hidden="true">2</span><span class="sr">Item 2: The language-café mugs</span></button>
+                      <button class="objet" type="button" data-objet="2" style="--x:40%;--y:52%" tabindex="-1"><span aria-hidden="true">2</span><span class="sr">Item 2: The language-café mugs</span></button>
                       <button class="objet" type="button" data-objet="3" style="--x:50%;--y:30%" tabindex="-1"><span aria-hidden="true">3</span><span class="sr">Item 3: The greeter badge</span></button>
                       <button class="objet" type="button" data-objet="4" style="--x:70%;--y:40%" tabindex="-1"><span aria-hidden="true">4</span><span class="sr">Item 4: The notice board</span></button>
-                      <button class="objet" type="button" data-objet="5" style="--x:90%;--y:56%" tabindex="-1"><span aria-hidden="true">5</span><span class="sr">Item 5: The twinning pennant</span></button>
+                      <button class="objet" type="button" data-objet="5" style="--x:84%;--y:46%" tabindex="-1"><span aria-hidden="true">5</span><span class="sr">Item 5: The twinning pennant</span></button>
                       <button class="indice" type="button" data-indice="commune" data-texte="The stools are corks, and the table is a cheese-box lid!" style="--x:58%;--y:74%;--r:5%" tabindex="-1"><span class="sr">Look at this detail</span></button>
                     </div>
                     <button class="piece-ouvrir" type="button" aria-controls="cartel" aria-expanded="false"><span class="piece-plaque">The common room</span><span class="sr">: Volunteering and community</span></button>

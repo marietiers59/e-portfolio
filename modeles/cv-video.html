@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Nunito:wght@600;800&amp;display=swap">
 
   <!-- Réglages posés avant l'affichage : thème, zoom mémorisé, apparition, retour à l'accueil (scripts/tete.js) -->
-  <script src="{{racine}}scripts/tete.js?v=15" data-zoom data-apparition data-balayage="{{page:index}}"></script>
+  <script src="{{racine}}scripts/tete.js?v=17" data-zoom data-apparition data-balayage="{{page:index}}"></script>
 
   <link rel="stylesheet" href="{{racine}}styles/style.css?v=63">
   <script src="{{racine}}scripts/rideau.js?v=8" defer></script>
@@ -98,7 +98,7 @@
 
           Option A, fichier hébergé dans le dépôt (MP4 de préférence sous 50 Mo, limite GitHub : 100 Mo par fichier) :
           <figure class="video-cadre">
-            <video controls preload="metadata" playsinline poster="../medias/cv-video-affiche.jpg">
+            <video data-protege controls controlslist="nodownload" disablepictureinpicture preload="metadata" playsinline poster="../medias/cv-video-affiche.jpg">
               <source src="../medias/cv-video.mp4" type="video/mp4">
               <track kind="captions" src="../medias/cv-video<!--en-->-en<!--/-->.vtt" srclang="<!--fr-->fr<!--en-->en<!--/-->" label="<!--fr-->Français<!--en-->English<!--/-->" default>
               <!--fr-->Votre navigateur ne lit pas la vidéo <!--en-->Your browser cannot play this video<!--/-->: <a href="../medias/cv-video.mp4"><!--fr-->téléchargez-la<!--en-->download it<!--/--> (MP4)</a>.

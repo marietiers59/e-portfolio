@@ -153,7 +153,7 @@
   /* ---------- 4. Les flocons ---------- */
   let largeur = window.innerWidth;
   let hauteur = window.innerHeight;
-  const nombre = Math.max(8, Math.min(22, Math.round(largeur / 68)));
+  const nombre = Math.round(1.5 * Math.max(8, Math.min(22, Math.round(largeur / 68))));   // × 1,5 (#340) : 12 à 33 flocons
 
   const indicesTailles = REPARTITION.flatMap((part, i) => Array(Math.round(part * nombre)).fill(i));
   while (indicesTailles.length < nombre) indicesTailles.push(0);

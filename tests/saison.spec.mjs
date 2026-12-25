@@ -13,8 +13,8 @@ test.describe('neige saisonnière', () => {
       await page.goto(adresse);
       await expect(flocons(page).first()).toBeAttached();
       const nombre = await flocons(page).count();
-      expect(nombre, adresse).toBeGreaterThanOrEqual(8);
-      expect(nombre, adresse).toBeLessThanOrEqual(22);
+      expect(nombre, adresse).toBeGreaterThanOrEqual(12);
+      expect(nombre, adresse).toBeLessThanOrEqual(33);
       await expect(page.locator('.saison-neige')).toHaveAttribute('aria-hidden', 'true');
     }
   });
@@ -698,4 +698,22 @@ test.describe('salle commune meublée (#330)', () => {
     await expect(page.locator('.billet')).toHaveCount(0);
     await page.goto('pages/univers.html?saison=auto');
   });
+});
+
+test('photos de personnes : pas de clic droit ni de glisser (#340)', async ({ page }) => {
+  await page.goto('index.html');
+  const bloque = await page.locator('img[data-protege]').first().evaluate((e) => { const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true }); e.dispatchEvent(ev); return ev.defaultPrevented; });
+  expect(bloque).toBe(true);
+  await page.goto('pages/univers.html?saison=ete');
+  for (const sel of ['.piece-sellerie', '.cartel-galerie img', '.cheminee-portrait']) {
+    const b = await page.locator(sel).first().evaluate((e) => { const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true }); e.dispatchEvent(ev); return ev.defaultPrevented; });
+    expect(b, sel).toBe(true);
+  }
+  await page.goto('pages/univers.html?saison=auto');
+});
+
+test('neige : un clic traverse les flocons (#340)', async ({ page }) => {
+  await page.goto('index.html?saison=hiver');
+  await expect(page.locator('.saison-neige')).toHaveCSS('pointer-events', 'none');
+  await page.goto('index.html?saison=auto');
 });
