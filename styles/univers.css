@@ -1259,21 +1259,22 @@
 @media (max-width: 39.99em) { .meuble-cheminee { left: 30%; } }
 
 /* Plafonnier (#340) : petite ampoule ronde au bout d'un fil, au milieu du plafond, lumière blanc chaud diffuse */
-.plafonnier {
-  position: absolute; top: 0; left: 50%; width: calc(var(--porte-h, 4rem) * 0.08); height: calc(var(--porte-h, 4rem) * 0.2);
+.plafonnier {                                  /* plafonnier plat contre le plafond (#344) : ni fil ni ampoule qui pend */
+  position: absolute; top: 0; left: 50%; width: calc(var(--porte-h, 4rem) * 0.14); aspect-ratio: 2.4;
   translate: -50% 0; transform: translateZ(calc(var(--p) * -0.5)); pointer-events: none;
-  background: linear-gradient(hsl(30 10% 22%), hsl(30 10% 22%)) 50% 0 / 1px 70% no-repeat;
 }
-.plafonnier::before {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fff, hsl(44 100% 86%) 40%, hsl(38 90% 70%) 100%);
-  box-shadow: 0 0 0.4rem 0.15rem hsl(42 100% 80% / 0.8);
+.plafonnier::before {                          /* demi-globe de verre opalin, collé au plafond */
+  content: ''; position: absolute; inset: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: radial-gradient(ellipse 70% 120% at 45% 0%, #fff, hsl(44 100% 90%) 45%, hsl(40 85% 76%) 100%);
+  box-shadow: 0 0.1rem 0.45rem 0.12rem hsl(42 100% 82% / 0.75);
 }
-.plafonnier::after {
-  content: ''; position: absolute; left: 50%; bottom: -150%; width: 900%; aspect-ratio: 1.4; translate: -50% 0; border-radius: 50%;
+.plafonnier::after {                           /* halo blanc chaud diffus */
+  content: ''; position: absolute; left: 50%; top: -60%; width: 520%; aspect-ratio: 1.4; translate: -50% 0; border-radius: 50%;
   background: radial-gradient(closest-side, hsl(42 100% 84% / 0.5), hsl(40 100% 78% / 0.18) 55%, transparent);
 }
-.piece-grenier .plafonnier { top: 32%; }
+/* Grenier : sous le faîtage, pas de plafond plat ; applique ronde posée à plat sur le pignon du fond */
+.piece-grenier .plafonnier { top: 41%; aspect-ratio: 1; width: calc(var(--porte-h, 4rem) * 0.09); transform: translateZ(calc(var(--p) * -1 + 1px)); }
+.piece-grenier .plafonnier::before { border-radius: 50%; }
 :root[data-theme="sombre"] .plafonnier::after { background: radial-gradient(closest-side, hsl(42 100% 80% / 0.5), hsl(40 100% 72% / 0.16) 55%, transparent); }
 
 /* Souche de cheminée sur le toit (#340), au-dessus de la cheminée de la salle commune : pot en terre cuite,
