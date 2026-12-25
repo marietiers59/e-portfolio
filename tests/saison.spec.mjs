@@ -685,6 +685,8 @@ test.describe('salle commune meublée (#330)', () => {
       await page.goto(`pages/univers.html?saison=${q}`);
       await expect(page.locator('.piece-commune .meuble-fauteuil'), q).toBeVisible();
       await expect(page.locator('.piece-commune .meuble-table'), q).toBeVisible();
+      await expect(page.locator('.piece-commune .meuble-fauteuil-gauche'), q).toBeVisible();   // coin de conversation (#351)
+      await expect(page.locator('.piece-commune .meuble-fauteuil-droite'), q).toBeVisible();
       expect(await page.locator('.piece-commune .face-sol').evaluate((e) => getComputedStyle(e).backgroundImage), q).toContain('tapis');
       if (sapin) await expect(page.locator('.meuble-sapin'), q).toBeVisible(); else await expect(page.locator('.meuble-sapin'), q).toBeHidden();
       if (cadeau) await expect(page.locator('.meuble-cadeau'), q).toBeVisible(); else await expect(page.locator('.meuble-cadeau'), q).toBeHidden();

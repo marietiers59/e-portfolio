@@ -474,7 +474,7 @@
       cheminee.setAttribute('aria-hidden', 'true');
       cheminee.innerHTML = '<span class="cheminee-feu"></span><span class="cheminee-vitre"></span><span class="cheminee-portrait" data-protege></span>';
       boiteCommune.append(cheminee);
-      for (const nom of ['sapin', 'cadeau', 'fauteuil', 'table']) {
+      for (const nom of ['sapin', 'cadeaux', 'cadeau', 'fauteuil', 'table', 'fauteuil-gauche', 'fauteuil-droite']) {   // trois fauteuils en arc autour de la table (#351)
         const m = document.createElement(nom === 'cadeau' ? 'button' : 'span');
         m.className = `meuble meuble-${nom}`;
         if (nom === 'cadeau') {                                   // le 25/12, un billet à ouvrir (#330)
