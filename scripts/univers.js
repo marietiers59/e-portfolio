@@ -93,6 +93,9 @@
     const etagesEl = maison.querySelector('.maison-pieces');
     const colonnes = getComputedStyle(etagesEl).gridTemplateColumns.split(' ').length;
     maison.style.setProperty('--p', `${(largeur * 0.32 * (colonnes > 1 ? colonnes / 3 : 1)).toFixed(1)}px`);
+    // porte du fond (#336) : même taille dans toutes les pièces, les 3/4 de la hauteur d'une pièce d'étage
+    const etage = etagesEl.querySelector('.piece-bibliotheque') || etagesEl.querySelector('.piece');
+    maison.style.setProperty('--porte-h', `${(etage.offsetHeight * 0.75).toFixed(1)}px`);
     const sellerie = etagesEl.querySelector('.piece-sellerie');          // hauteur du rez-de-chaussée, pour l'écurie (#313)
     if (sellerie) etagesEl.style.setProperty('--rdc', `${(etagesEl.offsetHeight - sellerie.offsetTop + parseFloat(getComputedStyle(sellerie).getPropertyValue('--cloison') || 0) / 2).toFixed(0)}px`);
     if (neige) {
@@ -450,6 +453,13 @@
     }
     // Salle commune meublée (#330) : sapin (et ses LED), cadeau, fauteuil, table et mug ; l'affichage du
     // sapin et du cadeau suit le temps fort (CSS)
+    maison.querySelectorAll('.piece:not(.piece-sellerie) .piece-boite').forEach((boite) => {   // porte du fond (#336), grenier compris
+      if (boite.querySelector('.porte-fond')) return;
+      const porte = document.createElement('span');
+      porte.className = 'porte-fond';
+      porte.setAttribute('aria-hidden', 'true');
+      boite.append(porte);
+    });
     const boiteCommune = maison.querySelector('.piece-commune .piece-boite');
     if (boiteCommune && !boiteCommune.querySelector('.meuble')) {
       for (const nom of ['sapin', 'cadeau', 'fauteuil', 'table']) {
