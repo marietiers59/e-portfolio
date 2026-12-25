@@ -144,6 +144,7 @@ const ecrire = (nom, l, h, corps) => {
   c += `<path d="M36 170Q36 140 64 146L64 250L36 250Z" fill="url(#dos)" stroke="${boisClair}" stroke-width="8"/>`;                  // accoudoirs pleins
   c += `<path d="M324 170Q324 140 296 146L296 250L324 250Z" fill="url(#dos)" stroke="${boisClair}" stroke-width="8"/>`;
   c += `<path d="M30 160h40M290 160h40" stroke="${bois}" stroke-width="12" stroke-linecap="round"/>`;
+  c += `<path d="M60 178H300V204H60Z" fill="${tissuSombre}"/>`;   // fond de l'assise : plus de jour entre dossier et coussin (#338)
   c += `<path d="M58 196Q180 176 302 196L310 252Q180 270 50 252Z" fill="${tissu}"/>`;                                                  // coussin d'assise
   c += `<path d="M54 252Q180 272 306 252L304 274Q180 292 56 274Z" fill="${bois}"/>`;                                                   // ceinture
   // plaid écru jeté pêle-mêle, en fausse fourrure façon chinchilla (#334) : poil dense et doux, ombres de plis
@@ -157,7 +158,7 @@ const ecrire = (nom, l, h, corps) => {
   fourrure += `<g clip-path="url(#plaidClip)"><g filter="url(#pli)" fill="none" stroke-linecap="round">`
     + `<path d="M206 60Q232 110 220 160" stroke="hsl(34 24% 62% / .55)" stroke-width="9"/><path d="M240 54Q264 120 258 200" stroke="hsl(34 24% 60% / .6)" stroke-width="11"/>`
     + `<path d="M220 182Q252 222 264 282" stroke="hsl(34 24% 60% / .55)" stroke-width="10"/><path d="M182 222Q222 232 240 258" stroke="hsl(34 24% 62% / .5)" stroke-width="8"/>`
-    + `<path d="M150 200Q200 186 300 192" stroke="hsl(30 26% 40% / .75)" stroke-width="12"/><path d="M156 186Q210 172 300 178" stroke="hsl(42 50% 98% / .7)" stroke-width="6"/>`   // pli entre dossier et assise (#336)
+    + `<path d="M150 189Q200 176 300 182" stroke="hsl(30 26% 40% / .75)" stroke-width="12"/><path d="M156 175Q210 162 300 168" stroke="hsl(42 50% 98% / .7)" stroke-width="6"/>`   // pli entre dossier et assise (#336)
     + `<path d="M222 70Q244 120 236 170" stroke="hsl(42 50% 97% / .7)" stroke-width="7"/><path d="M276 70Q290 140 300 230" stroke="hsl(42 50% 97% / .6)" stroke-width="8"/></g>`;
   const poils = [[], [], [], []], tonsPoil = ['hsl(40 36% 95%)', 'hsl(38 26% 84%)', 'hsl(36 20% 72%)', 'hsl(42 40% 99%)'];
   for (let k = 0; k < 2600; k++) {                         // poils courts, couchés vers le bas, en tous petits épis
