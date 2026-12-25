@@ -1,0 +1,23 @@
+/* video-seule.css — la vidéo du CV seule dans l'onglet (#356), et le bouton qui ramène au site */
+html, body { margin: 0; height: 100%; background: #000; }
+.vs-cadre { position: relative; display: grid; place-items: center; width: 100%; height: 100dvh; overflow: hidden; }
+.vs-video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.vs-attente { position: absolute; inset: auto 1rem 45% 1rem; margin: 0; color: #eee; font: 1.05rem/1.4 "Trebuchet MS", sans-serif; text-align: center; }
+/* Bouton orange en relief, en surimpression dans le cadre de la vidéo, toujours au premier plan */
+.vs-portfolio {
+  position: absolute; z-index: 10; top: max(0.9rem, env(safe-area-inset-top)); right: max(0.9rem, env(safe-area-inset-right));
+  padding: 0.7rem 1.4rem 0.75rem;
+  border: 1px solid hsl(26 90% 38%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, hsl(36 100% 66%), hsl(30 100% 54%) 55%, hsl(26 96% 48%));
+  box-shadow: inset 0 1px 0 hsl(44 100% 84%), inset 0 -2px 0 hsl(24 90% 40% / 0.6), 0 3px 0 hsl(24 80% 32%), 0 6px 14px hsl(0 0% 0% / 0.4);
+  color: hsl(220 40% 12%);
+  font: 700 1rem/1 "Trebuchet MS", sans-serif;
+  text-decoration: none;
+  text-shadow: 0 1px 0 hsl(40 100% 80% / 0.6);
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+}
+.vs-portfolio:hover { filter: brightness(1.05); }
+.vs-portfolio:active { transform: translateY(2px); box-shadow: inset 0 1px 0 hsl(44 100% 84%), inset 0 -1px 0 hsl(24 90% 40% / 0.6), 0 1px 0 hsl(24 80% 32%), 0 3px 8px hsl(0 0% 0% / 0.4); }
+.vs-portfolio:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+[data-protege] { -webkit-touch-callout: none; user-select: none; }

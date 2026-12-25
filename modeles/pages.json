@@ -5,6 +5,7 @@
   "competences": { "fr": "pages/competences.html", "en": "en/skills.html" },
   "univers": { "fr": "pages/univers.html", "en": "en/my-world.html" },
   "cv-video": { "fr": "pages/cv-video.html", "en": "en/video-cv.html" },
+  "video-seule": { "fr": "pages/cv-video-seule.html", "en": "en/video-cv-alone.html" },
   "accessibilite": { "fr": "pages/accessibilite.html", "en": "en/accessibility.html" },
   "calendrier-alternance": { "fr": "pages/calendrier-alternance.html", "en": "en/work-study-calendar.html" },
   "formulaire-convention": { "fr": "pages/formulaire-convention.html", "en": "en/internship-form.html" },

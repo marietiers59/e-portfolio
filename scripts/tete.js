@@ -40,7 +40,7 @@
   // L'hiver : neige qui tombe sur tout le site et thème sombre par défaut (un choix fait au bouton
   // l'emporte toujours). Les décors animés ne sont téléchargés que si l'appareil accepte les animations.
   const SAISONS = [
-    { nom: 'hiver', du: [12, 1], au: [2, 29], theme: 'sombre', script: 'saison.js?v=8' },
+    { nom: 'hiver', du: [12, 1], au: [2, 29], theme: 'sombre', script: 'saison.js?v=9' },
     { nom: 'printemps', du: [3, 1], au: [5, 31] },
     { nom: 'ete', du: [6, 1], au: [8, 31] },
     { nom: 'automne', du: [9, 1], au: [11, 30] },
@@ -49,7 +49,7 @@
     { nom: 'noel', du: [12, 6], au: [12, 24] },                        // le traîneau du Père Noël passe
     { nom: 'jour-de-noel', du: [12, 25], au: [12, 25] },                // cadeau au pied du sapin, étoile du berger (#330)
     { nom: 'berger', du: [12, 26], au: [1, 6] },                       // l'étoile du berger brille plus fort, jusqu'à l'Épiphanie
-    { nom: 'paques', paques: [-14, 1], script: 'petales.js?v=2' },     // œufs, poules, lapins, pétales (#309)
+    { nom: 'paques', paques: [-14, 1], script: 'petales.js?v=3' },     // œufs, poules, lapins, pétales (#309)
     { nom: 'lampions', du: [6, 21], au: [7, 21] },                     // lampions autour de la maison (#310)
   ];
 

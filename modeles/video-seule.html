@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="<!--fr-->fr<!--en-->en-GB<!--/-->">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><!--fr-->CV vidéo<!--en-->Video CV<!--/--> · Marie Tiers</title>
+  <!--fr-->
+  <meta name="description" content="CV vidéo de Marie Tiers, seul à l'écran : lien partagé depuis son e-portfolio.">
+  <!--en-->
+  <meta name="description" content="Video CV of Marie Tiers, full screen: a link shared from her e-portfolio.">
+  <!--/-->
+  <meta name="robots" content="noindex">
+  <!-- Page « vidéo seule » (#356) : ouverte par le lien que copie le bouton Partager de la page CV vidéo.
+       ?t=90 (ou ?t=1m30s) fait démarrer la vidéo à la seconde voulue. Un bouton en surimpression ramène au site. -->
+  <link rel="stylesheet" href="{{racine}}styles/video-seule.css?v=1">
+  <script src="{{racine}}scripts/video-seule.js?v=1" defer></script>
+</head>
+<body class="video-seule">
+  <main class="vs-cadre">
+    <video class="vs-video" data-protege controls controlslist="nodownload" disablepictureinpicture preload="metadata" playsinline poster="{{racine}}medias/cv-video-affiche.jpg">
+      <source src="{{racine}}medias/cv-video.mp4" type="video/mp4">
+      <track kind="captions" src="{{racine}}medias/cv-video<!--en-->-en<!--/-->.vtt" srclang="<!--fr-->fr<!--en-->en<!--/-->" label="<!--fr-->Français<!--en-->English<!--/-->" default>
+    </video>
+    <p class="vs-attente" hidden><!--fr-->La vidéo arrive bientôt : le tournage est en préparation.<!--en-->The video is coming soon: filming is in preparation.<!--/--></p>
+    <a class="vs-portfolio" href="{{page:index}}"><!--fr-->Ouvrir l’e-portfolio<!--en-->Open the e-portfolio<!--/--></a>
+  </main>
+</body>
+</html>
