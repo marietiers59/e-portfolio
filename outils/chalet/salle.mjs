@@ -189,7 +189,10 @@ const ecrire = (nom, l, h, corps) => {
   c += `<circle cx="116" cy="92.5" r=".9" fill="hsl(20 30% 10%)"/><ellipse cx="120" cy="104" rx="2.6" ry="2.2" fill="hsl(28 50% 32%)"/>`;     // œil, noisette
   for (const [x, y] of [[101, 82], [127, 78]]) c += `<path d="M${x - 4} ${y}Q${x} ${y - 6} ${x + 4} ${y}Z" fill="hsl(358 74% 50%)"/><circle cx="${x - 1}" cy="${y - 2.4}" r=".8" fill="#fff"/><circle cx="${x + 1.6}" cy="${y - 1.4}" r=".6" fill="#fff"/><path d="M${x} ${y}v4" stroke="hsl(40 30% 86%)" stroke-width="1.6"/>`;   // amanites
   c += `<path d="M98 70Q97 90 99 110" stroke="hsl(0 0% 100% / .6)" stroke-width="2.5" fill="none"/>`;                                  // reflet émaillé
-  c += `<g fill="none" stroke="hsl(0 0% 100% / .75)" stroke-linecap="round"><path d="M106 54q-8 -12 0 -22t0 -22" stroke-width="3.5"/><path d="M120 52q8 -12 0 -22t2 -20" stroke-width="3"/></g>`;
+  // vapeur diffuse (#340) : volutes larges, floues, qui s'estompent en montant
+  c += `<defs><filter id="buee" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <linearGradient id="monte" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  c += `<g fill="none" stroke="url(#monte)" stroke-linecap="round" filter="url(#buee)"><path d="M104 58q-10 -12 -1 -24t-2 -26" stroke-width="9"/><path d="M120 56q10 -13 1 -25t3 -22" stroke-width="8"/><path d="M112 50q-4 -14 4 -26" stroke-width="6"/></g>`;
   ecrire('table-mug.svg', 220, 220, c);
 }
 
@@ -277,4 +280,48 @@ const ecrire = (nom, l, h, corps) => {
   c += `<rect x="${W - 40}" y="196" width="12" height="34" rx="4" fill="hsl(40 40% 28%)"/><circle cx="${W - 34}" cy="208" r="7" fill="hsl(42 66% 54%)"/><circle cx="${W - 36}" cy="206" r="2.5" fill="hsl(46 90% 84%)"/>`;   // poignée en laiton
   c += `<rect x="12" y="${H - 6}" width="${W - 24}" height="6" fill="hsl(0 0% 0% / .25)"/>`;
   ecrire('porte-piece.svg', W, H, c);
+}
+
+/* ---------- Cheminée maçonnée (#340), 300 × 600 : souche de briques d'argile irrégulières aux joints crème,
+   manteau, insert noir à porte vitrée ; le feu est un calque à part (cheminee-feu), qui vacille ---------- */
+{
+  const W = 300, H = 600, hb = graine(571);
+  let c = `<defs><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="13"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .32 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="mortier"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="17"/><feColorMatrix values="0 0 0 0 .92  0 0 0 0 .88  0 0 0 0 .78  0 0 0 .5 .5"/></filter>
+    <linearGradient id="vitre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(200 30% 90% / .22)"/><stop offset=".35" stop-color="hsl(200 30% 90% / 0)"/><stop offset=".6" stop-color="hsl(200 30% 90% / .12)"/><stop offset="1" stop-color="hsl(200 30% 90% / 0)"/></linearGradient>
+    <clipPath id="souche"><path d="M40 0H260V250L282 262V600H18V262L40 250Z"/></clipPath></defs>`;
+  c += `<path d="M40 0H260V250L282 262V600H18V262L40 250Z" fill="hsl(40 34% 84%)"/><rect width="${W}" height="${H}" filter="url(#mortier)" clip-path="url(#souche)" opacity=".55"/>`;
+  // briques : rangs de 22 px, demi-brique décalée un rang sur deux ; coins un peu cabossés, teintes d'argile variées
+  let b = '';
+  for (let r = 0, y = 2; y < H; r++, y += 22) {
+    const x0 = y < 256 ? 40 : 18, x1 = y < 256 ? 260 : 282;
+    for (let x = x0 - (r % 2 ? 28 : 0); x < x1; x += 56) {
+      const a = Math.max(x0, x + 2.5), z = Math.min(x1, x + 53.5); if (z - a < 6) continue;
+      const j = () => (hb() - 0.5) * 2.2, t = 8 + hb() * 14, l = 30 + hb() * 16, sat = 38 + hb() * 20;
+      b += `<path d="M${f(a + j())} ${f(y + 1 + j() * 0.5)}L${f(z + j())} ${f(y + 1 + j() * 0.5)}L${f(z + j())} ${f(y + 19.5 + j() * 0.5)}L${f(a + j())} ${f(y + 19.5 + j() * 0.5)}Z" fill="hsl(${f(t)} ${f(sat)}% ${f(l)}%)"/>`;
+      if (hb() < 0.35) b += `<ellipse cx="${f(a + hb() * (z - a))}" cy="${f(y + 6 + hb() * 10)}" rx="${f(4 + hb() * 8)}" ry="${f(2 + hb() * 3)}" fill="hsl(${f(t - 4)} 40% ${f(l - 10)}% / .5)"/>`;   // brique flammée
+      if (hb() < 0.25) b += `<path d="M${f(a + 2)} ${f(y + 3)}h${f((z - a) * 0.6)}" stroke="hsl(${f(t + 6)} 50% ${f(l + 14)}% / .45)" stroke-width="1.4"/>`;
+    }
+  }
+  c += `<g clip-path="url(#souche)">${b}<rect width="${W}" height="${H}" filter="url(#grain)"/></g>`;
+  c += `<path d="M40 0H260V250L282 262V600H18V262L40 250Z" fill="none" stroke="hsl(20 30% 20% / .35)" stroke-width="2"/>`;
+  // manteau en bois et son ombre
+  c += `<rect x="8" y="318" width="284" height="18" rx="2" fill="hsl(28 44% 30%)"/><rect x="8" y="318" width="284" height="4" fill="hsl(32 50% 46%)"/><rect x="18" y="336" width="264" height="8" fill="hsl(0 0% 0% / .25)"/>`;
+  // insert : cadre noir, âtre sombre (le feu se pose dessus), vitre et poignée
+  c += `<rect x="58" y="388" width="184" height="176" rx="6" fill="hsl(220 6% 12%)"/><rect x="70" y="400" width="160" height="140" rx="3" fill="hsl(14 30% 7%)"/>`;
+  ecrire('cheminee.svg', W, H, c);
+  let v = `<defs><linearGradient id="vitre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(200 30% 92% / .28)"/><stop offset=".35" stop-color="hsl(200 30% 92% / 0)"/><stop offset=".62" stop-color="hsl(200 30% 92% / .14)"/><stop offset="1" stop-color="hsl(200 30% 92% / 0)"/></linearGradient></defs>`;
+  v += `<rect x="70" y="400" width="160" height="140" rx="3" fill="url(#vitre)"/><rect x="66" y="396" width="168" height="148" rx="4" fill="none" stroke="hsl(220 6% 18%)" stroke-width="7"/>`;
+  v += `<rect x="236" y="440" width="7" height="44" rx="3" fill="hsl(220 6% 26%)"/><rect x="58" y="546" width="184" height="14" fill="hsl(220 6% 9%)"/>`;
+  for (const x of [82, 120, 158, 196]) v += `<rect x="${x}" y="549" width="22" height="6" rx="2" fill="hsl(220 6% 4%)"/>`;    // grille d'air
+  ecrire('cheminee-vitre.svg', W, H, v);
+  // feu diffus : braises, bûches, flammes floues orange et jaunes, lueur sur la vitre (même cadre 300 × 600)
+  let feu = `<defs><filter id="flou" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter><filter id="flou2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+    <radialGradient id="lueur" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="hsl(36 100% 62% / .9)"/><stop offset=".5" stop-color="hsl(18 96% 44% / .45)"/><stop offset="1" stop-color="hsl(10 90% 20% / 0)"/></radialGradient></defs>`;
+  feu += `<rect x="70" y="400" width="160" height="140" fill="url(#lueur)"/>`;
+  feu += `<g filter="url(#flou)"><ellipse cx="128" cy="500" rx="26" ry="42" fill="hsl(28 100% 54%)"/><ellipse cx="170" cy="506" rx="22" ry="34" fill="hsl(22 100% 50%)"/><ellipse cx="148" cy="486" rx="16" ry="44" fill="hsl(44 100% 66%)"/></g>`;
+  feu += `<g filter="url(#flou2)"><path d="M136 528C126 504 140 486 138 462C152 484 160 500 156 528Z" fill="hsl(48 100% 76%)"/><path d="M164 528C160 510 170 498 172 482C182 500 184 514 178 528Z" fill="hsl(40 100% 68%)"/></g>`;
+  feu += `<rect x="96" y="522" width="108" height="12" rx="6" fill="hsl(20 30% 14%)" transform="rotate(-5 150 528)"/><rect x="100" y="526" width="100" height="11" rx="5" fill="hsl(24 34% 18%)" transform="rotate(7 150 530)"/>`;
+  feu += `<g filter="url(#flou2)"><ellipse cx="150" cy="536" rx="56" ry="6" fill="hsl(14 100% 46%)"/></g>`;
+  ecrire('cheminee-feu.svg', W, H, feu);
 }

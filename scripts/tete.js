@@ -40,7 +40,7 @@
   // L'hiver : neige qui tombe sur tout le site et thème sombre par défaut (un choix fait au bouton
   // l'emporte toujours). Les décors animés ne sont téléchargés que si l'appareil accepte les animations.
   const SAISONS = [
-    { nom: 'hiver', du: [12, 1], au: [2, 29], theme: 'sombre', script: 'saison.js?v=6' },
+    { nom: 'hiver', du: [12, 1], au: [2, 29], theme: 'sombre', script: 'saison.js?v=7' },
     { nom: 'printemps', du: [3, 1], au: [5, 31] },
     { nom: 'ete', du: [6, 1], au: [8, 31] },
     { nom: 'automne', du: [9, 1], au: [11, 30] },
@@ -229,6 +229,17 @@
   /* ---------- Menu de test des saisons (#311) ----------
      Discret (petit, presque transparent tant qu'on ne le survole pas), en bas à gauche au-dessus de la
      barre du bas. Changer de saison recharge la page : thème, décor et scripts suivent. */
+  // Photos de personnes (#340) : pas de menu du clic droit, pas de glisser-déposer, pas d'appui long
+  // « Enregistrer l'image » sur mobile, sur tout élément marqué data-protege (et ce qu'il contient)
+  {
+    const protege = (e) => { if (e.target instanceof Element && e.target.closest('[data-protege]')) e.preventDefault(); };
+    document.addEventListener('contextmenu', protege, true);
+    document.addEventListener('dragstart', protege, true);
+    const st = document.createElement('style');
+    st.textContent = '[data-protege], [data-protege] img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }';
+    document.head.append(st);
+  }
+
   function menuSaisons() {
     const anglais = (racine.lang || '').startsWith('en');
     const NOMS = anglais

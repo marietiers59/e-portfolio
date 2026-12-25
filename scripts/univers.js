@@ -453,6 +453,13 @@
     }
     // Salle commune meublée (#330) : sapin (et ses LED), cadeau, fauteuil, table et mug ; l'affichage du
     // sapin et du cadeau suit le temps fort (CSS)
+    maison.querySelectorAll('.piece .piece-boite').forEach((boite) => {   // plafonnier (#340), dans chaque pièce
+      if (boite.querySelector('.plafonnier')) return;
+      const lampe = document.createElement('span');
+      lampe.className = 'plafonnier';
+      lampe.setAttribute('aria-hidden', 'true');
+      boite.append(lampe);
+    });
     maison.querySelectorAll('.piece:not(.piece-sellerie) .piece-boite').forEach((boite) => {   // porte du fond (#336), grenier compris
       if (boite.querySelector('.porte-fond')) return;
       const porte = document.createElement('span');
@@ -462,6 +469,11 @@
     });
     const boiteCommune = maison.querySelector('.piece-commune .piece-boite');
     if (boiteCommune && !boiteCommune.querySelector('.meuble')) {
+      const cheminee = document.createElement('span');           // cheminée, son feu, sa vitre, le portrait au-dessus (#340)
+      cheminee.className = 'meuble meuble-cheminee';
+      cheminee.setAttribute('aria-hidden', 'true');
+      cheminee.innerHTML = '<span class="cheminee-feu"></span><span class="cheminee-vitre"></span><span class="cheminee-portrait" data-protege></span>';
+      boiteCommune.append(cheminee);
       for (const nom of ['sapin', 'cadeau', 'fauteuil', 'table']) {
         const m = document.createElement(nom === 'cadeau' ? 'button' : 'span');
         m.className = `meuble meuble-${nom}`;
@@ -536,6 +548,10 @@
       pente.setAttribute('aria-hidden', 'true');
       toit.append(pente);
     }
+    const souche = document.createElement('span');                 // souche et pot de cheminée sur le toit (#340)
+    souche.className = 'chalet-souche';
+    souche.setAttribute('aria-hidden', 'true');
+    toit.append(souche);
     const faite = document.createElement('span');
     faite.className = 'chalet-faite';
     faite.setAttribute('aria-hidden', 'true');
