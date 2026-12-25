@@ -1299,3 +1299,42 @@
     url("../medias/univers/cheminee.webp") 50% 100% / 80% 79% no-repeat;
 }
 :root[data-theme="sombre"] .chalet-souche { filter: brightness(0.75); }
+
+/* ---------- Loupe sur la maison et le paysage (#342) ----------
+   scripts/univers.js : boutons, pincement à deux doigts, Ctrl + molette, glisser pour se déplacer.
+   Maximum : l'écran ne montre plus que les deux tiers d'une pièce d'étage. */
+.univers-loupe {
+  position: fixed;
+  z-index: 42;
+  right: 0.6rem;
+  top: calc(var(--barre-h) + 3.6rem);
+  display: flex; flex-direction: column; gap: 0.4rem;
+}
+.univers-loupe[hidden] { display: none; }
+.univers-loupe-bouton {
+  display: grid; place-items: center;
+  width: 2.75rem; height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--trait);
+  border-radius: 50%;
+  background: var(--carte);
+  color: var(--encre);
+  box-shadow: var(--ombre-legere);
+  cursor: pointer;
+  transition: border-color var(--duree), opacity var(--duree);
+}
+.univers-loupe-bouton:hover:not(:disabled) { border-color: var(--lavande-400); }
+.univers-loupe-bouton:disabled { opacity: 0.4; cursor: default; }
+@media (min-width: 40em) {
+  .univers-loupe { right: auto; left: 0.9rem; top: auto; bottom: calc(var(--barre-h) + 0.9rem); flex-direction: row; }
+}
+.univers-scene[data-loupe] { touch-action: none; cursor: grab; }
+.univers-scene[data-tire] { cursor: grabbing; }
+.maison[data-glisse="net"], .maison[data-glisse="net"] .chalet-lampe { transition: none; }
+.maison[data-glisse="loupe"], .maison[data-glisse="loupe"] .chalet-lampe { transition: transform 0.3s ease-out; }
+/* Le portrait de la salle commune ne se laisse pas agrandir : sous la loupe, il se voile */
+.cheminee-portrait { transition: filter 0.3s; }
+.maison[data-loupe] .cheminee-portrait { filter: blur(7px) saturate(0.7); }
+/* Loupe posée : la maison n'est plus « en mouvement » pour le navigateur, qui la redessine à la taille
+   affichée au lieu d'étirer l'image d'avant (textes et contours nets) */
+.maison[data-loupe]:not([data-geste]) { will-change: auto; }

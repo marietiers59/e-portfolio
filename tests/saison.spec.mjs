@@ -717,3 +717,34 @@ test('neige : un clic traverse les flocons (#340)', async ({ page }) => {
   await expect(page.locator('.saison-neige')).toHaveCSS('pointer-events', 'none');
   await page.goto('index.html?saison=auto');
 });
+
+test.describe('loupe sur la maison et le paysage (#342)', () => {
+  for (const [w, h] of [[1280, 800], [390, 844]]) {
+    test(`jusqu'aux deux tiers d'une pièce à l'écran (${w} px)`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('pages/univers.html?saison=hiver:jour-de-noel');
+      await page.locator('.univers-scene').scrollIntoViewIfNeeded();
+      const plus = page.locator('[data-loupe="plus"]');
+      await expect(plus).toBeVisible();
+      await expect(page.locator('[data-loupe="moins"]')).toBeDisabled();
+      for (let i = 0; i < 10 && await plus.isEnabled(); i++) await plus.click();
+      await expect(plus).toBeDisabled();
+      await expect(page.locator('.maison')).toHaveAttribute('data-loupe', '');
+      // le zoom glisse jusqu'à sa cible : on attend qu'il soit posé
+      await expect.poll(async () => page.evaluate(() => {
+        const piece = document.querySelector('.maison-pieces .piece:not(.piece-grenier):not(.piece-large)');
+        return Math.round(100 * piece.getBoundingClientRect().width / document.querySelector('.univers-scene').clientWidth);
+      }), { timeout: 5000 }).toBeGreaterThan(140);
+      const ratio = await page.evaluate(() => {
+        const piece = document.querySelector('.maison-pieces .piece:not(.piece-grenier):not(.piece-large)');
+        return piece.getBoundingClientRect().width / document.querySelector('.univers-scene').clientWidth;
+      });
+      expect(ratio).toBeLessThan(1.56);                 // l'écran montre les deux tiers de la pièce, pas moins
+      expect(await page.locator('.cheminee-portrait').evaluate((e) => getComputedStyle(e).filter)).toContain('blur');
+      await page.locator('[data-loupe="normal"]').click();
+      await expect(page.locator('.maison')).not.toHaveAttribute('data-loupe', '');
+      await expect(page.locator('[data-loupe="moins"]')).toBeDisabled();
+      await page.goto('pages/univers.html?saison=auto');
+    });
+  }
+});

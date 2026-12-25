@@ -774,6 +774,8 @@
   const REPOS_X = reposX();
   const cible = { rx: REPOS_X, ry: 0, zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 };
   const vue = { ...cible };
+  const socle = { zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 };   // cadrage de la visite, avant la loupe
+  let boutonsLoupe = null;
   let ouverte = -1;
   let pause = false;
   let pointeur = null;              // position de la souris sur la scène, de -1 à 1
@@ -784,7 +786,7 @@
   let derniere = 0;
 
   function viser(i) {
-    if (i < 0 || !large.matches) { Object.assign(cible, { zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 }); return; }
+    if (i < 0 || !large.matches) { Object.assign(socle, { zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 }); composer(); return; }
     const li = pieces[i];
     const L = maison.offsetWidth, H = maison.offsetHeight;
     const coin = decalage(li, maison);
@@ -795,7 +797,93 @@
     const libre = sw - (cartel.offsetWidth || sw * 0.36) - 3 * marge;     // place à gauche du cartel
     const zoom = Math.min((libre * 0.92) / li.offsetWidth, (sh * 0.8) / li.offsetHeight, 3.2);
     const hx = maison.offsetLeft + L / 2, hy = maison.offsetTop + H / 2;
-    Object.assign(cible, { zoom, dx: -cx, dy: -cy, ox: marge + libre / 2 - hx, oy: sh / 2 - hy });
+    Object.assign(socle, { zoom, dx: -cx, dy: -cy, ox: marge + libre / 2 - hx, oy: sh / 2 - hy });
+    composer();
+  }
+
+  /* ----- Loupe (#342) : zoom du visiteur sur la maison et le paysage -----
+     Par-dessus le cadrage de la visite (« socle » : vue d'ensemble, ou pièce ouverte sur grand écran), un
+     grossissement L et un décalage t, en pixels d'écran : un point à v du centre de la maison passe à L·v + t.
+     Limite : l'écran ne montre plus que les deux tiers d'une pièce d'étage. Loupe active : maison de face et
+     immobile (Chrome la dessine alors nette, #307). */
+  const loupe = { L: 1, tx: 0, ty: 0 };
+  let geste = false;                              // doigt, souris ou molette en cours : suivi immédiat
+  const loupeActive = () => loupe.L > 1.001;
+  function zoomMaxi() {
+    const piece = maison.querySelector('.maison-pieces .piece:not(.piece-grenier):not(.piece-large)');
+    const largeur = piece ? piece.offsetWidth : maison.offsetWidth / 4;
+    return Math.max(1, (1.5 * scene.clientWidth) / Math.max(1, largeur) / socle.zoom);
+  }
+  // Centre de la maison (avant transformation), en coordonnées d'écran
+  function centreMaison() {
+    const r = scene.getBoundingClientRect();
+    return { x: r.left + maison.offsetLeft + maison.offsetWidth / 2, y: r.top + maison.offsetTop + maison.offsetHeight / 2 };
+  }
+  // Décalage permis : le contenu (scène et maison au cadrage de la visite) couvre toujours la scène
+  function borner() {
+    const Lw = maison.offsetWidth, H = maison.offsetHeight;
+    const gx = -(maison.offsetLeft + Lw / 2), gy = -(maison.offsetTop + H / 2);   // bords de la scène, depuis le centre
+    const dw = gx + scene.clientWidth, dh = gy + scene.clientHeight;
+    const axe = (t, o, d, a0, b0, sA, sB) => {
+      const a = o + socle.zoom * (a0 + d), b = o + socle.zoom * (b0 + d);
+      const lo = sB - loupe.L * b, hi = sA - loupe.L * a;
+      return Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), t));
+    };
+    loupe.tx = axe(loupe.tx, socle.ox, socle.dx, Math.min(gx, -Lw / 2), Math.max(dw, Lw / 2), gx, dw);
+    loupe.ty = axe(loupe.ty, socle.oy, socle.dy, Math.min(gy, -H / 2), Math.max(dh, H / 2), gy, dh);
+  }
+  function composer() {
+    loupe.L = Math.min(loupe.L, zoomMaxi());
+    if (!loupeActive()) { loupe.L = 1; loupe.tx = 0; loupe.ty = 0; } else borner();
+    const { L, tx, ty } = loupe;
+    Object.assign(cible, { zoom: socle.zoom * L, dx: socle.dx, dy: socle.dy, ox: L * socle.ox + tx, oy: L * socle.oy + ty });
+    maison.toggleAttribute('data-loupe', loupeActive());
+    scene.toggleAttribute('data-loupe', loupeActive());
+    majBoutonsLoupe();
+  }
+  /** Grossit de f autour du point d'écran (x, y). */
+  function zoomer(f, x, y) {
+    const c = centreMaison();
+    const ax = x - c.x, ay = y - c.y;
+    const L = Math.max(1, Math.min(zoomMaxi(), loupe.L * f));
+    const k = L / loupe.L;
+    loupe.tx = k * loupe.tx + (1 - k) * ax;
+    loupe.ty = k * loupe.ty + (1 - k) * ay;
+    loupe.L = L;
+    composer();
+  }
+  function decaler(dx, dy) {
+    const avant = loupe.ty;
+    loupe.tx += dx; loupe.ty += dy;
+    composer();
+    return dy - (loupe.ty - avant);              // reste vertical non absorbé : il fait défiler la page
+  }
+  function remettreLoupe() { loupe.L = 1; composer(); }
+  // Suivi immédiat pendant un geste, sans glissement amorti
+  function poserDirect() {
+    for (const cle of Object.keys(cible)) vue[cle] = cible[cle];
+    maison.toggleAttribute('data-geste', geste);
+    if (!large.matches) maison.dataset.glisse = 'net';
+    appliquer();
+  }
+  // Centre de la partie visible de la scène (à gauche du cartel sur grand écran)
+  function centreVisible() {
+    if (large.matches && ouverte >= 0) {           // pièce ouverte : on grossit là où elle est posée
+      const c = centreMaison();
+      return { x: c.x + cible.ox, y: c.y + cible.oy };
+    }
+    const r = scene.getBoundingClientRect();
+    let droite = Math.min(r.right, innerWidth);
+    if (large.matches && ouverte >= 0 && !cartel.hidden) droite = Math.min(droite, cartel.getBoundingClientRect().left);
+    const haut = Math.max(r.top, 0), bas = Math.min(r.bottom, innerHeight);
+    return { x: (Math.max(r.left, 0) + droite) / 2, y: (haut + bas) / 2 };
+  }
+  function majBoutonsLoupe() {
+    if (!boutonsLoupe) return;
+    const maxi = zoomMaxi();
+    boutonsLoupe.plus.disabled = loupe.L >= maxi - 0.001;
+    boutonsLoupe.moins.disabled = !loupeActive();
+    boutonsLoupe.normal.disabled = !loupeActive();
   }
 
   /* Téléphone (#267) : inclinaison selon l'endroit lu. Grenier au milieu de l'écran : penchée vers
@@ -814,6 +902,7 @@
   }
 
   function angles(temps) {
+    if (loupeActive()) { cible.rx = 0; cible.ry = 0; return; }   // loupe (#342) : de face, immobile
     if (!large.matches && ouverte < 0) {         // téléphone, vue d'ensemble : ni balancement ni souris
       if (reduit.matches || pause) { cible.rx = 0; cible.ry = 0; return; }
       cible.rx = penteTelephone();
@@ -896,7 +985,7 @@
     // CSS la joue sur le processeur graphique. Réglée par petits pas à chaque image, elle faisait
     // redessiner toutes les faces pendant ~4 s après chaque défilement : la maison clignotait.
     if (!large.matches && ouverte < 0 && !reduit.matches) {
-      maison.dataset.glisse = doigt !== null ? 'doigt' : 'lent';
+      maison.dataset.glisse = geste ? 'net' : (loupeActive() || Math.abs(cible.zoom - vue.zoom) > 0.001) ? 'loupe' : doigt !== null ? 'doigt' : 'lent';
       let change = false;
       for (const cle of Object.keys(cible)) {
         if (Math.abs(cible[cle] - vue[cle]) > 0.01) change = true;
@@ -916,7 +1005,7 @@
     }
     appliquer();
     // sur téléphone, la maison ne bouge que pour rejoindre sa cible (défilement, gyroscope, doigt)
-    const immobile = reduit.matches || pause || !large.matches || ouverte >= 0;
+    const immobile = reduit.matches || pause || !large.matches || ouverte >= 0 || loupeActive();
     if (visible && (!immobile || (pointeur && ouverte < 0) || doigt !== null || ecart > 0.004)) idImage = requestAnimationFrame(image);
   }
   function demarrer() {
@@ -972,6 +1061,7 @@
     contenu.innerHTML = pieces[i].querySelector('.piece-texte').innerHTML;
     position.textContent = position.dataset.modele.replace('{i}', String(i + 1));
     cartel.hidden = false;
+    loupe.L = 1;                                   // nouvelle pièce : la loupe repart de zéro (#342)
     viser(i);
     demarrer();
     if (!large.matches) {
@@ -992,6 +1082,7 @@
       li.querySelectorAll('.objet, .indice, .meuble-cadeau').forEach((b) => { b.tabIndex = -1; });
     });
     cartel.hidden = true;
+    loupe.L = 1;
     viser(-1);
     demarrer();
     if (focus && avant >= 0) pieces[avant].querySelector('.piece-ouvrir').focus({ preventScroll: !large.matches ? false : true });
@@ -1070,13 +1161,14 @@
     return x >= r.left && x <= r.right && y >= Math.min(r.top, t.top) && y <= r.bottom;
   };
   scene.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' || large.matches || ouverte >= 0 || !e.isPrimary) return;
+    if (e.pointerType === 'mouse' || large.matches || ouverte >= 0 || !e.isPrimary || loupeActive()) return;
     if (!surMaison(e.clientX, e.clientY)) return;
     appui = { x: e.clientX, y: e.clientY, depart: cible.ry };
     glisse = false;
   });
   scene.addEventListener('pointermove', (e) => {
     if (!appui || e.pointerType === 'mouse') return;
+    if (pince || loupeActive()) { appui = null; doigt = null; return; }   // pincement ou loupe : pas de rotation
     const dx = e.clientX - appui.x, dy = e.clientY - appui.y;
     if (!glisse) {
       if (Math.hypot(dx, dy) < 10) return;
@@ -1100,6 +1192,108 @@
     e.stopPropagation();
     e.preventDefault();
   }, true);
+
+  /* ----- Gestes de la loupe (#342) -----
+     Deux doigts : pincement (zoom autour du milieu des doigts). Un doigt, loupe active : déplacement ; le
+     reste vertical, une fois le bord atteint, fait défiler la page. Souris : Ctrl + molette (ou pincement du
+     pavé tactile) autour du pointeur, glisser pour se déplacer. */
+  let pince = null;
+  let tire = null;
+  const milieu = (t) => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+  const ecartDoigts = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  scene.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      appui = null; doigt = null; tire = null;
+      pince = { ecart: ecartDoigts(e.touches), m: milieu(e.touches) };
+      geste = true;
+    } else if (e.touches.length === 1 && loupeActive()) {
+      tire = { x: e.touches[0].clientX, y: e.touches[0].clientY, bouge: false };
+    }
+  }, { passive: false });
+  scene.addEventListener('touchmove', (e) => {
+    if (pince && e.touches.length === 2) {
+      e.preventDefault();
+      const m = milieu(e.touches), ec = ecartDoigts(e.touches);
+      decaler(m.x - pince.m.x, m.y - pince.m.y);
+      zoomer(ec / Math.max(1, pince.ecart), m.x, m.y);
+      pince = { ecart: ec, m };
+      poserDirect();
+    } else if (tire && e.touches.length === 1) {
+      const x = e.touches[0].clientX, y = e.touches[0].clientY;
+      if (!tire.bouge && Math.hypot(x - tire.x, y - tire.y) < 8) return;
+      e.preventDefault();
+      tire.bouge = true; glisse = true; geste = true;
+      const reste = decaler(x - tire.x, y - tire.y);
+      tire.x = x; tire.y = y;
+      poserDirect();
+      if (Math.abs(reste) > 0.5) scrollBy(0, -reste);
+    }
+  }, { passive: false });
+  const finTouche = (e) => {
+    if (pince && e.touches.length < 2) { pince = null; glisse = true; }
+    if (tire && e.touches.length === 0) { if (!tire.bouge) glisse = false; tire = null; }
+    if (!pince && !tire && geste) { geste = false; maison.removeAttribute('data-geste'); demarrer(); }
+  };
+  scene.addEventListener('touchend', finTouche);
+  scene.addEventListener('touchcancel', finTouche);
+  scene.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey) return;                         // molette seule : la page défile, comme ailleurs
+    e.preventDefault();
+    const f = Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.deltaMode === 1 ? 0.05 : 0.0025));
+    geste = true;
+    zoomer(f, e.clientX, e.clientY);
+    poserDirect();
+    geste = false;
+    clearTimeout(finMolette);
+    finMolette = setTimeout(() => maison.removeAttribute('data-geste'), 250);
+    demarrer();
+  }, { passive: false });
+  let finMolette = 0;
+  let souris = null;
+  scene.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !loupeActive()) return;
+    souris = { x: e.clientX, y: e.clientY, bouge: false, id: e.pointerId };
+  });
+  addEventListener('pointermove', (e) => {
+    if (!souris || e.pointerId !== souris.id) return;
+    if (!souris.bouge && Math.hypot(e.clientX - souris.x, e.clientY - souris.y) < 5) return;
+    if (!souris.bouge) { souris.bouge = true; scene.setPointerCapture?.(e.pointerId); scene.dataset.tire = ''; }
+    glisse = true; geste = true;
+    decaler(e.clientX - souris.x, e.clientY - souris.y);
+    souris.x = e.clientX; souris.y = e.clientY;
+    poserDirect();
+  });
+  const lacherSouris = () => {
+    if (!souris) return;
+    if (!souris.bouge) glisse = false;
+    souris = null; geste = false;
+    maison.removeAttribute('data-geste');
+    delete scene.dataset.tire;
+    demarrer();
+  };
+  addEventListener('pointerup', lacherSouris);
+  addEventListener('pointercancel', lacherSouris);
+
+  // Boutons de la loupe : petite grappe fixe, visible tant que la scène est à l'écran
+  const grappe = racine.querySelector('.univers-loupe');
+  if (grappe) {
+    boutonsLoupe = {
+      plus: grappe.querySelector('[data-loupe="plus"]'),
+      moins: grappe.querySelector('[data-loupe="moins"]'),
+      normal: grappe.querySelector('[data-loupe="normal"]'),
+    };
+    grappe.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-loupe]');
+      if (!b) return;
+      const c = centreVisible();
+      if (b.dataset.loupe === 'plus') zoomer(1.6, c.x, c.y);
+      else if (b.dataset.loupe === 'moins') zoomer(1 / 1.6, c.x, c.y);
+      else remettreLoupe();
+      demarrer();
+    });
+    majBoutonsLoupe();
+  }
 
   /* ----- Messages (indices, aide) ----- */
   let minuterie = null;
@@ -1228,7 +1422,7 @@
   /* ----- Redimensionnement, visibilité, préférences ----- */
   new ResizeObserver(() => {
     mesurer();
-    if (ouverte >= 0) viser(ouverte);
+    viser(ouverte);                               // recadre aussi la loupe (#342)
     demarrer();
   }).observe(scene);
   // Téléphone : la bonne inclinaison dès le chargement, même si la scène n'est pas encore à l'écran (#267)
@@ -1243,6 +1437,7 @@
   reduit.addEventListener('change', demarrer);
   new IntersectionObserver((entrees) => {
     visible = entrees[0].isIntersecting;
+    if (grappe) grappe.hidden = !visible;
     if (visible) demarrer();
   }).observe(scene);
 
