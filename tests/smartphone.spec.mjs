@@ -1,14 +1,14 @@
 /* Smartphone : actualisation et arrivée après un balayage (scripts/tete.js, balayage.js) — #200 */
 import { test, expect } from './fixtures.mjs';
 
-test('actualiser une sous-page ramène à l\'accueil de la même langue', async ({ page }) => {
+test('actualiser une sous-page la laisse en place (#346)', async ({ page }) => {
   await page.goto('pages/projets.html');
   await page.reload();
-  await expect(page).toHaveURL(/\/e-portfolio\/index\.html$/);
+  await expect(page).toHaveURL(/\/pages\/projets\.html$/);
 
   await page.goto('en/skills.html');
   await page.reload();
-  await expect(page).toHaveURL(/\/e-portfolio\/en\/index\.html$/);
+  await expect(page).toHaveURL(/\/en\/skills\.html$/);
 });
 
 test('actualiser la page Accessibilité la laisse en place', async ({ page }) => {
