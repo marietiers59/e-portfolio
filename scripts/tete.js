@@ -11,8 +11,8 @@
                       sinon thème du soleil, sinon réglage de l'appareil ;
    - data-zoom        zoom mémorisé (scripts/zoom.js) ;
    - data-apparition  blocs cachés le temps que scripts/apparition.js prenne le relais ;
-   - data-balayage    smartphone : actualiser ramène à l'accueil (adresse de l'accueil),
-                      ou, sur l'accueil (valeur « accueil »), repart du haut de la page ;
+   - data-balayage    smartphone : actualiser laisse sur la même page (#346) ;
+                      sur l'accueil (valeur « accueil »), repart du haut de la page ;
                       arrivée animée après un balayage (scripts/balayage.js) ;
    - (toujours)       décor de saison : neige du 20 décembre au 3 janvier (scripts/saison.js, #251),
                       avec le thème sombre par défaut (#253) ; html[data-saison] et html[data-theme-saison] le signalent.
@@ -40,7 +40,7 @@
   // L'hiver : neige qui tombe sur tout le site et thème sombre par défaut (un choix fait au bouton
   // l'emporte toujours). Les décors animés ne sont téléchargés que si l'appareil accepte les animations.
   const SAISONS = [
-    { nom: 'hiver', du: [12, 1], au: [2, 29], theme: 'sombre', script: 'saison.js?v=7' },
+    { nom: 'hiver', du: [12, 1], au: [2, 29], theme: 'sombre', script: 'saison.js?v=8' },
     { nom: 'printemps', du: [3, 1], au: [5, 31] },
     { nom: 'ete', du: [6, 1], au: [8, 31] },
     { nom: 'automne', du: [9, 1], au: [11, 30] },
@@ -49,7 +49,7 @@
     { nom: 'noel', du: [12, 6], au: [12, 24] },                        // le traîneau du Père Noël passe
     { nom: 'jour-de-noel', du: [12, 25], au: [12, 25] },                // cadeau au pied du sapin, étoile du berger (#330)
     { nom: 'berger', du: [12, 26], au: [1, 6] },                       // l'étoile du berger brille plus fort, jusqu'à l'Épiphanie
-    { nom: 'paques', paques: [-14, 1], script: 'petales.js?v=1' },     // œufs, poules, lapins, pétales (#309)
+    { nom: 'paques', paques: [-14, 1], script: 'petales.js?v=2' },     // œufs, poules, lapins, pétales (#309)
     { nom: 'lampions', du: [6, 21], au: [7, 21] },                     // lampions autour de la maison (#310)
   ];
 
@@ -202,12 +202,8 @@
     try {
       const navigation = performance.getEntriesByType('navigation')[0];
       if (navigation?.type === 'reload') {
-        if (accueil === 'accueil') {
-          history.scrollRestoration = 'manual';  // sur l'accueil : on repart du haut
-        } else {
-          location.replace(accueil);             // ailleurs : retour à l'accueil
-          return;
-        }
+        // Ailleurs, la page actualisée reste celle qu'on lisait (#346 ; avant : retour à l’accueil)
+        if (accueil === 'accueil') history.scrollRestoration = 'manual';  // sur l'accueil : on repart du haut
       }
       const arrivee = sessionStorage.getItem('balayage');
       if (arrivee) {

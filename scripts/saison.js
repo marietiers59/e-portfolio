@@ -23,7 +23,9 @@
      vite amorti. Un flocon que le curseur touche vraiment (le trajet passe
      sur son cœur) y reste collé par le gel un dixième de seconde (#297),
      puis repart doucement. Les amas accrochés, plus portés par l'air, tombent moins
-     vite et virevoltent en huit. Aucun clic n'est intercepté
+     vite et virevoltent en huit. Le stylet et le doigt font de même que la
+     souris (#347). Un clic sur un flocon le broie : ses éclats de givre
+     retombent à pic (#345). Aucun clic n'est intercepté
      (pointer-events: none) : il atteint l'élément de la page situé dessous.
    · Distinct de l'easter egg « Let it snow » (contact-eggs.js) : ni givre,
      ni congères, et ni Échap ni « Arrêter la neige » ne l'arrêtent.
@@ -141,6 +143,7 @@
       --sn-blanc: #fff; --sn-plaque: rgb(255 255 255 / 0.5); --sn-contour: hsl(210 32% 46% / 0.5); }
     html[data-theme="sombre"] .saison-neige { --sn-contour: hsl(210 45% 78% / 0.3); --sn-plaque: rgb(255 255 255 / 0.42); }
     .saison-neige * { pointer-events: none; }
+    .sn-eclat { position: absolute; border-radius: 40% 40% 50% 50% / 15% 15% 85% 85%; background: linear-gradient(hsl(200 80% 97%), hsl(205 70% 84%)); box-shadow: 0 0 2px hsl(200 90% 96% / 0.9); }
     .sn-flocon { position: absolute; left: 0; top: 0; display: block; width: var(--taille); height: var(--taille);
       opacity: var(--opacite); overflow: visible; will-change: transform; transform: translate3d(-100px, -100px, 0); }
     .sn-flocon use { stroke-linecap: round; stroke-linejoin: round; }
@@ -433,18 +436,78 @@
   }
   let finRemous = 0;
   let precedent = null;
-  addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;       // seule la souris crée des turbulences
-    if (precedent && e.timeStamp > precedent.t) {
-      const dt = Math.max(0.008, (e.timeStamp - precedent.t) / 1000);
+  // Souris, stylet et doigt soulèvent les mêmes turbulences (#347)
+  function passage(x, y, t) {
+    if (precedent && t > precedent.t) {
+      const dt = Math.max(0.008, (t - precedent.t) / 1000);
       const borne = (v) => Math.max(-2500, Math.min(2500, v));
-      souffle = { x: e.clientX, y: e.clientY, x0: precedent.x, y0: precedent.y,
-        vx: borne((e.clientX - precedent.x) / dt), vy: borne((e.clientY - precedent.y) / dt) };
+      souffle = { x, y, x0: precedent.x, y0: precedent.y,
+        vx: borne((x - precedent.x) / dt), vy: borne((y - precedent.y) / dt) };
       Object.assign(souris, { vx: souffle.vx, vy: souffle.vy });
     }
-    souris.x = e.clientX; souris.y = e.clientY;
-    precedent = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    souris.x = x; souris.y = y;
+    precedent = { x, y, t };
+  }
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;       // le doigt passe par touchmove : il continue pendant le défilement
+    passage(e.clientX, e.clientY, e.timeStamp);
   }, { passive: true });
+  addEventListener('touchstart', (e) => {
+    const d = e.touches[0];
+    if (d) { precedent = null; passage(d.clientX, d.clientY, e.timeStamp); }
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    const d = e.touches[0];
+    if (d) passage(d.clientX, d.clientY, e.timeStamp);
+  }, { passive: true });
+  addEventListener('touchend', () => { precedent = null; }, { passive: true });
+
+  /* Flocon broyé (#345) : un clic (ou un toucher) sur un flocon le brise ; ses éclats de givre retombent
+     à pic. Le clic n'est pas retenu : il atteint toujours l'élément situé dessous. */
+  function broyer(f) {
+    const p = pose(f);
+    const g = f.amas;
+    if (g) {                                       // le reste de l'amas continue sans lui
+      g.membres = g.membres.filter((m) => m !== f);
+      if (g.membres.length < 2) {
+        amas.delete(g);
+        for (const m of g.membres) {
+          const q = poseMembre(m);
+          m.amas = null; m.angle = q.a; m.y = q.y; m.bx = q.x - m.ampli * Math.sin(m.phase);
+        }
+      }
+      f.amas = null;
+    }
+    eclats(p.x, p.y, f.taille.px);
+    lancer(f, false);                              // il repart, invisible, au-dessus de l'écran
+  }
+  function eclats(x, y, taille) {
+    const n = Math.round(9 + taille / 4);
+    const chute = Math.max(120, hauteur - y + 20);
+    for (let i = 0; i < n; i++) {
+      const e = document.createElement('span');
+      e.className = 'sn-eclat';
+      const l = hasard(3, 3.5 + taille / 6), angle = hasard(0, 360);
+      e.style.cssText = `width:${(l * hasard(0.25, 0.45)).toFixed(1)}px;height:${l.toFixed(1)}px;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;
+      calque.append(e);
+      const ex = hasard(-1, 1) * taille * 0.5, ey = hasard(-0.6, 0.3) * taille * 0.5;
+      const duree = (0.55 + Math.sqrt(chute / 900)) * 1000 * hasard(0.85, 1.15);
+      e.animate([
+        { transform: `translate(-50%,-50%) rotate(${angle}deg) scale(1)`, opacity: 1 },
+        { transform: `translate(calc(-50% + ${ex}px), calc(-50% + ${ey}px)) rotate(${angle + 90}deg) scale(1)`, opacity: 1, offset: 0.12, easing: 'cubic-bezier(.5,0,1,1)' },
+        { transform: `translate(calc(-50% + ${ex * 1.15}px), calc(-50% + ${ey + chute}px)) rotate(${angle + hasard(240, 540)}deg) scale(.6)`, opacity: 0 },
+      ], { duration: duree, easing: 'linear' }).finished.then(() => e.remove(), () => e.remove());
+    }
+  }
+  addEventListener('pointerdown', (e) => {
+    const portee = e.pointerType === 'mouse' ? 0 : 10;   // un doigt est moins précis qu'un pointeur
+    let choisi = null, mieux = Infinity;
+    for (const f of flocons) {
+      const p = pose(f), d = Math.hypot(p.x - e.clientX, p.y - e.clientY);
+      if (d < Math.max(f.r * 1.1, 6) + portee && d < mieux) { choisi = f; mieux = d; }
+    }
+    if (choisi) broyer(choisi);
+  }, { capture: true, passive: true });
 
   /* ---------- 7. Affichage ---------- */
   const elements = [...calque.querySelectorAll('.sn-flocon')];
