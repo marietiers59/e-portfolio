@@ -363,6 +363,7 @@ ecrire('cadeaux-petits.svg', 280, 200,
   }
   c += `<g clip-path="url(#souche)">${b}<rect width="${W}" height="${H}" filter="url(#grain)"/></g>`;
   c += `<path d="M40 0H260V250L282 262V600H18V262L40 250Z" fill="none" stroke="hsl(20 30% 20% / .35)" stroke-width="2"/>`;
+  ecrire('souche.svg', 216, 220, `<g transform="translate(-42 -2)">${c}</g>`);   // briques seules, pour la souche du toit (#368)
   // manteau en bois et son ombre
   c += `<rect x="8" y="318" width="284" height="18" rx="2" fill="hsl(28 44% 30%)"/><rect x="8" y="318" width="284" height="4" fill="hsl(32 50% 46%)"/><rect x="18" y="336" width="264" height="8" fill="hsl(0 0% 0% / .25)"/>`;
   // insert : cadre noir, âtre sombre (le feu se pose dessus), vitre et poignée

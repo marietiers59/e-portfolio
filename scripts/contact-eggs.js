@@ -28,7 +28,7 @@
   11. « 3615 » tapé au clavier n'importe où hors d'un champ, ou un message réduit à « 3615 tiers »,
       « 3615 » ou « minitel » : le Minitel compose le 3615 TIERS (pages/minitel.html, #234),
       le portfolio sur Minitel. L'adresse est celle du lien du pied de page (a[data-minitel]).
-   Intégration : <script src="scripts/contact-eggs.js?v=17" defer></script> dans le <head>.
+   Intégration : <script src="scripts/contact-eggs.js?v=19" defer></script> dans le <head>.
    Mode test : ajouter ?bug-test à l'adresse (rien n'est compté dans GoatCounter). */
 (() => {
   const DOSSIER_SCRIPTS = document.currentScript ? new URL('.', document.currentScript.src) : new URL('scripts/', location.href);

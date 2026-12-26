@@ -1,14 +1,12 @@
 /* =========================================================
    Mon univers (#173, #174) — maison de poupée en 3D CSS
-   · Inclinaison : suit la souris sur la scène ; sinon léger balancement (bouton « pause » pour l'arrêter).
-     Sur téléphone (#267), pas de balancement : la maison se penche selon l'endroit lu (vers l'arrière
-     au grenier, droite au milieu, vers l'avant au rez-de-chaussée) et ne pivote que si l'on bascule
-     franchement le téléphone (gyroscope) ou si l'on fait tourner la maison du doigt.
+   · Orientation (#367) : la maison ne bouge jamais d'elle-même ; le curseur, le stylet ou le doigt la font pivoter,
+     y compris quand ils passent sur l'en-tête ou sortent de la fenêtre, et elle reste comme on l'a laissée.
    · Zoom « caméra » sur une pièce (écrans ≥ 40em) ; sur téléphone, la pièce vient en haut de l'écran
      et son cartel monte du bas.
    · Cartel : texte recopié depuis .piece-texte ; pastilles d'objets ⇄ liste du cartel.
    · Jeu des indices : 14 détails trahissent la maquette (trouvés gardés le temps de l'onglet).
-   · Mouvement réduit : ni balancement ni suivi de la souris, changements de vue instantanés.
+   · Mouvement réduit : pas de suivi de la souris, changements de vue instantanés.
    · Grenier sous le toit, trois étages de 3 pièces, salle commune sur tout le rez-de-chaussée (11 pièces).
    · Carte de mes voyages (#179) : SVG chargé à la première ouverture, puis affiché dans un dialogue.
    · Chalet enneigé (#255), pendant la neige saisonnière seulement (html[data-saison="neige"], posé par
@@ -145,6 +143,8 @@
      · Sapins : quelques arbres plantés dans la neige autour du chalet. */
   let PERSPECTIVE = 1400;                       // = perspective de .univers-scene (2600 sur téléphone, #323), relue par poserSolEtDecor
   let mondeLoin = 230;                          // déplacement apparent du paysage par unité de sin(angle)
+  let ligneToit = null;                         // silhouette du toit et des montagnes : place libre du ciel (#371)
+  let montagnes = null;
   function poserSolEtDecor() {
     const sol = maison.querySelector('.chalet-sol');
     const decor = maison.querySelector('.chalet-decor');
@@ -172,6 +172,7 @@
       + `top:${(maison.offsetHeight - h).toFixed(0)}px;transform:translateZ(${(-loin).toFixed(0)}px);`
       + `background-size:${iw.toFixed(0)}px ${ih.toFixed(0)}px;background-position:50% ${(H - ih).toFixed(0)}px;`
       + `background-repeat:${iw < W ? 'repeat-x' : 'no-repeat'}`;
+    montagnes = { f, iw, ih, y0: maison.offsetTop + maison.offsetHeight - h + H - ih };
     // sol : de l'avant (devant = 1,6 p) jusqu'au pied du paysage
     const devant = p * 1.6, prof = devant + loin + p;
     const marge = large_ ? 1 : 0.6;
@@ -257,6 +258,71 @@
     const l = toit.offsetWidth / 2, h = toit.offsetHeight;
     toit.style.setProperty('--pente-angle', `${(Math.atan2(h, l) * 180 / Math.PI).toFixed(2)}deg`);
     toit.style.setProperty('--pente-long', `${Math.hypot(l, h).toFixed(1)}px`);
+    poserNeigeEtSouche(l, h);
+  }
+
+  /* Neige du toit (#369) : un seul manteau, lisse et continu d'un égout à l'autre. Avant, chaque pente avait sa
+     bande de neige : elles se croisaient au faîte, sous un ovale qui cachait mal la cassure.
+     Repère : l'origine est au faîte, y vers le bas ; la ligne de toit est y = m·|x|.
+     · « manteau » : la tranche vue de face, arrondie au faîte (hyperbole), en un seul tracé ;
+     · « pans », « crête » et « bords » : la même épaisseur, qui part en profondeur derrière lui. */
+  function poserNeigeEtSouche(l, h) {
+    const regle = document.createElement('span');
+    regle.style.cssText = 'position:absolute;visibility:hidden';
+    toit.append(regle);
+    const longueur = (v) => { regle.style.width = v; return regle.offsetWidth; };
+    const E = longueur('var(--pente-e)'), T = longueur('calc(var(--rive, var(--pente-e)) * 1.3)');
+    regle.remove();
+    if (!l || !h) return;
+    const a = Math.atan2(h, l), m = h / l, c = Math.cos(a), neigeux = document.documentElement.dataset.saison === 'hiver';
+    const rayon = 0.42 * T / Math.sin(a), haut = (0.5 * E + T) / c;             // rayon de l'arrondi ; épaisseur, à la verticale
+    const crete = neigeux ? m * rayon - haut : -E / c;                          // point le plus haut du toit
+
+    // Souche : elle s'arrête sur la ligne de toit, coupée dans la pente ; plus rien dans les combles (#368)
+    const souche = toit.querySelector('.chalet-souche');
+    if (souche) {
+      const etroit = !large.matches, x0 = etroit ? 0.13 : 0.1, x1 = 0.02;        // écart au faîte, en part de la largeur
+      const sommet = crete - h * 0.2, bas = m * x0 * 2 * l, pied = m * x1 * 2 * l;
+      souche.style.cssText = `left:${(50 - x0 * 100).toFixed(1)}%;width:${((x0 - x1) * 100).toFixed(1)}%;top:${sommet.toFixed(1)}px;height:${(bas - sommet).toFixed(1)}px;`
+        + `clip-path:polygon(0 0, 100% 0, 100% ${(pied - sommet).toFixed(1)}px, 0 100%)`;
+    }
+    const bout = (1.1 * Math.hypot(l, h) + 6) * c;                              // demi-largeur, à l'égout
+    ligneToit = { m, haut, crete, bout, h };
+    const manteau = toit.querySelector('.neige-manteau');
+    if (!manteau) return;
+    const bosses = (x) => 0.035 * T * (Math.sin(x / (T * 1.7) + 0.6) + 0.7 * Math.sin(x / (T * 0.93) + 2.1)) * Math.min(1, Math.abs(x) / (rayon * 2));
+    const dessus = (x) => m * Math.hypot(x, rayon) - haut + bosses(x);
+    const dessous = (x) => m * Math.abs(x) - 0.5 * E / c;
+    const xb = bout - T * 0.55, marge = 4, y0 = crete - marge, y1 = dessous(bout) + marge;
+    const P = (x, y) => `${(x + bout + marge).toFixed(1)} ${(y - y0).toFixed(1)}`;
+    let d = `M${P(-bout, dessous(bout))}Q${P(-bout - 2, dessus(-bout))} ${P(-xb, dessus(-xb))}`;
+    const pas = 5;
+    for (let x = -xb + pas; x < xb; x += pas) d += `L${P(x, dessus(x))}`;
+    d += `L${P(xb, dessus(xb))}Q${P(bout + 2, dessus(bout))} ${P(bout, dessous(bout))}L${P(0, dessous(0))}Z`;
+    const L = 2 * (bout + marge), H = y1 - y0;
+    // l'ombre du dessous suit la pente : même tracé, abaissé et découpé par le manteau
+    let creux = `M${P(-bout, dessous(bout) + 9)}`;
+    for (let x = -bout; x <= bout; x += pas) creux += `L${P(x, m * Math.hypot(x, rayon * 0.6) - 0.5 * E / c - m * rayon * 0.6 - 0.02 * T)}`;
+    creux += `L${P(bout, dessous(bout) + 9)}L${P(0, 9)}Z`;
+    manteau.style.cssText = `left:${(l - bout - marge).toFixed(1)}px;top:${y0.toFixed(1)}px;width:${L.toFixed(1)}px;height:${H.toFixed(1)}px`;
+    manteau.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 ${L.toFixed(1)} ${H.toFixed(1)}" focusable="false">
+      <defs><clipPath id="neige-decoupe"><path d="${d}"/></clipPath><filter id="neige-flou" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="${(T * 0.17).toFixed(1)}"/></filter></defs>
+      <path class="neige-corps" d="${d}"/><g clip-path="url(#neige-decoupe)"><path class="neige-creux" d="${creux}" filter="url(#neige-flou)"/></g></svg>`;
+    // derrière : crête plate de la largeur de l'arrondi, deux pans, et leur tranche à l'égout
+    const yc = 1.45 * m * rayon - haut, fin = bout - T * 0.3, yf = yc + m * (fin - rayon);
+    const pose = (sel, w, transform, hh) => {
+      const e = toit.querySelector(sel);
+      e.style.width = `${w.toFixed(1)}px`; if (hh) e.style.height = `${hh.toFixed(1)}px`;
+      e.style.transform = transform;
+    };
+    const av = 'var(--avancee, 0px)', deg = a * 180 / Math.PI;
+    pose('.neige-crete', 2 * rayon + 2, `translate3d(${(-rayon - 1).toFixed(1)}px, ${yc.toFixed(1)}px, ${av}) rotateX(-90deg)`);
+    pose('.neige-pan-d', (fin - rayon) / c + 1, `translate3d(${rayon.toFixed(1)}px, ${yc.toFixed(1)}px, ${av}) rotateZ(${deg.toFixed(2)}deg) rotateX(-90deg)`);
+    pose('.neige-pan-g', (fin - rayon) / c + 1, `translate3d(${(-rayon).toFixed(1)}px, ${yc.toFixed(1)}px, ${av}) rotateZ(${(180 - deg).toFixed(2)}deg) rotateX(-90deg)`);
+    const tranche = Math.max(2, m * fin - 0.9 * E / c - yf);
+    for (const [sel, x] of [['.neige-bord-d', fin], ['.neige-bord-g', -fin]]) {
+      toit.querySelector(sel).style.cssText = `height:${tranche.toFixed(1)}px;transform:translate3d(${x.toFixed(1)}px, ${yf.toFixed(1)}px, ${av}) rotateY(90deg)`;
+    }
   }
 
   // Ciel étoilé : des points, presque tous minuscules et pâles, quelques-uns plus vifs.
@@ -294,54 +360,147 @@
      (heures), déclinaison (degrés), magnitude, et couleur pour les plus typées. Un seul calque, non
      répété (deux Grandes Ourses trahiraient le motif), qui suit le décalage « drone » des étoiles. */
   const CONSTELLATIONS = [
-    { nom: 'grande-ourse', rot: -18, etoiles: [[11.062, 61.75, 1.8], [11.031, 56.38, 2.4], [11.897, 53.69, 2.4], [12.257, 57.03, 3.3],
+    { nom: 'grande-ourse', etoiles: [[11.062, 61.75, 1.8], [11.031, 56.38, 2.4], [11.897, 53.69, 2.4], [12.257, 57.03, 3.3],
       [12.9, 55.96, 1.8], [13.399, 54.93, 2.2], [13.42, 54.99, 4], [13.792, 49.31, 1.9]] },
-    { nom: 'cassiopee', rot: 12, etoiles: [[0.153, 59.15, 2.3], [0.675, 56.54, 2.2], [0.945, 60.72, 2.4], [1.43, 60.24, 2.7], [1.907, 63.67, 3.4]] },
-    { nom: 'orion', rot: -14, etoiles: [[5.919, 7.41, 0.5, 'hsl(24 95% 70%)'], [5.419, 6.35, 1.6], [5.679, -1.94, 1.8], [5.603, -1.2, 1.7],
+    { nom: 'cassiopee', etoiles: [[0.153, 59.15, 2.3], [0.675, 56.54, 2.2], [0.945, 60.72, 2.4], [1.43, 60.24, 2.7], [1.907, 63.67, 3.4]] },
+    { nom: 'orion', etoiles: [[5.919, 7.41, 0.5, 'hsl(24 95% 70%)'], [5.419, 6.35, 1.6], [5.679, -1.94, 1.8], [5.603, -1.2, 1.7],
       [5.533, -0.3, 2.2], [5.796, -9.67, 2.1], [5.242, -8.2, 0.1, 'hsl(212 90% 90%)'], [5.585, 9.93, 3.4],
       [5.59, -5.39, 4.2, 'hsl(330 50% 82%)', 2.2], [5.59, -4.84, 4.6], [5.59, -5.9, 4.6]] },
-    { nom: 'pleiades', rot: 0, etoiles: [[3.791, 24.1, 2.9], [3.82, 24.05, 3.6], [3.748, 24.11, 3.7], [3.763, 24.37, 3.9],
+    { nom: 'pleiades', etoiles: [[3.791, 24.1, 2.9], [3.82, 24.05, 3.6], [3.748, 24.11, 3.7], [3.763, 24.37, 3.9],
       [3.772, 23.95, 4.2], [3.753, 24.47, 4.3], [3.82, 24.14, 5]], voile: 1 },
   ];
-  // place de chaque constellation : centre en fractions du ciel ; écran large / téléphone
-  const PLACES = {
-    large: { 'grande-ourse': [0.2, 0.12], cassiopee: [0.78, 0.1], orion: [0.1, 0.53], pleiades: [0.9, 0.3] },
-    etroit: { 'grande-ourse': [0.26, 0.2], cassiopee: [0.8, 0.12], orion: [0.86, 0.5], pleiades: [0.66, 0.3] },
+  /* Place des constellations (#371) : chacune entière, dans le ciel laissé libre par le toit, les montagnes et
+     la barre du haut. Avant, leur place était fixe : la montagne coupait Orion et le bord du haut la Grande
+     Ourse. Chaque figure prend la plus grande taille qui tienne, au plus près de l'endroit préféré. */
+  const CRETES = [23, 22, 22, 22, 22, 23, 24, 25, 25, 26, 25, 26, 26, 26, 27, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 39, 37, 35, 34, 33, 32, 32,
+    32, 32, 33, 34, 32, 29, 27, 25, 24];         // ligne de crête de paysage-hiver-nuit.webp, en % de sa hauteur, de gauche à droite
+  /* Vrai ciel du 25 décembre à 20 h, vu du nord de la France en regardant vers l'est (#371) : la Grande Ourse
+     est basse au nord-nord-est (à gauche), Orion se lève à l'est-sud-est (à droite), les Pléiades au-dessus de lui,
+     Cassiopée très haut à gauche. Inclinaison de chaque figure et taille relative sont calculées pour cette heure ;
+     seules les distances entre elles sont resserrées, un demi-tour d'horizon ne tenant pas dans l'image. */
+  const LATITUDE = 50.4, HEURE_SIDERALE = 1.55;
+  const PREFERES = {                             // abscisse, en part de la largeur : écran large / téléphone
+    large: { 'grande-ourse': 0.16, orion: 0.84, cassiopee: 0.04, pleiades: 0.9 },
+    etroit: { 'grande-ourse': 0.14, orion: 0.86, cassiopee: 0.12, pleiades: 0.92 },
   };
-  function calqueConstellations(W, H, large_) {
-    const dpr = 2, k = W / (large_ ? 140 : 95);               // pixels par degré du ciel
+  function figure(c) {                           // étoiles en degrés autour du centre de leur cadre, telles qu'on les voit à cette heure
+    const rad = Math.PI / 180, zoom = c.voile ? 2.2 : 1;                          // les Pléiades, minuscules, un peu agrandies
+    const [cl, sl] = [Math.cos(LATITUDE * rad), Math.sin(LATITUDE * rad)];
+    const dirs = c.etoiles.map(([ra, de]) => {                                    // direction : est, nord, zénith
+      const H = (HEURE_SIDERALE - ra) * 15 * rad, d = de * rad;
+      return [-Math.cos(d) * Math.sin(H), Math.sin(d) * cl - Math.cos(d) * Math.cos(H) * sl, Math.sin(d) * sl + Math.cos(d) * Math.cos(H) * cl];
+    });
+    const somme = [0, 1, 2].map((i) => dirs.reduce((s, v) => s + v[i], 0)), norme = Math.hypot(...somme);
+    const [E, N, Z] = somme.map((v) => v / norme), plan = Math.hypot(E, N);
+    const droite = [N / plan, -E / plan, 0], haut = [-Z * E / plan, -Z * N / plan, plan];   // axes de l'image, face à la figure
+    const vers = (v, axe) => (v[0] * axe[0] + v[1] * axe[1] + v[2] * axe[2]) / rad * zoom;
+    const pts = dirs.map((v) => [vers(v, droite), -vers(v, haut)]);
+    const bornes = [0, 1].map((i) => [Math.min(...pts.map((p) => p[i])), Math.max(...pts.map((p) => p[i]))]);
+    const [mx, my] = bornes.map(([u, v]) => (u + v) / 2);
+    return { pts: pts.map(([x, y]) => [x - mx, y - my]), l: (bornes[0][1] - bornes[0][0]) / 2, h: (bornes[1][1] - bornes[1][0]) / 2 };
+  }
+  function placerCiel(W, large_) {
+    const { m, haut, crete, bout, h } = ligneToit;
+    const cx = maison.offsetLeft + maison.offsetWidth / 2, faite = maison.offsetTop + toit.offsetTop;
+    const oy = scene.clientHeight * (large_ ? 0.28 : 0.5);                       // œil : perspective-origin de la scène
+    // haut du ciel visible quand la maison est cadrée entre les deux barres (elles prennent 110 px environ)
+    const jeu = (innerHeight - 110 - (maison.offsetHeight - toit.offsetTop - crete)) / 2;
+    const plafond = large_ ? Math.max(12, faite + crete - jeu + 12) : 14;
+    const bas = (x) => {                                                         // première chose sous le ciel, à cette abscisse
+      const d = Math.abs(x - cx) / 1.06;                                         // l'avancée du toit, plus proche, paraît plus large
+      let y = d < bout + 6 ? faite + m * d - haut - 10 : faite + h + 90;
+      if (x > cx - maison.offsetWidth * 0.16 && x < cx) y = Math.min(y, faite + crete - h * 0.24);   // souche
+      const u = (((x - W / 2) / montagnes.f / montagnes.iw + 0.5) % 1 + 1) % 1 * 40, i = Math.floor(u);
+      const c = Math.min(CRETES[i], CRETES[Math.min(40, i + 1)]) / 100;
+      return Math.min(y, oy + (montagnes.y0 + c * montagnes.ih - oy) * montagnes.f);
+    };
+    const pris = [];
+    const libre = (x, y, l, hh) => pris.every((p) => Math.abs(p.x - x) > p.l + l || Math.abs(p.y - y) > p.h + hh);
+    const chercher = (pts, l, hh, cibleX, marge, { x: [xa, xb], y: yMax }) => {     // meilleure place d'une figure à cette taille, ou rien
+      let mieux = null;
+      for (let x = Math.max(l + marge, xa); x <= Math.min(W - l - marge, xb); x += 6) {
+        const y0 = plafond + hh + marge;
+        const y1 = Math.min(yMax, ...pts.map((p) => bas(x + p[0]) - p[1] - marge));
+        for (let y = y0; y <= y1; y += 6) {
+          if (!libre(x, y, l + marge, hh + marge)) continue;
+          const cout = Math.abs(x - cibleX) + Math.abs(y - (y0 + y1) / 2) * 0.3;
+          if (!mieux || cout < mieux.cout) mieux = { x, y, l, h: hh, cout };
+        }
+      }
+      return mieux;
+    };
+    const places = {};
+    const pref = PREFERES[large_ ? 'large' : 'etroit'];
+    // la plus grande taille (pixels par degré, au plus kMax) à laquelle la figure tient dans la zone donnée
+    const poser = (nom, kMax, zone) => {
+      const fig = figure(CONSTELLATIONS.find((c) => c.nom === nom));
+      for (let k = kMax; k > 2.4; k *= 0.95) {
+        const pts = fig.pts.map(([x, y]) => [x * k, y * k]);
+        const p = chercher(pts, fig.l * k, fig.h * k, pref[nom] * W, large_ ? 12 : 10, zone);
+        if (p) return { ...p, k, pts };
+      }
+      return null;
+    };
+    const retenir = (nom, p) => { if (p) { places[nom] = p; pris.push(p); } };
+    // Grande Ourse à gauche, Orion à droite, à la même échelle : celle de la plus à l'étroit
+    const gauche = { x: [0, cx], y: Infinity }, droite = { x: [cx, W], y: Infinity };
+    const kMax = Math.min(12, W / (large_ ? 110 : 50));
+    const k = Math.min(...[poser('grande-ourse', kMax, gauche), poser('orion', kMax, droite)].map((p) => p?.k ?? kMax));
+    retenir('grande-ourse', poser('grande-ourse', k, gauche));
+    retenir('orion', poser('orion', k, droite));
+    // Étoile du berger : le coin de ciel le plus dégagé, le plus loin possible des constellations
+    let astre = null;
+    for (let x = 34; x <= W - 34; x += 8) {
+      for (let y = plafond + 34; y <= bas(x) - 30; y += 8) {
+        const loin = Math.min(...pris.map((p) => Math.hypot(Math.max(0, Math.abs(p.x - x) - p.l), Math.max(0, Math.abs(p.y - y) - p.h))));
+        const note = Math.min(loin, x * 0.8, (W - x) * 0.8, bas(x) - y + 40, bas(x - 30) - y + 40, bas(x + 30) - y + 40);
+        if (!astre || note > astre.note) astre = { x, y, note, l: 44, h: 44 };
+      }
+    }
+    if (astre) pris.push(astre);
+    const { 'grande-ourse': ourse, orion } = places;
+    if (orion) retenir('pleiades', poser('pleiades', k, { x: [orion.x, W], y: orion.y }));
+    if (ourse) retenir('cassiopee', poser('cassiopee', k, { x: [0, ourse.x], y: ourse.y }));
+    return { places, astre };
+  }
+  function calqueConstellations(W, H, large_, { places, astre }) {
+    const dpr = 2;
     const toile = document.createElement('canvas');
     toile.width = Math.round(W * dpr); toile.height = Math.round(H * dpr);
     const ctx = toile.getContext('2d');
     ctx.scale(dpr, dpr);
+    // les petites étoiles du fond s'effacent derrière les figures et, plus largement, autour de l'étoile du berger
+    const assombrir = (x, y, l, h, force) => {
+      ctx.save(); ctx.translate(x, y); ctx.scale(l, h);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, `hsl(228 52% 4% / ${force})`); g.addColorStop(0.65, `hsl(228 52% 4% / ${force})`); g.addColorStop(1, 'hsl(228 52% 4% / 0)');
+      ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+    };
+    for (const p of Object.values(places)) assombrir(p.x, p.y, p.l * 1.4 + 16, p.h * 1.4 + 16, 0.6);
+    if (astre && document.documentElement.dataset.fete) assombrir(astre.x, astre.y, 105, 105, 0.94);
     for (const c of CONSTELLATIONS) {
-      const [fx, fy] = PLACES[large_ ? 'large' : 'etroit'][c.nom];
-      const ra0 = c.etoiles.reduce((s, e) => s + e[0], 0) / c.etoiles.length;
-      const de0 = c.etoiles.reduce((s, e) => s + e[1], 0) / c.etoiles.length;
-      const a = (c.rot * Math.PI) / 180, zoom = c.voile ? 2.2 : 1;   // les Pléiades, minuscules, un peu agrandies
-      const cosD = Math.cos((de0 * Math.PI) / 180);
+      const p = places[c.nom];
+      if (!p) continue;
       if (c.voile) {                                          // nébulosité bleutée de l'amas
-        const g = ctx.createRadialGradient(fx * W, fy * H, 0, fx * W, fy * H, k * 1.6);
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.k * 1.6);
         g.addColorStop(0, 'hsl(215 80% 80% / 0.16)'); g.addColorStop(1, 'hsl(215 80% 80% / 0)');
-        ctx.fillStyle = g; ctx.fillRect(fx * W - k * 2, fy * H - k * 2, k * 4, k * 4);
+        ctx.fillStyle = g; ctx.fillRect(p.x - p.k * 2, p.y - p.k * 2, p.k * 4, p.k * 4);
       }
-      for (const [ra, de, mag, teinte, flou] of c.etoiles) {
-        // le ciel vu de la Terre : l'est est à gauche quand on regarde vers le sud
-        const x0 = -(ra - ra0) * 15 * cosD * k * zoom, y0 = -(de - de0) * k * zoom;
-        const x = fx * W + x0 * Math.cos(a) - y0 * Math.sin(a), y = fy * H + x0 * Math.sin(a) + y0 * Math.cos(a);
+      c.etoiles.forEach(([, , mag, teinte, flou], i) => {
+        const x = p.x + p.pts[i][0], y = p.y + p.pts[i][1];
         const r = Math.max(0.7, 2.5 - 0.48 * mag) * (large_ ? 1 : 0.85);
         const couleur = teinte || 'hsl(210 45% 96%)';
         if (flou) {                                           // la nébuleuse d'Orion, sous le baudrier
           const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
           g.addColorStop(0, 'hsl(330 50% 82% / 0.35)'); g.addColorStop(1, 'hsl(330 50% 82% / 0)');
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, Math.PI * 2); ctx.fill();
-          continue;
+          return;
         }
         const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
         halo.addColorStop(0, couleur.replace(')', ' / 0.35)')); halo.addColorStop(1, couleur.replace(')', ' / 0)'));
         ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = couleur; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      }
+      });
     }
     return toile.toDataURL('image/png');
   }
@@ -349,13 +508,20 @@
   function poserConstellations() {
     const large_ = scene.clientWidth >= 640;
     const W = scene.clientWidth;
-    // le ciel visible : au-dessus des montagnes sur grand écran ; autour du toit sur téléphone
-    const H = Math.round(large_ ? scene.clientHeight * 0.62 : Math.min(scene.clientHeight, maison.offsetTop + 260));
-    const cle = `${W}x${H}`;
-    if (!W || !H || cle === cleConstellations) return;
+    if (!W || !ligneToit || !montagnes) return;
+    const H = Math.round(large_ ? scene.clientHeight * 0.62 : Math.min(scene.clientHeight, maison.offsetTop + toit.offsetHeight + 140));
+    const cle = [W, H, large_ ? innerHeight : 0, maison.offsetTop, maison.offsetWidth, toit.offsetHeight, montagnes.ih.toFixed(0)].join('x');
+    if (cle === cleConstellations) return;
     cleConstellations = cle;
-    scene.style.setProperty('--constellations', `url("${calqueConstellations(W, H, large_)}")`);
+    const ciel = placerCiel(W, large_);
+    scene.dataset.ciel = JSON.stringify({ astre: ciel.astre && [ciel.astre.x, ciel.astre.y].map(Math.round),
+      ...Object.fromEntries(Object.entries(ciel.places).map(([n, p]) => [n, [p.x, p.y, p.l, p.h].map(Math.round)])) });   // cadres, relus par les tests
+    scene.style.setProperty('--constellations', `url("${calqueConstellations(W, H, large_, ciel)}")`);
     scene.style.setProperty('--constellations-taille', `${W}px ${H}px`);
+    if (ciel.astre) {
+      scene.style.setProperty('--astre-x', `${ciel.astre.x.toFixed(0)}px`);
+      scene.style.setProperty('--astre-y', `${ciel.astre.y.toFixed(0)}px`);
+    }
   }
 
   // Lampadaire façon becs de gaz parisiens des années 1920 : fonte vert sombre, lanterne vitrée, couronne.
@@ -427,7 +593,6 @@
 
   function installerChalet() {
     scene.style.setProperty('--etoiles', `url("${motifEtoiles()}")`);
-    poserConstellations();
     // Sol de neige, paysage et sapins en 3D, attachés à la maison (#275)
     for (const nom of ['chalet-decor', 'chalet-sol']) {
       const e = document.createElement('span');
@@ -557,6 +722,15 @@
     faite.className = 'chalet-faite';
     faite.setAttribute('aria-hidden', 'true');
     toit.append(faite);
+    if (document.documentElement.dataset.saison === 'hiver') {     // manteau de neige d'un seul tenant (#369)
+      for (const nom of ['pan neige-pan-g', 'pan neige-pan-d', 'crete', 'bord neige-bord-g', 'bord neige-bord-d', 'manteau']) {
+        const n = document.createElement('span');
+        n.className = `neige-toit neige-${nom}`;
+        n.setAttribute('aria-hidden', 'true');
+        toit.append(n);
+      }
+    }
+    poserPentes();
     // Plans de couleur unie derrière les murs du fond (étages, grenier) : si le téléphone peint une
     // pièce en retard, on voit cette teinte et non le ciel. Placés dans la maison, ils la suivent
     // quand elle s'incline ; une couleur unie est dessinée d'emblée, sans tuiles à peindre (#265, #267).
@@ -599,6 +773,7 @@
     }
     poserCombles();
     poserSolEtDecor();
+    poserConstellations();
     for (const zone of [maison.querySelector('.maison-pieces'), maison.querySelector('.piece-grenier')]) {
       if (!zone) continue;
       const plan = document.createElement('span');
@@ -771,7 +946,7 @@
   // de pièces, 6° faisaient grossir et déborder le bas, sans marge pour le paysage (#259).
   // Sur grand écran, l'œil est au-dessus du faîtage (perspective-origin, #312) : la maison n'a plus besoin
   // d'être penchée vers l'arrière pour montrer ses planchers ; les pans de lauzes se voient en perspective.
-  const reposX = () => (large.matches && neige ? 0 : 6);   // grand écran : de face, l'œil à hauteur des étages (#359)
+  const reposX = () => (neige ? 0 : 6);   // grand écran : de face, l'œil à hauteur des étages (#359)
   const REPOS_X = reposX();
   const cible = { rx: REPOS_X, ry: 0, zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 };
   const vue = { ...cible };
@@ -779,9 +954,7 @@
   let boutonsLoupe = null;
   let ouverte = -1;
   let pause = false;
-  let pointeur = null;              // position de la souris sur la scène, de -1 à 1
-  let doigt = null;                 // rotation imposée du doigt sur téléphone, en degrés (#267)
-  let gyro = 0;                     // rotation demandée par le gyroscope, en degrés (#267)
+  let tenue = null;                 // orientation donnée par le curseur, le stylet ou le doigt, en degrés (#367) ; null : au repos
   let visible = true;
   let idImage = null;
   let derniere = 0;
@@ -887,45 +1060,14 @@
     boutonsLoupe.bloc.classList.toggle('zoom-modifie', loupeActive());
   }
 
-  /* Téléphone (#267) : inclinaison selon l'endroit lu. Grenier au milieu de l'écran : penchée vers
-     l'arrière (on voit les combles) ; étage du milieu : droite ; rez-de-chaussée : penchée vers l'avant
-     (on voit le plancher). Calculée sur la mise en page, sans les transformations. */
-  const PENTE_TELEPHONE = 2.5;      // degrés, aux deux extrêmes : léger (la maison pivote sur son centre)
-  function hautPage(e) { let y = 0; for (let n = e; n; n = n.offsetParent) y += n.offsetTop; return y; }
-  function penteTelephone() {
-    const haut = maison.querySelector('.piece-grenier') || pieces[0];
-    const bas = pieces.reduce((a, b) => (b.offsetTop > a.offsetTop ? b : a));   // la plus basse à l'écran (sur téléphone, la sellerie, #321)
-    const ya = hautPage(haut) + haut.offsetHeight / 2;
-    const yb = hautPage(bas) + bas.offsetHeight / 2;
-    const milieu = window.scrollY + window.innerHeight / 2;
-    const t = Math.max(0, Math.min(1, (milieu - ya) / Math.max(1, yb - ya)));
-    return PENTE_TELEPHONE * (1 - 2 * t);       // + : vers l'arrière ; − : vers l'avant
-  }
-
-  function angles(temps) {
-    if (loupeActive()) { cible.rx = 0; cible.ry = 0; return; }   // loupe (#342) : de face, immobile
-    if (!large.matches && ouverte < 0) {         // téléphone, vue d'ensemble : ni balancement ni souris
-      if (reduit.matches || pause) { cible.rx = 0; cible.ry = 0; return; }
-      cible.rx = penteTelephone();
-      cible.ry = doigt ?? gyro;
-      return;
-    }
-    // Grand écran, pièce ouverte : posée exactement de face (#307). Sous la perspective, Chrome dessine
-    // une maison inclinée à la taille de sa mise en page puis l'étire au zoom (photos floues) ; à 0°
-    // il la dessine à sa taille réelle.
-    // Téléphone aussi (#326) : la pièce ouverte reste immobile, de face ; le balancement redessinait tout à
-    // chaque image et le paysage clignotait
-    if (ouverte >= 0) { cible.rx = 0; cible.ry = 0; return; }
-    const base = reposX();
-    const ampleur = 1;
-    if (reduit.matches || pause) { cible.rx = base; cible.ry = 0; return; }
-    if (pointeur) {
-      cible.ry = pointeur.x * 11 * ampleur;
-      cible.rx = base - pointeur.y * 6 * ampleur;
-    } else {
-      cible.ry = Math.sin(temps / 2600) * 6 * ampleur;
-      cible.rx = base + Math.sin(temps / 3400) * 1.8 * ampleur;
-    }
+  /* La maison ne bouge jamais d'elle-même (#367) : seuls le curseur, le stylet ou le doigt l'orientent, et elle
+     reste comme on l'a laissée. Ni balancement, ni pente liée au défilement, ni gyroscope. */
+  function angles() {
+    // De face et immobile : loupe (#342), pièce ouverte (#307, #326 ; Chrome la dessine alors nette), pause, mouvement réduit
+    const fixe = loupeActive() || ouverte >= 0;
+    const libre = !fixe && !pause && !reduit.matches && tenue;
+    cible.rx = libre ? tenue.rx : fixe ? 0 : reposX();
+    cible.ry = libre ? tenue.ry : 0;
   }
 
   function appliquer() {
@@ -983,12 +1125,12 @@
       idImage = requestAnimationFrame(image);
       return;
     }
-    angles(temps);
+    angles();
     // Téléphone, vue d'ensemble (#281) : la nouvelle inclinaison est posée en une fois et une transition
     // CSS la joue sur le processeur graphique. Réglée par petits pas à chaque image, elle faisait
     // redessiner toutes les faces pendant ~4 s après chaque défilement : la maison clignotait.
     if (!large.matches && ouverte < 0 && !reduit.matches) {
-      maison.dataset.glisse = geste ? 'net' : (loupeActive() || Math.abs(cible.zoom - vue.zoom) > 0.001) ? 'loupe' : doigt !== null ? 'doigt' : 'lent';
+      maison.dataset.glisse = geste ? 'net' : (loupeActive() || Math.abs(cible.zoom - vue.zoom) > 0.001) ? 'loupe' : appui ? 'doigt' : 'lent';
       let change = false;
       for (const cle of Object.keys(cible)) {
         if (Math.abs(cible[cle] - vue[cle]) > 0.01) change = true;
@@ -998,8 +1140,7 @@
       return;                                    // pas de boucle d'images : la transition fait le mouvement
     }
     if (maison.dataset.glisse) maison.dataset.glisse = '';
-    const lent = !large.matches && ouverte < 0 && doigt === null && Math.abs(cible.ry - vue.ry) < 0.5;
-    const k = reduit.matches ? 1 : 1 - Math.exp(-dt / (lent ? 650 : 160));
+    const k = reduit.matches ? 1 : 1 - Math.exp(-dt / 160);
     let ecart = 0;
     for (const cle of ['rx', 'ry']) {
       const d = cible[cle] - vue[cle];
@@ -1023,12 +1164,13 @@
       ecart = Math.max(ecart, 1);
     }
     appliquer();
-    // sur téléphone, la maison ne bouge que pour rejoindre sa cible (défilement, gyroscope, doigt)
-    const immobile = reduit.matches || pause || !large.matches || ouverte >= 0 || loupeActive();
-    const encore = visible && (!immobile || (pointeur && ouverte < 0) || doigt !== null || ecart > 0.004);
-    maison.toggleAttribute('data-anime', encore);   // posée : le navigateur la redessine nette (#359)
-    if (encore) idImage = requestAnimationFrame(image);
+    // la boucle ne tourne que le temps de rejoindre la cible
+    const encore = visible && ecart > 0.004;
+    clearTimeout(finMouvement);
+    if (encore) { maison.toggleAttribute('data-anime', true); idImage = requestAnimationFrame(image); }
+    else finMouvement = setTimeout(() => maison.removeAttribute('data-anime'), 350);   // posée : le navigateur la redessine nette (#359)
   }
+  let finMouvement = 0;
   function demarrer() {
     if (idImage === null && visible) { derniere = 0; idImage = requestAnimationFrame(image); }
   }
@@ -1079,6 +1221,7 @@
       li.querySelector('.piece-ouvrir').setAttribute('aria-expanded', String(elle));
       li.querySelectorAll('.objet, .indice, .meuble-cadeau').forEach((b) => { b.tabIndex = elle ? 0 : -1; });
     });
+    tenue = null;                                  // en sortant de la pièce, la maison sera de face
     contenu.innerHTML = pieces[i].querySelector('.piece-texte').innerHTML;
     position.textContent = position.dataset.modele.replace('{i}', String(i + 1));
     cartel.hidden = false;
@@ -1144,71 +1287,93 @@
     if (ligne) activerObjet(ligne.dataset.objet);
   });
 
-  /* ----- Inclinaison à la souris ----- */
-  scene.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    const r = scene.getBoundingClientRect();
-    pointeur = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: ((e.clientY - r.top) / r.height) * 2 - 1 };
+  /* ----- Orienter la maison (#367) : curseur, stylet ou doigt -----
+     Curseur (ou stylet tenu au-dessus de l'écran) : la maison se tourne vers lui. Une fois entré dans la scène, il
+     continue de l'orienter partout dans la fenêtre, en-tête compris ; plus haut, on découvre les plafonds, plus bas,
+     les planchers. Hors de la fenêtre, le navigateur ne donne plus sa position, sauf bouton enfoncé : la maison
+     finit donc son mouvement dans la direction de la sortie. Bouton enfoncé, on la suit même dehors.
+     Doigt ou stylet posé : on fait glisser depuis la maison. Départ horizontal, ou bref appui avant de glisser :
+     la rotation est alors libre dans les deux sens ; départ vertical : la page défile. */
+  const limites = () => (large.matches ? { rx: 32, ry: 34 } : { rx: 15, ry: 26 });
+  const borne = (v, max) => Math.max(-max, Math.min(max, v));
+  function orienter(rx, ry) {
+    const max = limites();
+    tenue = { rx: borne(rx, max.rx), ry: borne(ry, max.ry) };
     demarrer();
-  });
-  scene.addEventListener('pointerleave', () => { pointeur = null; demarrer(); });
-
-  /* ----- Téléphone : rotation au gyroscope ou au doigt (#267) ----- */
-  // Gyroscope : seule une bascule franche (au-delà de 14° par rapport à la position habituelle,
-  // qui se recale doucement) fait pivoter la maison, jusqu'à 12°. Sans demande d'autorisation :
-  // là où le navigateur en exige une (iPhone), il n'y a que le doigt.
-  const ZONE_MORTE = 14, BASCULE_MAXI = 36, ROTATION_MAXI = 12;
-  let repere = null;
-  addEventListener('deviceorientation', (e) => {
-    if (large.matches || typeof e.gamma !== 'number') return;
-    const g = e.gamma * (screen.orientation?.angle === 180 ? -1 : 1);
-    if (repere === null) repere = g;
-    const ecart = g - repere;
-    let voulu = 0;
-    if (Math.abs(ecart) > ZONE_MORTE) {
-      voulu = Math.sign(ecart) * Math.min(1, (Math.abs(ecart) - ZONE_MORTE) / (BASCULE_MAXI - ZONE_MORTE)) * ROTATION_MAXI;
-    } else {
-      repere += ecart * 0.02;                    // la position de repos suit la façon de tenir le téléphone
+  }
+  let suivi = false;                             // le curseur est entré dans la scène
+  const survole = (e) => e.pointerType === 'mouse' || (e.pointerType === 'pen' && !e.buttons);
+  addEventListener('pointermove', (e) => {
+    if (!survole(e)) return;
+    const r = scene.getBoundingClientRect();
+    if (!suivi) {
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      suivi = true;
     }
-    if (Math.abs(voulu - gyro) > 0.2) { gyro = voulu; demarrer(); }
+    if (!visible || ouverte >= 0 || loupeActive()) return;
+    if (tournee && !tournee.bouge && Math.hypot(e.clientX - tournee.x, e.clientY - tournee.y) > 6) {
+      tournee.bouge = true; glisse = true;
+      scene.setPointerCapture?.(e.pointerId);     // le curseur reste suivi hors de la fenêtre
+    }
+    // milieu de la partie visible de la scène : de face
+    const cy = (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
+    orienter(-(e.clientY - cy) / (innerHeight / 2) * 28, (e.clientX - (r.left + r.width / 2)) / (r.width / 2) * 22);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', (e) => {
+    if (!survole(e) || e.buttons || !suivi || !visible || ouverte >= 0 || loupeActive()) return;
+    const max = limites(), v = { ...(tenue ?? { rx: 0, ry: 0 }) };
+    if (e.clientY <= 0) v.rx = max.rx; else if (e.clientY >= innerHeight - 1) v.rx = -max.rx;
+    if (e.clientX <= 0) v.ry = -max.ry; else if (e.clientX >= innerWidth - 1) v.ry = max.ry;
+    orienter(v.rx, v.ry);
   });
-  // Doigt (#267, #275) : un glissé qui part de la maison la fait tourner légèrement ; au lâcher, elle
-  // revient. Un glissé qui part d'ailleurs (marges, ciel, sol) change de page : balayage.js ignore la
-  // zone de la maison ([data-zone-geste]). Le défilement vertical reste libre (touch-action: pan-y).
+  let tournee = null;                            // bouton de souris enfoncé sur la scène
+  scene.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    glisse = false;
+    if (ouverte < 0 && !loupeActive() && !e.target.closest('.univers-loupe')) tournee = { x: e.clientX, y: e.clientY, bouge: false };
+  });
+  for (const nom of ['pointerup', 'pointercancel']) addEventListener(nom, () => { tournee = null; });
+
+  // Un glissé qui part d'ailleurs (marges, ciel, sol) change de page : balayage.js ignore la zone de la
+  // maison ([data-zone-geste]).
   maison.dataset.zoneGeste = '';
   let appui = null;
   let glisse = false;
+  const APPUI_LONG = 300;                        // ms : au-delà, le glissé tourne la maison dans tous les sens
   const surMaison = (x, y) => {
     const r = maison.querySelector('.maison-pieces').getBoundingClientRect();
     const t = toit.getBoundingClientRect();
     return x >= r.left && x <= r.right && y >= Math.min(r.top, t.top) && y <= r.bottom;
   };
   scene.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' || large.matches || ouverte >= 0 || !e.isPrimary || loupeActive()) return;
-    if (!surMaison(e.clientX, e.clientY)) return;
-    appui = { x: e.clientX, y: e.clientY, depart: cible.ry };
+    if (e.pointerType === 'mouse' || ouverte >= 0 || !e.isPrimary || loupeActive()) return;
     glisse = false;
+    if (!surMaison(e.clientX, e.clientY)) return;
+    appui = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, depart: tenue ?? { rx: reposX(), ry: 0 }, tourne: false };
   });
-  scene.addEventListener('pointermove', (e) => {
-    if (!appui || e.pointerType === 'mouse') return;
-    if (pince || loupeActive()) { appui = null; doigt = null; return; }   // pincement ou loupe : pas de rotation
+  addEventListener('pointermove', (e) => {        // sur la fenêtre : le doigt peut passer sur l'en-tête, ou sortir
+    if (!appui || e.pointerId !== appui.id) return;
+    if (pince || loupeActive()) { appui = null; return; }   // pincement ou loupe : pas de rotation
     const dx = e.clientX - appui.x, dy = e.clientY - appui.y;
-    if (!glisse) {
+    if (!appui.tourne) {
       if (Math.hypot(dx, dy) < 10) return;
-      if (Math.abs(dx) < Math.abs(dy) * 1.2) { appui = null; return; }   // geste vertical : défilement
+      if (e.timeStamp - appui.t < APPUI_LONG && Math.abs(dx) < Math.abs(dy) * 1.2) { appui = null; return; }   // geste vertical : défilement
+      appui.tourne = true;
     }
     glisse = true;
-    doigt = Math.max(-16, Math.min(16, appui.depart + dx * 0.12));
-    demarrer();
+    orienter(appui.depart.rx - dy * 0.1, appui.depart.ry + dx * 0.14);
   });
   const lacher = () => {
     if (!appui) return;
-    appui = null;
-    doigt = null;
+    appui = null;                                // la maison reste comme on l'a laissée
     demarrer();
   };
-  scene.addEventListener('pointerup', lacher);
-  scene.addEventListener('pointercancel', lacher);
+  addEventListener('pointerup', lacher);
+  addEventListener('pointercancel', lacher);
+  // Après un bref appui sans bouger, le glissé vertical tourne la maison au lieu de faire défiler la page
+  scene.addEventListener('touchmove', (e) => {
+    if (appui && e.touches.length === 1 && e.cancelable && (appui.tourne || e.timeStamp - appui.t >= APPUI_LONG)) e.preventDefault();
+  }, { passive: false });
   scene.addEventListener('click', (e) => {          // le clic qui suit un glissé n'ouvre rien
     if (!glisse) return;
     glisse = false;
@@ -1227,7 +1392,7 @@
   scene.addEventListener('touchstart', (e) => {
     if (e.touches.length === 2) {
       e.preventDefault();
-      appui = null; doigt = null; tire = null;
+      appui = null; tire = null;
       pince = { ecart: ecartDoigts(e.touches), m: milieu(e.touches) };
       geste = true;
     } else if (e.touches.length === 1 && loupeActive()) {
@@ -1467,15 +1632,7 @@
     viser(ouverte);                               // recadre aussi la loupe (#342)
     demarrer();
   }).observe(scene);
-  // Téléphone : la bonne inclinaison dès le chargement, même si la scène n'est pas encore à l'écran (#267)
-  function poserPenteTelephone() {
-    if (large.matches || ouverte >= 0) return;
-    cible.rx = vue.rx = reduit.matches ? 0 : penteTelephone();
-    cible.ry = vue.ry = 0;
-    appliquer();
-  }
-  poserPenteTelephone();
-  large.addEventListener('change', () => { viser(ouverte); poserPenteTelephone(); demarrer(); });
+  large.addEventListener('change', () => { tenue = null; viser(ouverte); demarrer(); });
   reduit.addEventListener('change', demarrer);
   new IntersectionObserver((entrees) => {
     visible = entrees[0].isIntersecting;
