@@ -770,7 +770,7 @@
   // de pièces, 6° faisaient grossir et déborder le bas, sans marge pour le paysage (#259).
   // Sur grand écran, l'œil est au-dessus du faîtage (perspective-origin, #312) : la maison n'a plus besoin
   // d'être penchée vers l'arrière pour montrer ses planchers ; les pans de lauzes se voient en perspective.
-  const reposX = () => (large.matches && neige ? 1 : 6);
+  const reposX = () => (large.matches && neige ? 0 : 6);   // grand écran : de face, l'œil à hauteur des étages (#359)
   const REPOS_X = reposX();
   const cible = { rx: REPOS_X, ry: 0, zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 };
   const vue = { ...cible };
@@ -942,12 +942,15 @@
   // Effet drone (#271) : la maison et le paysage ne font qu'un bloc filmé par une caméra embarquée.
   // Quand la maison pivote ou s'incline, montagnes, neige et étoiles glissent du même mouvement
   // (décalage des arrière-plans de la scène, sans calque supplémentaire).
+  // Voûte céleste (#359) : étoiles, constellations et étoile du berger sur leur propre calque, déplacé par une
+  // transformation. Avant, le fond de toute la scène était repeint à chaque image du mouvement : la scène
+  // clignotait sur grand écran.
+  const voute = document.createElement('div');
+  voute.className = 'univers-voute';
+  voute.setAttribute('aria-hidden', 'true');
+  scene.prepend(voute);
   function deplacerMonde() {
-    if (!large.matches) {                         // téléphone : étoiles fixes, sinon tout le fond de la scène
-      scene.style.setProperty('--monde-x', '0px'); // serait repeint à chaque mouvement (#281)
-      scene.style.setProperty('--monde-y', '0px');
-      return;
-    }
+    if (!large.matches) { voute.style.transform = ''; return; }   // téléphone : étoiles fixes (#281)
     // Le ciel suit le paysage, en plus lent (#299) : le paysage, à la profondeur « loin » derrière la
     // maison, se déplace à l'écran de loin × sin(angle) × réduction de perspective ; la voûte céleste,
     // plus lointaine encore, n'en fait que 60 %.
@@ -956,8 +959,7 @@
     const rad = Math.PI / 180;
     const x = -k * Math.sin(vue.ry * rad);
     const y = k * (Math.sin(vue.rx * rad) - Math.sin(base * rad));
-    scene.style.setProperty('--monde-x', `${x.toFixed(1)}px`);
-    scene.style.setProperty('--monde-y', `${y.toFixed(1)}px`);
+    voute.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
   }
 
   // Sur écran étroit, le balancement est suspendu pendant le défilement : le téléphone peint alors
@@ -998,15 +1000,33 @@
     const lent = !large.matches && ouverte < 0 && doigt === null && Math.abs(cible.ry - vue.ry) < 0.5;
     const k = reduit.matches ? 1 : 1 - Math.exp(-dt / (lent ? 650 : 160));
     let ecart = 0;
-    for (const cle of Object.keys(cible)) {
+    for (const cle of ['rx', 'ry']) {
       const d = cible[cle] - vue[cle];
       vue[cle] = Math.abs(d) < 0.004 ? cible[cle] : vue[cle] + d * k;   // arrive pile sur sa cible (#307)
       ecart = Math.max(ecart, Math.abs(d));
     }
+    // Zoom et cadrage (#359) : glissement souple et amorti, dans les deux sens (pièce ⇄ vue d'ensemble ⇄
+    // loupe). Le grossissement avance en échelle logarithmique (chaque cran paraît égal) et c'est la place à
+    // l'écran du centre de la maison, P = o + zoom × d, qui glisse : la pièce visée ne fait plus de détour.
+    const kz = reduit.matches || geste ? 1 : 1 - Math.exp(-dt / 320);
+    const pvx = vue.ox + vue.zoom * vue.dx, pvy = vue.oy + vue.zoom * vue.dy;
+    const pcx = cible.ox + cible.zoom * cible.dx, pcy = cible.oy + cible.zoom * cible.dy;
+    const dz = Math.log(cible.zoom / vue.zoom), dpx = pcx - pvx, dpy = pcy - pvy;
+    if (Math.abs(dz) < 0.002 && Math.hypot(dpx, dpy) < 0.6) {
+      for (const cle of ['zoom', 'ox', 'oy', 'dx', 'dy']) vue[cle] = cible[cle];   // pile sur la cible (#307)
+    } else {
+      vue.zoom *= Math.exp(dz * kz);
+      vue.dx = cible.dx; vue.dy = cible.dy;
+      vue.ox = pvx + dpx * kz - vue.zoom * vue.dx;
+      vue.oy = pvy + dpy * kz - vue.zoom * vue.dy;
+      ecart = Math.max(ecart, 1);
+    }
     appliquer();
     // sur téléphone, la maison ne bouge que pour rejoindre sa cible (défilement, gyroscope, doigt)
     const immobile = reduit.matches || pause || !large.matches || ouverte >= 0 || loupeActive();
-    if (visible && (!immobile || (pointeur && ouverte < 0) || doigt !== null || ecart > 0.004)) idImage = requestAnimationFrame(image);
+    const encore = visible && (!immobile || (pointeur && ouverte < 0) || doigt !== null || ecart > 0.004);
+    maison.toggleAttribute('data-anime', encore);   // posée : le navigateur la redessine nette (#359)
+    if (encore) idImage = requestAnimationFrame(image);
   }
   function demarrer() {
     if (idImage === null && visible) { derniere = 0; idImage = requestAnimationFrame(image); }
@@ -1094,13 +1114,15 @@
   // d'ensemble (#305). La maquette laisse passer les clics (pointer-events: none), d'où le test sur le
   // cadre de la pièce ; les indices arrêtent leur clic avant, celui qui suit un glissé est annulé plus haut.
   scene.addEventListener('click', (e) => {
-    if (ouverte < 0 || e.target.closest('.piece-ouvrir, .cartel, button, a, dialog')) return;
-    const r = pieces[ouverte].getBoundingClientRect();
-    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+    // un clic ailleurs que sur un objet de la pièce la referme : sur un mur, le paysage, ou dans la pièce
+    // elle-même, comme un interrupteur (#359)
+    if (ouverte < 0 || e.target.closest('.piece-ouvrir, .cartel, button, a, dialog, .univers-loupe')) return;
     fermer({ focus: false });
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && ouverte >= 0 && !document.querySelector('dialog[open]')) fermer();
+    if (e.key !== 'Escape' || document.querySelector('dialog[open], .billet')) return;
+    if (ouverte >= 0) fermer();                       // Échap : on quitte la pièce (#359)
+    else if (loupeActive()) { remettreLoupe(); demarrer(); }   // ou la loupe
   });
 
   /* ----- Objets : pastille ⇄ ligne du cartel ----- */

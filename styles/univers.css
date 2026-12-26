@@ -680,7 +680,7 @@
 :root[data-saison="hiver"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); --nuit-constellations: var(--constellations, none); }
 /* Du 25 décembre (jour de Noël compris, #330) à l'Épiphanie, l'étoile du berger (Vénus) brille plus fort, bas sur l'horizon à l'ouest */
 :root[data-saison="hiver"]:is([data-fete="berger"], [data-fete="jour-de-noel"])[data-theme="sombre"] .univers-scene {
-  --astre: radial-gradient(circle at calc(13% + var(--monde-x, 0px)) calc(34% + var(--monde-y, 0px)),
+  --astre: radial-gradient(circle at 13% 34%,
     #fff 0 0.16rem, hsl(52 100% 92% / 0.95) 0.24rem, hsl(48 100% 82% / 0.45) 0.6rem, hsl(46 100% 76% / 0.14) 1.6rem, transparent 3.2rem);
 }
 /* Téléphone (#328) : la maison couvre presque toute la largeur ; l'étoile monte dans le ciel au-dessus du toit */
@@ -785,14 +785,24 @@
      glissent avec elle ; au bas de la scène, la neige du sol */
   background:
     linear-gradient(var(--neige-sol), var(--neige-sol)) 0 100% / 100% calc(var(--paysage-h) * 0.5) no-repeat,   /* jusque derrière le bout du sol, vu d'en haut (#312) */
-    var(--astre),                                                                            /* étoile du berger (#312) */
-    var(--nuit-constellations) var(--monde-x, 0px) var(--monde-y, 0px) / var(--constellations-taille, 100% 60%) no-repeat,   /* (#287) */
-    var(--nuit-etoiles) var(--monde-x, 0px) var(--monde-y, 0px) / 600px 600px repeat,
     var(--ciel);
+}
+/* Voûte céleste (#359) : étoile du berger (#312), constellations (#287) et étoiles sur un calque à part, plus
+   grand que la scène (marge de 160 px, pour glisser sans laisser de bord nu), que scripts/univers.js déplace
+   par transformation : la scène n'est plus repeinte à chaque image du mouvement. Les positions et tailles en %
+   se rapportent à la boîte intérieure, qui a la taille de la scène. */
+.univers-voute {
+  position: absolute; inset: -160px; padding: 160px; box-sizing: border-box; pointer-events: none;
+  background:
+    var(--astre) 0 0 / 100% 100% no-repeat,
+    var(--nuit-constellations, none) 0 0 / var(--constellations-taille, 100% 60%) no-repeat,
+    var(--nuit-etoiles, none) 0 0 / 600px 600px repeat;
+  background-origin: content-box;
+  will-change: transform;
 }
 /* Vue un peu plongeante sur grand écran (#312) : l'œil au-dessus du faîtage, les deux pans de lauzes fuient
    vers l'arrière en perspective ; le dessous de l'avancée se découvre quand on lève la souris */
-@media (min-width: 40em) { :root[data-saison] .univers-scene { perspective-origin: 50% -38%; } }
+@media (min-width: 40em) { :root[data-saison] .univers-scene { perspective-origin: 50% 28%; } }   /* l'œil à hauteur des étages (#359) : on voit le haut des murs et les plafonniers ; avant : au-dessus du faîtage (#312) */
 /* Téléphone (#323) : la maison fait plusieurs écrans de haut, l'œil est loin du rez-de-chaussée et du grenier ;
    une perspective plus longue adoucit la plongée : le haut des murs du fond (photos de la sellerie) reste visible */
 @media (max-width: 39.99em) { .univers-scene { perspective: 2600px; } }
@@ -1167,13 +1177,17 @@
    Toute l'année : tapis persan au sol, fauteuil bergère et son plaid, table basse et mug fumant.
    Traîneau et jour de Noël : sapin décoré dans l'angle du fond, à gauche, ses LED blanc chaud qui
    scintillent ; le 25/12, un cadeau à son pied. Debout dans la boîte de la pièce, face à l'ouverture. */
+/* Le tapis garde ses proportions (#359) : un chemin de tapis dessiné aux proportions du sol (téléphone
+   environ 2,9 : 1 ; grand écran, salle très large, environ 7,2 : 1) au lieu d'un tapis étiré */
+.piece.piece-commune { --tapis: url("../medias/univers/tapis.webp?v=4"); }
+@media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=1"); } }
 .piece.piece-commune .face-sol {
-  background: url("../medias/univers/tapis.webp?v=3") 50% 52% / 74% 80% no-repeat,
+  background: var(--tapis) 50% 52% / 74% auto no-repeat,
     repeating-linear-gradient(90deg, hsl(var(--ombre-teinte) / 0.12) 0 1px, transparent 1px 9%),
     linear-gradient(0deg, hsl(32 40% 78%), hsl(32 36% 70%));
 }
 :root[data-theme="sombre"] .piece.piece-commune .face-sol {
-  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), url("../medias/univers/tapis.webp?v=3") 50% 52% / 74% 80% no-repeat,
+  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), var(--tapis) 50% 52% / 74% auto no-repeat,
     repeating-linear-gradient(90deg, hsl(0 0% 0% / 0.2) 0 1px, transparent 1px 9%), linear-gradient(0deg, hsl(30 16% 30%), hsl(30 14% 25%));
 }
 .meuble {
@@ -1339,7 +1353,7 @@
 .univers-scene[data-loupe] { touch-action: none; cursor: grab; }
 .univers-scene[data-tire] { cursor: grabbing; }
 .maison[data-glisse="net"], .maison[data-glisse="net"] .chalet-lampe { transition: none; }
-.maison[data-glisse="loupe"], .maison[data-glisse="loupe"] .chalet-lampe { transition: transform 0.3s ease-out; }
+.maison[data-glisse="loupe"], .maison[data-glisse="loupe"] .chalet-lampe { transition: transform 0.55s cubic-bezier(0.25, 0.1, 0.25, 1); }   /* doux, dans les deux sens (#359) */
 /* Le portrait de la salle commune ne se laisse pas agrandir : sous la loupe, il se voile */
 .cheminee-portrait { transition: filter 0.3s; }
 .maison[data-loupe] .cheminee-portrait { filter: blur(7px) saturate(0.7); }
@@ -1347,3 +1361,8 @@
    affichée au lieu d'étirer l'image d'avant (textes et contours nets) */
 .maison[data-loupe]:not([data-geste]) { will-change: auto; }
 @media (max-width: 39.99em) { .cartel { padding-bottom: 3.6rem; } }   /* la bascule de zoom ne cache pas la fin du texte */
+/* Bascule de la maison : le plateau dessiné se décale de la marge intérieure, la crête reste au milieu (#359) */
+.univers-loupe .zoom-plateau { left: calc(0.55rem + 0.4rem + 1.15rem + 0.4rem); }
+/* Grand écran, maison posée (pièce ouverte, loupe, ou pause) : plus « en mouvement » pour le navigateur, qui la
+   redessine à la taille affichée au lieu d'étirer l'image d'avant (photos de la sellerie nettes, #359) */
+@media (min-width: 40em) { .maison:not([data-anime]) { will-change: auto; } }
