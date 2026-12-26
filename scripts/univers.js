@@ -96,20 +96,26 @@
     maison.style.setProperty('--porte-h', `${(etage.offsetHeight * 0.75).toFixed(1)}px`);
     const sellerie = etagesEl.querySelector('.piece-sellerie');          // hauteur du rez-de-chaussée, pour l'écurie (#313)
     if (sellerie) etagesEl.style.setProperty('--rdc', `${(etagesEl.offsetHeight - sellerie.offsetTop + parseFloat(getComputedStyle(sellerie).getPropertyValue('--cloison') || 0) / 2).toFixed(0)}px`);
+    const grenier = maison.querySelector('.piece-grenier');           // grenier bas de plafond : moins profond
+    if (grenier) grenier.style.setProperty('--p', `${Math.min(largeur * 0.32, grenier.offsetHeight * 0.45).toFixed(1)}px`);
     if (neige) {
       poserPentes();
       poserCombles();
+      poserFenetres();
       poserSolEtDecor();
       poserConstellations();
     }
-    const grenier = maison.querySelector('.piece-grenier');           // grenier bas de plafond : moins profond
-    if (grenier) grenier.style.setProperty('--p', `${Math.min(largeur * 0.32, grenier.offsetHeight * 0.45).toFixed(1)}px`);
   }
 
   /* ----- Chalet enneigé (#255) ----- */
   // Combles du grenier (#269, #271) : le grenier remplit le pignon ; ses rampants sont parallèles
   // au toit, juste dessous (écart minimal). Ils rejoignent les murs au « genou » (ou le plancher si
   // le toit descend plus bas). Les fermes sont redessinées à ces proportions.
+  const hautDans = (e, parent) => {              // hauteur d'un élément dans un ancêtre, sans l'effet de la 3D
+    let y = 0;
+    for (; e && e !== parent; e = e.offsetParent) y += e.offsetTop;
+    return y;
+  };
   function poserCombles() {
     const g = maison.querySelector('.piece-grenier');
     if (!g) return;
@@ -133,6 +139,19 @@
     const d = `M50 0L${kx.toFixed(1)} ${ky.toFixed(1)}M50 0L${(100 - kx).toFixed(1)} ${ky.toFixed(1)}`
       + `M${ex.toFixed(1)} ${ey.toFixed(1)}H${(100 - ex).toFixed(1)}M50 0V${ey.toFixed(1)}`;
     g.querySelectorAll('.chalet-ferme path').forEach((p) => p.setAttribute('d', d));
+    // Œil-de-bœuf (#372) : au plus près de l'entrait, entre l'enseigne du faîte et le haut de la porte. L'enseigne
+    // est devant, lui au fond : on compare leurs hauteurs à l'écran, maison de face.
+    const enseigne = toit.querySelector('.toit-enseigne'), porte = g.querySelector('.porte-fond'), oeil = g.querySelector('.fenetre-oeil');
+    if (!enseigne || !porte || !oeil) return;
+    const css = getComputedStyle(scene), P = parseFloat(css.perspective) || 1400, z = parseFloat(g.style.getPropertyValue('--p')) || 60;
+    const y0 = parseFloat(css.perspectiveOrigin.split(' ')[1]) - maison.offsetTop - toit.offsetTop - hautDans(g, toit);
+    const auFond = (y) => y0 + (y - y0) * (P + 0.88 * z) / P;                       // hauteur, au fond, cachée derrière y
+    const haut = auFond(hautDans(enseigne, toit) + enseigne.offsetHeight - hautDans(g, toit)) + 3;
+    const bas = h - porte.offsetHeight - 3;
+    const d2 = Math.max(18, Math.min(bas - haut, porte.offsetHeight * 0.8));
+    const centre = Math.max(haut + d2 / 2, Math.min(bas - d2 / 2, (ey / 100) * h));
+    g.style.setProperty('--oeil', `${d2.toFixed(1)}px`);
+    g.style.setProperty('--oeil-y', `${centre.toFixed(1)}px`);
   }
 
   /* Sol, paysage et sapins solidaires de la maison (#275) : un seul bloc qui tourne avec elle.
@@ -254,6 +273,14 @@
 
   // Pentes du toit : angle et longueur du pignon, pour y poser les lauzes et la neige
   const toit = maison.querySelector('.maison-toit');
+  // Fenêtres vues du dehors (#372) : à la même hauteur que dedans, sur le flanc de la maison
+  function poserFenetres() {
+    maison.querySelectorAll('.fenetre-dehors').forEach((e) => {
+      const piece = maison.querySelector(`.piece-${e.dataset.salle}`);
+      e.style.top = `${(piece.offsetTop + piece.offsetHeight * 0.2).toFixed(1)}px`;
+      e.style.height = `${(piece.offsetHeight * 0.5).toFixed(1)}px`;
+    });
+  }
   function poserPentes() {
     const l = toit.offsetWidth / 2, h = toit.offsetHeight;
     toit.style.setProperty('--pente-angle', `${(Math.atan2(h, l) * 180 / Math.PI).toFixed(2)}deg`);
@@ -755,6 +782,22 @@
       soffite.setAttribute('aria-hidden', 'true');
       toit.append(soffite);
     }
+    // Fenêtres (#372) : dans le mur de rondins des salles du bord (dedans et dehors) ; œil-de-bœuf au grenier.
+    // La sellerie garde ses murs d'écurie.
+    const fenetre = (parent, classe) => {
+      const e = document.createElement('span');
+      e.className = `fenetre ${classe}`;
+      e.setAttribute('aria-hidden', 'true');
+      parent?.append(e);
+      return e;
+    };
+    for (const [cote, nom, salles] of [['g', 'gauche', ['bibliotheque', 'atelier']], ['d', 'droite', ['piste', 'cabinet', 'commune']]]) {
+      for (const salle of salles) {
+        fenetre(maison.querySelector(`.piece-${salle} .face-${nom}`), 'fenetre-mur');
+        fenetre(maison.querySelector(`.chalet-flanc-${cote}`), 'fenetre-dehors').dataset.salle = salle;
+      }
+    }
+    fenetre(maison.querySelector('.piece-grenier .piece-boite'), 'fenetre-oeil');
     // Combles du grenier (#269) : rampants lambrissés et fermes de charpente triangulaires
     const grenier = maison.querySelector('.piece-grenier .piece-boite');
     if (grenier) {
@@ -772,6 +815,7 @@
       }
     }
     poserCombles();
+    poserFenetres();
     poserSolEtDecor();
     poserConstellations();
     for (const zone of [maison.querySelector('.maison-pieces'), maison.querySelector('.piece-grenier')]) {

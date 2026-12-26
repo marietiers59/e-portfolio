@@ -355,6 +355,29 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     }
   });
 
+  test('fenêtres : murs de rondins des salles du bord, œil-de-bœuf entre l\'enseigne et la porte (#372)', async ({ page }) => {
+    await fixerDate(page, '2026-12-26T18:00:00');
+    for (const [width, height] of [[1920, 945], [1366, 657], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('pages/univers.html');
+      for (const [salle, cote] of [['bibliotheque', 'gauche'], ['atelier', 'gauche'], ['piste', 'droite'], ['cabinet', 'droite'], ['commune', 'droite']]) {
+        await expect(page.locator(`.piece-${salle} .face-${cote} .fenetre-mur`), salle).toHaveCount(1);
+        await expect(page.locator(`.chalet-flanc-${cote[0]} .fenetre-dehors[data-salle="${salle}"]`), salle).toHaveCount(1);   // la même, vue du dehors
+      }
+      await expect(page.locator('.fenetre')).toHaveCount(11);                  // rien dans la sellerie ni dans les quatre salles du milieu
+      const m = await page.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const o = r('.fenetre-oeil'), p = r('.piece-grenier .porte-fond'), e = r('.toit-enseigne'), h = r('.piece-grenier .piece-picto');
+        return { sousEnseigne: o.top - e.bottom, surPorte: p.top - o.bottom, axe: o.left + o.width / 2 - p.left - p.width / 2, taille: o.width, logo: o.left - h.right };
+      });
+      expect(m.sousEnseigne).toBeGreaterThanOrEqual(0);
+      expect(m.surPorte).toBeGreaterThanOrEqual(0);
+      expect(Math.abs(m.axe)).toBeLessThan(2);
+      expect(m.taille).toBeGreaterThan(16);
+      expect(m.logo).toBeGreaterThan(0);                                       // le logo haltère a laissé la place
+    }
+  });
+
   test('ciel de nuit : constellations entières, étoile du berger à l\'écart (#371)', async ({ page }) => {
     await fixerDate(page, '2026-12-26T22:00:00');
     for (const [width, height] of [[1920, 945], [1366, 657], [820, 1100], [390, 844]]) {
