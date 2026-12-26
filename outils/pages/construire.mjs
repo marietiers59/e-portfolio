@@ -15,6 +15,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dessinerPlan, planGoogle } from './plan.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MODELES = join(RACINE, 'modeles');
@@ -102,7 +103,7 @@ function garderLangue(texte, langue, fichier) {
   return sortie + texte.slice(debut);
 }
 
-/* ---------- 2. Variables : {{racine}}, {{page:…}}, {{traduction}}, {{fragment:…}} ---------- */
+/* ---------- 2. Variables : {{racine}}, {{page:…}}, {{traduction}}, {{fragment:…}}, {{plan}} ---------- */
 const VARIABLE = /\{\{([a-z-]+)(?::([a-z0-9-]+))?\}\}/g;
 
 function remplacerVariables(texte, { id, langue, sortie, pages, fichier }) {
@@ -133,6 +134,8 @@ function remplacerVariables(texte, { id, langue, sortie, pages, fichier }) {
         }
         return readFileSync(chemin, 'utf8');
       }
+      case 'plan':
+        return tout;                           // remplacé par toutRendre() : le plan se lit dans les autres pages rendues
       default:
         throw new ErreurModele(fichier, texte, position, `variable inconnue ${tout}`);
     }
@@ -153,17 +156,23 @@ export function rendre(id, langue, pages = lireCorrespondances()) {
 /** Toutes les pages : [{ id, langue, sortie, contenu }]. */
 export function toutRendre() {
   const pages = lireCorrespondances();
-  return Object.entries(pages).flatMap(([id, sorties]) =>
+  const rendues = Object.entries(pages).flatMap(([id, sorties]) =>
     LANGUES.filter((langue) => sorties[langue]).map((langue) => ({
       id, langue, sortie: sorties[langue], contenu: rendre(id, langue, pages),
     })));
+  return rendues.map((page) => ({
+    ...page,
+    contenu: page.contenu.replace(/^([ \t]*)\{\{plan\}\}/gm, (_, retrait) =>
+      dessinerPlan({ rendues, langue: page.langue, pages, depuis: page.sortie, adresse }).replace(/^/gm, retrait)),
+  }));
 }
 
 /* ---------- Ligne de commande ---------- */
 function principal(argumentsCommande) {
   const verifier = argumentsCommande.includes('--verifier');
   const differentes = [];
-  for (const { sortie, contenu } of toutRendre()) {
+  const rendues = toutRendre();
+  for (const { sortie, contenu } of [...rendues, { sortie: 'sitemap.xml', contenu: planGoogle(rendues) }]) {
     const chemin = join(RACINE, sortie);
     const actuel = existsSync(chemin) ? readFileSync(chemin, 'utf8') : null;
     if (actuel === contenu) {

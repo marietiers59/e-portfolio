@@ -54,6 +54,7 @@ Pas de marqueur à l'intérieur d'un commentaire HTML : on écrit alors les deux
 | `{{page:identifiant}}` | lien vers une page, dans la même langue | `{{page:competences}}` → `competences.html` ou `skills.html` |
 | `{{traduction}}` | la même page dans l'autre langue | le drapeau de la barre du haut |
 | `{{fragment:nom}}` | contenu de `modeles/fragments/nom.fr.html` ou `.en.html` | le nuage de compétences |
+| `{{plan}}` | le plan du site façon `tree` (`plan.mjs`), seul sur sa ligne | `modeles/plan.html` |
 
 Une page sans version anglaise (l'espace personnel) n'a que `"fr"` dans `pages.json` ;
 `{{page:espace}}` mène alors à la version française depuis les deux langues.
@@ -63,7 +64,11 @@ Une page sans version anglaise (l'espace personnel) n'a que `"fr"` dans `pages.j
 1. Ajouter son entrée dans `modeles/pages.json`, par exemple
    `"stages": { "fr": "pages/stages.html", "en": "en/internships.html" }`.
 2. Créer `modeles/stages.html`, puis lancer `node outils/pages/construire.mjs`.
-3. Si Google doit la proposer : ajouter sa ligne `<link rel="canonical">` et ses deux adresses dans `sitemap.xml` ; sinon, `<meta name="robots" content="noindex">` (vérifié par `tests/referencement.spec.mjs`).
+3. Si Google doit la proposer : ajouter sa ligne `<link rel="canonical">` ; sinon, `<meta name="robots" content="noindex">` (vérifié par `tests/referencement.spec.mjs`).
+
+Le **plan du site** et `sitemap.xml` se mettent à jour à chaque génération : pages de `pages.json`,
+rubriques (titres `h2` dotés d'un `id`), cartes de projets et PDF. Pour laisser une page hors du plan
+visible, ajouter `"plan": false` à son entrée.
 
 En cas d'erreur (bloc jamais refermé, page ou variable inconnue), le script indique le modèle et
 la ligne concernés, et n'écrit rien.
