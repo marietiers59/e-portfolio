@@ -364,7 +364,15 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
         await expect(page.locator(`.piece-${salle} .face-${cote} .fenetre-mur`), salle).toHaveCount(1);
         await expect(page.locator(`.chalet-flanc-${cote[0]} .fenetre-dehors[data-salle="${salle}"]`), salle).toHaveCount(1);   // la même, vue du dehors
       }
-      await expect(page.locator('.fenetre')).toHaveCount(11);                  // rien dans la sellerie ni dans les quatre salles du milieu
+      const vues = await page.locator('.fenetre-mur').evaluateAll((l) => l.filter((e) => getComputedStyle(e).display !== 'none')
+        .map((e) => `${e.closest('.piece').dataset.piece} ${e.parentElement.classList.contains('face-gauche') ? 'g' : 'd'}`));
+      const dehors = await page.locator('.fenetre-dehors').evaluateAll((l) => l.filter((e) => getComputedStyle(e).display !== 'none').length);
+      expect(dehors).toBe(vues.length);                                        // autant dehors que dedans
+      if (width > 640) expect(vues.sort()).toEqual(['atelier g', 'bibliotheque g', 'cabinet d', 'commune d', 'piste d']);   // rien dans la sellerie ni au milieu
+      else {                                                                   // téléphone : des deux côtés, sellerie à droite seulement (#378)
+        expect(vues).toHaveLength(19);
+        expect(vues.filter((v) => v.startsWith('sellerie'))).toEqual(['sellerie d']);
+      }
       const m = await page.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
         const o = r('.fenetre-oeil'), p = r('.piece-grenier .porte-fond'), e = r('.toit-enseigne'), h = r('.piece-grenier .piece-picto');

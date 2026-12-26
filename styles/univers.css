@@ -1276,6 +1276,7 @@
 }
 .fenetre-mur, .fenetre-dehors { --cadre: url("../medias/univers/fenetre.webp"); left: 26%; width: 48%; }
 .fenetre-mur { top: 20%; height: 50%; }
+@media (min-width: 40em) { .fenetre-telephone { display: none; } }   /* #378 */
 .fenetre-dehors { background: var(--cadre) 0 0 / 100% 100% no-repeat, linear-gradient(160deg, hsl(204 60% 78%), hsl(206 34% 52%)); }   /* dehors, le ciel se reflète… */
 :root[data-theme="sombre"] .fenetre-dehors {                    /* … et le soir, la lumière de la salle passe */
   background: var(--cadre) 0 0 / 100% 100% no-repeat, radial-gradient(ellipse at 50% 30%, hsl(44 100% 78%), hsl(36 82% 56%));
