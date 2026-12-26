@@ -810,6 +810,12 @@
         if (salle === 'sellerie' && cote === 'g') continue;
         const seul = BORDS[cote].includes(salle) ? '' : ' fenetre-telephone';
         fenetre(maison.querySelector(`.piece-${salle} .face-${nom}`), `fenetre-mur${seul}`);
+        const voilage = document.createElement('span');               // en relief, devant la fenêtre (#391)
+        voilage.className = `voilage voilage-${cote}${seul}`;
+        voilage.setAttribute('aria-hidden', 'true');
+        voilage.innerHTML = '<span class="voilage-bout" style="--z:0.812"></span><span class="voilage-pli" style="--z:0.6"></span><span class="voilage-pan"></span>'
+          + '<span class="voilage-pli" style="--z:0.38"></span><span class="voilage-bout" style="--z:0.188"></span>';
+        maison.querySelector(`.piece-${salle} .piece-boite`)?.append(voilage);
         fenetre(maison.querySelector(`.chalet-flanc-${cote}`), `fenetre-dehors${seul}`).dataset.salle = salle;
       }
     }
