@@ -203,9 +203,9 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     for (const decor of ['.maison .chalet-lampe', '.chalet-pente-g', '.chalet-pente-d', '.chalet-faite']) {
       await expect(page.locator(decor), decor).toBeAttached();
     }
-    // Thème sombre d'hiver : étoiles en arrière-plan de la scène (#259) ; paysage de nuit en décor 3D
-    // dans la maison, posé sur un sol de neige, avec ses sapins (#275)
-    const fond = await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage);
+    // Thème sombre d'hiver : étoiles sur la voûte céleste, calque de la scène (#259, #359) ; paysage de nuit
+    // en décor 3D dans la maison, posé sur un sol de neige, avec ses sapins (#275)
+    const fond = await page.locator('.univers-voute').evaluate((e) => getComputedStyle(e).backgroundImage);
     expect(fond).toContain('data:image/png');
     expect(fond).not.toContain('paysage');
     const decor = await page.locator('.maison > .chalet-decor').evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, tr: getComputedStyle(e).transform }));
@@ -507,10 +507,10 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.goto('pages/univers.html');
     const scene = page.locator('.univers-scene');
     await expect.poll(() => scene.evaluate((e) => e.style.getPropertyValue('--constellations'))).toContain('data:image/png');
-    const fond = await scene.evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, rep: getComputedStyle(e).backgroundRepeat }));
+    const fond = await page.locator('.univers-voute').evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, rep: getComputedStyle(e).backgroundRepeat }));
     expect(fond.img.match(/data:image\/png/g).length).toBe(2);              // étoiles + constellations
-    expect(fond.rep.split(',')[2].trim()).toBe('no-repeat');               // constellations : une seule fois (après l'astre, #312)
-    expect(fond.rep.split(',')[3].trim()).toBe('repeat');                  // champ d'étoiles : motif répété
+    expect(fond.rep.split(',')[1].trim()).toBe('no-repeat');               // constellations : une seule fois (après l'astre, #312)
+    expect(fond.rep.split(',')[2].trim()).toBe('repeat');                  // champ d'étoiles : motif répété
   });
 
   test('ordinateur : tout le chalet tient à l\'écran, le paysage va jusqu\'aux bords (#293)', async ({ page }) => {
@@ -637,7 +637,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     }
     await fixerDate(page, '2026-12-28T20:00:00');
     await page.reload();
-    expect(await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('radial-gradient');   // l'étoile du berger
+    expect(await page.locator('.univers-voute').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('radial-gradient');   // l'étoile du berger
   });
 
   test('effet drone : le ciel glisse avec la maison, moins que le paysage (#271, #299)', async ({ page }) => {
@@ -649,7 +649,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     // ciel : décalage des étoiles ; paysage : centre du décor 3D à l'écran
     const releve = () => page.evaluate(() => {
       const r = document.querySelector('.chalet-decor').getBoundingClientRect();
-      return { ciel: parseFloat(document.querySelector('.univers-scene').style.getPropertyValue('--monde-x')), decor: r.left + r.width / 2 };
+      return { ciel: new DOMMatrix(getComputedStyle(document.querySelector('.univers-voute')).transform).m41, decor: r.left + r.width / 2 };   // voûte déplacée par transformation (#359)
     });
     const stable = async () => { let a = await releve(); for (;;) { await page.waitForTimeout(400); const c = await releve(); if (Math.abs(c.ciel - a.ciel) < 0.5) return c; a = c; } };
     await page.mouse.move(b.x + b.width * 0.97, b.y + b.height * 0.4);      // maison tournée d'un côté…
