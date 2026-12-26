@@ -178,6 +178,23 @@
   let mondeLoin = 230;                          // déplacement apparent du paysage par unité de sin(angle)
   let ligneToit = null;                         // silhouette du toit et des montagnes : place libre du ciel (#371)
   let montagnes = null;
+  /* Profondeur du paysage (#411) : derrière la vallée, collines, montagnes et lointains sont sur des plans séparés.
+     Quand la maison tourne, chacun glisse à l'écran d'autant moins qu'il est loin, et le ciel moins encore (#299) :
+     les crêtes se croisent, le relief se creuse. Part du glissement de la vallée, d'avant en arrière. */
+  const PLANS = { collines: 0.7, monts: 0.4, loin: 0.22 };
+  const BANDES = { collines: [0.55, 0.78], monts: [0.2, 0.64], loin: [0.31, 0.45] };   // part utile de la hauteur de l'image
+  let plansLoin = 0, finSol = 0, angleY = 0;
+  function deplacerPlans() {
+    const pente = Math.tan(angleY * Math.PI / 180);
+    const f = PERSPECTIVE / (PERSPECTIVE + plansLoin);
+    Object.entries(PLANS).forEach(([nom, part], i) => {
+      const e = maison.querySelector(`.chalet-monts[data-plan="${nom}"]`);
+      if (!e) return;
+      // au-delà du bout du sol : aucun plan ne le coupe (sinon Chrome en perdait un morceau), agrandi d'autant
+      const z = plansLoin + finSol + 6 * (i + 1), k = f * (PERSPECTIVE + z) / PERSPECTIVE;
+      e.style.transform = `translate3d(${((z - part * plansLoin * k) * pente).toFixed(1)}px, 0, ${(-z).toFixed(0)}px) scale(${k.toFixed(4)})`;
+    });
+  }
   function poserSolEtDecor() {
     const sol = maison.querySelector('.chalet-sol');
     const decor = maison.querySelector('.chalet-decor');
@@ -200,11 +217,26 @@
     const k = Math.min(Math.max(W / 1600, H / 640), (H / 640) * 1.12), iw = 1600 * k, ih = 640 * k;
     H = Math.max(H, ih);
     const h = H - ih * 0.14;
-    decor.style.cssText = `width:${W.toFixed(0)}px;height:${h.toFixed(0)}px;`
+    // la vallée seule : son plan commence à la cime de ses arbres (#411) ; sur téléphone, il porte aussi les collines
+    const cime = large_ ? 0.59 : BANDES.collines[0], hv = ih * (0.86 - cime);
+    decor.style.cssText = `width:${W.toFixed(0)}px;height:${hv.toFixed(0)}px;`
       + `left:${(scene.clientWidth / 2 - maison.offsetLeft - W / 2).toFixed(0)}px;`
-      + `top:${(maison.offsetHeight - h).toFixed(0)}px;transform:translateZ(${(-loin).toFixed(0)}px);`
-      + `background-size:${iw.toFixed(0)}px ${ih.toFixed(0)}px;background-position:50% ${(H - ih).toFixed(0)}px;`
+      + `top:${(maison.offsetHeight - hv).toFixed(0)}px;transform:translateZ(${(-loin).toFixed(0)}px);`
+      + `background-size:${iw.toFixed(0)}px ${ih.toFixed(0)}px;background-position:50% ${(-ih * cime).toFixed(0)}px;`
       + `background-repeat:${iw < W ? 'repeat-x' : 'no-repeat'}`;
+    // Plans du fond (#411) : mêmes mesures, mais réduits à la bande visible de chaque chaîne (de sa crête au pied
+    // caché par le plan de devant) et moins larges, puisqu'ils glissent moins : la mémoire graphique est comptée.
+    const lPlan = W * 0.88;
+    maison.querySelectorAll('.chalet-monts').forEach((e) => {
+      const [haut, bas] = BANDES[e.dataset.plan], y0 = maison.offsetHeight - h + H - ih;
+      e.style.cssText = `width:${lPlan.toFixed(0)}px;height:${(ih * (bas - haut)).toFixed(0)}px;`
+        + `left:${(scene.clientWidth / 2 - maison.offsetLeft - lPlan / 2).toFixed(0)}px;top:${(y0 + ih * haut).toFixed(0)}px;`
+        + `background-size:${iw.toFixed(0)}px ${ih.toFixed(0)}px;background-position:50% ${(-ih * haut).toFixed(0)}px;`
+        + `background-repeat:${iw < lPlan ? 'repeat-x' : 'no-repeat'};`
+        + `transform-origin:50% ${(oeilRepos - maison.offsetTop - y0 - ih * haut).toFixed(0)}px`;   // l'œil : agrandi sans se décaler
+    });
+    plansLoin = loin; finSol = p;
+    deplacerPlans();
     montagnes = { f, iw, ih, y0: maison.offsetTop + maison.offsetHeight - h + H - ih };
     // sol : de l'avant (devant = 1,6 p) jusqu'au pied du paysage
     const devant = p * 1.6, prof = devant + loin + p;
@@ -638,6 +670,13 @@
     for (const nom of ['chalet-decor', 'chalet-sol']) {
       const e = document.createElement('span');
       e.className = nom;
+      e.setAttribute('aria-hidden', 'true');
+      maison.prepend(e);
+    }
+    for (const nom of Object.keys(PLANS)) {       // du plus proche au plus lointain (#411)
+      const e = document.createElement('span');
+      e.className = 'chalet-monts';
+      e.dataset.plan = nom;
       e.setAttribute('aria-hidden', 'true');
       maison.prepend(e);
     }
@@ -1175,14 +1214,16 @@
   voute.setAttribute('aria-hidden', 'true');
   scene.prepend(voute);
   function deplacerMonde() {
+    angleY = vue.ry;
+    deplacerPlans();
     if (!large.matches) { voute.style.transform = ''; return; }   // téléphone : étoiles fixes (#281)
     // Le ciel suit le paysage, en plus lent (#299) : le paysage, à la profondeur « loin » derrière la
     // maison, se déplace à l'écran de loin × sin(angle) × réduction de perspective ; la voûte céleste,
-    // plus lointaine encore, n'en fait que 60 %.
-    const k = mondeLoin * 0.6;
+    // plus lointaine encore, en fait 60 % en hauteur, et 15 % en largeur : moins que les montagnes du fond (#411).
+    const k = mondeLoin * 0.6, kx = mondeLoin * 0.15;
     const base = large.matches && ouverte < 0 ? reposX() : 0;
     const rad = Math.PI / 180;
-    const x = -k * Math.sin(vue.ry * rad);
+    const x = -kx * Math.sin(vue.ry * rad);
     const y = k * (Math.sin(vue.rx * rad) - Math.sin(base * rad));
     voute.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
   }
@@ -1411,7 +1452,7 @@
      finit donc son mouvement dans la direction de la sortie. Bouton enfoncé, on la suit même dehors.
      Doigt ou stylet posé : on fait glisser depuis la maison. Départ horizontal, ou bref appui avant de glisser :
      la rotation est alors libre dans les deux sens ; départ vertical : la page défile. */
-  const limites = () => (large.matches ? { rx: 32, ry: 34 } : { rx: 15, ry: 26 });
+  const limites = () => (large.matches ? { rx: 20, ry: 18 } : { rx: 12, ry: 18 });   // amplitude réduite, à la demande de Marie (#411)
   const borne = (v, max) => Math.max(-max, Math.min(max, v));
   function orienter(rx, ry) {
     const max = limites();
@@ -1434,7 +1475,7 @@
     }
     // au milieu du plancher central (#385) : de face, sans inclinaison ; petit écran : milieu de la scène visible
     const cy = large.matches ? r.top + plancherCentral() : (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
-    orienter(-(e.clientY - cy) / (innerHeight / 2) * 28, (e.clientX - (r.left + maison.offsetLeft + maison.offsetWidth / 2)) / (r.width / 2) * 22);
+    orienter(-(e.clientY - cy) / (innerHeight / 2) * 17, (e.clientX - (r.left + maison.offsetLeft + maison.offsetWidth / 2)) / (r.width / 2) * 12);
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', (e) => {
     if (!survole(e) || e.buttons || !suivi || !visible || ouverte >= 0 || loupeActive()) return;

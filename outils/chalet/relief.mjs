@@ -49,21 +49,24 @@ export const creteEn = (pts, x) => pts.reduce((m, p) => (Math.abs(p[0] - x) < Ma
  * Montagnes peintes : pour chaque chaîne, ombre puis soleil (silhouette décalée et floutée, lumière de
  * gauche), puis la végétation. teintes[i] = { soleil: [haut, bas], ombre: [haut, bas], decal }.
  * vegetation(i, pts, h) rend le SVG de la chaîne i (forêts, estives…), découpé à sa silhouette.
+ * brume : couleur du voile d'air qui monte du creux entre deux chaînes, plus dense au loin (#411).
+ * Rend un dessin par chaîne, du fond vers l'avant : chacune a son plan dans la scène en 3D.
  */
-export function montagnes(teintes, vegetation, h) {
-  let corps = '';
-  chaines().forEach((pts, i) => {
+export function montagnes(teintes, vegetation, h, brume) {
+  return chaines().map((pts, i) => {
+    let corps = '';
     const c = teintes[i];
     const forme = `${chemin(pts)}L${L + 60} ${H}L-60 ${H}Z`;
     corps += `<defs>
       <linearGradient id="ms${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.soleil[0]}"/><stop offset="1" stop-color="${c.soleil[1]}"/></linearGradient>
       <linearGradient id="mo${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.ombre[0]}"/><stop offset="1" stop-color="${c.ombre[1]}"/></linearGradient>
+      <linearGradient id="mb${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${brume}" stop-opacity="0"/><stop offset="1" stop-color="${brume}" stop-opacity="${[0.6, 0.5, 0.35][i]}"/></linearGradient>
       <filter id="mflou${i}" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter>
       <clipPath id="mclip${i}"><path d="${forme}"/></clipPath></defs>`;
     corps += `<g clip-path="url(#mclip${i})"><path d="${forme}" fill="url(#mo${i})"/>
-      <path d="${forme}" fill="url(#ms${i})" filter="url(#mflou${i})" transform="translate(${c.decal[0]} ${c.decal[1]})"/>${vegetation(i, pts, h)}</g>`;
+      <path d="${forme}" fill="url(#ms${i})" filter="url(#mflou${i})" transform="translate(${c.decal[0]} ${c.decal[1]})"/>${vegetation(i, pts, h)}<rect y="${[300, 330, 400][i]}" width="${L}" height="${[100, 130, 90][i]}" fill="url(#mb${i})"/><rect y="${[400, 460, 490][i]}" width="${L}" height="240" fill="${brume}" fill-opacity="${[0.6, 0.5, 0.35][i]}"/></g>`;
+    return corps;
   });
-  return corps;
 }
 
 /** Forêt de feuillus et de sapins verts sur les bas des versants, clairsemée vers les sommets (chaumes nus). */
