@@ -560,11 +560,23 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await piece.locator('.piece-ouvrir').click();
     await expect(piece).toHaveClass(/ouverte/);
     await page.waitForTimeout(1800);                                   // fin du zoom sur la pièce
-    // un clic dans la pièce elle-même (hors pastilles) la laisse ouverte
-    const r = await piece.boundingBox();
-    await page.mouse.click(r.x + r.width * 0.08, r.y + r.height * 0.5);
+    // re-cliquer dans la pièce elle-même (hors pastilles) la referme, comme un interrupteur (#359)
+    await page.evaluate(() => { const f = document.querySelector('.piece-sellerie .face-fond').getBoundingClientRect(); scrollBy(0, f.top + f.height / 2 - innerHeight / 2); });
     await page.waitForTimeout(300);
+    const dedans = await page.evaluate(() => {                         // un point du mur du fond, hors pastilles et boutons
+      const f = document.querySelector('.piece-sellerie .face-fond').getBoundingClientRect();
+      for (let y = f.top + 4; y < f.bottom - 4; y += 6) for (let x = f.left + 4; x < f.right - 4; x += 6) {
+        const e = document.elementFromPoint(x, y);
+        if (e && e.classList.contains('univers-scene')) return { x, y };
+      }
+      return null;
+    });
+    expect(dedans).not.toBeNull();
+    await page.mouse.click(dedans.x, dedans.y);
+    await expect(piece).not.toHaveClass(/ouverte/);
+    await piece.locator('.piece-ouvrir').click();
     await expect(piece).toHaveClass(/ouverte/);
+    await page.waitForTimeout(1800);
     // un clic sur le paysage (point de la scène hors de la pièce et de tout bouton) la referme
     const point = await page.evaluate(() => {
       const sc = document.querySelector('.univers-scene').getBoundingClientRect();
@@ -768,4 +780,29 @@ test('CV vidéo : page « vidéo seule » avec le bouton vers le site, et bouton
   await page.locator('.video-partage-temps').fill('1:30');
   await page.locator('.video-partage-copier').click();
   await expect(page.locator('.video-partage')).toHaveAttribute('data-lien', /cv-video-seule\.html\?t=90$/);
+});
+
+test('Let it snow : stalactites seulement sous la barre de navigation, qui se cassent ; scène de « Mon univers » épargnée (#361)', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 1288, height: 696 });
+  await page.goto('pages/univers.html?saison=hiver');
+  await page.locator('#formulaire-contact textarea[name="message"]').fill('let it snow');
+  await expect(page.locator('.ng-stalactites')).toHaveCount(await page.locator('.navigation .navigation-liste > li > :is(a, button)').count());
+  await page.evaluate(() => scrollTo(0, 0));
+  // les stalactites poussent en quelques secondes : on prend la plus longue
+  await expect.poll(() => page.evaluate(() => Math.max(...[...document.querySelectorAll('.ng-pointe')].map((g) => g.getBoundingClientRect().height))), { timeout: 20000 }).toBeGreaterThan(12);
+  const p = await page.evaluate(() => {
+    const g = [...document.querySelectorAll('.ng-pointe')].sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0];
+    const b = g.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+  });
+  await page.mouse.move(p.x - 15, p.y); await page.mouse.down(); await page.mouse.move(p.x + 15, p.y, { steps: 6 }); await page.mouse.up();
+  await expect(page.locator('.ng-pointe.ng-cassee').first()).toBeAttached();
+  await page.locator('.univers-scene').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const nette = await page.evaluate(() => {
+    const cv = document.querySelector('.ng-givre'), r = document.querySelector('.univers-scene').getBoundingClientRect(), dpr = cv.width / innerWidth;
+    const y = Math.max(r.top, 0) + 20, x = r.left + r.width / 2;
+    return cv.getContext('2d').getImageData(Math.round(x * dpr), Math.round(y * dpr), 1, 1).data[3];
+  });
+  expect(nette).toBe(0);                                    // pas de givre sur le paysage et la maison
 });
