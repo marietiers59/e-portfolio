@@ -1337,6 +1337,11 @@
   border: 0.18rem solid hsl(36 56% 44%); outline: 0.12rem solid hsl(30 40% 22%);
   box-shadow: 0.15rem 0.25rem 0.4rem hsl(0 0% 0% / 0.35); pointer-events: auto; cursor: default;
 }
+/* Petit poinsettia posé sur le coin gauche du rebord, devant un coin du cadre (#399) */
+.meuble-cheminee > .cheminee-poinsettia {
+  inset: auto; left: 0; bottom: 46.7%; width: 27%; aspect-ratio: 120 / 130;
+  background-image: url("../medias/univers/poinsettia.webp");
+}
 @media (prefers-reduced-motion: no-preference) { .meuble-cheminee > .cheminee-feu { animation: feu-vacille 1.7s ease-in-out infinite alternate; } }
 @keyframes feu-vacille { 0% { opacity: 0.85; scale: 1 0.97; } 35% { opacity: 1; scale: 1.02 1.03; } 70% { opacity: 0.9; scale: 0.99 1; } 100% { opacity: 1; scale: 1.01 1.04; } }
 @media (max-width: 39.99em) { .meuble-cheminee { left: 30%; } }
