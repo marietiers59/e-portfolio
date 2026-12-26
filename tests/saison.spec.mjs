@@ -731,6 +731,26 @@ test.describe('pelouse sans trouée de ciel (#326)', () => {
 });
 
 test.describe('salle commune meublée (#330)', () => {
+  test('sur téléphone : les fauteuils qui se font face sont écartés, le tapis va sous les trois (#374)', async ({ page }) => {
+    for (const width of [360, 412]) {
+      await page.setViewportSize({ width, height: 840 });
+      await page.goto('pages/univers.html');
+      await expect(page.locator('.piece-commune .meuble-fauteuil-droite')).toBeAttached();
+      const m = await page.evaluate(() => {
+        const e = (s) => { const x = document.querySelector(`.piece-commune ${s}`); return [x.offsetLeft, x.offsetLeft + x.offsetWidth]; };
+        const sol = document.querySelector('.piece-commune .face-sol'), css = getComputedStyle(sol), i = css.backgroundImage.split('url(')[0].split('gradient(').length - 1;
+        const l = sol.offsetWidth * parseFloat(css.backgroundSize.split(', ')[i]) / 100, x = (sol.offsetWidth - l) * parseFloat(css.backgroundPosition.split(', ')[i]) / 100;
+        return { l: sol.offsetWidth, tapis: [x, x + l], g: e('.meuble-fauteuil-gauche'), f: e('.meuble-fauteuil'), d: e('.meuble-fauteuil-droite') };
+      });
+      expect(m.d[0] - m.g[1]).toBeGreaterThan(m.l * 0.12);                     // de la place entre les deux
+      for (const [a, b] of [m.g, m.f, m.d]) {                                  // l'assise de chacun est au-dessus du tapis
+        expect((a + b) / 2).toBeGreaterThan(m.tapis[0]);
+        expect((a + b) / 2).toBeLessThan(m.tapis[1]);
+      }
+      expect(m.g[0]).toBeGreaterThan(m.tapis[0] - 4);
+    }
+  });
+
   test('tapis et fauteuil toute l\'année ; sapin du 6 décembre à l\'Épiphanie ; cadeau le 25/12 seulement', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
     for (const [q, sapin, cadeau] of [['ete', false, false], ['hiver:noel', true, false], ['hiver:jour-de-noel', true, true], ['hiver:berger', true, false]]) {
