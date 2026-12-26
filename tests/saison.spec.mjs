@@ -420,6 +420,27 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     }
   });
 
+  test('salle ouverte ou loupe : le sol se voit toujours, les meubles posés dessus (#405)', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto('pages/univers.html');
+    const sol = (n) => page.locator(n).evaluate((e) => e.querySelector('.face-sol').getBoundingClientRect().height / e.getBoundingClientRect().height);
+    for (const n of ['.piece-bibliotheque', '.piece-refuge', '.piece-commune']) {
+      await page.locator(`${n} .piece-ouvrir`).click({ force: true });
+      await expect(page.locator(n)).toHaveClass(/ouverte/);
+      await expect.poll(() => sol(n), { message: n }).toBeGreaterThan(0.03);          // vu par la tranche, il ne faisait que 1 %
+      await page.keyboard.press('Escape');
+      await expect(page.locator(n)).not.toHaveClass(/ouverte/);
+    }
+    // de retour à la vue d'ensemble, l'œil reprend sa place exacte (l'inclinaison, elle, suit le curseur)
+    await expect.poll(() => page.locator('.univers-scene').evaluate((e) => e.style.perspectiveOrigin), { timeout: 15000 }).toBe('');
+    await page.setViewportSize({ width: 390, height: 844 });                          // loupe du téléphone
+    await page.reload();
+    const avant = await sol('.piece-commune');
+    await page.locator('[data-loupe="plus"]').first().click();
+    await page.waitForTimeout(900);
+    expect(Math.abs((await sol('.piece-commune')) - avant)).toBeLessThan(0.02);
+  });
+
   test('curseur au milieu du plancher central : maison droite, vue de face à cette hauteur (#385)', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto('pages/univers.html');
