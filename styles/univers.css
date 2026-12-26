@@ -1165,7 +1165,7 @@
    scintillent ; le 25/12, un cadeau à son pied. Debout dans la boîte de la pièce, face à l'ouverture. */
 /* Le tapis garde ses proportions (#359) et la taille d'un vrai tapis de salon, sous le seul coin fauteuils (#364).
    --tapis-place : position puis largeur, en part du sol */
-.piece.piece-commune { --tapis: url("../medias/univers/tapis.webp?v=5"); --tapis-place: 98% 50% / 44% auto; }
+.piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 98% 45% / 62% auto; }   /* téléphone : sous les trois fauteuils (#374) */
 @media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 92% 50% / 30% auto; } }
 .piece.piece-commune .face-sol {
   background: var(--tapis) var(--tapis-place) no-repeat,
@@ -1246,12 +1246,13 @@
   /* Sapin et bergère amincis (#350), calés de part et d'autre : la cheminée reste dégagée */
   .meuble-sapin { left: 0.5%; height: 84%; aspect-ratio: 0.44; background-size: 100% 100%; }
   .meuble-sapin::after { background-size: 100% 100%; }
-  .meuble-fauteuil { height: 40%; right: 8%; aspect-ratio: 0.74; background-size: 100% 100%; }
-  .meuble-table { height: 21%; right: 13%; --z: 0.18; }   /* devant : les tasses restent visibles */
+  .meuble-fauteuil { height: 40%; right: 15%; aspect-ratio: 0.74; background-size: 100% 100%; }
+  .meuble-table { height: 21%; right: 18.5%; --z: 0.18; }   /* devant : les tasses restent visibles */
   /* pièce étroite : les deux bergères de profil, amincies, encadrent la table de près */
   .meuble-fauteuil-gauche, .meuble-fauteuil-droite { height: 37%; aspect-ratio: 0.72; background-size: 100% 100%; }
-  .meuble-fauteuil-gauche { left: 57%; --z: 0.26; }
+  .meuble-fauteuil-gauche { left: 44%; --z: 0.28; }   /* écarté de celui d'en face, quitte à couvrir un coin de cheminée (#374) */
   .meuble-fauteuil-droite { right: 0%; --z: 0.3; }
+  .piece-commune .piece-plaque { translate: -14.5vw 0; }   /* l'étiquette sous le sapin : elle cachait le tapis (#374) */
   .meuble-cadeau { left: 9%; height: 17%; }
   .meuble-cadeaux { left: 2%; height: 13%; }
 }
