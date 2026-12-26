@@ -29,7 +29,7 @@ const ecrire = (nom, l, h, corps) => {
    traditionnels. */
 // Le tapis a les proportions du sol qu'il couvre (#359) : étiré pour remplir un sol étroit, ses motifs se
 // déformaient. Chemin de tapis à plusieurs médaillons, de même dessin : un par tranche d'environ 1,5 fois la hauteur.
-function tapis(nom, L) {
+function tapis(nom, L, nM) {
   const H = 640, h = graine(541), cy = H / 2;
   const C = { rouge: 'hsl(358 70% 40%)', rougeVif: 'hsl(2 76% 48%)', brun: 'hsl(8 42% 17%)', ivoire: 'hsl(40 48% 86%)', marine: 'hsl(222 44% 22%)',
     rose: 'hsl(352 52% 72%)', jaune: 'hsl(38 82% 62%)', orange: 'hsl(24 82% 56%)', vert: 'hsl(96 22% 42%)', aubergine: 'hsl(350 40% 20%)' };
@@ -74,7 +74,7 @@ function tapis(nom, L) {
     return i % 2 ? boteh(x, y, 1.5, a + 90, i % 4 === 1 ? C.marine : C.rose, C.ivoire) : rosace(x, y, 11, i % 4 ? C.ivoire : C.orange, C.rouge, 8); });
   c += `<rect x="${b2 - 46}" y="${b2}" width="${L - 2 * (b2 - 46)}" height="${H - 2 * b2}" fill="url(#chevrons)"/>`;
   const x0 = b2 - 46 + 12, y0 = g3, Lc = L - 2 * x0, Hc = H - 2 * y0;
-  const nM = Math.max(1, Math.round(L / H / 1.5)), centres = Array.from({ length: nM }, (_, k) => x0 + Lc * (k + 0.5) / nM);
+  const centres = Array.from({ length: nM }, (_, k) => x0 + Lc * (k + 0.5) / nM);
   const proche = (x) => centres.reduce((m, c) => (Math.abs(c - x) < Math.abs(m - x) ? c : m));
   c += `<rect x="${x0}" y="${y0}" width="${Lc}" height="${Hc}" fill="${C.rouge}"/>`;
   // champ (#334) : zones de couleur fondues les unes dans les autres (écoinçons bruns, médaillon rouge vif,
@@ -139,9 +139,10 @@ function tapis(nom, L) {
   c += `<rect width="${L}" height="${H}" fill="#000" filter="url(#laine)"/>`;
   ecrire(nom, L, H, c);
 }
-// téléphone : sol d'environ 2,9 : 1 ; grand écran : salle commune très large, environ 7,2 : 1
-tapis('tapis.svg', 1856);
-tapis('tapis-long.svg', 4608);
+// Taille d'un vrai tapis de salon, sous le seul coin fauteuils (#364), un médaillon chacun. Sur grand écran, la
+// salle est plus large et moins profonde (sol d'environ 7,2 : 1, contre 2,9 : 1 sur téléphone) : tapis plus long.
+tapis('tapis.svg', 1000, 1);
+tapis('tapis-long.svg', 1500, 1);
 
 /* ---------- Fauteuil bergère et plaid écru, 360 × 340 (vu de trois quarts face) ---------- */
 {
@@ -163,9 +164,12 @@ tapis('tapis-long.svg', 4608);
   c += `<path d="M58 196Q180 176 302 196L310 252Q180 270 50 252Z" fill="${tissu}"/>`;                                                  // coussin d'assise
   c += `<path d="M54 252Q180 272 306 252L304 274Q180 292 56 274Z" fill="${bois}"/>`;                                                   // ceinture
   ecrire('fauteuil-nu.svg', 360, 340, c);        // le même, sans plaid (#351)
+  // pan du plaid qui retombe derrière le dossier (#363) : dessiné sous le fauteuil, dans l'ombre, il dépasse à droite
+  const pan = 'M250 16Q296 8 310 34Q322 84 316 134Q308 146 298 136L284 40Z';
+  c = c.replace('</defs>', `</defs><path d="${pan}" fill="hsl(36 22% 66%)"/><path d="M304 36Q314 84 308 134" stroke="hsl(34 20% 52%)" stroke-width="4" fill="none" stroke-linecap="round"/>`);
   // plaid écru jeté pêle-mêle, en fausse fourrure façon chinchilla (#334) : poil dense et doux, ombres de plis
   // fondues, bord duveteux (contour déplacé par un bruit fin)
-  const plaid = 'M190 34Q240 26 282 48Q300 96 292 150Q300 210 318 250L296 290Q268 280 250 300Q236 260 206 254Q170 246 150 214Q170 170 200 156Q178 110 190 34Z';
+  const plaid = 'M184 9Q238 -3 291 19Q305 60 296 104Q290 126 292 150Q300 210 318 250L296 290Q268 280 250 300Q236 260 206 254Q170 246 150 214Q170 170 200 156Q176 100 184 9Z';
   const hp = graine(557);
   c += `<defs><clipPath id="plaidClip"><path d="${plaid}"/></clipPath>
     <filter id="duvet" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
@@ -175,10 +179,11 @@ tapis('tapis-long.svg', 4608);
     + `<path d="M206 60Q232 110 220 160" stroke="hsl(34 24% 62% / .55)" stroke-width="9"/><path d="M240 54Q264 120 258 200" stroke="hsl(34 24% 60% / .6)" stroke-width="11"/>`
     + `<path d="M220 182Q252 222 264 282" stroke="hsl(34 24% 60% / .55)" stroke-width="10"/><path d="M182 222Q222 232 240 258" stroke="hsl(34 24% 62% / .5)" stroke-width="8"/>`
     + `<path d="M150 189Q200 176 300 182" stroke="hsl(30 26% 40% / .75)" stroke-width="12"/><path d="M156 175Q210 162 300 168" stroke="hsl(42 50% 98% / .7)" stroke-width="6"/>`   // pli entre dossier et assise (#336)
+    + `<path d="M182 34Q238 20 300 44" stroke="hsl(32 24% 46% / .55)" stroke-width="9"/><path d="M182 13Q238 1 294 23" stroke="hsl(42 50% 99% / .9)" stroke-width="8"/>`   // le plaid passe par-dessus le dossier (#363)
     + `<path d="M222 70Q244 120 236 170" stroke="hsl(42 50% 97% / .7)" stroke-width="7"/><path d="M276 70Q290 140 300 230" stroke="hsl(42 50% 97% / .6)" stroke-width="8"/></g>`;
   const poils = [[], [], [], []], tonsPoil = ['hsl(40 36% 95%)', 'hsl(38 26% 84%)', 'hsl(36 20% 72%)', 'hsl(42 40% 99%)'];
-  for (let k = 0; k < 2600; k++) {                         // poils courts, couchés vers le bas, en tous petits épis
-    const x = 146 + hp() * 176, y = 26 + hp() * 278, a = 1.35 + Math.sin(x / 9 + y / 23) * 0.5 + (hp() - 0.5) * 0.5, l = 3 + hp() * 4;
+  for (let k = 0; k < 2850; k++) {                         // poils courts, couchés vers le bas, en tous petits épis
+    const x = 146 + hp() * 176, y = 2 + hp() * 302, a = 1.35 + Math.sin(x / 9 + y / 23) * 0.5 + (hp() - 0.5) * 0.5, l = 3 + hp() * 4;
     poils[Math.floor(hp() * 4)].push(`M${f(x)} ${f(y)}l${f(Math.cos(a) * l)} ${f(Math.sin(a) * l)}`);
   }
   fourrure += poils.map((d, q) => `<path d="${d.join('')}" stroke="${tonsPoil[q]}" stroke-width="${q === 3 ? 0.7 : 1}" stroke-linecap="round" opacity=".62"/>`).join('') + '</g>';
@@ -232,13 +237,15 @@ tapis('tapis-long.svg', 4608);
   m += `<circle cx="116" cy="92.5" r=".9" fill="hsl(20 30% 10%)"/><ellipse cx="120" cy="104" rx="2.6" ry="2.2" fill="hsl(28 50% 32%)"/>`;     // œil, noisette
   for (const [x, y] of [[101, 82], [127, 78]]) m += `<path d="M${x - 4} ${y}Q${x} ${y - 6} ${x + 4} ${y}Z" fill="hsl(358 74% 50%)"/><circle cx="${x - 1}" cy="${y - 2.4}" r=".8" fill="#fff"/><circle cx="${x + 1.6}" cy="${y - 1.4}" r=".6" fill="#fff"/><path d="M${x} ${y}v4" stroke="hsl(40 30% 86%)" stroke-width="1.6"/>`;   // amanites
   m += `<path d="M98 70Q97 90 99 110" stroke="hsl(0 0% 100% / .6)" stroke-width="2.5" fill="none"/>`;                                  // reflet émaillé
-  // vapeur diffuse (#340) : volutes larges, floues, qui s'estompent en montant
-  m += `<defs><filter id="buee" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
-    <linearGradient id="monte" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-  m += `<g fill="none" stroke="url(#monte)" stroke-linecap="round" filter="url(#buee)"><path d="M104 58q-10 -12 -1 -24t-2 -26" stroke-width="9"/><path d="M120 56q10 -13 1 -25t3 -22" stroke-width="8"/><path d="M112 50q-4 -14 4 -26" stroke-width="6"/></g>`;
   c += `<defs><g id="mug">${m}</g></defs>`;
   for (const [x, y, k] of [[112, 113, 0.56], [80, 130, 0.62], [142, 131, 0.62]]) c += `<use href="#mug" transform="translate(${x} ${y}) scale(${k}) translate(-113 -118)"/>`;
   ecrire('table-mug.svg', 220, 220, c);
+  // vapeur diffuse (#340) : volutes larges, floues, qui s'estompent en montant ; image à part (une tasse), pour
+  // onduler au-dessus de chacune (#362, .table-vapeur dans styles/univers.css)
+  let v = `<defs><filter id="buee" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <linearGradient id="monte" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  v += `<g transform="translate(-82 6)" fill="none" stroke="url(#monte)" stroke-linecap="round" filter="url(#buee)"><path d="M104 58q-10 -12 -1 -24t-2 -26" stroke-width="9"/><path d="M120 56q10 -13 1 -25t3 -22" stroke-width="8"/><path d="M112 50q-4 -14 4 -26" stroke-width="6"/></g>`;
+  ecrire('vapeur.svg', 60, 70, v);
 }
 
 /* ---------- Sapin de Noël décoré, 320 × 440 ; ses LED à part (même cadre) ---------- */

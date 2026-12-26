@@ -560,11 +560,13 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await piece.locator('.piece-ouvrir').click();
     await expect(piece).toHaveClass(/ouverte/);
     await page.waitForTimeout(1800);                                   // fin du zoom sur la pièce
-    // un clic dans la pièce elle-même (hors pastilles) la laisse ouverte
+    // un clic dans la pièce elle-même (hors pastilles) la referme aussi, comme un interrupteur (#359)
     const r = await piece.boundingBox();
     await page.mouse.click(r.x + r.width * 0.08, r.y + r.height * 0.5);
-    await page.waitForTimeout(300);
+    await expect(piece).not.toHaveClass(/ouverte/);
+    await piece.locator('.piece-ouvrir').click({ force: true });
     await expect(piece).toHaveClass(/ouverte/);
+    await page.waitForTimeout(2500);
     // un clic sur le paysage (point de la scène hors de la pièce et de tout bouton) la referme
     const point = await page.evaluate(() => {
       const sc = document.querySelector('.univers-scene').getBoundingClientRect();
@@ -679,15 +681,19 @@ test.describe('pelouse sans trouée de ciel (#326)', () => {
 });
 
 test.describe('salle commune meublée (#330)', () => {
-  test('tapis et fauteuil toute l\'année ; sapin au temps du traîneau et à Noël ; cadeau le 25/12 seulement', async ({ page }) => {
+  test('tapis et fauteuil toute l\'année ; sapin du 6 décembre à l\'Épiphanie ; cadeau le 25/12 seulement', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
-    for (const [q, sapin, cadeau] of [['ete', false, false], ['hiver:noel', true, false], ['hiver:jour-de-noel', true, true], ['hiver:berger', false, false]]) {
+    for (const [q, sapin, cadeau] of [['ete', false, false], ['hiver:noel', true, false], ['hiver:jour-de-noel', true, true], ['hiver:berger', true, false]]) {
       await page.goto(`pages/univers.html?saison=${q}`);
       await expect(page.locator('.piece-commune .meuble-fauteuil'), q).toBeVisible();
       await expect(page.locator('.piece-commune .meuble-table'), q).toBeVisible();
       await expect(page.locator('.piece-commune .meuble-fauteuil-gauche'), q).toBeVisible();   // coin de conversation (#351)
       await expect(page.locator('.piece-commune .meuble-fauteuil-droite'), q).toBeVisible();
       expect(await page.locator('.piece-commune .face-sol').evaluate((e) => getComputedStyle(e).backgroundImage), q).toContain('tapis');
+      await expect(page.locator('.table-vapeur'), q).toHaveCount(3);                            // une par tasse (#362)
+      // le portrait au-dessus de la cheminée n'est pas caché par le plafond (#359)
+      const [portrait, piece] = await page.evaluate(() => ['.cheminee-portrait', '.piece-commune'].map((s) => document.querySelector(s).getBoundingClientRect().top));
+      expect(portrait, q).toBeGreaterThan(piece);
       if (sapin) await expect(page.locator('.meuble-sapin'), q).toBeVisible(); else await expect(page.locator('.meuble-sapin'), q).toBeHidden();
       if (cadeau) await expect(page.locator('.meuble-cadeau'), q).toBeVisible(); else await expect(page.locator('.meuble-cadeau'), q).toBeHidden();
     }
@@ -768,4 +774,27 @@ test('CV vidéo : page « vidéo seule » avec le bouton vers le site, et bouton
   await page.locator('.video-partage-temps').fill('1:30');
   await page.locator('.video-partage-copier').click();
   await expect(page.locator('.video-partage')).toHaveAttribute('data-lien', /cv-video-seule\.html\?t=90$/);
+});
+
+test('« let it snow » : stalactites sur la seule barre de navigation, cassables ; givre qui se reforme ; maison épargnée (#361)', async ({ page }) => {
+  await page.goto('pages/univers.html');
+  await page.locator('#formulaire-contact textarea[name="message"]').fill('let it snow');
+  await expect(page.locator('.ng-givre')).toBeAttached();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.addStyleTag({ content: '.ng-stalactites { animation-duration: 0.01s !important; animation-delay: 0s !important; }' });
+  const boutons = page.locator('.navigation-liste > li > :is(a, button)');
+  await expect(page.locator('.ng-stalactites')).toHaveCount(await boutons.count());
+  await expect.poll(() => page.locator('.ng-givre').evaluate((e) => e.style.clipPath)).toContain('evenodd');
+  const alpha = (x, y) => page.evaluate(([a, b]) => { const c = document.querySelector('.ng-givre'), k = c.width / innerWidth; return c.getContext('2d').getImageData(a * k, b * k, 1, 1).data[3]; }, [x, y]);
+  const cassees = () => page.evaluate(() => [...document.querySelectorAll('.ng-pointe')].filter((e) => e.getBoundingClientRect().height < 1).length);
+  const r = await boutons.nth(1).boundingBox(), y = r.y + r.height + 4;
+  await page.waitForTimeout(200);
+  expect(await cassees()).toBe(0);
+  await page.mouse.move(r.x, y); await page.mouse.down(); await page.mouse.move(r.x + r.width, y, { steps: 5 }); await page.mouse.up();
+  expect(await cassees()).toBeGreaterThan(0);
+  expect(await alpha(r.x + r.width / 2, y)).toBeLessThan(60);
+  await expect.poll(cassees, { timeout: 12000 }).toBe(0);                                      // elles repoussent
+  await expect.poll(() => alpha(r.x + r.width / 2, y), { timeout: 25000 }).toBeGreaterThan(120);   // le givre aussi
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ng-canevas, .ng-calque')).toHaveCount(0);
 });

@@ -1175,19 +1175,19 @@
 
 /* ---------- Salle commune meublée (#330) ----------
    Toute l'année : tapis persan au sol, fauteuil bergère et son plaid, table basse et mug fumant.
-   Traîneau et jour de Noël : sapin décoré dans l'angle du fond, à gauche, ses LED blanc chaud qui
+   Du 6 décembre à l'Épiphanie (#364) : sapin décoré dans l'angle du fond, à gauche, ses LED blanc chaud qui
    scintillent ; le 25/12, un cadeau à son pied. Debout dans la boîte de la pièce, face à l'ouverture. */
-/* Le tapis garde ses proportions (#359) : un chemin de tapis dessiné aux proportions du sol (téléphone
-   environ 2,9 : 1 ; grand écran, salle très large, environ 7,2 : 1) au lieu d'un tapis étiré */
-.piece.piece-commune { --tapis: url("../medias/univers/tapis.webp?v=4"); }
-@media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=1"); } }
+/* Le tapis garde ses proportions (#359) et la taille d'un vrai tapis de salon, sous le seul coin fauteuils (#364).
+   --tapis-place : position puis largeur, en part du sol */
+.piece.piece-commune { --tapis: url("../medias/univers/tapis.webp?v=5"); --tapis-place: 98% 50% / 44% auto; }
+@media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 92% 50% / 30% auto; } }
 .piece.piece-commune .face-sol {
-  background: var(--tapis) 50% 52% / 74% auto no-repeat,
+  background: var(--tapis) var(--tapis-place) no-repeat,
     repeating-linear-gradient(90deg, hsl(var(--ombre-teinte) / 0.12) 0 1px, transparent 1px 9%),
     linear-gradient(0deg, hsl(32 40% 78%), hsl(32 36% 70%));
 }
 :root[data-theme="sombre"] .piece.piece-commune .face-sol {
-  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), var(--tapis) 50% 52% / 74% auto no-repeat,
+  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), var(--tapis) var(--tapis-place) no-repeat,
     repeating-linear-gradient(90deg, hsl(0 0% 0% / 0.2) 0 1px, transparent 1px 9%), linear-gradient(0deg, hsl(30 16% 30%), hsl(30 14% 25%));
 }
 .meuble {
@@ -1206,12 +1206,23 @@
 @keyframes cadeau-appel { 0%, 80%, 100% { scale: 1; } 86% { scale: 1.08 0.94; } 92% { scale: 0.97 1.05; } }
 /* Coin de conversation (#351) : trois bergères en arc de cercle autour de la table basse, à droite. Celle du
    fond, de face, garde le plaid ; les deux autres, de profil, se font face (celle de gauche est retournée). */
-.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp?v=5"); --z: 0.8; right: 15%; height: 58%; aspect-ratio: 360 / 340; }
-.meuble-table { --image: url("../medias/univers/table-mug.webp?v=5"); --z: 0.5; right: 17.5%; height: 32%; aspect-ratio: 1; }
+.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp?v=6"); --z: 0.8; right: 15%; height: 58%; aspect-ratio: 360 / 340; }
+.meuble-table { --image: url("../medias/univers/table-mug.webp?v=6"); --z: 0.5; right: 17.5%; height: 32%; aspect-ratio: 1; }
+/* Vapeur au-dessus de chaque tasse (#362) : elle ondule doucement, chacune à son rythme, comme le feu */
+.table-vapeur { position: absolute; left: 27.6%; top: 24.1%; width: 16.9%; height: 19.7%; background: url("../medias/univers/vapeur.webp") 50% 100% / 100% 100% no-repeat; transform-origin: 50% 100%; }
+.table-vapeur:nth-child(2) { left: 55.8%; top: 24.6%; --rythme: 4.9s; --depart: -2.1s; }
+.table-vapeur:nth-child(3) { left: 43%; top: 19.8%; width: 15.3%; height: 17.8%; --rythme: 3.7s; --depart: -1.2s; }
+@media (prefers-reduced-motion: no-preference) { .table-vapeur { animation: vapeur-ondule var(--rythme, 4.3s) ease-in-out var(--depart, 0s) infinite alternate; } }
+@keyframes vapeur-ondule {
+  0% { opacity: 0.7; transform: skewX(-7deg) scale(0.92, 0.94); }
+  35% { opacity: 1; transform: skewX(5deg) scale(1.06, 1.08); }
+  70% { opacity: 0.8; transform: skewX(-3deg) scale(0.96, 1.16); }
+  100% { opacity: 0.95; transform: skewX(8deg) scale(1.1, 1.02); }
+}
 .meuble-fauteuil-gauche, .meuble-fauteuil-droite { --image: url("../medias/univers/fauteuil-profil.webp"); --z: 0.4; height: 58%; aspect-ratio: 300 / 340; }
 .meuble-fauteuil-gauche { left: 59%; transform: translateZ(calc(var(--p) * var(--z) * -1)) scaleX(-1); }
 .meuble-fauteuil-droite { right: 1%; --z: 0.36; }
-:root:not([data-fete="noel"]):not([data-fete="jour-de-noel"]) .meuble-sapin,
+:root:not([data-fete="noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-sapin,
 :root:not([data-fete="jour-de-noel"]) :is(.meuble-cadeau, .meuble-cadeaux) { display: none; }
 :root[data-theme="sombre"] .meuble { filter: brightness(0.86); }
 :root[data-theme="sombre"] .meuble-sapin::after { filter: brightness(1.25); }

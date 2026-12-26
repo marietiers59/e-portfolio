@@ -482,6 +482,7 @@
           m.setAttribute('aria-label', anglais ? 'Open the present' : 'Ouvrir le cadeau');
           m.addEventListener('click', (e) => { e.stopPropagation(); ouvrirBillet(m); });
         } else m.setAttribute('aria-hidden', 'true');
+        if (nom === 'table') m.innerHTML = '<span class="table-vapeur"></span>'.repeat(3);   // une par tasse (#362)
         boiteCommune.append(m);
       }
       boiteCommune.removeAttribute('aria-hidden');                // le cadeau doit rester atteignable
