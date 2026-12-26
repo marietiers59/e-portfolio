@@ -1169,7 +1169,9 @@
 @media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 72.1% 50% / 30% auto; } }   /* grand écran : le coin fauteuils laisse la porte libre (#380) */
 /* parquet de chêne massif clair, à larges lattes (#387) */
 /* Mur du fond grenade, côtés et plafond taupe chaud : mêmes nuances de jour comme de nuit (#397) */
-.piece-commune :is(.face-gauche, .face-droite, .face-plafond) { --teinte-100: hsl(24 22% 74%); --teinte-200: hsl(22 19% 63%); }
+/* Le même taupe au plafond de toutes les salles (#407) */
+.piece .face-plafond { --teinte-100: hsl(24 22% 74%); }
+.piece-commune :is(.face-gauche, .face-droite) { --teinte-100: hsl(24 22% 74%); --teinte-200: hsl(22 19% 63%); }
 .piece.piece-commune .face-sol { background: var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp?v=2") 0 0 / auto 100% repeat-x; }
 :root[data-theme="sombre"] .piece.piece-commune .face-sol {
   background: linear-gradient(hsl(230 30% 8% / 0.2), hsl(230 30% 8% / 0.2)), var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp?v=2") 0 0 / auto 100% repeat-x;
@@ -1221,6 +1223,34 @@
   .meuble-sapin::after { animation: led-scintille 2.6s ease-in-out infinite alternate; }
 }
 @keyframes led-scintille { 0% { opacity: 1; } 45% { opacity: 0.55; } 70% { opacity: 0.95; } 100% { opacity: 0.7; } }
+
+/* Déballage du cadeau (#407) : le dessin animé remplace l'image au premier clic ; chaque pièce finit à sa place d'arrivée,
+   celle du cadeau resté ouvert. Unités : pixels du dessin (cadre 200 × 200). */
+.meuble-cadeau[data-ouvert] { background-image: none; animation: none !important; }
+.cadeau-dessin { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cadeau-dessin > * { animation: 1s both cubic-bezier(0.3, 0.1, 0.3, 1); }
+.cd-bout-g { transform-origin: 101px 79px; animation-name: cd-bout-g !important; }
+.cd-bout-d { transform-origin: 101px 79px; animation-name: cd-bout-d !important; }
+.cd-noeud { transform-origin: 101px 79px; animation-name: cd-noeud !important; animation-duration: 0.5s !important; }
+.cd-ruban-face { transform-origin: 75px 190px; animation-name: cd-tombe !important; animation-delay: 0.65s !important; animation-duration: 0.6s !important; }
+.cd-ruban-cote { transform-origin: 146px 175px; animation-name: cd-tombe !important; animation-delay: 0.75s !important; animation-duration: 0.6s !important; }
+.cd-ruban-dessus { animation: cd-efface 0.4s 0.6s both; }
+.cd-couvercle { transform-origin: 101px 85px; animation-name: cd-couvercle !important; animation-delay: 1.15s !important; animation-duration: 1.15s !important; animation-timing-function: ease-in-out !important; }
+.cd-lueur { transform-origin: 101px 78px; animation-name: cd-lueur !important; animation-delay: 1.35s !important; animation-duration: 1.5s !important; }
+.cd-papier { transform-origin: 101px 92px; animation-name: cd-papier !important; animation-delay: 1.4s !important; animation-duration: 0.7s !important; }
+.cd-billet { transform-origin: 101px 86px; animation-name: cd-billet !important; animation-delay: 1.8s !important; animation-duration: 0.8s !important; }
+.cd-eclats path { transform-origin: 101px 71px; animation: cd-eclat 1.3s calc(1.4s + var(--d)) both ease-out; }
+@keyframes cd-bout-g { 30% { transform: rotate(-8deg) scale(1.12, 0.9); opacity: 1; } 65% { transform: translate(-22px, 16px) rotate(-38deg) scale(1.05, 0.5); opacity: 1; } to { transform: translate(-44px, 100px) rotate(-70deg) scale(0.8, 0.35); opacity: 0; } }
+@keyframes cd-bout-d { 30% { transform: rotate(8deg) scale(1.12, 0.9); opacity: 1; } 65% { transform: translate(24px, 14px) rotate(34deg) scale(1.05, 0.5); opacity: 1; } to { transform: translate(50px, 96px) rotate(66deg) scale(0.8, 0.35); opacity: 0; } }
+@keyframes cd-noeud { 40% { transform: scale(1.25); } to { transform: scale(0); opacity: 0; } }
+@keyframes cd-tombe { to { transform: translateY(2px) scaleY(0.02); opacity: 0; } }
+@keyframes cd-efface { to { opacity: 0; } }
+@keyframes cd-couvercle { 12% { transform: translateY(4px); } 45% { transform: translate(14px, -74px) rotate(10deg); } 78% { transform: translate(92px, 34px) rotate(66deg); } 88% { transform: translate(90px, 46px) rotate(74deg); } to { transform: translate(90px, 50px) rotate(71deg); } }
+@keyframes cd-lueur { from { transform: scale(0.2); opacity: 0; } 35% { transform: scale(1.15); opacity: 1; } to { transform: scale(0.8); opacity: 0.35; } }
+@keyframes cd-papier { from { transform: translateY(8px) scaleY(0); } 60% { transform: scaleY(1.18); } to { transform: none; } }
+@keyframes cd-billet { from { transform: translateY(52px); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(-7px); } to { transform: none; } }
+@keyframes cd-eclat { from { transform: scale(0); opacity: 0; } 25% { opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(120deg) scale(0.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cadeau-dessin *, .cadeau-dessin > * { animation-duration: 1ms !important; animation-delay: 0s !important; } }
 
 /* Billet du cadeau (#330) : papier crème, encre sépia, plume à bec carré (Fondamento italique, SIL OFL) */
 @font-face { font-family: "Fondamento"; font-style: italic; font-weight: 400; font-display: swap; src: url("../medias/polices/fondamento-italique.woff2") format("woff2"); }
