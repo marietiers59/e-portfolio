@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Plan du site pour Google (#428) : pages indexables seulement ; cohérence vérifiée par tests/referencement.spec.mjs -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://marietiers59.github.io/e-portfolio/</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/en/</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/pages/projets.html</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/en/projects.html</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/pages/competences.html</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/en/skills.html</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/pages/accessibilite.html</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/en/accessibility.html</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/pages/minitel.html</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/en/minitel.html</loc></url>
+</urlset>
