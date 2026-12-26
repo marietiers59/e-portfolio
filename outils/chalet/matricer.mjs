@@ -26,8 +26,7 @@ const TEXTURES = {
   'bouts': 3, 'bouts-nuit': 3,
   'cotes': 3, 'cotes-nuit': 3,
   'lauzes': 2, 'lauzes-d': 2, 'lauzes-g': 2, 'lauzes-tranche': 2, 'lauzes-tranche-nuit': 2, 'lambrequin': 2, 'lambrequin-nuit': 2,
-  'neige-toit': 2, 'neige-toit-nuit': 2,
-  'tapis': 0.6, 'tapis-long': 0.6, 'fauteuil': 2, 'fauteuil-nu': 2, 'fauteuil-profil': 2, 'table-mug': 2, 'table-vapeur': 2, 'sapin-noel': 2, 'sapin-noel-led': 2, 'cadeau': 2, 'cadeaux-petits': 2, 'porte-piece': 2, 'cheminee': 2, 'cheminee-vitre': 2, 'cheminee-feu': 2,   // salle commune (#330), portes (#336)
+  'tapis': 0.8, 'tapis-long': 0.8, 'fauteuil': 2, 'fauteuil-nu': 2, 'fauteuil-profil': 2, 'table-mug': 2, 'vapeur': 3, 'sapin-noel': 2, 'sapin-noel-led': 2, 'cadeau': 2, 'cadeaux-petits': 2, 'porte-piece': 2, 'cheminee': 2, 'souche': 1.5, 'cheminee-vitre': 2, 'cheminee-feu': 2,   // salle commune (#330), portes (#336)
   'planches': 2, 'planches-nuit': 2, 'porte-ecurie': 2, 'porte-ecurie-nuit': 2,   // écurie de la sellerie (#313)
   'arbre-epicea': 2, 'arbre-epicea-nuit': 2, 'arbre-sapin': 2, 'arbre-sapin-nuit': 2, 'arbre-pin': 2, 'arbre-pin-nuit': 2,
   'arbre-epicea-vert': 2, 'arbre-sapin-vert': 2, 'arbre-pin-vert': 2,

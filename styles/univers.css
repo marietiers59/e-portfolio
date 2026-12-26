@@ -16,9 +16,9 @@
   display: grid;
   justify-items: center;
   gap: 0.4rem 1.25rem;
-  width: min(100%, 48rem);
+  width: 100%;                                 /* toute la largeur du contenu : moins de lignes (#370) */
   margin: 0 auto 1.5rem;
-  padding: 1rem 1.25rem;
+  padding: 0.85rem 1.25rem;
   border-radius: var(--rayon);
   background: var(--grain), linear-gradient(165deg, var(--lavande-100), var(--bleu-50) 70%);
   outline: 2px dashed var(--lavande-400);
@@ -29,6 +29,11 @@
 .univers-avertissement p { margin: 0; font-size: 0.95rem; }
 .univers-avertissement-titre { margin-bottom: 0.3rem !important; color: var(--indigo-700); }
 .univers-avertissement-titre .pastille-bientot { font-size: 0.8rem; padding: 0.1rem 0.7rem; color: var(--lavande-700); margin-right: 0.3rem; }
+@media (max-width: 39.99em) {                  /* téléphone : petit dessin, texte serré, moins de lignes (#370) */
+  .univers-avertissement { padding: 0.9rem; }
+  .univers-avertissement .chantier-dessin { width: 5.5rem; }
+  .univers-avertissement p { font-size: 0.875rem; }
+}
 @media (min-width: 40em) {
   .univers-avertissement { grid-template-columns: 9rem 1fr; align-items: center; text-align: left; }
 }
@@ -648,7 +653,6 @@
   --arbre-pommier: url("../medias/univers/arbre-pommier-hiver.webp");
   --arbre-cerisier: url("../medias/univers/arbre-cerisier-hiver.webp");
   --neige-plan: hsl(210 40% 97%);                                 /* sol de neige en 3D (#275) */
-  --neige-toit: url("../medias/univers/neige-toit.webp");
   --paysage: url("../medias/univers/paysage-hiver.webp");
   --neige-sol: rgb(212 224 237);                                  /* bas du paysage, le jour */
   --ciel: linear-gradient(180deg, hsl(212 72% 50%) 0%, hsl(206 70% 64%) 40%, hsl(200 62% 82%) 72%, hsl(198 55% 90%) 100%);
@@ -671,28 +675,18 @@
   --arbre-erable: url("../medias/univers/arbre-erable-hiver-nuit.webp");
   --arbre-pommier: url("../medias/univers/arbre-pommier-hiver-nuit.webp");
   --arbre-cerisier: url("../medias/univers/arbre-cerisier-hiver-nuit.webp");
-  --neige-toit: url("../medias/univers/neige-toit-nuit.webp");
   --neige-plan: rgb(66 84 136);
   --mur-derriere: hsl(245 14% 24%);
   --neige-sol: rgb(59 77 128);                                    /* le même, sous les étoiles */
 }
 /* posé sur la scène même : --etoiles y est défini par scripts/univers.js */
 :root[data-saison="hiver"][data-theme="sombre"] .univers-scene { --nuit-etoiles: var(--etoiles, none); --nuit-constellations: var(--constellations, none); }
-/* Du 25 décembre (jour de Noël compris, #330) à l'Épiphanie, l'étoile du berger (Vénus) brille plus fort, bas sur l'horizon à l'ouest */
+/* Du 25 décembre (jour de Noël compris, #330) à l'Épiphanie, l'étoile du berger (Vénus) brille plus fort ; scripts/univers.js la pose dans le coin de ciel le plus dégagé (#371) */
 :root[data-saison="hiver"]:is([data-fete="berger"], [data-fete="jour-de-noel"])[data-theme="sombre"] .univers-scene {
-  --astre: radial-gradient(circle at 13% 34%,
+  --astre: radial-gradient(circle at var(--astre-x, 13%) var(--astre-y, 34%),
     #fff 0 0.16rem, hsl(52 100% 92% / 0.95) 0.24rem, hsl(48 100% 82% / 0.45) 0.6rem, hsl(46 100% 76% / 0.14) 1.6rem, transparent 3.2rem);
 }
-/* Téléphone (#328) : la maison couvre presque toute la largeur ; l'étoile monte dans le ciel au-dessus du toit */
-@media (max-width: 39.99em) {
-  :root[data-saison="hiver"]:is([data-fete="berger"], [data-fete="jour-de-noel"])[data-theme="sombre"] .univers-scene {
-    --astre: radial-gradient(circle at 16% var(--astre-y, 4%),
-      #fff 0 0.16rem, hsl(52 100% 92% / 0.95) 0.24rem, hsl(48 100% 82% / 0.45) 0.6rem, hsl(46 100% 76% / 0.14) 1.6rem, transparent 3.2rem);
-  }
-}
 /* Hors hiver : ni neige sur le toit ni sur le lampadaire ; faîtage de lauzes ; pré au pied de la maison */
-:root[data-saison]:not([data-saison="hiver"]) .chalet-pente::before { display: none; }
-:root[data-saison]:not([data-saison="hiver"]) .chalet-pan { --neige-pan: transparent; --neige-pan-bord: transparent; }
 :root[data-saison]:not([data-saison="hiver"]) .chalet-faite {
   /* faîtage : le losange de pierre qui ferme l'angle entre les deux rives, à leur taille exacte
      (et non plus une tache grise floue, #312) ; un peu plus grand pour couvrir les jointures */
@@ -869,27 +863,20 @@
 }
 .chalet-pente-d { left: 50%; transform-origin: 0 100%; transform: translateZ(var(--avancee, 0px)) rotate(var(--pente-angle)); }
 .chalet-pente-g { right: 50%; transform-origin: 100% 100%; transform: translateZ(var(--avancee, 0px)) rotate(calc(-1 * var(--pente-angle))); }
-.chalet-pente::before {                       /* neige accumulée : couche épaisse et continue (#275) */
-  content: '';
-  position: absolute;
-  left: calc(var(--pente-e) * -1.3);           /* passe au-delà du faîte : les deux pentes se rejoignent sans couture */
-  right: -0.5rem;
-  bottom: 50%;
-  height: calc(var(--rive, var(--pente-e)) * 1.3);
-  border-radius: 0 calc(var(--rive, var(--pente-e)) * 0.9) calc(var(--rive, var(--pente-e)) * 0.5) 0;   /* arrondie à l'égout */
-  background: var(--neige-toit) 0 100% / calc(var(--rive, var(--pente-e)) * 9) 100% repeat-x;
-}
-.chalet-pente-g::before { transform: scaleX(-1); }
-.chalet-faite {                               /* neige ronde sur le faîtage, là où les pentes se rejoignent */
-  position: absolute;
-  left: 50%; top: calc(var(--pente-e) * -1.25);
-  width: calc(var(--pente-e) * 3.2); height: calc(var(--pente-e) * 0.95);
-  translate: -50% 0;
-  border-radius: 50% 50% 40% 40% / 80% 80% 20% 20%;
-  background: radial-gradient(ellipse at 45% 30%, #fff, hsl(210 45% 96%) 55%, hsl(212 35% 84%));
-  pointer-events: none;
-}
-:root[data-theme="sombre"] .chalet-faite { background: radial-gradient(ellipse at 45% 30%, hsl(218 40% 80%), hsl(220 32% 66%) 55%, hsl(222 30% 54%)); }
+.chalet-faite { position: absolute; left: 50%; translate: -50% 0; pointer-events: none; }   /* faîtage de pierre, hors hiver (#312) */
+:root[data-saison="hiver"] .chalet-faite { visibility: hidden; }
+
+/* Neige du toit (#369) : un seul manteau lisse d'un égout à l'autre ; formes et places posées par scripts/univers.js
+   (poserNeigeEtSouche). La tranche de face (manteau) et ce qui part derrière ont la même teinte au sommet. */
+.maison-toit { --neige-haut: hsl(210 45% 98%); --neige-bas: hsl(213 32% 82%); }
+:root[data-theme="sombre"] .maison-toit { --neige-haut: hsl(221 32% 71%); --neige-bas: hsl(222 27% 54%); }
+.neige-toit { position: absolute; left: 50%; top: 0; transform-origin: 0 0; backface-visibility: visible; pointer-events: none; }
+.neige-pan, .neige-crete { height: calc(var(--p) + var(--avancee, 0px)); background: var(--neige-haut); }
+.neige-bord { width: calc(var(--p) + var(--avancee, 0px)); background: linear-gradient(var(--neige-haut), var(--neige-bas) 85%); }
+.neige-manteau { transform: translateZ(calc(var(--avancee, 0px) + 1px)); }
+.neige-manteau svg { display: block; }
+.neige-corps { fill: var(--neige-haut); }
+.neige-creux { fill: var(--neige-bas); }
 
 /* Lampadaire, posé sur le sol avec la maison (il suit son balancement) : à droite du chalet sur
    grand écran, dans la marge de gauche sur téléphone (jamais devant une pièce) */
@@ -1002,7 +989,6 @@
   height: calc(var(--p) + var(--avancee, 0px));                 /* jusqu'au bord de l'avancée (#312) */
   transform-origin: 0 0;
   background:
-    linear-gradient(90deg, var(--neige-pan, hsl(210 40% 97%)) 0 95%, var(--neige-pan-bord, hsl(212 30% 84%)) 100%),   /* neige jusqu'à l'égout (#315) : plus de bande de lauzes nues */
     var(--nuit-murs),
     var(--lauzes-d, var(--lauzes)) 0 0 / calc(var(--rive, var(--pente-e)) * 1.5) auto;      /* l'axe du pan descend du faîte à l'égout (#312) */
   backface-visibility: visible;
@@ -1029,7 +1015,6 @@
 .chalet-soffite-d { transform: translateZ(var(--avancee, 0px)) rotateZ(var(--pente-angle)) rotateX(-90deg); }
 .chalet-soffite-g { transform: translateZ(var(--avancee, 0px)) rotateZ(calc(180deg - var(--pente-angle))) rotateX(-90deg); }
 .chalet-faite { transform: translateZ(var(--avancee, 0px)); }
-:root[data-theme="sombre"] .chalet-pan { --neige-pan: hsl(218 34% 70%); --neige-pan-bord: hsl(220 28% 56%); }
 
 /* Combles : plafond plat remplacé par deux rampants lambrissés, chevrons visibles */
 :root[data-saison] .piece-grenier .face-plafond { display: none; }
@@ -1175,19 +1160,19 @@
 
 /* ---------- Salle commune meublée (#330) ----------
    Toute l'année : tapis persan au sol, fauteuil bergère et son plaid, table basse et mug fumant.
-   Traîneau et jour de Noël : sapin décoré dans l'angle du fond, à gauche, ses LED blanc chaud qui
+   Du 6 décembre à l'Épiphanie (#364) : sapin décoré dans l'angle du fond, à gauche, ses LED blanc chaud qui
    scintillent ; le 25/12, un cadeau à son pied. Debout dans la boîte de la pièce, face à l'ouverture. */
-/* Le tapis garde ses proportions (#359) : un chemin de tapis dessiné aux proportions du sol (téléphone
-   environ 2,9 : 1 ; grand écran, salle très large, environ 7,2 : 1) au lieu d'un tapis étiré */
-.piece.piece-commune { --tapis: url("../medias/univers/tapis.webp?v=4"); }
-@media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=1"); } }
+/* Le tapis garde ses proportions (#359) et la taille d'un vrai tapis de salon, sous le seul coin fauteuils (#364).
+   --tapis-place : position puis largeur, en part du sol */
+.piece.piece-commune { --tapis: url("../medias/univers/tapis.webp?v=5"); --tapis-place: 98% 50% / 44% auto; }
+@media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 92% 50% / 30% auto; } }
 .piece.piece-commune .face-sol {
-  background: var(--tapis) 50% 52% / 74% auto no-repeat,
+  background: var(--tapis) var(--tapis-place) no-repeat,
     repeating-linear-gradient(90deg, hsl(var(--ombre-teinte) / 0.12) 0 1px, transparent 1px 9%),
     linear-gradient(0deg, hsl(32 40% 78%), hsl(32 36% 70%));
 }
 :root[data-theme="sombre"] .piece.piece-commune .face-sol {
-  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), var(--tapis) 50% 52% / 74% auto no-repeat,
+  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), var(--tapis) var(--tapis-place) no-repeat,
     repeating-linear-gradient(90deg, hsl(0 0% 0% / 0.2) 0 1px, transparent 1px 9%), linear-gradient(0deg, hsl(30 16% 30%), hsl(30 14% 25%));
 }
 .meuble {
@@ -1206,12 +1191,23 @@
 @keyframes cadeau-appel { 0%, 80%, 100% { scale: 1; } 86% { scale: 1.08 0.94; } 92% { scale: 0.97 1.05; } }
 /* Coin de conversation (#351) : trois bergères en arc de cercle autour de la table basse, à droite. Celle du
    fond, de face, garde le plaid ; les deux autres, de profil, se font face (celle de gauche est retournée). */
-.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp?v=6"); --z: 0.8; right: 15%; height: 58%; aspect-ratio: 360 / 340; }
-.meuble-table { --image: url("../medias/univers/table-mug.webp?v=6"); --z: 0.5; right: 17.5%; height: 32%; aspect-ratio: 1; }
+.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp?v=7"); --z: 0.8; right: 15%; height: 58%; aspect-ratio: 360 / 340; }
+.meuble-table { --image: url("../medias/univers/table-mug.webp?v=7"); --z: 0.5; right: 17.5%; height: 32%; aspect-ratio: 1; }
+/* Vapeur au-dessus de chaque tasse (#362) : elle ondule doucement, chacune à son rythme, comme le feu */
+.table-vapeur { position: absolute; left: 27.6%; top: 24.1%; width: 16.9%; height: 19.7%; background: url("../medias/univers/vapeur.webp") 50% 100% / 100% 100% no-repeat; transform-origin: 50% 100%; }
+.table-vapeur:nth-child(2) { left: 55.8%; top: 24.6%; --rythme: 4.9s; --depart: -2.1s; }
+.table-vapeur:nth-child(3) { left: 43%; top: 19.8%; width: 15.3%; height: 17.8%; --rythme: 3.7s; --depart: -1.2s; }
+@media (prefers-reduced-motion: no-preference) { .table-vapeur { animation: vapeur-ondule var(--rythme, 4.3s) ease-in-out var(--depart, 0s) infinite alternate; } }
+@keyframes vapeur-ondule {
+  0% { opacity: 0.7; transform: skewX(-7deg) scale(0.92, 0.94); }
+  35% { opacity: 1; transform: skewX(5deg) scale(1.06, 1.08); }
+  70% { opacity: 0.8; transform: skewX(-3deg) scale(0.96, 1.16); }
+  100% { opacity: 0.95; transform: skewX(8deg) scale(1.1, 1.02); }
+}
 .meuble-fauteuil-gauche, .meuble-fauteuil-droite { --image: url("../medias/univers/fauteuil-profil.webp"); --z: 0.4; height: 58%; aspect-ratio: 300 / 340; }
 .meuble-fauteuil-gauche { left: 59%; transform: translateZ(calc(var(--p) * var(--z) * -1)) scaleX(-1); }
 .meuble-fauteuil-droite { right: 1%; --z: 0.36; }
-:root:not([data-fete="noel"]):not([data-fete="jour-de-noel"]) .meuble-sapin,
+:root:not([data-fete="noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-sapin,
 :root:not([data-fete="jour-de-noel"]) :is(.meuble-cadeau, .meuble-cadeaux) { display: none; }
 :root[data-theme="sombre"] .meuble { filter: brightness(0.86); }
 :root[data-theme="sombre"] .meuble-sapin::after { filter: brightness(1.25); }
@@ -1309,24 +1305,24 @@
 /* Souche de cheminée sur le toit (#340), au-dessus de la cheminée de la salle commune : pot en terre cuite,
    chapeau de pierre, briques ; un coussin de neige l'hiver. Tout est peint dans la boîte de l'élément (les
    pseudo-éléments qui en débordaient n'étaient pas dessinés dans le toit en 3D). */
-.chalet-souche {
+.chalet-souche {                               /* place, hauteur et découpe dans la pente : scripts/univers.js (#368) */
   --pot: linear-gradient(90deg, hsl(16 50% 28%), hsl(18 62% 50%) 40%, hsl(16 52% 32%));
-  position: absolute; left: 40%; top: -9%; width: 8%; height: 40%; pointer-events: none;
+  position: absolute; pointer-events: none;
   transform: translateZ(calc(var(--p, 60px) * -0.55));
   background:
     var(--pot) 50% 0 / 62% 4% no-repeat,                                         /* lèvre du pot */
     var(--pot) 50% 4% / 44% 13% no-repeat,                                       /* pot */
-    linear-gradient(hsl(30 8% 76%), hsl(30 8% 50%)) 50% 17% / 100% 4% no-repeat, /* chapeau de pierre */
-    linear-gradient(90deg, hsl(0 0% 0% / 0.2), transparent 35%, transparent 70%, hsl(0 0% 0% / 0.3)) 50% 100% / 80% 79% no-repeat,
-    url("../medias/univers/cheminee.webp") 50% 100% / 80% 79% no-repeat;          /* briques */
+    linear-gradient(hsl(30 8% 76%), hsl(30 8% 50%)) 50% 17% / 100% 4% no-repeat; /* chapeau de pierre */
+}
+.chalet-souche::before {                       /* briques seules : ni manteau ni âtre */
+  content: ''; position: absolute; inset: 20% 10% 0;
+  background: linear-gradient(90deg, hsl(0 0% 0% / 0.2), transparent 35%, transparent 70%, hsl(0 0% 0% / 0.3)), url("../medias/univers/souche.webp") 50% 0 / 100% auto repeat-y;
 }
 :root[data-saison="hiver"] .chalet-souche {
   background:
     var(--pot) 50% 0 / 62% 4% no-repeat, var(--pot) 50% 4% / 44% 11% no-repeat,
     radial-gradient(ellipse 50% 100% at 50% 100%, #fff 60%, hsl(212 35% 86%) 85%, transparent 86%) 50% 14% / 104% 5% no-repeat,
-    linear-gradient(hsl(30 8% 76%), hsl(30 8% 50%)) 50% 17% / 100% 4% no-repeat,
-    linear-gradient(90deg, hsl(0 0% 0% / 0.2), transparent 35%, transparent 70%, hsl(0 0% 0% / 0.3)) 50% 100% / 80% 79% no-repeat,
-    url("../medias/univers/cheminee.webp") 50% 100% / 80% 79% no-repeat;
+    linear-gradient(hsl(30 8% 76%), hsl(30 8% 50%)) 50% 17% / 100% 4% no-repeat;
 }
 :root[data-theme="sombre"] .chalet-souche { filter: brightness(0.75); }
 
@@ -1366,13 +1362,3 @@
 /* Grand écran, maison posée (pièce ouverte, loupe, ou pause) : plus « en mouvement » pour le navigateur, qui la
    redessine à la taille affichée au lieu d'étirer l'image d'avant (photos de la sellerie nettes, #359) */
 @media (min-width: 40em) { .maison:not([data-anime]) { will-change: auto; } }
-
-/* Vapeur des tasses (#362) : image à part, qui ondule doucement au-dessus des tasses, comme vacille le feu */
-.meuble-table::after { content: ''; position: absolute; inset: 0; background: url("../medias/univers/table-vapeur.webp") 50% 100% / contain no-repeat; transform-origin: 50% 52%; }
-@media (prefers-reduced-motion: no-preference) { .meuble-table::after { animation: vapeur-ondule 3.6s ease-in-out infinite alternate; } }
-@keyframes vapeur-ondule {
-  0% { transform: translateX(0) skewX(0deg) scaleY(1); opacity: 0.85; }
-  35% { transform: translateX(1.2%) skewX(-5deg) scaleY(1.05); opacity: 1; }
-  70% { transform: translateX(-0.8%) skewX(4deg) scaleY(0.97); opacity: 0.8; }
-  100% { transform: translateX(0.6%) skewX(-2deg) scaleY(1.03); opacity: 0.95; }
-}

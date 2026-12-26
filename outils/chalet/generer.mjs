@@ -7,7 +7,6 @@
      bouts.svg       bouts de rondins sciés, empilés (angles du chalet)
      cotes.svg       côtés de ces mêmes rondins, en bande étroite (côtés de la façade, #285)
      lauzes.svg      lauzes de pierre en rangs décalés (motif répété)
-     neige-toit.svg  neige accumulée, bord supérieur bosselé (motif répété)
      paysage.svg     montagnes, conifères épars et sol enneigé, ciel transparent :
                      paysage provisoire, remplacé par l'image IA quand elle arrive
      paysage-nuit.svg le même, sous la lumière des étoiles (thème sombre, #259)
@@ -15,12 +14,11 @@
                      à recalculer sur le téléphone (#275)
      arbre-<essence>.svg (+ -nuit)  conifère enneigé isolé, planté en 3D autour du chalet (#275) :
                      épicéa, sapin pectiné, pin sylvestre (#295)
-     neige-toit-nuit.svg  neige du toit sous les étoiles, précalculée (#275)
    Ensuite : node outils/chalet/matricer.mjs (WebP utilisés par la page, #277).
    Tirage au hasard à graine fixe : relancer redonne exactement les mêmes fichiers.
      node outils/chalet/generer.mjs
    ===================================================================== */
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -234,27 +232,6 @@ const ecrire = (nom, svg) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="52" viewBox="0 0 ${L} 52">${corps}</svg>`;
   ecrire('lambrequin.svg', svg);
   ecrire('lambrequin-nuit.svg', deSoir(svg));
-}
-
-/* ---------- 4. Neige du toit : bord bosselé, motif de 400 × 60 ---------- */
-{
-  const h = graine(41);
-  const L = 400, H = 60;
-  const ondes = Array.from({ length: 5 }, (_, k) => ({ per: [2, 3, 5, 8, 13][k], amp: (1 + h() * 3.2) / (1 + k * 0.6), ph: h() * 6.3 }));
-  let haut = '';
-  for (let x = 0; x <= L; x += 5) {
-    const y = 18 + ondes.reduce((s, o) => s + o.amp * Math.sin((2 * Math.PI * o.per * x) / L + o.ph), 0);
-    haut += `${x ? 'L' : 'M'}${x} ${f(y)}`;
-  }
-  const d = `${haut}L${L} ${H}L0 ${H}Z`;
-  ecrire('neige-toit.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}" preserveAspectRatio="none">
-    <defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="hsl(210 45% 97%)"/><stop offset=".85" stop-color="hsl(212 35% 88%)"/><stop offset="1" stop-color="hsl(214 30% 78%)"/>
-    </linearGradient></defs>
-    <path d="${d}" fill="url(#n)"/><path d="${haut}" fill="none" stroke="hsl(212 30% 82% / .55)" stroke-width="1"/></svg>`);
-  // la même, sous les étoiles : précalculée plutôt que filtrée dans la page (#275)
-  const svgNeige = readFileSync(join(SORTIE, 'neige-toit.svg'), 'utf8');
-  ecrire('neige-toit-nuit.svg', svgNeige.replace(/(<svg[^>]*>)([\s\S]*)<\/svg>/, (m, debut, c) => `${debut}<filter id="nuit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".6 0 0 0 0  0 .64 0 0 .01  0 0 .74 0 .04  0 0 0 1 0"/></filter><g filter="url(#nuit)">${c}</g></svg>`));
 }
 
 /* ---------- 5. Paysage provisoire : 1600 × 640, ciel transparent ---------- */
