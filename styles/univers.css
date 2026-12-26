@@ -468,7 +468,7 @@
 /* ---------- 7. Écrans larges, thème sombre, mouvement réduit ---------- */
 @media (min-width: 40em) {
   .maison-pieces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .maison { --ga: 38%; --gh: 57%; --toit: 100 / 29; }
+  .maison { --ga: 38%; --gh: 57%; --toit: 100 / 24.7; }   /* toit tassé de 5 % de la hauteur de la maison (#413) */
   .piece-large { grid-column: 1 / -1; aspect-ratio: 3 / 1; }   /* salle commune : tout le rez-de-chaussée (#187) */
   .univers-scene { padding-block: 5rem 3rem; }
   /* Cartel posé dans la scène, à droite de la pièce agrandie */
@@ -1374,9 +1374,11 @@
 
 /* Cheminée maçonnée de la salle commune (#340), entre le sapin et la porte, adossée au mur du fond ; feu qui
    vacille derrière la vitre de l'insert ; portrait accroché sur la souche (petite image : nette sous la loupe, mais sans ouverture à part, #381) */
-.meuble-cheminee { --image: url("../medias/univers/cheminee.webp"); --z: 0.94; left: 27%; height: 100%; aspect-ratio: 300 / 600; }
+.meuble-cheminee { --image: url("../medias/univers/cheminee.webp"); --z: 0.8; left: 27%; height: 100%; aspect-ratio: 300 / 600; }
 .meuble-cheminee > span { position: absolute; inset: 0; background: 50% 100% / 100% 100% no-repeat; }
-.meuble-cheminee > .cheminee-feu { background-image: url("../medias/univers/cheminee-feu.webp"); transform-origin: 50% 88%; }
+/* feu et vitre : calques réduits à l'insert (au lieu de toute la cheminée), la mémoire graphique du téléphone est comptée (#414) */
+.meuble-cheminee > :is(.cheminee-feu, .cheminee-vitre) { inset: auto; left: 19%; top: 64.5%; width: 63%; height: 30%; background-size: 158.73% 333.33%; background-position: 51.35% 92.14%; }
+.meuble-cheminee > .cheminee-feu { background-image: url("../medias/univers/cheminee-feu.webp"); transform-origin: 50% 78.3%; }
 .meuble-cheminee > .cheminee-vitre { background-image: url("../medias/univers/cheminee-vitre.webp"); }
 .meuble-cheminee > .cheminee-portrait {
   inset: auto; left: 20%; width: 60%; top: 25%; aspect-ratio: 4 / 3;   /* photo entière, sans rognage */
@@ -1392,7 +1394,20 @@
 :root:not([data-saison="hiver"]) .cheminee-poinsettia { display: none; }   /* plante de l'hiver (#403) */
 @media (prefers-reduced-motion: no-preference) { .meuble-cheminee > .cheminee-feu { animation: feu-vacille 1.7s ease-in-out infinite alternate; } }
 @keyframes feu-vacille { 0% { opacity: 0.85; scale: 1 0.97; } 35% { opacity: 1; scale: 1.02 1.03; } 70% { opacity: 0.9; scale: 0.99 1; } 100% { opacity: 1; scale: 1.01 1.04; } }
-@media (max-width: 39.99em) { .meuble-cheminee { left: 30%; } }
+/* Épaisseur de la cheminée (#414) : la façade avance d'un cinquième de la pièce (--z ci-dessus : 0.8). Ses flancs sont
+   faits de tranches parallèles au mur, serrées de la façade au mur, comme les plis des voilages : des plans posés
+   de côté coupaient la façade dans Chrome, dont le bas disparaissait. Cotes du dessin de 300 × 600 (outils/chalet/
+   salle.mjs) : souche de 40 à 260, corps de 18 à 282, tablette de 8 à 292. */
+.cheminee-volume { position: absolute; bottom: 2px; left: 27%; height: 100%; aspect-ratio: 300 / 600; transform-style: preserve-3d; pointer-events: none; --nuance: 0.42; }
+:root[data-theme="sombre"] .cheminee-volume { --nuance: 0.56; }
+.cheminee-volume > span { position: absolute; transform: translateZ(calc(var(--p) * var(--z) * -1)); }
+.cv-ombre { --z: 0.99; left: 12%; right: 12%; top: 0; bottom: 0; box-shadow: 0 0 1rem 0.2rem hsl(350 40% 8% / 0.45); }
+.cv-tranche { top: 0; bottom: 0; width: 13%; background: linear-gradient(hsl(20 40% 7% / var(--nuance)) 0 0), url("../medias/univers/souche.webp") 0 0 / auto 36.7%; }
+.cv-tranche.g { left: 6%; clip-path: polygon(56.4% 0, 100% 0, 100% 100%, 0 100%, 0 43.7%, 56.4% 41.7%); }
+.cv-tranche.d { right: 6%; clip-path: polygon(0 0, 43.6% 0, 43.6% 41.7%, 100% 43.7%, 100% 100%, 0 100%); }
+.cv-tablette { left: 2.67%; width: 94.66%; top: 53%; height: 3.1%; background: linear-gradient(180deg, hsl(32 48% 47%) 0 22%, hsl(28 44% 31%) 26%, hsl(26 44% 24%)); }
+:root[data-theme="sombre"] .cv-tablette { background: linear-gradient(180deg, hsl(32 46% 40%) 0 22%, hsl(28 44% 26%) 26%, hsl(26 44% 20%)); }
+@media (max-width: 39.99em) { .meuble-cheminee, .cheminee-volume { left: 30%; } }
 
 /* Plafonnier (#340, #344) : demi-globe opalin contre le plafond, au centre de la pièce (#384), lumière blanc chaud */
 .plafonnier {

@@ -61,16 +61,17 @@
     return { x, y };
   }
   /* Écran large en saison (#293) : la scène va jusqu'aux bords de la page (--page-l), et la maison
-     prend la largeur qui fait tenir tout le chalet, du faîte enneigé au pied, entre les deux barres
+     prend la largeur qui fait tenir tout le chalet, de la souche et du faîte enneigé au pied (#413), entre les deux barres
      fixes (au plus 64rem et 70 % de la scène, #301). */
   function ajusterChalet() {
     const racine = document.documentElement;
     racine.style.setProperty('--page-l', `${racine.clientWidth}px`);
     if (!neige || scene.clientWidth < 640) { maison.style.width = ''; delete maison.dataset.compact; return; }
     const barres = [...document.querySelectorAll('.barre')].reduce((t, e) => t + e.offsetHeight, 0) || 96;
-    const dispo = window.innerHeight - barres - 28;             // un peu d'air en haut et en bas
+    const dispo = window.innerHeight - barres - 44;             // un peu d'air en haut, une marge de neige au pied (#413)
     for (let i = 0; i < 2; i++) {                               // deux passes : la hauteur suit la largeur
-      const haut = Math.min(...[maison, ...maison.querySelectorAll('.chalet-faite, .chalet-pente')].map((e) => e.getBoundingClientRect().top));
+      const haut = Math.min(...[maison, ...maison.querySelectorAll('.chalet-faite, .chalet-pente, .neige-manteau, .chalet-souche')]
+        .filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect().top));
       const visible = maison.getBoundingClientRect().bottom - haut;
       const l = maison.offsetWidth;
       if (!visible || !l) return;
@@ -84,8 +85,8 @@
     maison.toggleAttribute('data-compact', maison.offsetWidth < 34 * (parseFloat(getComputedStyle(racine).fontSize) || 16));
   }
 
-  function mesurer() {
-    ajusterChalet();
+  function mesurer(reprise = false) {
+    if (!reprise) ajusterChalet();
     const largeur = maison.querySelector('.maison-pieces .piece').offsetWidth;   // une pièce d'étage (le grenier est plus large)
     // profondeur : la même part de la largeur de la maison, qu'il y ait 3 ou 4 salles par étage (#313)
     const etagesEl = maison.querySelector('.maison-pieces');
@@ -105,6 +106,9 @@
       poserFenetres();
       poserSolEtDecor();
       poserConstellations();
+      // neige et souche, enfin posées, comptent dans la hauteur : la largeur se règle une seconde fois (#413)
+      const l = maison.offsetWidth;
+      if (!reprise) { ajusterChalet(); if (Math.abs(maison.offsetWidth - l) > 1) mesurer(true); }
     }
   }
 
@@ -718,7 +722,16 @@
       cheminee.className = 'meuble meuble-cheminee';
       cheminee.setAttribute('aria-hidden', 'true');
       cheminee.innerHTML = '<span class="cheminee-feu"></span><span class="cheminee-vitre"></span><span class="cheminee-portrait" data-protege></span><span class="cheminee-poinsettia"></span>';
-      boiteCommune.append(cheminee);
+      // Son épaisseur (#414) : flancs de briques jusqu'au mur, tablette du manteau en avant de la façade.
+      // À part de la façade : le filtre du soir, posé sur elle, aplatirait la 3D de ses enfants.
+      const volume = document.createElement('span');
+      volume.className = 'cheminee-volume';
+      volume.setAttribute('aria-hidden', 'true');
+      const plan = (classe, z) => `<span class="cv-${classe}" style="--z:${z}"></span>`;
+      volume.innerHTML = '<span class="cv-ombre"></span>'
+        + [0.97, 0.935, 0.9, 0.865, 0.83, 0.805].map((z) => plan('tranche g', z) + plan('tranche d', z)).join('')
+        + [0.785, 0.77, 0.755, 0.74].map((z) => plan('tablette', z)).join('');
+      boiteCommune.append(volume, cheminee);
       for (const nom of ['sapin', 'cadeaux', 'cadeau', 'fauteuil', 'table', 'fauteuil-gauche', 'fauteuil-droite']) {   // trois fauteuils en arc autour de la table (#351)
         const m = document.createElement(nom === 'cadeau' ? 'button' : 'span');
         m.className = `meuble meuble-${nom}`;
