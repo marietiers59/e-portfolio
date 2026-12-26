@@ -493,14 +493,14 @@ ecrire('cadeaux-petits.svg', 280, 200,
 {
   const L = 220, H = 250, haut = 24, bas = 240, hv = graine(383);
   const plis = 7, pas = 6;                                     // plis par pan, segments par ligne de pli
-  let c = `<defs><linearGradient id="pli"><stop offset="0" stop-color="hsl(38 24% 72%)" stop-opacity=".9"/><stop offset=".3" stop-color="hsl(42 46% 90%)" stop-opacity=".76"/><stop offset=".58" stop-color="hsl(44 70% 97%)" stop-opacity=".64"/><stop offset=".85" stop-color="hsl(42 40% 88%)" stop-opacity=".74"/><stop offset="1" stop-color="hsl(38 24% 72%)" stop-opacity=".9"/></linearGradient>
+  let c = `<defs><linearGradient id="pli"><stop offset="0" stop-color="hsl(34 22% 58%)" stop-opacity=".92"/><stop offset=".3" stop-color="hsl(42 46% 90%)" stop-opacity=".76"/><stop offset=".58" stop-color="hsl(44 70% 97%)" stop-opacity=".64"/><stop offset=".85" stop-color="hsl(42 40% 88%)" stop-opacity=".74"/><stop offset="1" stop-color="hsl(34 22% 60%)" stop-opacity=".92"/></linearGradient>
     <linearGradient id="laiton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(42 60% 72%)"/><stop offset=".5" stop-color="hsl(36 50% 48%)"/><stop offset="1" stop-color="hsl(30 48% 28%)"/></linearGradient></defs>`;
   let anneaux = '';
   for (const [x0, x1, b0, b1] of [[14, 105, 8, 101], [115, 206, 119, 212]]) {        // haut du pan, puis son ourlet
     const lignes = [], phase0 = hv() * 6;
     for (let i = 0; i <= plis; i++) {
       const xh = x0 + ((x1 - x0) * i) / plis, xb = b0 + ((b1 - b0) * i) / plis + (i % plis ? (hv() - 0.5) * 9 : 0);
-      const phase = phase0 + i * 0.55 + hv() * 0.5, ampleur = 2 + hv() * 1.8;   // plis voisins : ils ondulent presque ensemble
+      const phase = phase0 + i * 0.55 + hv() * 0.5, ampleur = 2.6 + hv() * 2.2;   // plis voisins : ils ondulent presque ensemble
       lignes.push(Array.from({ length: pas + 1 }, (_, k) => {
         const t = k / pas;
         return [xh + (xb - xh) * t + Math.sin(phase + t * 5) * ampleur * t, haut + (bas - haut) * t + (k === pas ? (hv() - 0.5) * 4 : 0)];
@@ -519,6 +519,30 @@ ecrire('cadeaux-petits.svg', 280, 200,
   }
   const tringle = `<rect x="6" y="10" width="208" height="5" rx="2.5" fill="url(#laiton)"/><circle cx="6" cy="12.5" r="5.5" fill="url(#laiton)"/><circle cx="214" cy="12.5" r="5.5" fill="url(#laiton)"/>`;
   ecrire('voilage.svg', L, H, c + tringle + anneaux);
+
+  // Le même, vu par la tranche (#391), 64 × 250, mur à gauche : le support sort du mur, la tringle est vue en bout, et le
+  // voile ondule de part et d'autre d'elle ; plusieurs tranches, l'une derrière l'autre, donnent son épaisseur au drapé
+  const profil = (phase, support) => {
+    let p = `<defs><linearGradient id="tranche"><stop offset="0" stop-color="hsl(34 20% 58%)" stop-opacity=".9"/><stop offset=".3" stop-color="hsl(42 44% 90%)" stop-opacity=".84"/><stop offset=".5" stop-color="hsl(38 24% 76%)" stop-opacity=".84"/><stop offset=".72" stop-color="hsl(44 70% 97%)" stop-opacity=".82"/><stop offset="1" stop-color="hsl(36 24% 70%)" stop-opacity=".9"/></linearGradient>
+      <radialGradient id="boule" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="hsl(44 80% 84%)"/><stop offset=".5" stop-color="hsl(36 52% 50%)"/><stop offset="1" stop-color="hsl(28 48% 26%)"/></radialGradient></defs>`;
+    const bord = (x, sens, a) => Array.from({ length: 9 }, (_, k) => {
+      const t = k / 8;
+      return [x + sens * (5 + 9 * Math.min(1, t * 2.4) + 3 * t) + Math.sin(phase + a + t * 7) * 3.4 * t, 25 + 214 * t + (k === 8 ? sens * 2 : 0)];
+    });
+    const lisse = (pts) => pts.slice(1).map(([x, y], k) => { const [px, py] = pts[k], m = (py + y) / 2; return `C${f(px)} ${f(m)} ${f(x)} ${f(m)} ${f(x)} ${f(y)}`; }).join('');
+    const g = bord(36, -1, 0), d = bord(36, 1, 1.3), [gx, gy] = g[8], [dx, dy] = d[8];
+    p += `<path d="M${f(g[0][0])} 25${lisse(g)}Q${f(gx + (dx - gx) * 0.25)} ${f(gy + 9)} ${f((gx + dx) / 2)} ${f(gy)}T${f(dx)} ${f(dy)}${lisse([...d].reverse())}Q36 18 ${f(g[0][0])} 25Z" fill="url(#tranche)"/>`;
+    for (const [q, ton] of [[0.3, 'hsl(34 22% 52% / .5)'], [0.52, 'hsl(44 60% 99% / .7)'], [0.74, 'hsl(34 22% 52% / .45)']]) {   // creux et arêtes des plis
+      const pts = g.map(([x, y], k) => [x + (d[k][0] - x) * q + Math.sin(phase * 2 + k * 0.7 + q * 9) * 1.4, y - (k === 8 ? 3 : 0)]);
+      p += `<path d="M${f(pts[0][0])} ${f(pts[0][1])}${lisse(pts)}" fill="none" stroke="${ton}" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+    if (support) p += `<path d="M0 6h5v18h-5Z" fill="hsl(30 46% 30%)"/><path d="M4 15H34" stroke="hsl(34 50% 44%)" stroke-width="4"/>`;
+    p += `<ellipse cx="36" cy="17" rx="5.5" ry="8" fill="none" stroke="hsl(36 50% 48%)" stroke-width="2.4"/>`;
+    if (support) p += `<circle cx="36" cy="13" r="7.5" fill="url(#boule)"/>`;
+    return p;
+  };
+  ecrire('voilage-bout.svg', 64, 250, profil(0.4, true));
+  ecrire('voilage-pli.svg', 64, 250, profil(2.6, false));
 }
 
 /* ----- Parquet de la salle commune (#387) : larges lattes de chêne massif, clair à moyen, 800 × 200, se répète en largeur -----

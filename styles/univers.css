@@ -1279,8 +1279,22 @@
 }
 .fenetre-mur, .fenetre-dehors { --cadre: url("../medias/univers/fenetre.webp"); left: 26%; width: 48%; }
 .fenetre-mur { top: 20%; height: 50%; }
-.fenetre-mur::after { content: ''; position: absolute; inset: -11% -15% -8%; background: url("../medias/univers/voilage.webp") 0 0 / 100% 100% no-repeat; }   /* voilages sur tringle (#383), plus larges que la fenêtre */
-.fenetre-dehors { --voilage: url("../medias/univers/voilage.webp") 50% 62% / 126% 122% no-repeat; }   /* du dehors, ils passent derrière le cadre */
+/* Voilages (#383) en relief (#391) : la tringle est écartée du mur, et des tranches, face à nous, donnent son épaisseur
+   au drapé. Repère : une ligne verticale contre le mur ; « pan » est parallèle au mur, « bout » et « pli » lui sont perpendiculaires */
+.voilage {
+  --large: calc(var(--p) * 0.22); --ecart: calc(var(--large) * 0.56);   /* largeur d'une tranche ; du mur à la tringle */
+  position: absolute; top: 14.5%; left: 0; width: 0; height: 59.5%; pointer-events: none; transform-style: preserve-3d;
+}
+.voilage-d { left: 100%; transform: scaleX(-1); }
+.voilage > span { position: absolute; top: 0; left: 0; height: 100%; width: var(--large); background: 0 0 / 100% 100% no-repeat; transform: translateZ(calc(var(--p) * var(--z) * -1)); }
+.voilage > .voilage-pan {
+  width: calc(var(--p) * 0.624); background-image: url("../medias/univers/voilage.webp?v=2"); transform-origin: 0 50%;
+  transform: translate3d(var(--ecart), 0, calc(var(--p) * -0.188)) rotateY(90deg);
+}
+.voilage > .voilage-bout { background-image: url("../medias/univers/voilage-bout.webp"); }
+.voilage > .voilage-pli { background-image: url("../medias/univers/voilage-pli.webp"); }
+:root[data-theme="sombre"] .voilage > span { filter: brightness(0.86); }
+.fenetre-dehors { --voilage: url("../medias/univers/voilage.webp?v=2") 50% 62% / 126% 122% no-repeat; }   /* du dehors, ils passent derrière le cadre */
 @media (min-width: 40em) { .fenetre-telephone { display: none; } }   /* #378 */
 .fenetre-dehors { background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--voilage), linear-gradient(160deg, hsl(204 60% 78%), hsl(206 34% 52%)); }   /* dehors, le ciel se reflète… */
 :root[data-theme="sombre"] .fenetre-dehors {                    /* … et le soir, la lumière de la salle passe */

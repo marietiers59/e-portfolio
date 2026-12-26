@@ -394,10 +394,13 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
         const q = (s) => document.querySelector(s), z = (x) => new DOMMatrix(getComputedStyle(x).transform).m43;
         const p = parseFloat(q('.maison').style.getPropertyValue('--p')), fil = q('.piece-grenier .plafonnier');
         const poutre = Math.max(...q('.piece-grenier .chalet-ferme path').getAttribute('d').match(/M50 0V([\d.]+)/).slice(1).map(Number));
-        return { voilage: getComputedStyle(q('.fenetre-mur'), '::after').backgroundImage, oeil: getComputedStyle(q('.fenetre-oeil'), '::after').content,
+        return { voilage: getComputedStyle(q('.piece-commune .voilage-d .voilage-pan')).backgroundImage, tranches: q('.piece-commune .voilage-d').children.length,
+          fenetres: [...document.querySelectorAll('.fenetre-mur')].filter((e) => getComputedStyle(e).display !== 'none').length, voilages: [...document.querySelectorAll('.voilage')].filter((e) => getComputedStyle(e).display !== 'none').length, oeil: getComputedStyle(q('.fenetre-oeil'), '::after').content,
           centre: z(q('.piece-commune .plafonnier')) / -p, sousPoutre: fil.offsetHeight - (poutre / 100) * q('.piece-grenier').offsetHeight };
       });
       expect(m.voilage).toContain('voilage');
+      expect(m.tranches).toBe(5);                                             // un pan et quatre tranches : du relief (#391)
+      expect(m.voilages).toBe(m.fenetres);
       expect(m.oeil).toBe('none');
       expect(m.centre).toBeCloseTo(0.5, 1);
       expect(m.sousPoutre).toBeGreaterThan(0);
