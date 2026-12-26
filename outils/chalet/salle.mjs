@@ -153,6 +153,8 @@ tapis('tapis-long.svg', 4608);
   // sur le plancher, plus fins et plus sombres ; les pieds avant, au premier plan, touchent le bas
   c += `<path d="M112 312l3-40M248 312l-3-40" stroke="hsl(30 44% 26%)" stroke-width="9" stroke-linecap="round"/>`;
   c += `<path d="M66 332l10-72M294 332l-10-72" stroke="${bois}" stroke-width="12" stroke-linecap="round"/>`;
+  // plaid (#363) : la partie passée par-dessus le dossier retombe derrière ; on la voit dépasser à droite, dans l'ombre
+  const derriere = `<path d="M266 8Q300 4 312 32Q322 92 308 156Q300 162 294 150Q302 92 292 40Z" fill="hsl(36 22% 70%)"/><path d="M300 40Q310 96 302 150" stroke="hsl(30 20% 56% / .6)" stroke-width="4" fill="none"/>`;
   c += `<path d="M70 30Q180 -6 290 30Q312 90 300 190L60 190Q48 90 70 30Z" fill="${boisClair}"/>`;                                      // cadre du dossier
   c += `<path d="M84 44Q180 14 276 44Q294 100 284 186L76 186Q66 100 84 44Z" fill="url(#dos)"/>`;                                       // dossier capitonné
   for (const [x, y] of [[130, 80], [180, 70], [230, 80], [150, 130], [210, 130]]) c += `<circle cx="${x}" cy="${y}" r="4" fill="${tissuSombre}"/><path d="M${x} ${y}l-14 -14M${x} ${y}l14 -14M${x} ${y}l-14 14M${x} ${y}l14 14" stroke="hsl(16 36% 44% / .5)" stroke-width="2"/>`;
@@ -165,7 +167,7 @@ tapis('tapis-long.svg', 4608);
   ecrire('fauteuil-nu.svg', 360, 340, c);        // le même, sans plaid (#351)
   // plaid écru jeté pêle-mêle, en fausse fourrure façon chinchilla (#334) : poil dense et doux, ombres de plis
   // fondues, bord duveteux (contour déplacé par un bruit fin)
-  const plaid = 'M190 34Q240 26 282 48Q300 96 292 150Q300 210 318 250L296 290Q268 280 250 300Q236 260 206 254Q170 246 150 214Q170 170 200 156Q178 110 190 34Z';
+  const plaid = 'M188 32Q194 6 232 2Q272 0 292 20Q304 40 298 72Q294 112 292 150Q300 210 318 250L296 290Q268 280 250 300Q236 260 206 254Q170 246 150 214Q170 170 200 156Q178 110 188 32Z';   // monte par-dessus le dossier (#363)
   const hp = graine(557);
   c += `<defs><clipPath id="plaidClip"><path d="${plaid}"/></clipPath>
     <filter id="duvet" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
@@ -175,15 +177,16 @@ tapis('tapis-long.svg', 4608);
     + `<path d="M206 60Q232 110 220 160" stroke="hsl(34 24% 62% / .55)" stroke-width="9"/><path d="M240 54Q264 120 258 200" stroke="hsl(34 24% 60% / .6)" stroke-width="11"/>`
     + `<path d="M220 182Q252 222 264 282" stroke="hsl(34 24% 60% / .55)" stroke-width="10"/><path d="M182 222Q222 232 240 258" stroke="hsl(34 24% 62% / .5)" stroke-width="8"/>`
     + `<path d="M150 189Q200 176 300 182" stroke="hsl(30 26% 40% / .75)" stroke-width="12"/><path d="M156 175Q210 162 300 168" stroke="hsl(42 50% 98% / .7)" stroke-width="6"/>`   // pli entre dossier et assise (#336)
+    + `<path d="M198 18Q240 2 290 22" stroke="hsl(42 50% 99% / .8)" stroke-width="8"/><path d="M194 40Q244 24 294 42" stroke="hsl(30 26% 44% / .55)" stroke-width="10"/>`   // l'arrondi sur le haut du dossier (#363)
     + `<path d="M222 70Q244 120 236 170" stroke="hsl(42 50% 97% / .7)" stroke-width="7"/><path d="M276 70Q290 140 300 230" stroke="hsl(42 50% 97% / .6)" stroke-width="8"/></g>`;
   const poils = [[], [], [], []], tonsPoil = ['hsl(40 36% 95%)', 'hsl(38 26% 84%)', 'hsl(36 20% 72%)', 'hsl(42 40% 99%)'];
   for (let k = 0; k < 2600; k++) {                         // poils courts, couchés vers le bas, en tous petits épis
-    const x = 146 + hp() * 176, y = 26 + hp() * 278, a = 1.35 + Math.sin(x / 9 + y / 23) * 0.5 + (hp() - 0.5) * 0.5, l = 3 + hp() * 4;
+    const x = 146 + hp() * 176, y = 2 + hp() * 302, a = 1.35 + Math.sin(x / 9 + y / 23) * 0.5 + (hp() - 0.5) * 0.5, l = 3 + hp() * 4;
     poils[Math.floor(hp() * 4)].push(`M${f(x)} ${f(y)}l${f(Math.cos(a) * l)} ${f(Math.sin(a) * l)}`);
   }
   fourrure += poils.map((d, q) => `<path d="${d.join('')}" stroke="${tonsPoil[q]}" stroke-width="${q === 3 ? 0.7 : 1}" stroke-linecap="round" opacity=".62"/>`).join('') + '</g>';
   c += `<g filter="url(#duvet)">${fourrure}</g>`;
-  ecrire('fauteuil.svg', 360, 340, c);
+  ecrire('fauteuil.svg', 360, 340, derriere + c);   // la retombée du plaid, derrière tout le fauteuil (#363)
 }
 
 /* ---------- La même bergère, vue de profil (tournée vers la gauche), sans plaid, 300 × 340 (#351) ----------
@@ -233,12 +236,17 @@ tapis('tapis-long.svg', 4608);
   for (const [x, y] of [[101, 82], [127, 78]]) m += `<path d="M${x - 4} ${y}Q${x} ${y - 6} ${x + 4} ${y}Z" fill="hsl(358 74% 50%)"/><circle cx="${x - 1}" cy="${y - 2.4}" r=".8" fill="#fff"/><circle cx="${x + 1.6}" cy="${y - 1.4}" r=".6" fill="#fff"/><path d="M${x} ${y}v4" stroke="hsl(40 30% 86%)" stroke-width="1.6"/>`;   // amanites
   m += `<path d="M98 70Q97 90 99 110" stroke="hsl(0 0% 100% / .6)" stroke-width="2.5" fill="none"/>`;                                  // reflet émaillé
   // vapeur diffuse (#340) : volutes larges, floues, qui s'estompent en montant
-  m += `<defs><filter id="buee" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  // la vapeur est une image à part, dans le même cadre (#362) : la page l'anime doucement, comme le feu
+  let v = `<defs><filter id="buee" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
     <linearGradient id="monte" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-  m += `<g fill="none" stroke="url(#monte)" stroke-linecap="round" filter="url(#buee)"><path d="M104 58q-10 -12 -1 -24t-2 -26" stroke-width="9"/><path d="M120 56q10 -13 1 -25t3 -22" stroke-width="8"/><path d="M112 50q-4 -14 4 -26" stroke-width="6"/></g>`;
+  v += `<g id="vapeur" fill="none" stroke="url(#monte)" stroke-linecap="round" filter="url(#buee)"><path d="M104 58q-10 -12 -1 -24t-2 -26" stroke-width="9"/><path d="M120 56q10 -13 1 -25t3 -22" stroke-width="8"/><path d="M112 50q-4 -14 4 -26" stroke-width="6"/></g>`;
   c += `<defs><g id="mug">${m}</g></defs>`;
-  for (const [x, y, k] of [[112, 113, 0.56], [80, 130, 0.62], [142, 131, 0.62]]) c += `<use href="#mug" transform="translate(${x} ${y}) scale(${k}) translate(-113 -118)"/>`;
+  const places = [[112, 113, 0.56], [80, 130, 0.62], [142, 131, 0.62]];
+  for (const [x, y, k] of places) c += `<use href="#mug" transform="translate(${x} ${y}) scale(${k}) translate(-113 -118)"/>`;
   ecrire('table-mug.svg', 220, 220, c);
+  let vv = `<defs>${v}</defs>`;
+  for (const [x, y, k] of places) vv += `<use href="#vapeur" transform="translate(${x} ${y}) scale(${k}) translate(-113 -118)"/>`;
+  ecrire('table-vapeur.svg', 220, 220, vv);
 }
 
 /* ---------- Sapin de Noël décoré, 320 × 440 ; ses LED à part (même cadre) ---------- */
