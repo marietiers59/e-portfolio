@@ -255,31 +255,78 @@ tapis('tapis-long.svg', 1500, 1);
     <radialGradient id="bleu" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="hsl(222 90% 70%)"/><stop offset=".6" stop-color="hsl(224 80% 40%)"/><stop offset="1" stop-color="hsl(228 76% 20%)"/></radialGradient>
     <linearGradient id="argent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(210 10% 62%)"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="hsl(210 10% 56%)"/></linearGradient>
     <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(4 52% 30%)"/><stop offset=".5" stop-color="hsl(4 56% 42%)"/><stop offset="1" stop-color="hsl(4 52% 28%)"/></linearGradient></defs>`;
-  c += `<ellipse cx="${cx}" cy="436" rx="70" ry="4" fill="hsl(0 0% 0% / .3)"/>`;
-  c += `<path d="M118 400h84l-10 36h-64z" fill="url(#pot)"/><rect x="112" y="394" width="96" height="10" rx="3" fill="hsl(4 50% 26%)"/>`;
-  c += `<rect x="${cx - 8}" y="370" width="16" height="30" fill="hsl(24 40% 22%)"/>`;
-  // feuillage (#330) : pas d'étages en triangles ; des centaines de rameaux tombants, en éventail depuis
-  // le tronc, plus longs vers le bas, du plus sombre (derrière) au plus clair (devant)
+  c += `<ellipse cx="${cx}" cy="435" rx="96" ry="5" fill="hsl(0 0% 0% / .3)"/>`;
+  c += `<path d="M126 404h68l-8 32h-52z" fill="url(#pot)"/><rect x="121" y="398" width="78" height="9" rx="3" fill="hsl(4 50% 26%)"/>`;
+  c += `<path d="M${cx - 2} ${cime + 14}L${cx + 2} ${cime + 14}L${cx + 9} 402H${cx - 9}Z" fill="hsl(24 34% 17%)"/>`;
+  // feuillage (#330, #376) : de vraies branches, inégales, qui partent du tronc, ploient et se relèvent au bout ;
+  // chacune porte des ramilles garnies d'aiguilles. Des jours restent entre elles. Celles du bas retombent
+  // jusqu'au sol, devant le pot, qui se devine à peine.
   const larg = (y) => 132 * Math.pow(Math.max(0, (y - cime - 14) / (pied - 20 - cime - 14)), 0.92);
-  c += `<path d="M${cx} ${cime + 14}L${cx + 128} ${pied - 26}Q${cx} ${pied - 4} ${cx - 128} ${pied - 26}Z" fill="hsl(150 46% 14%)"/>`;   // masse sombre du cœur
-  for (const [n, l0, l1, ep] of [[260, 14, 22, 4.2], [340, 24, 34, 3.4], [260, 38, 48, 2.6]]) {
+  const aiguilles = (x, y, dx, dy, n, l, teinte) => {          // une ramille : son bois et ses aiguilles, en un tracé par ton
+    const N = Math.hypot(dx, dy) || 1, ux = dx / N, uy = dy / N, tons = ['', ''];
     for (let k = 0; k < n; k++) {
-      const y = cime + 18 + h() * (pied - cime - 44), w = larg(y), x0 = cx + (h() - 0.5) * 2 * w * 0.5;
-      const sens = x0 < cx ? -1 : 1, lg = 10 + h() * (w * 0.55 + 6), x1 = Math.min(cx + w, Math.max(cx - w, x0 + sens * lg)), y1 = y + 6 + h() * 10;
-      const L = l0 + h() * (l1 - l0);
-      c += `<path d="M${f(x0)} ${f(y)}Q${f((x0 + x1) / 2)} ${f(y - 4)} ${f(x1)} ${f(y1)}" stroke="hsl(${f(140 + h() * 18)} ${f(40 + h() * 12)}% ${f(L)}%)" stroke-width="${f(ep + h() * 1.5)}" stroke-linecap="round" fill="none"/>`;
+      const u = (k + h() * 0.8) / n, cote = k % 2 ? 1 : -1, ouv = 0.55 + h() * 0.55, la = l * (1.1 - u * 0.45) * (0.7 + h() * 0.55);
+      const ax = ux * Math.cos(ouv) - cote * uy * Math.sin(ouv), ay = uy * Math.cos(ouv) + cote * ux * Math.sin(ouv);
+      tons[h() < 0.42 ? 1 : 0] += `M${f(x + dx * u)} ${f(y + dy * u)}l${f(ax * la)} ${f(ay * la + 0.8)}`;
+    }
+    const [T, S, L] = teinte;
+    return `<path d="M${f(x)} ${f(y)}l${f(dx)} ${f(dy)}" stroke="hsl(${f(T - 60)} 26% ${f(L * 0.62)}%)" stroke-width="1.3"/>`
+      + `<path d="${tons[0]}" stroke="hsl(${f(T)} ${f(S)}% ${f(L)}%)" stroke-width="1.5"/><path d="${tons[1]}" stroke="hsl(${f(T - 14)} ${f(S - 4)}% ${f(L + 9)}%)" stroke-width="1.2"/>`;
+  };
+  // cote : -1 à 1 (vers la gauche, vers nous, vers la droite) ; ploie : descente du bout ; clair : 0 derrière, 1 devant
+  const branche = (y, cote, portee, ploie, clair) => {
+    const x0 = cx + cote * 4, x2 = x0 + cote * portee, y2 = y + ploie, xm = x0 + cote * portee * 0.55, ym = y + ploie * (0.25 + h() * 0.2) - 3;
+    const teinte = [138 + h() * 20, 30 + h() * 14, 13 + clair * 17 + h() * 6], long = Math.hypot(x2 - x0, y2 - y);
+    let b = `<path d="M${f(x0)} ${f(y)}Q${f(xm)} ${f(ym)} ${f(x2)} ${f(y2)}" stroke="hsl(26 30% ${f(12 + clair * 9)}%)" stroke-width="${f(1.4 + long / 55)}"/>`;
+    const n = Math.max(4, Math.round(long / 8.5));
+    for (let k = 1; k <= n; k++) {
+      const u = 0.12 + 0.88 * (k - h() * 0.6) / n, v = 1 - u;
+      const x = v * v * x0 + 2 * v * u * xm + u * u * x2, yy = v * v * y + 2 * v * u * ym + u * u * y2;
+      let tx = 2 * v * (xm - x0) + 2 * u * (x2 - xm), ty = 2 * v * (ym - y) + 2 * u * (y2 - ym); const N = Math.hypot(tx, ty) || 1; tx /= N; ty /= N;
+      const lr = (7 + long * 0.13) * (1.15 - u * 0.55) * (0.65 + h() * 0.7);
+      for (const s of [-1, 1]) {
+        if (h() < 0.12) continue;                               // une ramille manque par-ci par-là
+        const o = 0.5 + h() * 0.5;
+        b += aiguilles(x, yy, (tx * Math.cos(o) - s * ty * Math.sin(o)) * lr, (ty * Math.cos(o) + s * tx * Math.sin(o)) * lr * 0.8 + lr * 0.28, Math.round(5 + lr * 0.55), 5.6, teinte);
+      }
+    }
+    return b + aiguilles(x2 - cote * 2, y2, cote * 7 * Math.abs(cote) + (h() - 0.5) * 4, 2 - h() * 4, 9, 6, teinte);
+  };
+  c += '<g fill="none" stroke-linecap="round">';
+  // fond : branches sombres, du bas vers le haut (celles du haut passent devant)
+  for (let y = 372; y > cime + 26; y -= 9 + h() * 5) {
+    for (const s of [-1, 1]) c += branche(y + h() * 6, s * (0.55 + h() * 0.45), larg(y) * (0.62 + h() * 0.3), 14 + larg(y) * 0.16 + h() * 10, 0);
+  }
+  // branches basses : elles penchent jusqu'au sol, de chaque côté et devant le pot
+  for (const [cote, portee, ploie] of [[-0.9, 118, 62], [0.92, 116, 60], [-0.62, 104, 70], [0.6, 108, 68], [-0.34, 100, 72], [0.36, 96, 74], [-0.12, 90, 70], [0.14, 104, 72], [-0.46, 72, 66], [0.02, 60, 74], [0.46, 76, 64]]) {
+    c += branche(352 + h() * 8, cote, portee, ploie, 0.25 + h() * 0.45);
+  }
+  // devant : étages irréguliers, longueurs et pentes inégales
+  for (let y = 350; y > cime + 20; y -= 12 + h() * 9) {
+    const w = larg(y), nb = w > 80 ? 7 : w > 40 ? 5 : 3;
+    for (let k = 0; k < nb; k++) {
+      const cote = Math.max(-1, Math.min(1, -1 + 2 * (k + 0.5) / nb + (h() - 0.5) * 0.35)) || 0.1;
+      const portee = w * (0.8 + h() * 0.34), face = 1 - Math.abs(cote);
+      c += branche(y + (h() - 0.5) * 12, cote, portee, 10 + portee * (0.14 + face * 0.3) + h() * 12, 0.4 + face * 0.35 + h() * 0.25);
     }
   }
-  const largeurA = (y) => larg(y) * 0.92;
+  for (const [s, y] of [[-0.7, 74], [0.75, 78], [0.2, 80], [-0.3, 68]]) c += branche(y, s, 13, 9, 0.8);   // cime
+  c += '</g>';
+  const largeurA = (y) => larg(y) * 0.8;                        // les décorations tiennent sur les branches, sans dépasser
   // guirlandes dorées en festons, d'un bord à l'autre
   for (const [y0, y1] of [[130, 150], [200, 225], [275, 300], [340, 365]]) {
     const a = largeurA(y0), b = largeurA(y1);
     c += `<path d="M${f(cx - a)} ${y0}Q${cx} ${y1 + 26} ${f(cx + b)} ${y1}" stroke="hsl(44 90% 56%)" stroke-width="6" fill="none" stroke-dasharray="3 2"/>`;
     c += `<path d="M${f(cx - a)} ${y0}Q${cx} ${y1 + 26} ${f(cx + b)} ${y1}" stroke="hsl(48 100% 78% / .8)" stroke-width="2" fill="none"/>`;
   }
+  // quelques bouts de branches repassent devant les guirlandes
+  c += '<g fill="none" stroke-linecap="round">';
+  for (let k = 0; k < 26; k++) { const y = 120 + h() * 235, x = (h() - 0.5) * 1.5 * larg(y); c += `<g transform="translate(${f(x)} 0)">${branche(y, x < 0 ? -0.8 : 0.8, 20 + h() * 14, 9 + h() * 8, 0.8)}</g>`; }
+  c += '</g>';
   // boules rouge vif et bleu roi, luisantes
   const boules = [[120, 120], [196, 132], [96, 196], [158, 186], [224, 206], [72, 270], [134, 262], [200, 276], [250, 290], [100, 340], [170, 336], [236, 352], [56, 352], [150, 110]];
-  boules.forEach(([x, y], i) => {
+  boules.forEach(([bx, y], i) => {
+    const x = Math.round(cx + Math.max(-1, Math.min(1, (bx - cx) / larg(y))) * largeurA(y));
     c += `<path d="M${x} ${y - 9}v-5" stroke="hsl(44 70% 50%)" stroke-width="2"/><rect x="${x - 3}" y="${y - 12}" width="6" height="4" fill="hsl(44 70% 58%)"/>`;
     c += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 9 : 11}" fill="url(#${i % 2 ? 'bleu' : 'rouge'})"/>`;
   });
