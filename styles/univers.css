@@ -1168,6 +1168,8 @@
 .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 98% 45% / 62% auto; }   /* téléphone : sous les deux fauteuils (#374, #380) */
 @media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 72.1% 50% / 30% auto; } }   /* grand écran : le coin fauteuils laisse la porte libre (#380) */
 /* parquet de chêne massif clair, à larges lattes (#387) */
+/* Mur du fond grenade, côtés et plafond taupe chaud : mêmes nuances de jour comme de nuit (#397) */
+.piece-commune :is(.face-gauche, .face-droite, .face-plafond) { --teinte-100: hsl(24 22% 74%); --teinte-200: hsl(22 19% 63%); }
 .piece.piece-commune .face-sol { background: var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp?v=2") 0 0 / auto 100% repeat-x; }
 :root[data-theme="sombre"] .piece.piece-commune .face-sol {
   background: linear-gradient(hsl(230 30% 8% / 0.2), hsl(230 30% 8% / 0.2)), var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp?v=2") 0 0 / auto 100% repeat-x;
