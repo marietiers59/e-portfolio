@@ -150,9 +150,9 @@ tapis('tapis-long.svg', 1500, 1);
   let c = `<defs><linearGradient id="dos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tissu}"/><stop offset="1" stop-color="${tissuSombre}"/></linearGradient>
     <linearGradient id="plaid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(42 40% 92%)"/><stop offset="1" stop-color="hsl(38 30% 78%)"/></linearGradient></defs>`;
   c += `<ellipse cx="180" cy="322" rx="148" ry="15" fill="hsl(0 0% 0% / .22)"/>`;
-  // pieds en perspective (#350) : vu d'un peu au-dessus, les pieds arrière, plus loin, se posent plus haut
+  // pieds en perspective (#350) : vu d'à peine au-dessus (#389), les pieds arrière, plus loin, se posent un peu plus haut
   // sur le plancher, plus fins et plus sombres ; les pieds avant, au premier plan, touchent le bas
-  c += `<path d="M112 312l3-40M248 312l-3-40" stroke="hsl(30 44% 26%)" stroke-width="9" stroke-linecap="round"/>`;
+  c += `<path d="M112 322l3-50M248 322l-3-50" stroke="hsl(30 44% 26%)" stroke-width="9" stroke-linecap="round"/>`;
   c += `<path d="M66 332l10-72M294 332l-10-72" stroke="${bois}" stroke-width="12" stroke-linecap="round"/>`;
   c += `<path d="M70 30Q180 -6 290 30Q312 90 300 190L60 190Q48 90 70 30Z" fill="${boisClair}"/>`;                                      // cadre du dossier
   c += `<path d="M84 44Q180 14 276 44Q294 100 284 186L76 186Q66 100 84 44Z" fill="url(#dos)"/>`;                                       // dossier capitonné
@@ -199,7 +199,7 @@ tapis('tapis-long.svg', 1500, 1);
   let c = `<defs><linearGradient id="dosP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tissu}"/><stop offset="1" stop-color="${tissuSombre}"/></linearGradient>
     <linearGradient id="flanc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(18 40% 56%)"/><stop offset="1" stop-color="hsl(16 38% 44%)"/></linearGradient></defs>`;
   c += `<ellipse cx="152" cy="322" rx="122" ry="14" fill="hsl(0 0% 0% / .22)"/>`;
-  c += `<path d="M84 312l3-42M226 310l-3-42" stroke="hsl(30 44% 26%)" stroke-width="9" stroke-linecap="round"/>`;   // pieds du côté éloigné
+  c += `<path d="M84 322l3-52M226 321l-3-53" stroke="hsl(30 44% 26%)" stroke-width="9" stroke-linecap="round"/>`;   // pieds du côté éloigné
   c += `<path d="M226 34Q256 22 270 40Q286 124 268 236L232 236Q246 132 226 34Z" fill="${boisClair}"/>`;                          // cadre du dossier, de profil
   c += `<path d="M232 44Q254 36 262 50Q274 128 260 232L240 232Q250 132 232 44Z" fill="url(#dosP)"/>`;                           // dossier capitonné
   for (const y of [80, 130, 180]) c += `<circle cx="${250 - (y - 80) * 0.02}" cy="${y}" r="3" fill="${tissuSombre}"/>`;
@@ -247,7 +247,7 @@ tapis('tapis-long.svg', 1500, 1);
   let c = `<defs><linearGradient id="plateau" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(28 46% 30%)"/><stop offset=".5" stop-color="hsl(30 50% 44%)"/><stop offset="1" stop-color="hsl(28 46% 30%)"/></linearGradient></defs>`;
   c += `<ellipse cx="110" cy="204" rx="80" ry="12" fill="hsl(0 0% 0% / .22)"/>`;
   // pieds en perspective (#350) : les deux du fond se posent plus haut, plus fins et plus sombres
-  c += `<path d="M84 124L80 194M136 124L140 194" stroke="hsl(28 40% 20%)" stroke-width="7" stroke-linecap="round"/>`;
+  c += `<path d="M84 124L79 203M136 124L141 203" stroke="hsl(28 40% 20%)" stroke-width="7" stroke-linecap="round"/>`;
   c += `<path d="M82 168h56" stroke="hsl(28 40% 22%)" stroke-width="4"/>`;
   c += `<path d="M60 128L50 214M160 128L170 214" stroke="hsl(28 46% 28%)" stroke-width="10" stroke-linecap="round"/>`;
   c += `<path d="M56 180h108" stroke="hsl(28 44% 32%)" stroke-width="6"/>`;

@@ -807,6 +807,12 @@ test.describe('salle commune meublée (#330)', () => {
         return [r('.meuble-fauteuil-droite').right, r('.porte-fond').left];
       });
       expect(fauteuil, `${width}`).toBeLessThanOrEqual(porte + 2);
+      // pieds arrière du fauteuil de face (dessinés à 18/340 du bas) : sur le sol, pas sur le mur (#389)
+      const [pieds, mur] = await page.evaluate(() => {
+        const r = (s) => document.querySelector(`.piece-commune ${s}`).getBoundingClientRect(), f = r('.meuble-fauteuil');
+        return [f.bottom - f.height * (18 / 340), r('.face-fond').bottom];
+      });
+      expect(pieds, `${width}`).toBeGreaterThan(mur);
     }
   });
 
