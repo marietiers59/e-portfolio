@@ -331,7 +331,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(await rx()).toBe(repos);                                            // aucun mouvement spontané
     await page.mouse.move(683, 400);
     await page.mouse.move(683, 5, { steps: 4 });                               // curseur sur l'en-tête : plafonds visibles
-    await expect.poll(rx).toBeGreaterThan(12);                               // amplitude réduite (#411)
+    await expect.poll(rx).toBeGreaterThan(7);                                // amplitude réduite (#411), l'œil au-dessus du sol (#422)
     await page.mouse.move(683, 740, { steps: 4 });
     await expect.poll(rx).toBeLessThan(-8);
   });
@@ -602,6 +602,43 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(r.ns).toBe(0);                               // fond de la scène jamais repeint
   });
 
+  test('lampadaire : éteint et translucide le jour, allumé la nuit (#420)', async ({ page }) => {
+    for (const [theme, translucide] of [['clair', true], ['sombre', false]]) {
+      await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+      await page.goto('pages/univers.html?saison=ete');
+      const lire = (sel, prop) => page.locator(sel).first().evaluate((e, p) => getComputedStyle(e)[p], prop);
+      expect(Number(await lire('.chalet-lampadaire .verre-coeur', 'stopOpacity')) < 0.5).toBe(translucide);
+      expect(await lire('.chalet-halo', 'display')).toBe(translucide ? 'none' : 'block');
+    }
+  });
+  test("œil-de-bœuf : les montagnes de l'arrière-plan hors hiver (#421)", async ({ page }) => {
+    for (const saison of ['printemps', 'ete', 'automne']) {
+      await page.goto(`pages/univers.html?saison=${saison}`);
+      const oeil = page.locator('.fenetre-oeil');
+      await expect.poll(() => oeil.evaluate((e) => parseFloat(getComputedStyle(e).getPropertyValue('--vue-h')))).toBeGreaterThan(100);
+      const monts = await page.locator('.chalet-monts[data-plan="monts"]').evaluate((e) => getComputedStyle(e).backgroundImage.split(', ')[0]);
+      expect(await oeil.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain(monts);
+    }
+  });
+  for (const [largeur, hauteur] of [[1366, 768], [1920, 1080]]) {
+    test(`envers du sol jamais visible, curseur au plus haut (${largeur} px, #422)`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto('pages/univers.html?saison=printemps');
+      await page.locator('.univers-scene').evaluate((e) => scrollBy({ top: e.getBoundingClientRect().bottom - innerHeight, behavior: 'instant' }));
+      await page.mouse.move(largeur * 0.7, hauteur * 0.5);
+      await page.mouse.move(largeur * 0.7, 2, { steps: 3 });
+      const rx = () => page.locator('.maison').evaluate((e) => parseFloat(e.style.getPropertyValue('--rx')));
+      await expect.poll(rx).toBeGreaterThan(6);                                // les plafonds se voient toujours
+      let avant = -99;
+      await expect.poll(async () => { const v = await rx(), fini = Math.abs(v - avant) < 0.01; avant = v; return fini; }).toBe(true);
+      // l'œil, dans le repère de la maison penchée, reste au-dessus de son pied
+      expect(await page.locator('.maison').evaluate((e, a) => {
+        const scene = e.closest('.univers-scene'), s = getComputedStyle(scene), H = e.offsetHeight;
+        const oeil = parseFloat(s.perspectiveOrigin.split(' ')[1]) - e.offsetTop - H / 2, t = (a * Math.PI) / 180;
+        return H / 2 - (oeil * Math.cos(t) + parseFloat(s.perspective) * Math.sin(t));
+      }, avant)).toBeGreaterThan(10);
+    });
+  }
   test('lampadaire en relief, tourné vers la caméra ; sapins détaillés (#283)', async ({ page }) => {
     await fixerDate(page, '2026-12-26T18:00:00');
     await page.goto('pages/univers.html');

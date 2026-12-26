@@ -900,11 +900,15 @@
 .chalet-lampadaire .volute { stroke: hsl(160 18% 13%); stroke-width: 1.8; stroke-linecap: round; }
 .chalet-lampadaire .cannelures { stroke: hsl(160 22% 4% / 0.55); stroke-width: 0.6; stroke-linecap: round; }
 .chalet-lampadaire .montants { stroke: hsl(160 18% 12%); stroke-width: 1.1; }
-.chalet-lampadaire .verre-coeur { stop-color: hsl(205 25% 88%); }   /* le jour : lanterne éteinte */
-.chalet-lampadaire .verre-bord { stop-color: hsl(205 18% 62%); }
+/* le jour : lanterne éteinte, verre translucide ; on voit le paysage et le manchon à gaz au travers (#420) */
+.chalet-lampadaire .verre-coeur { stop-color: hsl(200 30% 92%); stop-opacity: 0.1; }
+.chalet-lampadaire .verre-bord { stop-color: hsl(200 24% 78%); stop-opacity: 0.34; }
+.chalet-lampadaire .verre-reflet { fill: hsl(200 40% 98% / 0.42); }
+.chalet-lampadaire .manchon { fill: hsl(40 14% 84%); stroke: hsl(160 10% 30%); stroke-width: 0.5; }
+:root[data-theme="sombre"] .chalet-lampadaire :is(.verre-reflet, .manchon) { display: none; }
 .chalet-halo, .chalet-flaque { position: absolute; display: none; pointer-events: none; }
-:root[data-theme="sombre"] .chalet-lampadaire .verre-coeur { stop-color: hsl(48 100% 94%); }
-:root[data-theme="sombre"] .chalet-lampadaire .verre-bord { stop-color: hsl(36 100% 62%); }
+:root[data-theme="sombre"] .chalet-lampadaire .verre-coeur { stop-color: hsl(48 100% 94%); stop-opacity: 1; }
+:root[data-theme="sombre"] .chalet-lampadaire .verre-bord { stop-color: hsl(36 100% 62%); stop-opacity: 1; }
 :root[data-theme="sombre"] .chalet-lampadaire .cyl-bord { stop-color: hsl(160 22% 2%); }
 :root[data-theme="sombre"] .chalet-lampadaire .cyl-flanc { stop-color: hsl(160 14% 9%); }
 :root[data-theme="sombre"] .chalet-lampadaire .cyl-reflet { stop-color: hsl(38 34% 26%); }   /* reflet chaud de la lanterne */
@@ -1326,6 +1330,12 @@
   background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--paysage) 30% 78% / auto 190% no-repeat, var(--ciel);
   box-shadow: 0 0.12rem 0.35rem hsl(0 0% 0% / 0.3);
 }
+/* Depuis que le paysage est en plans séparés (#411), « --paysage » n'est plus que la vallée : hors hiver, les fenêtres
+   reprennent toutes les chaînes (#421) ; l'hiver, la neige unie convient */
+:root[data-saison]:not([data-saison="hiver"]) .fenetre-mur {
+  background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--paysage) 30% 40% / auto 190% no-repeat, var(--paysage-collines) 30% 40% / auto 190% no-repeat,
+    var(--paysage-monts) 30% 40% / auto 190% no-repeat, var(--paysage-loin) 30% 40% / auto 190% no-repeat, var(--ciel);
+}
 .fenetre-mur, .fenetre-dehors { --cadre: url("../medias/univers/fenetre.webp"); left: 26%; width: 48%; }
 .fenetre-mur { top: 20%; height: 50%; }
 /* Voilages (#383) en relief (#391) : la tringle est écartée du mur, et des tranches, face à nous, donnent son épaisseur
@@ -1361,6 +1371,13 @@
   --cadre: url("../medias/univers/oeil-de-boeuf.webp");
   left: 50%; top: var(--oeil-y, 40%); width: var(--oeil, 3rem); height: var(--oeil, 3rem); border-radius: 50%;
   transform: translate3d(-50%, -50%, calc(var(--p) * -0.88));
+}
+/* Hors hiver, les mêmes montagnes que derrière la maison, à la même échelle (--vue-h : hauteur de l'image à l'écran,
+   posée par univers.js) ; leur crête, à 35 % de l'image au centre, passe au bas des vitres (#421) */
+:root[data-saison]:not([data-saison="hiver"]) .fenetre-oeil {
+  --vue-y: calc(var(--oeil, 3rem) * 0.62 - var(--vue-h, 400px) * 0.352);
+  background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--paysage-monts) 50% var(--vue-y) / auto var(--vue-h, 400px) no-repeat,
+    var(--paysage-loin) 50% var(--vue-y) / auto var(--vue-h, 400px) no-repeat, var(--ciel);
 }
 :root[data-theme="sombre"] .fenetre:not(.fenetre-dehors) { filter: brightness(0.9); }
 /* Le logo haltère laisse la place à l'œil-de-bœuf : à gauche, à mi-hauteur */
