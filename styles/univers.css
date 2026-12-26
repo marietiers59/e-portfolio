@@ -729,10 +729,28 @@
 .chalet-sapin[data-essence="pommier"] { background-image: var(--arbre-pommier); }
 .chalet-sapin[data-essence="cerisier"] { background-image: var(--arbre-cerisier); }
 /* Lampions, du 21 juin au 21 juillet (#310) : guirlande lâche, en vagues, tout autour de la maison */
-.chalet-guirlande-lampe { position: absolute; transform: translateZ(5px); pointer-events: none; }
-.chalet-guirlande-lampe svg { display: block; overflow: visible; }
+.chalet-guirlande { position: absolute; pointer-events: none; backface-visibility: visible; }   /* des coins de la façade au lampadaire et à l'arbre (#426) */
+.chalet-guirlande svg { display: block; overflow: visible; }
+/* Jeux de lampions (#426) : bleu, blanc, rouge ; bariolés le 21 juin ; jaune et rouge le 21 juillet (html[data-lampions], tete.js) */
+:root { --lampions: url("../medias/univers/lampions.webp?v=2"); --lueur-a: url("../medias/univers/lampions-lueur-a.webp"); --lueur-b: url("../medias/univers/lampions-lueur-b.webp"); }
+:root[data-lampions="bariole"] { --lampions: url("../medias/univers/lampions-bariole.webp"); --lueur-a: url("../medias/univers/lampions-bariole-lueur-a.webp"); --lueur-b: url("../medias/univers/lampions-bariole-lueur-b.webp"); }
+:root[data-lampions="belge"] { --lampions: url("../medias/univers/lampions-belge.webp"); --lueur-a: url("../medias/univers/lampions-belge-lueur-a.webp"); --lueur-b: url("../medias/univers/lampions-belge-lueur-b.webp"); }
 .chalet-lampions { position: absolute; left: 0; height: calc(var(--rondin, 1rem) * 3.6); pointer-events: none; backface-visibility: visible;
-  background: url("../medias/univers/lampions.webp") 0 0 / auto 100% repeat-x; }
+  background: var(--lampions) 0 0 / auto 100% repeat-x; }
+.chalet-guirlande .lampion { position: absolute; background: var(--lampions) var(--place) / var(--taille) no-repeat; }
+/* La nuit, lueur dansante d'une flamme à l'intérieur (#426) : deux images dont l'éclat varie à contretemps ; seule
+   l'opacité est animée, sans redessiner la guirlande */
+:root[data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::before,
+:root[data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::after {
+  content: ''; position: absolute; inset: 0; opacity: 0.75;
+  background-image: var(--lueur-a); background-size: inherit; background-position: inherit; background-repeat: inherit;
+}
+:root[data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::after { background-image: var(--lueur-b); }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::before { animation: lampion-flamme 1.9s ease-in-out infinite; }
+  :root[data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::after { animation: lampion-flamme 2.7s ease-in-out -1.1s infinite reverse; }
+}
+@keyframes lampion-flamme { 0%, 100% { opacity: 0.85; } 17% { opacity: 0.35; } 31% { opacity: 0.95; } 48% { opacity: 0.55; } 60% { opacity: 1; } 82% { opacity: 0.3; } }
 /* Basse-cour de Pâques (#309) : lapins, poules suitées de poussins, œufs dans l'herbe ; face à la caméra
    comme les arbres. De temps en temps, un lapin bondit et une poule fait quelques pas. */
 .chalet-bete { position: absolute; bottom: 0; pointer-events: none; backface-visibility: visible; scale: var(--sens, 1) 1;
@@ -941,6 +959,11 @@
   .chalet-flaque { width: 8rem; height: 4rem; }
 }
 @media print { .chalet-halo, .chalet-flaque { display: none !important; } }
+
+/* Bascule clair / sombre : sans fondu dans la maison. Le fondu de style.css, posé sur ses centaines d'éléments, bloquait
+   la page jusqu'à 7 s (#425) */
+:root.theme-bascule .univers-scene, :root.theme-bascule .univers-scene *,
+:root.theme-bascule .univers-scene *::before, :root.theme-bascule .univers-scene *::after { transition: none !important; }
 
 /* ---------- 10. Easter egg saisonnier : le traîneau du Père Noël (#263) ----------
    Passe de temps en temps dans le ciel, derrière le chalet, au-dessus du toit (scripts/univers.js).
@@ -1204,6 +1227,9 @@
   transform: translateZ(calc(var(--p) * var(--z) * -1));
 }
 .meuble-sapin { --image: url("../medias/univers/sapin-noel.webp?v=3"); --z: 0.6; left: 2.5%; height: 90%; aspect-ratio: 320 / 440; }
+/* Hors période du sapin, à sa place : grand Dracaena marginata tricolor, pot de grès grège, pouzzolane (#418) */
+.meuble-dracaena { --image: url("../medias/univers/dracaena.webp"); --z: 0.6; left: 2.5%; height: 95%; aspect-ratio: 320 / 440; }
+:root:is([data-fete="noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-dracaena { display: none; }
 .meuble-sapin::after { content: ''; position: absolute; inset: 0; background: url("../medias/univers/sapin-noel-led.webp?v=2") 50% 100% / contain no-repeat; }
 .meuble-sapin::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: -3%; height: 9%; background: radial-gradient(closest-side, hsl(24 40% 8% / 0.5), transparent); }   /* ombre au sol (#386) */
 .meuble-cadeau { --image: url("../medias/univers/cadeau.webp"); --z: 0.5; left: 12%; height: 22%; aspect-ratio: 1; padding: 0; border: 0; background-color: transparent; }
@@ -1300,6 +1326,7 @@
 @media (prefers-reduced-motion: reduce) { .billet, .billet.sortie { animation: none; } }
 @media (max-width: 39.99em) {                 /* pièce en 4:3 sur téléphone : meubles un peu plus petits (#330) */
   /* Sapin et bergère amincis (#350), calés de part et d'autre : la cheminée reste dégagée */
+  .meuble-dracaena { left: -5%; height: 76%; }
   .meuble-sapin { left: 0.5%; height: 84%; aspect-ratio: 0.44; background-size: 100% 100%; }
   .meuble-sapin::after { background-size: 100% 100%; }
   .meuble-fauteuil, .table-vapeur:nth-child(3) { display: none; }   /* ni fauteuil de face ni troisième tasse : la porte est libre (#380) */
@@ -1414,7 +1441,8 @@
   background-image: url("../medias/univers/poinsettia.webp");
 }
 :root:not([data-saison="hiver"]) .cheminee-poinsettia { display: none; }   /* plante de l'hiver (#403) */
-@media (prefers-reduced-motion: no-preference) { .meuble-cheminee > .cheminee-feu { animation: feu-vacille 1.7s ease-in-out infinite alternate; } }
+@media (prefers-reduced-motion: no-preference) { :root:not([data-saison="ete"]) .meuble-cheminee > .cheminee-feu { animation: feu-vacille 1.7s ease-in-out infinite alternate; } }
+:root[data-saison="ete"] .meuble-cheminee > .cheminee-feu { background-image: url("../medias/univers/cheminee-buche.webp"); }   /* l'été : feu éteint, une bûche neuve (#419) */
 @keyframes feu-vacille { 0% { opacity: 0.85; scale: 1 0.97; } 35% { opacity: 1; scale: 1.02 1.03; } 70% { opacity: 0.9; scale: 0.99 1; } 100% { opacity: 1; scale: 1.01 1.04; } }
 /* Épaisseur de la cheminée (#414) : la façade avance d'un cinquième de la pièce (--z ci-dessus : 0.8). Ses flancs sont
    faits de tranches parallèles au mur, serrées de la façade au mur, comme les plis des voilages : des plans posés

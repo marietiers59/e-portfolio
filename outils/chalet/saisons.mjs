@@ -252,28 +252,66 @@ function poule(h, robe, id) {
   ecrire(`poule-${robe}.svg`, 220, 130, corps);
 });
 
-/* ---------- 16. Lampions en guirlande lâche : motif 480 × 140 (4 vagues, rouge, bleu, vert, jaune) ---------- */
+/* ---------- 16. Lampions en guirlande lâche ---------- */
+/* Lampions de papier plissé en accordéon, cylindriques (#426) ; une vague de 120 par lampion. Un jeu par date :
+   bleu, blanc, rouge ; bariolé le 21 juin (motifs mêlés, aucun lampion uni) ; jaune et rouge, cerclés de noir, le 21 juillet */
 {
-  const h = graine(457);
-  const L = 480, P = L / 4;
-  const COULEURS = [[2, 78, 52], [214, 70, 50], [130, 52, 40], [48, 94, 55]];
-  // cordon : une vague par période, accroché en haut aux extrémités, creux au milieu
-  let d = 'M0 10';
-  for (let k = 0; k < 4; k++) d += `Q${f(k * P + P / 2)} 62 ${f((k + 1) * P)} 10`;
-  let corps = `<path d="${d}" fill="none" stroke="hsl(30 20% 22%)" stroke-width="1.6"/>`;
-  COULEURS.forEach(([t, sat, lum], k) => {
-    const x = k * P + P / 2, y = 36;                  // pendu au creux du cordon
-    const id = `lp${k}`;
-    corps += `<defs><radialGradient id="${id}" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="hsl(${t} ${sat}% ${lum + 26}%)"/><stop offset=".55" stop-color="hsl(${t} ${sat}% ${lum}%)"/><stop offset="1" stop-color="hsl(${t} ${sat}% ${lum - 18}%)"/></radialGradient></defs>`;
-    corps += `<path d="M${f(x)} ${y}v10" stroke="hsl(30 20% 22%)" stroke-width="1.2"/>`;
-    corps += `<rect x="${f(x - 7)}" y="${y + 9}" width="14" height="5" rx="1.5" fill="hsl(36 30% 28%)"/>`;                    // bague du haut
-    corps += `<ellipse cx="${f(x)}" cy="${y + 38}" rx="27" ry="25" fill="url(#${id})"/>`;
-    for (const dx of [-0.66, -0.33, 0, 0.33, 0.66]) corps += `<path d="M${f(x + dx * 18)} ${y + 15}Q${f(x + dx * 34)} ${y + 38} ${f(x + dx * 18)} ${y + 61}" stroke="hsl(${t} ${sat}% ${lum - 22}% / .45)" stroke-width="1" fill="none"/>`;   // plis du papier
-    corps += `<ellipse cx="${f(x - 9)}" cy="${y + 28}" rx="7" ry="5" fill="hsl(0 0% 100% / .3)"/>`;
-    corps += `<rect x="${f(x - 7)}" y="${y + 61}" width="14" height="5" rx="1.5" fill="hsl(36 30% 28%)"/><path d="M${f(x)} ${y + 66}v8" stroke="hsl(${t} ${sat}% ${lum - 10}%)" stroke-width="2"/>`;
-    void h;
-  });
-  ecrire('lampions.svg', L, 140, corps);
+  const R = 17, HAUT = 50, PLIS = 9, PLI = 5.2, BAS = HAUT + PLIS * PLI;
+  const VIVES = ['hsl(356 80% 50%)', 'hsl(196 84% 44%)', 'hsl(44 96% 54%)', 'hsl(288 52% 44%)', 'hsl(24 94% 54%)', 'hsl(140 58% 38%)', 'hsl(330 76% 58%)', 'hsl(222 72% 46%)'];
+  // motifs bariolés, dans un cadre de 34 × 47 ; couleurs tirées au hasard, jamais dans l'ordre du spectre
+  const MOTIFS = [
+    (c) => { let d = ''; for (let y = 0; y < 6; y++) for (let x = 0; x < 4; x++) d += `<path d="M${f(x * 8.5)} ${f(y * 8)}h8.5v8h-8.5z" fill="${c()}"/>`; return d; },                    // damier
+    (c) => { let d = `<rect width="34" height="50" fill="hsl(46 90% 88%)"/>`; for (let y = 0; y < 6; y++) for (let x = 0; x < 4; x++) d += `<circle cx="${f(x * 9.6 + (y % 2 ? 7 : 2.2))}" cy="${f(y * 8.4 + 3)}" r="3.4" fill="${c()}"/>`; return d; },   // pois
+    (c) => { let d = ''; for (let y = -1; y < 7; y++) for (let x = 0; x < 3; x++) d += `<path d="M${f(x * 11.4)} ${f(y * 8 + 6)}l5.7 -6l5.7 6v8l-5.7 -6l-5.7 6z" fill="${c()}"/>`; return d; },      // chevrons
+    (c) => { let d = ''; for (let y = -1; y < 5; y++) for (let x = 0; x < 5; x++) d += `<path d="M${f(x * 8.5)} ${f(y * 12 + (x % 2) * 6 + 6)}l4.25 -6l4.25 6l-4.25 6zM${f(x * 8.5 - 4.25)} ${f(y * 12 + (x % 2) * 6 + 12)}l4.25 -6l4.25 6l-4.25 6z" fill="${c()}"/>`; return `<rect width="34" height="50" fill="hsl(222 72% 46%)"/>${d}`; },   // losanges
+  ];
+  const JEUX = {
+    '': { lampions: [[218, 72, 44], [40, 16, 93], [356, 76, 46]], cercle: ['hsl(40 22% 86%)', 'hsl(40 20% 80%)'] },
+    '-bariole': { lampions: MOTIFS, cercle: ['hsl(40 22% 86%)', 'hsl(40 20% 80%)'] },
+    '-belge': { lampions: [[47, 96, 52], [356, 80, 46]], cercle: ['hsl(30 8% 14%)', 'hsl(30 8% 11%)'] },
+  };
+  for (const [jeu, { lampions, cercle }] of Object.entries(JEUX)) {
+    const L = lampions.length * 120, h = graine(621);
+    let derniere = -1;
+    const vive = () => { let k; do k = Math.floor(h() * VIVES.length); while (k === derniere || Math.abs(k - derniere) === 4); derniere = k; return VIVES[k]; };
+    let corps = `<path d="M0 10${lampions.map((_, k) => `Q${k * 120 + 60} 62 ${k * 120 + 120} 10`).join('')}" fill="none" stroke="hsl(30 20% 22%)" stroke-width="1.6"/>`;
+    // volume du cylindre : lumière à gauche du milieu, bords dans l'ombre
+    corps += `<defs><linearGradient id="cyl"><stop offset="0" stop-color="hsl(230 40% 10% / .42)"/><stop offset=".3" stop-color="hsl(0 0% 100% / .26)"/><stop offset=".55" stop-color="hsl(230 30% 20% / 0)"/><stop offset="1" stop-color="hsl(230 40% 10% / .5)"/></linearGradient></defs>`;
+    lampions.forEach((lampion, k) => {
+      const x = k * 120 + 60, motif = typeof lampion === 'function', [t, sat, lum] = motif ? [30, 20, 60] : lampion;
+      const anneau = (y, r, c) => `<path d="M${f(x - r)} ${f(y)}Q${x} ${f(y + 5)} ${f(x + r)} ${f(y)}V${f(y + 4.6)}Q${x} ${f(y + 9.6)} ${f(x - r)} ${f(y + 4.6)}Z" fill="${c}"/>`;
+      const zig = (s) => Array.from({ length: PLIS * 2 + 1 }, (_, i) => `${f(x + s * (i % 2 ? R : R - 2.6))} ${f(HAUT + i * PLI / 2)}`);
+      const contour = `M${zig(-1).join('L')}Q${x} ${f(BAS + 4.4)} ${zig(1).reverse().join('L')}Q${x} ${f(HAUT + 4.4)} ${zig(-1)[0]}Z`;
+      corps += `<path d="M${x} 36v10M${x - 13} ${HAUT - 1}L${x} 45L${x + 13} ${HAUT - 1}" stroke="hsl(30 20% 22%)" stroke-width="1.2" fill="none"/>`;
+      if (motif) corps += `<clipPath id="m${k}"><path d="${contour}"/></clipPath><g clip-path="url(#m${k})"><g transform="translate(${x - R} ${HAUT})">${lampion(vive)}</g></g>`;
+      // chaque pli : une face tournée vers le haut, claire, et une face tournée vers le bas, sombre ; l'arête du milieu ressort
+      const clair = motif ? 'hsl(0 0% 100% / .14)' : `hsl(${t} ${sat}% ${f(Math.min(98, lum + 7))}%)`, sombre = motif ? 'hsl(240 40% 8% / .3)' : `hsl(${t} ${sat}% ${f(lum - (lum > 80 ? 17 : 13))}%)`;
+      for (let i = 0; i < PLIS; i++) {
+        const y = HAUT + i * PLI, m = y + PLI / 2, e = y + PLI, r = R - 2.6;
+        corps += `<path d="M${f(x - r)} ${f(y)}Q${x} ${f(y + 4.4)} ${f(x + r)} ${f(y)}L${x + R} ${f(m)}Q${x} ${f(m + 5)} ${x - R} ${f(m)}Z" fill="${clair}"/>`
+          + `<path d="M${x - R} ${f(m)}Q${x} ${f(m + 5)} ${x + R} ${f(m)}L${f(x + r)} ${f(e)}Q${x} ${f(e + 4.4)} ${f(x - r)} ${f(e)}Z" fill="${sombre}"/>`;
+      }
+      corps += `<path d="${contour}" fill="url(#cyl)"/>`;
+      corps += `<ellipse cx="${x}" cy="${HAUT - 1.5}" rx="${R - 1.6}" ry="2.4" fill="hsl(${t} ${f(sat * 0.6)}% ${f(lum * 0.45)}%)"/>${anneau(HAUT - 2.4, R - 1.4, cercle[0])}${anneau(BAS - 1.6, R - 1.4, cercle[1])}`;
+    });
+    ecrire(`lampions${jeu}.svg`, L, 140, corps);
+    // La nuit, flamme à l'intérieur : deux images superposées, penchées d'un côté et de l'autre, dont l'éclat varie à des
+    // rythmes différents (styles/univers.css) ; d'un lampion à l'autre, la part de chacune change : ils ne dansent pas ensemble
+    for (const [nom, penche, parts] of [['a', -1, [1, 0.5, 0.78, 0.6]], ['b', 1, [0.55, 1, 0.72, 0.9]]]) {
+      let lueur = '';
+      lampions.forEach((lampion, k) => {
+        const x = k * 120 + 60, fx = x + penche * 2.6, y = 82 - parts[k] * 5, motif = typeof lampion === 'function';
+        const vif = motif || lampion[2] > 80 ? '40 100% 84%' : `${lampion[0] === 356 ? 6 : lampion[0] - 6} 100% ${lampion[2] + 20}%`;
+        const [milieu, bord] = motif ? [0.16, 0.04] : [0.85, 0.25];      // motifs : la lueur les laisse voir
+        lueur += `<defs><radialGradient id="h${k}" gradientUnits="userSpaceOnUse" cx="${x}" cy="76" r="50"><stop offset="0" stop-color="hsl(38 100% 68% / .5)"/><stop offset=".45" stop-color="hsl(34 100% 60% / .2)"/><stop offset="1" stop-color="hsl(32 100% 55% / 0)"/></radialGradient>`
+          + `<radialGradient id="p${k}" gradientUnits="userSpaceOnUse" cx="${fx}" cy="${f(y)}" r="30" gradientTransform="translate(${fx} 0) scale(.8 1) translate(${-fx} 0)"><stop offset="0" stop-color="hsl(44 100% 80% / ${motif ? 0.5 : 0.95})"/><stop offset=".35" stop-color="hsl(${vif} / ${milieu})"/><stop offset="1" stop-color="hsl(${vif} / ${bord})"/></radialGradient>`
+          + `<filter id="f${k}" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.5"/></filter></defs>`
+          + `<g opacity="${parts[k]}"><circle cx="${x}" cy="76" r="50" fill="url(#h${k})"/><path d="M${x - R} ${HAUT + 2}Q${x} ${HAUT + 6} ${x + R} ${HAUT + 2}V${f(BAS)}Q${x} ${f(BAS + 4.4)} ${x - R} ${f(BAS)}Z" fill="url(#p${k})"/>`
+          + `<path d="M${f(fx - 4.2)} ${f(y + 7)}C${f(fx - 6)} ${f(y - 2)} ${f(fx - 1 + penche)} ${f(y - 5)} ${f(fx + penche * 2.4)} ${f(y - 17)}C${f(fx + 2 + penche)} ${f(y - 7)} ${f(fx + 6)} ${f(y - 1)} ${f(fx + 4.2)} ${f(y + 7)}Q${f(fx)} ${f(y + 11)} ${f(fx - 4.2)} ${f(y + 7)}Z" fill="hsl(50 100% 93%)" filter="url(#f${k})"/></g>`;
+      });
+      ecrire(`lampions${jeu}-lueur-${nom}.svg`, L, 140, lueur);
+    }
+  }
 }
 
 /* =====================================================================

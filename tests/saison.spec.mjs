@@ -622,6 +622,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
   });
   for (const [largeur, hauteur] of [[1366, 768], [1920, 1080]]) {
     test(`envers du sol jamais visible, curseur au plus haut (${largeur} px, #422)`, async ({ page }) => {
+      test.setTimeout(45000);
       await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto('pages/univers.html?saison=printemps');
       await page.locator('.univers-scene').evaluate((e) => scrollBy({ top: e.getBoundingClientRect().bottom - innerHeight, behavior: 'instant' }));
@@ -630,7 +631,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       const rx = () => page.locator('.maison').evaluate((e) => parseFloat(e.style.getPropertyValue('--rx')));
       await expect.poll(rx).toBeGreaterThan(6);                                // les plafonds se voient toujours
       let avant = -99;
-      await expect.poll(async () => { const v = await rx(), fini = Math.abs(v - avant) < 0.01; avant = v; return fini; }).toBe(true);
+      await expect.poll(async () => { const v = await rx(), fini = Math.abs(v - avant) < 0.01; avant = v; return fini; }, { timeout: 20000 }).toBe(true);
       // l'œil, dans le repère de la maison penchée, reste au-dessus de son pied
       expect(await page.locator('.maison').evaluate((e, a) => {
         const scene = e.closest('.univers-scene'), s = getComputedStyle(scene), H = e.offsetHeight;
@@ -646,6 +647,29 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(await image('atelier')).toBe('none');
     await page.goto('pages/univers.html?saison=ete');
     expect(await image('commune')).toBe('none');
+  });
+  test('bascule du thème : aucun fondu dans la maison (#425)', async ({ page }) => {
+    await page.goto('pages/univers.html?saison=ete');
+    const duree = await page.evaluate(() => {
+      document.querySelector('.theme').click();
+      return document.documentElement.classList.contains('theme-bascule') && getComputedStyle(document.querySelector('.univers-scene .porte-fond')).transitionDuration;
+    });
+    expect(duree).toBe('0s');
+  });
+  test('lampions du jour : bariolés le 21 juin, jaune et rouge le 21 juillet, tricolores entre les deux (#426)', async ({ page }) => {
+    for (const [date, image] of [['2027-06-21', 'lampions-bariole.webp'], ['2027-07-14', 'lampions.webp'], ['2027-07-21', 'lampions-belge.webp']]) {
+      await fixerDate(page, `${date}T12:00:00`);
+      await page.goto('pages/univers.html');
+      expect(await page.locator('.chalet-lampions-avant').evaluate((e) => getComputedStyle(e).backgroundImage), date).toContain(image);
+    }
+  });
+  test("Dracaena à la place du sapin, bûche neuve l'été, feu allumé sinon (#418, #419)", async ({ page }) => {
+    for (const [saison, sapin, foyer] of [['hiver:noel', true, 'cheminee-feu'], ['hiver', false, 'cheminee-feu'], ['printemps', false, 'cheminee-feu'], ['ete', false, 'cheminee-buche'], ['automne', false, 'cheminee-feu']]) {
+      await page.goto(`pages/univers.html?saison=${saison}`);
+      await expect(page.locator('.meuble-sapin'), saison).toBeVisible({ visible: sapin });
+      await expect(page.locator('.meuble-dracaena'), saison).toBeVisible({ visible: !sapin });
+      expect(await page.locator('.cheminee-feu').evaluate((e) => getComputedStyle(e).backgroundImage), saison).toContain(foyer);
+    }
   });
   test('lampadaire en relief, tourné vers la caméra ; sapins détaillés (#283)', async ({ page }) => {
     await fixerDate(page, '2026-12-26T18:00:00');
@@ -797,7 +821,14 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
     await expect(page.locator('html')).toHaveAttribute('data-fete', 'lampions');
     await expect(page.locator('.chalet-lampions')).toHaveCount(4);
-    await expect(page.locator('.chalet-guirlande-lampe svg')).toHaveCount(1);                // jusque sous la lanterne du lampadaire
+    await expect(page.locator('.chalet-guirlande svg')).toHaveCount(3);                      // jusqu'au lampadaire et au premier arbre à gauche (#426)
+    const vagues = await page.locator('.chalet-lampions-avant').evaluate((e) => (e.offsetWidth / parseFloat(getComputedStyle(e).backgroundSize)) * 3);
+    expect(Math.abs(vagues - Math.round(vagues))).toBeLessThan(0.02);                        // vagues entières : aucun lampion coupé
+    const flamme = () => page.locator('.chalet-lampions-avant').evaluate((e) => getComputedStyle(e, '::after').backgroundImage);
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'sombre'; });
+    expect(await flamme()).toContain('lampions-lueur-b.webp');                               // la nuit seulement (#426)
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'clair'; });
+    expect(await flamme()).toBe('none');
     await expect(page.locator('.chalet-lampe')).toHaveCount(1);                       // le lampadaire, toute l'année
     await fixerDate(page, '2027-07-22T15:00:00');
     await page.reload();

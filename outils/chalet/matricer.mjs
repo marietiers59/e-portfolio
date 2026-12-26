@@ -26,7 +26,7 @@ const TEXTURES = {
   'bouts': 3, 'bouts-nuit': 3,
   'cotes': 3, 'cotes-nuit': 3,
   'lauzes': 2, 'lauzes-d': 2, 'lauzes-g': 2, 'lauzes-tranche': 2, 'lauzes-tranche-nuit': 2, 'lambrequin': 2, 'lambrequin-nuit': 2,
-  'tapis': 0.8, 'tapis-long': 0.8, 'fauteuil': 2, 'fauteuil-nu': 2, 'fauteuil-profil': 2, 'fauteuil-profil-plaid': 2, 'table-mug': 2, 'table-mug-deux': 2, 'vapeur': 3, 'sapin-noel': 2, 'sapin-noel-led': 2, 'cadeau': 2, 'cadeaux-petits': 2, 'porte-piece': 2, 'cheminee': 2, 'souche': 1.5, 'cheminee-vitre': 2, 'cheminee-feu': 2, 'poinsettia': 3, 'couronne': 2, 'lustre': 2, 'fenetre': 1.5, 'voilage': 2, 'voilage-bout': 2, 'voilage-pli': 2, 'parquet-chene': 1.5, 'oeil-de-boeuf': 1.5,   // salle commune (#330), portes (#336)
+  'tapis': 0.8, 'tapis-long': 0.8, 'fauteuil': 2, 'fauteuil-nu': 2, 'fauteuil-profil': 2, 'fauteuil-profil-plaid': 2, 'table-mug': 2, 'table-mug-deux': 2, 'vapeur': 3, 'sapin-noel': 2, 'sapin-noel-led': 2, 'cadeau': 2, 'cadeaux-petits': 2, 'porte-piece': 2, 'cheminee': 2, 'souche': 1.5, 'cheminee-vitre': 2, 'cheminee-feu': 2, 'cheminee-buche': 2, 'dracaena': 2, 'poinsettia': 3, 'couronne': 2, 'lustre': 2, 'fenetre': 1.5, 'voilage': 2, 'voilage-bout': 2, 'voilage-pli': 2, 'parquet-chene': 1.5, 'oeil-de-boeuf': 1.5,   // salle commune (#330), portes (#336)
   'planches': 2, 'planches-nuit': 2, 'porte-ecurie': 2, 'porte-ecurie-nuit': 2,   // écurie de la sellerie (#313)
   'arbre-epicea': 2, 'arbre-epicea-nuit': 2, 'arbre-sapin': 2, 'arbre-sapin-nuit': 2, 'arbre-pin': 2, 'arbre-pin-nuit': 2,
   'arbre-epicea-vert': 2, 'arbre-sapin-vert': 2, 'arbre-pin-vert': 2,
@@ -35,7 +35,7 @@ const TEXTURES = {
   ...Object.fromEntries(['', '-loin', '-monts', '-collines'].flatMap((p) => ['printemps', 'ete', 'automne', 'hiver', 'hiver-nuit'].map((s) => [`paysage-${s.replace('-nuit', '')}${p}${s.endsWith('-nuit') ? '-nuit' : ''}`, 1.25]))),
   'pre-printemps': 1, 'pre-ete': 1, 'pre-automne': 1,
   ...Object.fromEntries(['erable', 'pommier', 'cerisier'].flatMap((a) => ['printemps', 'ete', 'automne', 'hiver', 'hiver-nuit'].map((s) => [`arbre-${a}-${s}`, 2]))),
-  'lapin-assis': 2, 'lapin-broute': 2, 'lapin-accroupi': 2, 'lapin-detente': 2, 'lapin-reception': 2, 'oeufs-a': 2, 'oeufs-b': 2, 'oeufs-c': 2, 'poule-rousse': 2, 'poule-blanche': 2, 'lampions': 2,
+  'lapin-assis': 2, 'lapin-broute': 2, 'lapin-accroupi': 2, 'lapin-detente': 2, 'lapin-reception': 2, 'oeufs-a': 2, 'oeufs-b': 2, 'oeufs-c': 2, 'poule-rousse': 2, 'poule-blanche': 2, ...Object.fromEntries(['', '-bariole', '-belge'].flatMap((j) => ['', '-lueur-a', '-lueur-b'].map((l) => [`lampions${j}${l}`, 2]))),
   ...Object.fromEntries(['a', 'b'].flatMap((v) => ['vert', 'sec', 'neige', 'neige-nuit'].map((e) => [`joncs-${v}-${e}`, 2]))),   // joncs du fossé (#312)
 };
 // noms donnés en argument : seulement ces textures (node outils/chalet/matricer.mjs poutres chaume …)

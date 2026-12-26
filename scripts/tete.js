@@ -52,6 +52,11 @@
     { nom: 'paques', paques: [-14, 1], script: 'petales.js?v=3' },     // œufs, poules, lapins, pétales (#309)
     { nom: 'lampions', du: [6, 21], au: [7, 21] },                     // lampions autour de la maison (#310)
   ];
+  // Lampions bleu, blanc, rouge, sauf deux jours (#426) : bariolés le 21 juin, jaune et rouge pour la fête nationale belge
+  const LAMPIONS = [
+    { nom: 'bariole', du: [6, 21], au: [6, 21] },
+    { nom: 'belge', du: [7, 21], au: [7, 21] },
+  ];
 
   /** Dimanche de Pâques (calendrier grégorien, méthode de Meeus) : [mois, jour]. */
   function dimancheDePaques(an) {
@@ -90,6 +95,7 @@
 
   let saison = null;
   let fete = null;
+  let lampions = null;
   let testee = null;
   try {
     testee = saisonTestee();
@@ -98,18 +104,21 @@
   }
   try {
     if (testee) {
-      const [s, f] = testee.split(':');
+      const [s, f, l] = testee.split(':');
       saison = SAISONS.find(({ nom }) => nom === s) ?? null;
       fete = FETES.find(({ nom }) => nom === f) ?? null;
+      lampions = LAMPIONS.find(({ nom }) => nom === l) ?? null;
     } else {
       saison = enCours(SAISONS);
       fete = enCours(FETES);
+      lampions = enCours(LAMPIONS);
     }
   } catch {
     saison = null;                               // sans saison, la page reste la même
   }
   if (saison) racine.dataset.saison = saison.nom;          // terrain de la maison (Mon univers)
   if (fete) racine.dataset.fete = fete.nom;
+  if (fete?.nom === 'lampions' && lampions) racine.dataset.lampions = lampions.nom;
   if (saison?.theme) {
     racine.dataset.themeSaison = saison.theme;   // lu par script.js (bascule, soleil, infobulle)
   }
@@ -240,9 +249,9 @@
     const anglais = (racine.lang || '').startsWith('en');
     const NOMS = anglais
       ? { auto: 'Season: today', hiver: 'Winter', 'hiver:noel': 'Winter + sleigh', 'hiver:jour-de-noel': 'Winter + Christmas Day', 'hiver:berger': 'Winter + evening star', printemps: 'Spring',
-        'printemps:paques': 'Spring + Easter', ete: 'Summer', 'ete:lampions': 'Summer + lanterns', automne: 'Autumn' }
+        'printemps:paques': 'Spring + Easter', ete: 'Summer', 'ete:lampions': 'Summer + lanterns', 'ete:lampions:bariole': 'Summer + 21 June lanterns', 'ete:lampions:belge': 'Summer + 21 July lanterns', automne: 'Autumn' }
       : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:noel': 'Hiver + traîneau', 'hiver:jour-de-noel': 'Hiver + jour de Noël', 'hiver:berger': 'Hiver + étoile du berger', printemps: 'Printemps',
-        'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions', automne: 'Automne' };
+        'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions', 'ete:lampions:bariole': 'Été + lampions du 21 juin', 'ete:lampions:belge': 'Été + lampions du 21 juillet', automne: 'Automne' };
     const style = document.createElement('style');
     style.textContent = `
       /* caché dans le bas du pied du lampadaire de la page Mon univers (#312) : invisible, mais un clic
