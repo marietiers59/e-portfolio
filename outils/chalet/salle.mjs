@@ -290,7 +290,8 @@ tapis('tapis-long.svg', 1500, 1);
   c += `<path d="M${cx - 2} ${cime + 14}L${cx + 2} ${cime + 14}L${cx + 9} 402H${cx - 9}Z" fill="hsl(24 34% 17%)"/>`;
   // feuillage (#330, #376) : de vraies branches, inégales, qui partent du tronc, ploient et se relèvent au bout ;
   // chacune porte des ramilles garnies d'aiguilles. Des jours restent entre elles. Celles du bas retombent
-  // jusqu'au sol, devant le pot, qui se devine à peine.
+  // jusqu'au sol, devant le pot, qui se devine à peine. Verts d'épicéa, chauds et inégaux (#401) : au-delà de
+  // 125° de teinte, ils tirent sur le bleu et font plastique.
   const larg = (y) => 132 * Math.pow(Math.max(0, (y - cime - 14) / (pied - 20 - cime - 14)), 0.92);
   const aiguilles = (x, y, dx, dy, n, l, teinte) => {          // une ramille : son bois et ses aiguilles, en un tracé par ton
     const N = Math.hypot(dx, dy) || 1, ux = dx / N, uy = dy / N, tons = ['', ''];
@@ -300,13 +301,13 @@ tapis('tapis-long.svg', 1500, 1);
       tons[h() < 0.42 ? 1 : 0] += `M${f(x + dx * u)} ${f(y + dy * u)}l${f(ax * la)} ${f(ay * la + 0.8)}`;
     }
     const [T, S, L] = teinte;
-    return `<path d="M${f(x)} ${f(y)}l${f(dx)} ${f(dy)}" stroke="hsl(${f(T - 60)} 26% ${f(L * 0.62)}%)" stroke-width="1.3"/>`
-      + `<path d="${tons[0]}" stroke="hsl(${f(T)} ${f(S)}% ${f(L)}%)" stroke-width="1.5"/><path d="${tons[1]}" stroke="hsl(${f(T - 14)} ${f(S - 4)}% ${f(L + 9)}%)" stroke-width="1.2"/>`;
+    return `<path d="M${f(x)} ${f(y)}l${f(dx)} ${f(dy)}" stroke="hsl(30 26% ${f(L * 0.7)}%)" stroke-width="1.3"/>`
+      + `<path d="${tons[0]}" stroke="hsl(${f(T)} ${f(S)}% ${f(L)}%)" stroke-width="1.5"/><path d="${tons[1]}" stroke="hsl(${f(T - 16)} ${f(S + 3)}% ${f(L + 9)}%)" stroke-width="1.2"/>`;
   };
   // cote : -1 à 1 (vers la gauche, vers nous, vers la droite) ; ploie : descente du bout ; clair : 0 derrière, 1 devant
   const branche = (y, cote, portee, ploie, clair) => {
     const x0 = cx + cote * 4, x2 = x0 + cote * portee, y2 = y + ploie, xm = x0 + cote * portee * 0.55, ym = y + ploie * (0.25 + h() * 0.2) - 3;
-    const teinte = [138 + h() * 20, 30 + h() * 14, 13 + clair * 17 + h() * 6], long = Math.hypot(x2 - x0, y2 - y);
+    const teinte = [101 + h() * 21, 22 + h() * 13, 11 + clair * 15 + h() * 7], long = Math.hypot(x2 - x0, y2 - y);
     let b = `<path d="M${f(x0)} ${f(y)}Q${f(xm)} ${f(ym)} ${f(x2)} ${f(y2)}" stroke="hsl(26 30% ${f(12 + clair * 9)}%)" stroke-width="${f(1.4 + long / 55)}"/>`;
     const n = Math.max(4, Math.round(long / 8.5));
     for (let k = 1; k <= n; k++) {

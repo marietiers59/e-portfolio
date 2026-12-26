@@ -1180,7 +1180,7 @@
   transform-origin: 50% 100%;
   transform: translateZ(calc(var(--p) * var(--z) * -1));
 }
-.meuble-sapin { --image: url("../medias/univers/sapin-noel.webp?v=2"); --z: 0.6; left: 2.5%; height: 90%; aspect-ratio: 320 / 440; }
+.meuble-sapin { --image: url("../medias/univers/sapin-noel.webp?v=3"); --z: 0.6; left: 2.5%; height: 90%; aspect-ratio: 320 / 440; }
 .meuble-sapin::after { content: ''; position: absolute; inset: 0; background: url("../medias/univers/sapin-noel-led.webp?v=2") 50% 100% / contain no-repeat; }
 .meuble-sapin::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: -3%; height: 9%; background: radial-gradient(closest-side, hsl(24 40% 8% / 0.5), transparent); }   /* ombre au sol (#386) */
 .meuble-cadeau { --image: url("../medias/univers/cadeau.webp"); --z: 0.5; left: 12%; height: 22%; aspect-ratio: 1; padding: 0; border: 0; background-color: transparent; }
