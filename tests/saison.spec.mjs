@@ -1020,3 +1020,23 @@ test('« let it snow » : stalactites sur la seule barre de navigation, cassable
   await page.keyboard.press('Escape');
   await expect(page.locator('.ng-canevas, .ng-calque')).toHaveCount(0);
 });
+
+test('salle commune : bandes satinées sur le seul mur grenade, murs taupe unis (#409)', async ({ page }) => {
+  for (const [width, height] of [[1366, 768], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('pages/univers.html');
+    const fond = (face) => page.locator(`.piece-commune .face-${face}`).evaluate((e) => getComputedStyle(e).backgroundImage);
+    expect(await fond('fond')).toContain('bandes-satinees.webp');
+    for (const face of ['gauche', 'droite', 'plafond']) expect(await fond(face), face).not.toContain('bandes-satinees');
+  }
+});
+
+test('sellerie : la porte extérieure monte aussi haut que les portes de box (#410)', async ({ page }) => {
+  for (const [width, height] of [[1366, 768], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('pages/univers.html');
+    // portes de box : 850 des 900 px de l'image du fond ; porte extérieure : 270 des 280 px de son image
+    const part = await page.locator('.piece-sellerie .face-gauche').evaluate((e) => parseFloat(getComputedStyle(e).backgroundSize.split(',')[1].trim().split(' ')[1]));
+    expect(Math.abs((part / 100) * (270 / 280) - 850 / 900)).toBeLessThan(0.01);
+  }
+});

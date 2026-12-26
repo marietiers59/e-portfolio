@@ -14,7 +14,7 @@ mur = np.zeros((H, W, 3), np.float32)
 x = 0
 while x < W:
     l = int(rng.integers(84, 112))
-    base = np.array([112, 74, 44], np.float32) * rng.uniform(0.86, 1.1)
+    base = np.array([146, 104, 66], np.float32) * rng.uniform(0.86, 1.1)
     bruit = cv2.resize(rng.normal(0, 1, (H // 40, max(2, l // 6))).astype(np.float32), (l, H), interpolation=cv2.INTER_CUBIC)
     fibres = cv2.resize(rng.normal(0, 1, (H // 3, max(2, l // 2))).astype(np.float32), (l, H), interpolation=cv2.INTER_LINEAR)
     bande = base[None, None, :] * (1 + 0.07 * bruit[..., None] + 0.035 * fibres[..., None])
@@ -74,8 +74,9 @@ def plaque(nom, officiel, cx, cy):
     fond.alpha_composite(o.filter(ImageFilter.GaussianBlur(4)), (cx - l // 2 + 3, cy - h // 2 + 5))
     fond.alpha_composite(p, (cx - l // 2, cy - h // 2))
 
-# Trois portes de box (#317), centrées sur x = 378, 800, 1222 : Chipie, Uno, Lily
-PORTE_L, HAUT, COUPE, BAS = 384, 66, 478, 900
+# Trois portes de box (#317), centrées sur x = 412, 800, 1188 : Chipie, Uno, Lily. Chambranles compris, elles font
+# 344 de large : une marge de 44 du même bois que le mur reste visible de part et d'autre de chacune.
+PORTE_L, HAUT, COUPE, BAS = 320, 66, 478, 900
 def porte(cx, graine):
     r = np.random.default_rng(graine)
     x0, x1 = cx - PORTE_L // 2, cx + PORTE_L // 2
@@ -115,34 +116,34 @@ def porte(cx, graine):
     d.rectangle([0, COUPE - HAUT - 4, l_tot - 1, COUPE - HAUT + 2], fill=(24, 14, 8))                   # jour entre les vantaux
     d.rectangle([-2, COUPE - HAUT + 2, l_tot + 2, COUPE - HAUT + 12], fill=(170, 122, 76))              # rebord du vantail du bas
     # chambranle et ombre portée de la porte sur le mur
-    o = Image.new('RGBA', (l_tot + 24, y_tot + 10), (0, 0, 0, 0)); ImageDraw.Draw(o).rectangle([10, 6, l_tot + 14, y_tot + 10], fill=(0, 0, 0, 120))
-    fond.alpha_composite(o.filter(ImageFilter.GaussianBlur(8)), (x0 - 4, HAUT - 2))
+    o = Image.new('RGBA', (l_tot + 24, y_tot + 10), (0, 0, 0, 0)); ImageDraw.Draw(o).rectangle([10, 6, l_tot + 14, y_tot + 10], fill=(0, 0, 0, 55))
+    fond.alpha_composite(o.filter(ImageFilter.GaussianBlur(5)), (x0 - 4, HAUT - 2))
     dd = ImageDraw.Draw(fond)
-    dd.rectangle([x0 - 16, HAUT - 16, x1 + 16, BAS], fill=(58, 37, 22)); dd.rectangle([x0 - 16, HAUT - 16, x1 + 16, HAUT - 12], fill=(120, 84, 50))
+    dd.rectangle([x0 - 12, HAUT - 16, x1 + 12, BAS], fill=(58, 37, 22)); dd.rectangle([x0 - 12, HAUT - 16, x1 + 12, HAUT - 12], fill=(120, 84, 50))
     for gx in (x1 + 2, x1 + 14):                                                                         # gâches du verrou
         pass
     fond.alpha_composite(img, (x0, HAUT))
     for ym in ((HAUT + COUPE) // 2, (COUPE + BAS) // 2):
-        dd.rounded_rectangle([x1 - 2, ym - 10, x1 + 14, ym + 10], 3, fill=(30, 28, 27))
-for cx, g in ((378, 11), (800, 12), (1222, 13)):
+        dd.rounded_rectangle([x1 - 2, ym - 10, x1 + 10, ym + 10], 3, fill=(30, 28, 27))
+for cx, g in ((412, 11), (800, 12), (1188, 13)):
     porte(cx, g)
 
 # Sur chaque porte (#317) : une photo sur le vantail du haut, la plaque de box en haut du vantail du bas,
 # puis la seconde photo (pur-sang arabe à gauche, shetland au centre, Deutsches Reitpony à droite). Sur
 # téléphone, le plafond cache le haut du mur : les plaques restent bien visibles plus bas.
 # (photo, largeur de l'image, angle, centre x, centre y)
-PLACES = [('arabe-trot', 268, 1.4, 378, 290), ('arabe-calin', 150, -1.2, 378, 738),
-          ('shetland', 268, -1.0, 800, 290),
-          ('reitpony-galop', 268, -1.3, 1222, 290), ('reitpony-calin', 158, 1.2, 1222, 738)]
+PLACES = [('arabe-trot', 232, 1.4, 412, 290), ('arabe-calin', 150, -1.2, 412, 738),
+          ('shetland', 232, -1.0, 800, 290),
+          ('reitpony-galop', 232, -1.3, 1188, 290), ('reitpony-calin', 156, 1.2, 1188, 738)]
 for nom, l, a, cx, cy in PLACES:
     c, o = cadre(nom, l, a)
     fond.alpha_composite(o, (cx - c.width // 2 + 7, cy - c.height // 2 + 10))
     fond.alpha_composite(c, (cx - c.width // 2, cy - c.height // 2))
     d = ImageDraw.Draw(fond)                         # le clou qui le tient
     d.ellipse([cx - 5, cy - c.height // 2 - 4, cx + 5, cy - c.height // 2 + 6], fill=(150, 146, 140), outline=(60, 58, 55))
-plaque('Chipie', 'Volka de Venoy', 378, 556)
+plaque('Chipie', 'Volka de Venoy', 412, 556)
 plaque('Uno', 'Uno d’Argent', 800, 556)
-plaque('Lily', 'Liberty Lily', 1222, 556)
+plaque('Lily', 'Liberty Lily', 1188, 556)
 
 # Objets des bulles 2 et 3 (#319), sur le vantail du bas de la porte d'Uno : les flots de classement à un
 # clou (bulle 2, vers x 728), la bombe à un crochet et les bottes au pied de la porte (bulle 3, vers x 872).
@@ -185,7 +186,7 @@ dc.ellipse(P(hx - 26, 716, hx - 4, 730), fill=(74, 74, 84))                     
 dc.polygon(P(hx - 34, 700, hx - 46, 694, hx - 70, 668, hx - 62, 664, hx - 40, 690), fill=(14, 14, 16))   # visière, vers le haut, côté gauche (loin du verrou)
 dc.ellipse(P(hx - 4, 740, hx + 4, 748), fill=(44, 44, 50))                                     # bouton, au fond
 # les bottes d'équitation, posées au pied de la porte : tige haute, cheville, pied, talon
-for bx, decale in ((836, 0), (884, 6)):
+for bx, decale in ((822, 0), (870, 6)):
     tige = [(bx, 778 + decale), (bx + 36, 778 + decale), (bx + 33, 846), (bx + 31, 860), (bx + 66, 866), (bx + 72, 878),
             (bx + 66, 888), (bx + 12, 888), (bx + 2, 884), (bx + 2, 846)]
     dc.polygon([(round(x * K), round(y * K)) for x, y in tige], fill=(22, 20, 20))
