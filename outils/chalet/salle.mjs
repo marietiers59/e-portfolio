@@ -229,13 +229,17 @@ tapis('tapis-long.svg', 1500, 1);
   const defs = `<linearGradient id="plaid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(42 40% 92%)"/><stop offset="1" stop-color="hsl(38 30% 78%)"/></linearGradient>
     <filter id="duvet" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
     <filter id="pli" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`;
-  const dossier = pan('panDossier', 'M206 152Q216 92 212 44Q214 18 246 14Q280 12 288 42Q300 104 297 170Q298 196 291 212Q281 204 272 214Q262 206 254 210Q262 130 250 62Q240 48 236 66Q244 112 238 153Q222 148 206 152Z', [200, 8, 302, 218], [
-    ['M212 40Q246 22 288 44', ombre, 7], ['M216 26Q246 12 282 28', clair, 7],
-    ['M270 60Q284 130 276 206', creux, 8], ['M284 60Q294 130 288 200', clair, 6], ['M224 60Q230 110 222 150', creux, 7], ['M256 70Q268 140 262 206', ombre, 5]]);
-  const assise = pan('panAssise', 'M58 190Q36 184 22 194Q12 204 14 232Q16 262 8 292Q18 288 25 296Q34 287 43 295Q50 288 58 292Q52 262 56 236Q60 210 58 190Z', [4, 182, 64, 300], [
-    ['M20 206Q38 194 58 200', clair, 7], ['M30 212Q36 250 28 292', creux, 7], ['M46 214Q46 250 48 290', ombre, 5], ['M20 214Q24 250 16 288', clair, 5]]);
+  // jeté en désordre (#386) : de travers sur le dossier, en tas sur l'accoudoir, un coin qui pend devant l'assise
+  const dossier = pan('panDossier', 'M205 156Q219 104 209 58Q208 20 240 13Q276 7 287 42Q300 78 297 118Q300 150 290 184Q281 166 272 171Q275 136 262 112Q258 82 250 62Q240 50 237 72Q246 112 240 156Z', [200, 6, 302, 188], [
+    ['M210 48Q240 18 290 58', ombre, 7], ['M214 30Q246 10 282 32', clair, 7],
+    ['M264 50Q292 100 282 170', creux, 8], ['M284 62Q292 110 294 160', clair, 5], ['M216 62Q236 104 214 152', creux, 8], ['M252 66Q272 96 272 140', ombre, 5]]);
+  const accoudoir = pan('panAccoudoir', 'M96 150Q118 128 150 138Q172 120 200 134Q222 118 244 138Q256 160 243 184Q236 204 216 200Q204 218 196 246Q178 232 170 206Q150 212 138 196Q124 200 112 184Q88 176 96 150Z', [84, 116, 258, 250], [
+    ['M104 160Q150 176 232 144', ombre, 8], ['M112 146Q150 134 196 146', clair, 7], ['M150 142Q176 176 196 236', creux, 9], ['M204 138Q206 172 236 190', ombre, 7],
+    ['M178 142Q196 176 208 200', clair, 6], ['M122 178Q146 184 164 200', creux, 6], ['M222 134Q236 152 240 172', clair, 5]]);
+  const assise = pan('panAssise', 'M70 182Q48 168 28 184Q8 194 14 222Q20 246 4 270Q14 270 22 282Q32 270 38 280Q42 292 50 304Q60 280 54 254Q72 236 64 214Q78 198 70 182Z', [2, 166, 80, 306], [
+    ['M20 204Q44 182 68 194', clair, 7], ['M26 208Q44 236 20 276', creux, 8], ['M58 200Q38 240 50 296', ombre, 6], ['M38 202Q28 230 34 270', clair, 5]]);
   c = c.replace('</defs>', defs);
-  ecrire('fauteuil-profil-plaid.svg', 300, 340, c + dossier + assise);
+  ecrire('fauteuil-profil-plaid.svg', 300, 340, c + dossier + accoudoir + assise);
 }
 
 /* ---------- Table basse ronde en bois et mug fumant, 220 × 220 ---------- */
@@ -481,4 +485,69 @@ ecrire('cadeaux-petits.svg', 280, 200,
   ecrire('oeil-de-boeuf.svg', 200, 200, `${defs}<circle cx="100" cy="100" r="82" fill="url(#reflet)"/><path d="M96 20h8v160h-8zM20 96h160v8H20z" fill="hsl(27 46% 38%)"/><path d="M96 20v160M20 96h160" stroke="hsl(36 58% 66% / .6)" stroke-width="1.6"/>
     <circle cx="100" cy="100" r="88" fill="none" stroke="url(#bois)" stroke-width="22"/><circle cx="100" cy="100" r="98" fill="none" stroke="hsl(24 44% 22%)" stroke-width="3"/><circle cx="100" cy="100" r="77" fill="none" stroke="hsl(24 44% 20% / .8)" stroke-width="2.4"/><circle cx="100" cy="100" r="93" fill="none" stroke="hsl(36 58% 66% / .5)" stroke-width="1.8"/>
     ${[...Array(8)].map((_, i) => `<path d="M100 1.5V22" transform="rotate(${22.5 + i * 45} 100 100)" stroke="hsl(24 44% 24% / .7)" stroke-width="1.8"/>`).join('')}`);
+}
+
+/* ----- Voilages (#383) : deux pans de voile blanc cassé, translucides, pendus à une tringle par des anneaux -----
+   Chaque pli est une bande entre deux lignes ondulées : claire là où le tissu avance, plus dense et ombrée là
+   où il rentre ; entre deux anneaux, le haut du voile s'affaisse un peu, et l'ourlet suit les plis. */
+{
+  const L = 220, H = 250, haut = 24, bas = 240, hv = graine(383);
+  const plis = 7, pas = 6;                                     // plis par pan, segments par ligne de pli
+  let c = `<defs><linearGradient id="pli"><stop offset="0" stop-color="hsl(38 24% 72%)" stop-opacity=".9"/><stop offset=".3" stop-color="hsl(42 46% 90%)" stop-opacity=".76"/><stop offset=".58" stop-color="hsl(44 70% 97%)" stop-opacity=".64"/><stop offset=".85" stop-color="hsl(42 40% 88%)" stop-opacity=".74"/><stop offset="1" stop-color="hsl(38 24% 72%)" stop-opacity=".9"/></linearGradient>
+    <linearGradient id="laiton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(42 60% 72%)"/><stop offset=".5" stop-color="hsl(36 50% 48%)"/><stop offset="1" stop-color="hsl(30 48% 28%)"/></linearGradient></defs>`;
+  let anneaux = '';
+  for (const [x0, x1, b0, b1] of [[14, 105, 8, 101], [115, 206, 119, 212]]) {        // haut du pan, puis son ourlet
+    const lignes = [], phase0 = hv() * 6;
+    for (let i = 0; i <= plis; i++) {
+      const xh = x0 + ((x1 - x0) * i) / plis, xb = b0 + ((b1 - b0) * i) / plis + (i % plis ? (hv() - 0.5) * 9 : 0);
+      const phase = phase0 + i * 0.55 + hv() * 0.5, ampleur = 2 + hv() * 1.8;   // plis voisins : ils ondulent presque ensemble
+      lignes.push(Array.from({ length: pas + 1 }, (_, k) => {
+        const t = k / pas;
+        return [xh + (xb - xh) * t + Math.sin(phase + t * 5) * ampleur * t, haut + (bas - haut) * t + (k === pas ? (hv() - 0.5) * 4 : 0)];
+      }));
+      anneaux += `<ellipse cx="${f(xh)}" cy="17" rx="3.6" ry="7" fill="none" stroke="url(#laiton)" stroke-width="1.8"/>`;
+    }
+    const courbe = (pts) => pts.slice(1).map(([x, y], k) => {                       // d'un point au suivant, sans angle
+      const [px, py] = pts[k], my = (py + y) / 2;
+      return `C${f(px)} ${f(my)} ${f(x)} ${f(my)} ${f(x)} ${f(y)}`;
+    }).join('');
+    for (let i = 0; i < plis; i++) {
+      const a = lignes[i], b = lignes[i + 1], [ax, ay] = a[pas], [bx, by] = b[pas], m = (a[0][0] + b[0][0]) / 2;
+      c += `<path d="M${f(a[0][0])} ${haut}${courbe(a)}Q${f((ax + bx) / 2)} ${f((ay + by) / 2 + 7)} ${f(bx)} ${f(by)}${courbe([...b].reverse())}Q${f(m)} ${haut + 7} ${f(a[0][0])} ${haut}Z" fill="url(#pli)"/>`;
+      c += `<path d="M${f(ax)} ${f(ay - 6)}Q${f((ax + bx) / 2)} ${f((ay + by) / 2 + 1)} ${f(bx)} ${f(by - 6)}" fill="none" stroke="hsl(40 40% 97% / .5)" stroke-width="1.4"/>`;   // ourlet
+    }
+  }
+  const tringle = `<rect x="6" y="10" width="208" height="5" rx="2.5" fill="url(#laiton)"/><circle cx="6" cy="12.5" r="5.5" fill="url(#laiton)"/><circle cx="214" cy="12.5" r="5.5" fill="url(#laiton)"/>`;
+  ecrire('voilage.svg', L, H, c + tringle + anneaux);
+}
+
+/* ----- Parquet de la salle commune (#387) : larges lattes de chêne massif, clair à moyen, 800 × 200, se répète en largeur -----
+   Lattes dans le sens de la profondeur ; chacune a sa teinte, un fil serré sur les bords, des veines en flammes
+   au milieu, parfois un nœud ; les joints de bout sont décalés d'une latte à l'autre. */
+{
+  const W = 800, H = 200, lattes = 8, l = W / lattes, hc = graine(907);
+  let c = '';
+  for (let i = 0; i < lattes; i++) {
+    const x = i * l, coupe = i % 2 ? 36 + ((i * 83) % 130) : 0;                       // joint de bout, une latte sur deux
+    c += `<clipPath id="latte${i}"><path d="M${f(x)} 0h${l}v${H}h${-l}Z"/></clipPath><clipPath id="bout${i}"><path d="M${f(x)} 0h${l}v${coupe}h${-l}Z"/></clipPath><g clip-path="url(#latte${i})">`;
+    for (const [y0, y1] of coupe ? [[coupe, H], [0, coupe]] : [[0, H]]) {
+      if (y0 === 0 && coupe) c += `<g clip-path="url(#bout${i})">`;
+      const t = 31 + hc() * 5, sat = 42 + hc() * 10, lum = 60 + hc() * 9, veine = `hsl(${f(t - 4)} 40% ${f(lum - 20)}%`;
+      c += `<rect x="${f(x)}" y="${y0}" width="${l}" height="${y1 - y0}" fill="hsl(${f(t)} ${f(sat)}% ${f(lum)}%)"/>`;
+      const cx = x + l * (0.38 + hc() * 0.24), haut = y0 - 60 + hc() * 60, pente = (hc() - 0.5) * 10;
+      for (let k = 1; k < 8; k++) {                                        // flammes : ogives très allongées, emboîtées, au bout arrondi
+        const e = 3 + k * (4 + hc() * 1.2), h0 = haut + (8 - k) * (20 + hc() * 5), bas = y1 + 40;
+        c += `<path d="M${f(cx - e * 1.15 + pente)} ${f(bas)}C${f(cx - e)} ${f(h0 + 90)} ${f(cx - e * 0.75)} ${f(h0)} ${f(cx)} ${f(h0)}S${f(cx + e)} ${f(h0 + 90)} ${f(cx + e * 1.15 + pente)} ${f(bas)}" fill="none" stroke="${veine} / ${f(0.2 + hc() * 0.2)})" stroke-width="${f(0.8 + hc() * 1.6)}"/>`;
+      }
+      for (let k = 0; k < 26; k++) {                                       // fil du bois et pores
+        const bord = hc() < 0.7 ? (hc() < 0.5 ? hc() * 0.3 : 0.7 + hc() * 0.3) : hc(), px = x + l * bord, a = y0 + hc() * (y1 - y0), b = Math.min(y1, a + 14 + hc() * 90);
+        c += `<path d="M${f(px)} ${f(a)}Q${f(px + (hc() - 0.5) * 4)} ${f((a + b) / 2)} ${f(px + (hc() - 0.5) * 2)} ${f(b)}" stroke="${veine} / ${f(0.2 + hc() * 0.35)})" stroke-width="${f(0.5 + hc() * 0.8)}" fill="none"/>`;
+      }
+      if (hc() < 0.3) c += `<ellipse cx="${f(x + 24 + hc() * 52)}" cy="${f(y0 + (y1 - y0) * (0.3 + hc() * 0.4))}" rx="3.4" ry="5.5" fill="hsl(24 42% 34% / .7)" stroke="${veine} / .5)" stroke-width="2.4"/>`;   // nœud
+      if (y0 === 0 && coupe) c += '</g>';
+    }
+    if (!coupe) c += '</g>'; else c += `<path d="M${f(x)} ${coupe}h${l}" stroke="hsl(26 40% 28% / .8)" stroke-width="1.6"/></g>`;
+    c += `<path d="M${f(x + 0.9)} 0v${H}" stroke="hsl(26 40% 26% / .8)" stroke-width="1.8"/><path d="M${f(x + 2.6)} 0v${H}" stroke="hsl(40 70% 86% / .5)" stroke-width="1.2"/>`;   // rainure et arête claire
+  }
+  ecrire('parquet-chene.svg', W, H, c);
 }
