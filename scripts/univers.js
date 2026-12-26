@@ -686,7 +686,7 @@
         if (nom === 'cadeau') {                                   // le 25/12, un billet à ouvrir (#330)
           m.type = 'button'; m.tabIndex = -1;
           m.setAttribute('aria-label', anglais ? 'Open the present' : 'Ouvrir le cadeau');
-          m.addEventListener('click', (e) => { e.stopPropagation(); ouvrirBillet(m); });
+          m.addEventListener('click', (e) => { e.stopPropagation(); deballer(m); });
         } else m.setAttribute('aria-hidden', 'true');
         if (nom === 'table') m.innerHTML = '<span class="table-vapeur"></span>'.repeat(3);   // une par tasse (#362)
         boiteCommune.append(m);
@@ -1256,6 +1256,40 @@
   let finMouvement = 0;
   function demarrer() {
     if (idImage === null && visible) { derniere = 0; idImage = requestAnimationFrame(image); }
+  }
+
+  /* ----- Déballage du cadeau (#407) : le nœud se défait, les rubans tombent, le couvercle se soulève et se pose contre
+     la boîte, le papier de soie gonfle ; puis vient le billet. Il reste ouvert jusqu'au rechargement de la page :
+     un nouveau clic montre seulement le billet. Dessin dans le cadre de cadeau.webp (200 × 200). ----- */
+  const CADEAU = `<svg class="cadeau-dessin" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs>
+      <linearGradient id="cd-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(276 70% 58%)"/><stop offset=".5" stop-color="hsl(278 64% 42%)"/><stop offset="1" stop-color="hsl(280 60% 28%)"/></linearGradient>
+      <linearGradient id="cd-cote" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(278 58% 36%)"/><stop offset="1" stop-color="hsl(282 56% 20%)"/></linearGradient>
+      <linearGradient id="cd-dessus" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(274 80% 76%)"/><stop offset="1" stop-color="hsl(278 64% 52%)"/></linearGradient>
+      <radialGradient id="cd-lueur"><stop offset="0" stop-color="hsl(48 100% 88% / .95)"/><stop offset=".4" stop-color="hsl(44 100% 70% / .45)"/><stop offset="1" stop-color="hsl(40 100% 60% / 0)"/></radialGradient></defs>
+    <ellipse cx="100" cy="194" rx="80" ry="5" fill="hsl(0 0% 0% / .3)"/>
+    <path d="M30 92L82 66L172 66L120 92Z" fill="hsl(280 48% 13%)"/><path d="M82 66H172L160 72H94Z" fill="hsl(278 46% 24%)"/>
+    <ellipse class="cd-lueur" cx="101" cy="70" rx="84" ry="66" fill="url(#cd-lueur)"/>
+    <g class="cd-papier"><path d="M40 88L50 62L62 74L74 50L88 68L103 46L116 66L132 48L142 66L158 56L162 72L120 93L36 92Z" fill="hsl(36 90% 88%)"/><path d="M50 62L58 88M74 50L80 90M103 46L100 91M132 48L124 90M158 56L146 78" stroke="hsl(30 60% 70%)" stroke-width="1.6" fill="none"/><path d="M62 74L58 88L74 50ZM88 68L80 90L103 46ZM116 66L124 90L132 48Z" fill="hsl(34 78% 78%)"/></g>
+    <g class="cd-billet"><path d="M91 84L107 34L123 39L108 88Z" fill="hsl(42 64% 92%)" stroke="hsl(34 40% 60%)" stroke-width="1.2"/><ellipse cx="115" cy="36.500" rx="8.500" ry="3.600" transform="rotate(17 115 36.500)" fill="hsl(38 46% 80%)" stroke="hsl(34 40% 52%)"/><path d="M98 60L115 65" stroke="hsl(4 70% 44%)" stroke-width="4"/></g>
+    <path d="M30 92H120V190H30Z" fill="url(#cd-face)"/><path d="M120 92L172 66V160L120 190Z" fill="url(#cd-cote)"/><path d="M42 104H52L42 170Z" fill="hsl(0 0% 100% / .35)"/><path d="M30 92H120L172 66" stroke="hsl(276 72% 74%)" stroke-width="1.6" fill="none"/>
+    <g class="cd-ruban-face"><path d="M75 92V190" stroke="hsl(26 100% 54%)" stroke-width="12"/><path d="M71 92V190" stroke="hsl(30 100% 66%)" stroke-width="3"/></g>
+    <path class="cd-ruban-cote" d="M146 79V175" stroke="hsl(26 100% 54%)" stroke-width="12"/>
+    <g class="cd-couvercle"><path d="M28 91H121V104H28Z" fill="url(#cd-face)"/><path d="M121 91L174 65V78L121 104Z" fill="url(#cd-cote)"/><path d="M28 91L81 65H174L121 91Z" fill="url(#cd-dessus)"/><path d="M60 77L110 77L96 85L46 85Z" fill="hsl(0 0% 100% / .4)"/>
+      <path class="cd-ruban-dessus" d="M75 91L127 65M56 78L146 78" stroke="hsl(26 100% 54%)" stroke-width="10"/></g>
+    <g class="cd-bout-g"><path d="M101 79C92 92 86 106 82 116" stroke="hsl(26 100% 54%)" stroke-width="7" fill="none"/><path d="M101 79C81 57 61 59 67 73C71 83 91 83 101 79Z" fill="hsl(26 100% 54%)"/><path d="M76 66C80 62 88 66 90 72" stroke="hsl(30 100% 66%)" stroke-width="2.5" fill="none"/></g>
+    <g class="cd-bout-d"><path d="M101 79C112 92 118 104 124 110" stroke="hsl(26 100% 54%)" stroke-width="7" fill="none"/><path d="M101 79C121 55 145 59 137 75C131 85 111 83 101 79Z" fill="hsl(26 100% 54%)"/><path d="M124 64C120 62 112 66 110 72" stroke="hsl(30 100% 66%)" stroke-width="2.5" fill="none"/></g>
+    <ellipse class="cd-noeud" cx="101" cy="79" rx="9" ry="7" fill="hsl(22 100% 46%)"/>
+    <g class="cd-eclats" fill="hsl(48 100% 76%)">${[[-62, -58], [-34, -84], [4, -96], [40, -82], [66, -54], [-14, -62], [24, -60]].map(([x, y], i) => `<path style="--x:${x}px;--y:${y}px;--d:${i * 0.05}s" d="M101 62l2.500 6.500 6.500 2.500-6.500 2.500-2.500 6.500-2.500-6.500-6.500-2.500 6.500-2.500z"/>`).join('')}</g></svg>`;
+  function deballer(cadeau) {
+    if (cadeau.dataset.ouvert === 'oui') { ouvrirBillet(cadeau); return; }
+    if (cadeau.dataset.ouvert) return;                          // déballage en cours : un second clic n'y change rien
+    cadeau.insertAdjacentHTML('beforeend', CADEAU);
+    cadeau.dataset.ouvert = reduit.matches ? 'oui' : 'encours';
+    setTimeout(() => {
+      cadeau.dataset.ouvert = 'oui';
+      cadeau.setAttribute('aria-label', anglais ? 'Present opened: read the note again' : 'Cadeau ouvert : relire le billet');
+      if (cadeau.closest('.piece.ouverte')) ouvrirBillet(cadeau);   // on a quitté la pièce entre-temps : pas de billet surgi de nulle part
+    }, reduit.matches ? 0 : 2900);
   }
 
   /* ----- Billet du cadeau de Noël (#330) : un proverbe calligraphié, en calque sur toute la page ----- */

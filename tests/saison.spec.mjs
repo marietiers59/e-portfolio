@@ -838,6 +838,16 @@ test.describe('salle commune meublée (#330)', () => {
     }
   });
 
+  test('plafonds : le taupe de la salle commune dans toutes les salles, de jour comme de nuit (#407)', async ({ page }) => {
+    for (const theme of ['clair', 'sombre']) {
+      await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+      await page.goto('pages/univers.html');
+      const teintes = await page.locator('.piece:not(.piece-grenier) .face-plafond').evaluateAll((l) => l.map((e) => getComputedStyle(e).backgroundColor));
+      expect(teintes.length).toBeGreaterThan(8);
+      expect(new Set(teintes), theme).toEqual(new Set(['rgb(203, 186, 174)']));
+    }
+  });
+
   test('salle commune : fond grenade, côtés et plafond taupe, de jour comme de nuit (#397)', async ({ page }) => {
     const vues = [];
     for (const theme of ['clair', 'sombre']) {
@@ -905,6 +915,17 @@ test.describe('salle commune meublée (#330)', () => {
     await expect(page.getByRole('dialog')).toContainText('Corneille');
     await page.keyboard.press('Escape');
     await expect(page.locator('.billet')).toHaveCount(0);
+    // déballé, le cadeau reste ouvert, même en quittant la salle ; seul un rechargement le referme (#407)
+    const cadeau = page.locator('.meuble-cadeau');
+    await expect(cadeau).toHaveAttribute('data-ouvert', 'oui');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.piece-commune')).not.toHaveClass(/ouverte/);
+    await expect(cadeau.locator('.cadeau-dessin')).toHaveCount(1);
+    await cadeau.evaluate((e) => e.click());
+    await expect(page.locator('.billet')).toHaveCount(1);
+    await expect(cadeau.locator('.cadeau-dessin')).toHaveCount(1);
+    await page.reload();
+    await expect(page.locator('.meuble-cadeau')).not.toHaveAttribute('data-ouvert', /./);
     await page.goto('pages/univers.html?saison=auto');
   });
 });
