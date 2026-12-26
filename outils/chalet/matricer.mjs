@@ -31,7 +31,8 @@ const TEXTURES = {
   'arbre-epicea': 2, 'arbre-epicea-nuit': 2, 'arbre-sapin': 2, 'arbre-sapin-nuit': 2, 'arbre-pin': 2, 'arbre-pin-nuit': 2,
   'arbre-epicea-vert': 2, 'arbre-sapin-vert': 2, 'arbre-pin-vert': 2,
   // terrain au fil des saisons et temps forts : outils/chalet/saisons.mjs (#312)
-  'paysage-printemps': 1.25, 'paysage-ete': 1.25, 'paysage-automne': 1.25, 'paysage-hiver': 1.25, 'paysage-hiver-nuit': 1.25,
+  // un plan par chaîne de montagnes, et la vallée (#411)
+  ...Object.fromEntries(['', '-loin', '-monts', '-collines'].flatMap((p) => ['printemps', 'ete', 'automne', 'hiver', 'hiver-nuit'].map((s) => [`paysage-${s.replace('-nuit', '')}${p}${s.endsWith('-nuit') ? '-nuit' : ''}`, 1.25]))),
   'pre-printemps': 1, 'pre-ete': 1, 'pre-automne': 1,
   ...Object.fromEntries(['erable', 'pommier', 'cerisier'].flatMap((a) => ['printemps', 'ete', 'automne', 'hiver', 'hiver-nuit'].map((s) => [`arbre-${a}-${s}`, 2]))),
   'lapin-assis': 2, 'lapin-broute': 2, 'lapin-accroupi': 2, 'lapin-detente': 2, 'lapin-reception': 2, 'oeufs-a': 2, 'oeufs-b': 2, 'oeufs-c': 2, 'poule-rousse': 2, 'poule-blanche': 2, 'lampions': 2,

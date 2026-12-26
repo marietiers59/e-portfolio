@@ -618,14 +618,16 @@
   --neige-plan: hsl(96 42% 44%);
 }
 :root[data-saison="printemps"] .section-univers {
-  --paysage: url("../medias/univers/paysage-printemps.webp");
+  --paysage: url("../medias/univers/paysage-printemps.webp?v=2");
+  --paysage-loin: url("../medias/univers/paysage-printemps-loin.webp"); --paysage-monts: url("../medias/univers/paysage-printemps-monts.webp"); --paysage-collines: url("../medias/univers/paysage-printemps-collines.webp");
   --pre: url("../medias/univers/pre-printemps.webp");
   --arbre-erable: url("../medias/univers/arbre-erable-printemps.webp");
   --arbre-pommier: url("../medias/univers/arbre-pommier-printemps.webp");
   --arbre-cerisier: url("../medias/univers/arbre-cerisier-printemps.webp");
 }
 :root[data-saison="ete"] .section-univers {
-  --paysage: url("../medias/univers/paysage-ete.webp");
+  --paysage: url("../medias/univers/paysage-ete.webp?v=2");
+  --paysage-loin: url("../medias/univers/paysage-ete-loin.webp"); --paysage-monts: url("../medias/univers/paysage-ete-monts.webp"); --paysage-collines: url("../medias/univers/paysage-ete-collines.webp");
   --pre: url("../medias/univers/pre-ete.webp");
   --arbre-erable: url("../medias/univers/arbre-erable-ete.webp");
   --arbre-pommier: url("../medias/univers/arbre-pommier-ete.webp");
@@ -634,7 +636,8 @@
 }
 :root[data-saison="automne"] .section-univers {
   --joncs-a: url("../medias/univers/joncs-a-sec.webp"); --joncs-b: url("../medias/univers/joncs-b-sec.webp");
-  --paysage: url("../medias/univers/paysage-automne.webp");
+  --paysage: url("../medias/univers/paysage-automne.webp?v=2");
+  --paysage-loin: url("../medias/univers/paysage-automne-loin.webp"); --paysage-monts: url("../medias/univers/paysage-automne-monts.webp"); --paysage-collines: url("../medias/univers/paysage-automne-collines.webp");
   --pre: url("../medias/univers/pre-automne.webp");
   --arbre-erable: url("../medias/univers/arbre-erable-automne.webp");
   --arbre-pommier: url("../medias/univers/arbre-pommier-automne.webp");
@@ -653,7 +656,8 @@
   --arbre-pommier: url("../medias/univers/arbre-pommier-hiver.webp");
   --arbre-cerisier: url("../medias/univers/arbre-cerisier-hiver.webp");
   --neige-plan: hsl(210 40% 97%);                                 /* sol de neige en 3D (#275) */
-  --paysage: url("../medias/univers/paysage-hiver.webp");
+  --paysage: url("../medias/univers/paysage-hiver.webp?v=2");
+  --paysage-loin: url("../medias/univers/paysage-hiver-loin.webp"); --paysage-monts: url("../medias/univers/paysage-hiver-monts.webp"); --paysage-collines: url("../medias/univers/paysage-hiver-collines.webp");
   --neige-sol: rgb(212 224 237);                                  /* bas du paysage, le jour */
   --ciel: linear-gradient(180deg, hsl(212 72% 50%) 0%, hsl(206 70% 64%) 40%, hsl(200 62% 82%) 72%, hsl(198 55% 90%) 100%);
 }
@@ -662,7 +666,8 @@
   --joncs-a: url("../medias/univers/joncs-a-neige-nuit.webp"); --joncs-b: url("../medias/univers/joncs-b-neige-nuit.webp");
   --ciel: linear-gradient(180deg, hsl(230 55% 3%) 0%, hsl(226 50% 6%) 35%, hsl(222 45% 11%) 70%, hsl(218 40% 17%) 100%);
   --nuit-murs: linear-gradient(hsl(228 45% 8% / 0.42), hsl(228 45% 8% / 0.42));
-  --paysage: url("../medias/univers/paysage-hiver-nuit.webp");
+  --paysage: url("../medias/univers/paysage-hiver-nuit.webp?v=2");
+  --paysage-loin: url("../medias/univers/paysage-hiver-loin-nuit.webp"); --paysage-monts: url("../medias/univers/paysage-hiver-monts-nuit.webp"); --paysage-collines: url("../medias/univers/paysage-hiver-collines-nuit.webp");
   /* bois, neige et arbres du soir précalculés : ni voile, ni filtre, ni masque à recalculer (#275) */
   --rondins: url("../medias/univers/rondins-nuit.webp");
   --bouts: url("../medias/univers/bouts-nuit.webp");
@@ -1073,7 +1078,7 @@
 /* ---------- 13. Un seul bloc : sol de neige, paysage et sapins en 3D (#275) ----------
    Dans la maison : ils tournent et s'inclinent avec elle. Tailles et places posées par
    scripts/univers.js (poserSolEtDecor). */
-.chalet-sol, .chalet-decor, .chalet-sapin { position: absolute; pointer-events: none; backface-visibility: visible; }
+.chalet-sol, .chalet-decor, .chalet-monts, .chalet-sapin { position: absolute; pointer-events: none; backface-visibility: visible; }
 .chalet-sol {                                  /* plan horizontal au pied de la maison, ombre au pied */
   bottom: -3px;                                /* juste sous les murs, sapins et décor : aucun plan ne touche le sol,
                                                   l'ordre d'affichage reste stable quand la maison pivote (#277) */
@@ -1083,6 +1088,16 @@
     radial-gradient(farthest-side, var(--neige-plan) 62%, transparent);
 }
 .chalet-decor { background: var(--paysage) no-repeat; }   /* taille et position posées par univers.js */
+/* Paysage en plans séparés (#411) : la vallée devant, puis collines, montagnes et lointains, que univers.js fait
+   glisser d'autant moins qu'ils sont loin. Téléphone : deux plans seulement, la mémoire y est comptée (#279). */
+.chalet-monts[data-plan="collines"] { background-image: var(--paysage-collines); }
+.chalet-monts[data-plan="monts"] { background-image: var(--paysage-monts); }
+.chalet-monts[data-plan="loin"] { background-image: var(--paysage-loin); }
+@media (max-width: 39.99em) {
+  .chalet-decor { background-image: var(--paysage), var(--paysage-collines); }
+  .chalet-monts[data-plan="monts"] { background-image: var(--paysage-monts), var(--paysage-loin); }
+  .chalet-monts:not([data-plan="monts"]) { display: none; }
+}
 .chalet-sapin { bottom: 0; background-image: var(--arbre-epicea); background-position: center bottom; background-size: contain; background-repeat: no-repeat; }   /* propriétés séparées : l'image change selon la saison (#309) */
 .chalet-sapin[data-essence="sapin"] { background-image: var(--arbre-sapin); }
 .chalet-sapin[data-essence="pin"] { background-image: var(--arbre-pin); }

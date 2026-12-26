@@ -784,7 +784,8 @@ function paysage(saison) {
     }
     return v;
   };
-  let corps = montagnes(teintes, vegetation, h);
+  const chaines3 = montagnes(teintes, vegetation, h, { printemps: 'hsl(190 44% 88%)', ete: 'hsl(188 42% 84%)', automne: 'hsl(44 44% 86%)', hiver: 'hsl(210 50% 97%)' }[saison]);
+  let corps = '';
   // fond de vallée : prés (ou neige), village au pied du versant, chemin et ruisseau jusqu'à la maison
   const vallee = { printemps: ['hsl(94 42% 56%)', 'hsl(96 46% 48%)'], ete: ['hsl(92 40% 50%)', 'hsl(98 44% 40%)'], automne: ['hsl(64 34% 52%)', 'hsl(72 30% 44%)'], hiver: ['hsl(212 30% 92%)', 'hsl(212 35% 88%)'] }[saison];
   const pts = [];
@@ -813,7 +814,10 @@ function paysage(saison) {
     const y = 560 + h() * 12;
     corps += ['erable', 'pommier', 'cerisier'].includes(essence) ? arbreCaduc(essence, saison, { x, y, echelle: haut / 210, loin: true }) : conifere(x, y, haut * 0.9, essence === 'pin' ? 'sapin' : essence, saison, h);
   }
-  ecrire(`paysage-${saison}.svg`, L, H, corps);
-  if (hiver) ecrire('paysage-hiver-nuit.svg', L, H, deNuit(corps));
+  // un dessin par plan (#411) : trois chaînes de montagnes, puis la vallée et ses arbres
+  for (const [plan, dessin] of [['-loin', chaines3[0]], ['-monts', chaines3[1]], ['-collines', chaines3[2]], ['', corps]]) {
+    ecrire(`paysage-${saison}${plan}.svg`, L, H, dessin);
+    if (hiver) ecrire(`paysage-hiver${plan}-nuit.svg`, L, H, deNuit(dessin));
+  }
 }
 for (const saison of SAISONS) paysage(saison);

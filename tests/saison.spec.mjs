@@ -331,9 +331,9 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(await rx()).toBe(repos);                                            // aucun mouvement spontané
     await page.mouse.move(683, 400);
     await page.mouse.move(683, 5, { steps: 4 });                               // curseur sur l'en-tête : plafonds visibles
-    await expect.poll(rx).toBeGreaterThan(20);
+    await expect.poll(rx).toBeGreaterThan(12);                               // amplitude réduite (#411)
     await page.mouse.move(683, 740, { steps: 4 });
-    await expect.poll(rx).toBeLessThan(-12);
+    await expect.poll(rx).toBeLessThan(-8);
   });
 
   test('toit : un seul manteau de neige continu ; la souche ne descend pas dans les combles (#368, #369)', async ({ page }) => {
@@ -1039,4 +1039,28 @@ test('sellerie : la porte extérieure monte aussi haut que les portes de box (#4
     const part = await page.locator('.piece-sellerie .face-gauche').evaluate((e) => parseFloat(getComputedStyle(e).backgroundSize.split(',')[1].trim().split(' ')[1]));
     expect(Math.abs((part / 100) * (270 / 280) - 850 / 900)).toBeLessThan(0.01);
   }
+});
+
+test('paysage en plans séparés : plus un plan est loin, moins il glisse quand la maison tourne (#411)', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await fixerDate(page, '2026-12-26T18:00:00');
+  await page.goto('pages/univers.html');
+  const scene = page.locator('.univers-scene');
+  await scene.scrollIntoViewIfNeeded();
+  const b = await scene.boundingBox();
+  const centres = () => page.evaluate(() => ['.chalet-decor', ...['collines', 'monts', 'loin'].map((p) => `.chalet-monts[data-plan="${p}"]`)].map((sel) => {
+    const e = document.querySelector(sel), r = document.createElement('i');       // le milieu du plan, à l'écran
+    r.style.cssText = 'position:absolute;left:50%;top:50%;width:0;height:0'; e.append(r);
+    const x = r.getBoundingClientRect().left; r.remove(); return x;
+  }));
+  const ry = () => page.locator('.maison').evaluate((e) => parseFloat(e.style.getPropertyValue('--ry')));
+  await page.mouse.move(b.x + b.width * 0.99, 400);
+  await expect.poll(ry, { timeout: 15000 }).toBeGreaterThan(11.5);
+  const droite = await centres();
+  expect(await ry()).toBeLessThan(13);                                         // mouvement moins ample
+  await page.mouse.move(b.x + b.width * 0.01, 400);
+  await expect.poll(ry, { timeout: 15000 }).toBeLessThan(-11.5);
+  const gauche = await centres();
+  const glisse = droite.map((x, i) => Math.abs(x - gauche[i]));
+  for (let i = 1; i < 4; i++) expect(glisse[i], `plan ${i}`).toBeLessThan(glisse[i - 1] - 4);
 });
