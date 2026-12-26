@@ -1342,6 +1342,7 @@
   inset: auto; left: 0; bottom: 46.7%; width: 27%; aspect-ratio: 120 / 130;
   background-image: url("../medias/univers/poinsettia.webp");
 }
+:root:not([data-saison="hiver"]) .cheminee-poinsettia { display: none; }   /* plante de l'hiver (#403) */
 @media (prefers-reduced-motion: no-preference) { .meuble-cheminee > .cheminee-feu { animation: feu-vacille 1.7s ease-in-out infinite alternate; } }
 @keyframes feu-vacille { 0% { opacity: 0.85; scale: 1 0.97; } 35% { opacity: 1; scale: 1.02 1.03; } 70% { opacity: 0.9; scale: 0.99 1; } 100% { opacity: 1; scale: 1.01 1.04; } }
 @media (max-width: 39.99em) { .meuble-cheminee { left: 30%; } }
@@ -1367,6 +1368,24 @@
   inset: auto; top: 100%; left: 50%; translate: -50% 0; width: calc(var(--porte-h, 4rem) * 0.15); aspect-ratio: 1; border-radius: 50%; clip-path: none;
 }
 .piece-grenier .plafonnier::after { display: none; }
+/* Lustre d'hiver de la salle commune (#403) : échelle en bois flotté et lampes de mineur, au centre du plafond. Sur
+   téléphone, le cadre du portrait descend jusqu'au rebord, et le lustre un peu sous la poutre, pour se voir tous deux. */
+:root[data-saison="hiver"] .piece-commune .plafonnier {
+  width: 27%; aspect-ratio: 1000 / 350; background: url("../medias/univers/lustre.webp") 50% 0 / 100% 100% no-repeat;
+}
+:root[data-saison="hiver"] .piece-commune .plafonnier::before { display: none; }
+:root[data-saison="hiver"] .piece-commune .plafonnier::after {   /* lueur des lampes au plafond */
+  width: 130%; background: radial-gradient(closest-side, hsl(45 100% 80% / 0.5), transparent);
+}
+@media (max-width: 39.99em) {
+  :root[data-saison="hiver"] .piece-commune .plafonnier { top: 3%; width: 66.5%; }
+  :root[data-saison="hiver"] .piece-commune .plafonnier::after { display: none; }
+  :root[data-saison="hiver"] .cheminee-portrait { top: 30%; }
+}
+@media (min-width: 40em) {   /* l'icône et l'étiquette laissent la place au lustre */
+  :root[data-saison="hiver"] .piece-commune .face-fond > .piece-picto { left: 73%; top: 15%; }
+  :root[data-saison="hiver"] .piece-commune .face-fond > .pastille-bientot { left: 73%; top: 33%; }
+}
 
 /* Souche de cheminée sur le toit (#340), au-dessus de la cheminée de la salle commune : pot en terre cuite,
    chapeau de pierre, briques ; un coussin de neige l'hiver. Tout est peint dans la boîte de l'élément (les

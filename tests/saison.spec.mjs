@@ -408,6 +408,18 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     }
   });
 
+  test('lustre d\'hiver au centre de la salle commune, portrait dégagé (#403)', async ({ page }) => {
+    for (const [width, height] of [[1920, 945], [1366, 657], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('pages/univers.html?saison=hiver');
+      const [l, c, s] = await page.evaluate(() => ['.piece-commune .plafonnier', '.cheminee-portrait', '.piece-commune'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { g: r.left, d: r.right, h: r.top, b: r.bottom }; }));
+      expect(Math.abs((l.g + l.d) / 2 - (s.g + s.d) / 2), `${width}`).toBeLessThan((s.d - s.g) * 0.03);
+      // les lampes s'arrêtent à 74 % de l'image : elles ne mordent que sur le haut du cadre
+      const bas = l.h + (l.b - l.h) * 0.74, mord = l.g < c.d ? bas - c.h : 0;
+      expect(mord / (c.b - c.h), `${width}`).toBeLessThan(0.3);
+    }
+  });
+
   test('curseur au milieu du plancher central : maison droite, vue de face à cette hauteur (#385)', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto('pages/univers.html');
@@ -852,11 +864,16 @@ test.describe('salle commune meublée (#330)', () => {
       // le portrait au-dessus de la cheminée n'est pas caché par le plafond (#359)
       const [portrait, piece] = await page.evaluate(() => ['.cheminee-portrait', '.piece-commune'].map((s) => document.querySelector(s).getBoundingClientRect().top));
       expect(portrait, q).toBeGreaterThan(piece);
-      // poinsettia posé sur le coin gauche du rebord : il ne cache qu'un coin du portrait (#399)
-      const [fleur, cadre, foyer] = await page.evaluate(() => ['.cheminee-poinsettia', '.cheminee-portrait', '.meuble-cheminee'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { g: r.left, d: r.right, h: r.top, b: r.bottom, l: r.width, t: r.height }; }));
-      expect(Math.abs(fleur.b - (foyer.h + foyer.t * 0.533)), q).toBeLessThan(4);
-      const cache = Math.max(0, fleur.d - cadre.g) * Math.max(0, cadre.b - fleur.h);
-      expect(cache / ((cadre.d - cadre.g) * (cadre.b - cadre.h)), q).toBeLessThan(0.12);
+      // lustre et poinsettia : l'hiver seulement (#403) ; plafonnier simple le reste de l'année
+      const hiver = q.startsWith('hiver');
+      expect((await page.locator('.piece-commune .plafonnier').evaluate((e) => getComputedStyle(e).backgroundImage)).includes('lustre'), q).toBe(hiver);
+      if (!hiver) await expect(page.locator('.cheminee-poinsettia'), q).toBeHidden();
+      else {   // la plante, sur le coin gauche du rebord, ne cache qu'un coin du portrait (#399)
+        const [fleur, cadre, foyer] = await page.evaluate(() => ['.cheminee-poinsettia', '.cheminee-portrait', '.meuble-cheminee'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { g: r.left, d: r.right, h: r.top, b: r.bottom, l: r.width, t: r.height }; }));
+        expect(Math.abs(fleur.b - (foyer.h + foyer.t * 0.533)), q).toBeLessThan(4);
+        const cache = Math.max(0, fleur.d - cadre.g) * Math.max(0, cadre.b - fleur.h);
+        expect(cache / ((cadre.d - cadre.g) * (cadre.b - cadre.h)), q).toBeLessThan(0.12);
+      }
       if (sapin) await expect(page.locator('.meuble-sapin'), q).toBeVisible(); else await expect(page.locator('.meuble-sapin'), q).toBeHidden();
       if (cadeau) await expect(page.locator('.meuble-cadeau'), q).toBeVisible(); else await expect(page.locator('.meuble-cadeau'), q).toBeHidden();
     }
