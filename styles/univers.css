@@ -1168,9 +1168,9 @@
 .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 98% 45% / 62% auto; }   /* téléphone : sous les deux fauteuils (#374, #380) */
 @media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 72.1% 50% / 30% auto; } }   /* grand écran : le coin fauteuils laisse la porte libre (#380) */
 /* parquet de chêne massif clair, à larges lattes (#387) */
-.piece.piece-commune .face-sol { background: var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp") 0 0 / auto 100% repeat-x; }
+.piece.piece-commune .face-sol { background: var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp?v=2") 0 0 / auto 100% repeat-x; }
 :root[data-theme="sombre"] .piece.piece-commune .face-sol {
-  background: linear-gradient(hsl(230 30% 8% / 0.2), hsl(230 30% 8% / 0.2)), var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp") 0 0 / auto 100% repeat-x;
+  background: linear-gradient(hsl(230 30% 8% / 0.2), hsl(230 30% 8% / 0.2)), var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp?v=2") 0 0 / auto 100% repeat-x;
 }
 .meuble {
   position: absolute; bottom: 2px; display: block; pointer-events: none; backface-visibility: visible;   /* 2px : à ras du plan du sol, le navigateur coupait le bas du sapin et de la cheminée (#386) */

@@ -545,33 +545,33 @@ ecrire('cadeaux-petits.svg', 280, 200,
   ecrire('voilage-pli.svg', 64, 250, profil(2.6, false));
 }
 
-/* ----- Parquet de la salle commune (#387) : larges lattes de chêne massif, clair à moyen, 800 × 200, se répète en largeur -----
+/* ----- Parquet de la salle commune (#387, #395) : lattes de chêne massif, teinte moyenne, 800 × 200, se répète en largeur -----
    Lattes dans le sens de la profondeur ; chacune a sa teinte, un fil serré sur les bords, des veines en flammes
    au milieu, parfois un nœud ; les joints de bout sont décalés d'une latte à l'autre. */
 {
-  const W = 800, H = 200, lattes = 8, l = W / lattes, hc = graine(907);
+  const W = 800, H = 200, lattes = 16, l = W / lattes, hc = graine(907);
   let c = '';
   for (let i = 0; i < lattes; i++) {
     const x = i * l, coupe = i % 2 ? 36 + ((i * 83) % 130) : 0;                       // joint de bout, une latte sur deux
     c += `<clipPath id="latte${i}"><path d="M${f(x)} 0h${l}v${H}h${-l}Z"/></clipPath><clipPath id="bout${i}"><path d="M${f(x)} 0h${l}v${coupe}h${-l}Z"/></clipPath><g clip-path="url(#latte${i})">`;
     for (const [y0, y1] of coupe ? [[coupe, H], [0, coupe]] : [[0, H]]) {
       if (y0 === 0 && coupe) c += `<g clip-path="url(#bout${i})">`;
-      const t = 31 + hc() * 5, sat = 42 + hc() * 10, lum = 60 + hc() * 9, veine = `hsl(${f(t - 4)} 40% ${f(lum - 20)}%`;
+      const t = 31 + hc() * 5, sat = 42 + hc() * 10, lum = 54 + hc() * 8, veine = `hsl(${f(t - 4)} 40% ${f(lum - 20)}%`;
       c += `<rect x="${f(x)}" y="${y0}" width="${l}" height="${y1 - y0}" fill="hsl(${f(t)} ${f(sat)}% ${f(lum)}%)"/>`;
-      const cx = x + l * (0.38 + hc() * 0.24), haut = y0 - 60 + hc() * 60, pente = (hc() - 0.5) * 10;
-      for (let k = 1; k < 8; k++) {                                        // flammes : ogives très allongées, emboîtées, au bout arrondi
-        const e = 3 + k * (4 + hc() * 1.2), h0 = haut + (8 - k) * (20 + hc() * 5), bas = y1 + 40;
-        c += `<path d="M${f(cx - e * 1.15 + pente)} ${f(bas)}C${f(cx - e)} ${f(h0 + 90)} ${f(cx - e * 0.75)} ${f(h0)} ${f(cx)} ${f(h0)}S${f(cx + e)} ${f(h0 + 90)} ${f(cx + e * 1.15 + pente)} ${f(bas)}" fill="none" stroke="${veine} / ${f(0.2 + hc() * 0.2)})" stroke-width="${f(0.8 + hc() * 1.6)}"/>`;
+      const cx = x + l * (0.38 + hc() * 0.24), haut = y0 - 60 + hc() * 60, pente = (hc() - 0.5) * 6;
+      for (let k = 1; k < 7; k++) {                                        // flammes : ogives très allongées, emboîtées, au bout arrondi
+        const e = 1.5 + k * (2.2 + hc() * 0.8), h0 = haut + (8 - k) * (20 + hc() * 5), bas = y1 + 40;
+        c += `<path d="M${f(cx - e * 1.15 + pente)} ${f(bas)}C${f(cx - e)} ${f(h0 + 90)} ${f(cx - e * 0.75)} ${f(h0)} ${f(cx)} ${f(h0)}S${f(cx + e)} ${f(h0 + 90)} ${f(cx + e * 1.15 + pente)} ${f(bas)}" fill="none" stroke="${veine} / ${f(0.2 + hc() * 0.2)})" stroke-width="${f(0.6 + hc() * 1)}"/>`;
       }
-      for (let k = 0; k < 26; k++) {                                       // fil du bois et pores
+      for (let k = 0; k < 15; k++) {                                       // fil du bois et pores
         const bord = hc() < 0.7 ? (hc() < 0.5 ? hc() * 0.3 : 0.7 + hc() * 0.3) : hc(), px = x + l * bord, a = y0 + hc() * (y1 - y0), b = Math.min(y1, a + 14 + hc() * 90);
         c += `<path d="M${f(px)} ${f(a)}Q${f(px + (hc() - 0.5) * 4)} ${f((a + b) / 2)} ${f(px + (hc() - 0.5) * 2)} ${f(b)}" stroke="${veine} / ${f(0.2 + hc() * 0.35)})" stroke-width="${f(0.5 + hc() * 0.8)}" fill="none"/>`;
       }
-      if (hc() < 0.3) c += `<ellipse cx="${f(x + 24 + hc() * 52)}" cy="${f(y0 + (y1 - y0) * (0.3 + hc() * 0.4))}" rx="3.4" ry="5.5" fill="hsl(24 42% 34% / .7)" stroke="${veine} / .5)" stroke-width="2.4"/>`;   // nœud
+      if (hc() < 0.18) c += `<ellipse cx="${f(x + l * (0.24 + hc() * 0.52))}" cy="${f(y0 + (y1 - y0) * (0.3 + hc() * 0.4))}" rx="2.4" ry="4.2" fill="hsl(24 42% 34% / .7)" stroke="${veine} / .5)" stroke-width="2.4"/>`;   // nœud
       if (y0 === 0 && coupe) c += '</g>';
     }
     if (!coupe) c += '</g>'; else c += `<path d="M${f(x)} ${coupe}h${l}" stroke="hsl(26 40% 28% / .8)" stroke-width="1.6"/></g>`;
-    c += `<path d="M${f(x + 0.9)} 0v${H}" stroke="hsl(26 40% 26% / .8)" stroke-width="1.8"/><path d="M${f(x + 2.6)} 0v${H}" stroke="hsl(40 70% 86% / .5)" stroke-width="1.2"/>`;   // rainure et arête claire
+    c += `<path d="M${f(x + 0.9)} 0v${H}" stroke="hsl(26 40% 26% / .8)" stroke-width="1.5"/><path d="M${f(x + 2.2)} 0v${H}" stroke="hsl(40 60% 80% / .4)" stroke-width="0.9"/>`;   // rainure et arête claire
   }
   ecrire('parquet-chene.svg', W, H, c);
 }
