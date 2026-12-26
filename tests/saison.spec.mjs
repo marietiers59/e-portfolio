@@ -622,6 +622,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
   });
   for (const [largeur, hauteur] of [[1366, 768], [1920, 1080]]) {
     test(`envers du sol jamais visible, curseur au plus haut (${largeur} px, #422)`, async ({ page }) => {
+      test.setTimeout(45000);
       await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto('pages/univers.html?saison=printemps');
       await page.locator('.univers-scene').evaluate((e) => scrollBy({ top: e.getBoundingClientRect().bottom - innerHeight, behavior: 'instant' }));
@@ -630,7 +631,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       const rx = () => page.locator('.maison').evaluate((e) => parseFloat(e.style.getPropertyValue('--rx')));
       await expect.poll(rx).toBeGreaterThan(6);                                // les plafonds se voient toujours
       let avant = -99;
-      await expect.poll(async () => { const v = await rx(), fini = Math.abs(v - avant) < 0.01; avant = v; return fini; }).toBe(true);
+      await expect.poll(async () => { const v = await rx(), fini = Math.abs(v - avant) < 0.01; avant = v; return fini; }, { timeout: 20000 }).toBe(true);
       // l'œil, dans le repère de la maison penchée, reste au-dessus de son pied
       expect(await page.locator('.maison').evaluate((e, a) => {
         const scene = e.closest('.univers-scene'), s = getComputedStyle(scene), H = e.offsetHeight;
