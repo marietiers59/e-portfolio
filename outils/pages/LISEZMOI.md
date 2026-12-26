@@ -63,6 +63,7 @@ Une page sans version anglaise (l'espace personnel) n'a que `"fr"` dans `pages.j
 1. Ajouter son entrée dans `modeles/pages.json`, par exemple
    `"stages": { "fr": "pages/stages.html", "en": "en/internships.html" }`.
 2. Créer `modeles/stages.html`, puis lancer `node outils/pages/construire.mjs`.
+3. Si Google doit la proposer : ajouter sa ligne `<link rel="canonical">` et ses deux adresses dans `sitemap.xml` ; sinon, `<meta name="robots" content="noindex">` (vérifié par `tests/referencement.spec.mjs`).
 
 En cas d'erreur (bloc jamais refermé, page ou variable inconnue), le script indique le modèle et
 la ligne concernés, et n'écrit rien.
