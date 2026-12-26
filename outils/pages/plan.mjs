@@ -9,11 +9,11 @@
      · chaque ligne est un lien.
    Le même relevé produit sitemap.xml, limité aux pages indexables.
    ===================================================================== */
-const SITE = 'https://marietiers59.github.io/e-portfolio/';
+export const SITE = 'https://marietiers59.github.io/e-portfolio/';
 const DEPOT = 'https://github.com/marietiers59/e-portfolio/blob/main/';
-const NOM = / · Marie Tiers$/;
+export const NOM = / · Marie Tiers$/;
 
-const TEXTES = {
+export const TEXTES = {
   fr: {
     accueil: 'Accueil', script: 'le script qui dessine ce plan, sur GitHub', robots: 'version pour les moteurs de recherche, sitemap.xml',
     total: { pages: ['page', 'pages'], rubriques: ['rubrique', 'rubriques'], projets: ['projet', 'projets'], documents: ['document', 'documents'] },

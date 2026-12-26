@@ -72,6 +72,8 @@ imite l'écran et le clavier d'époque.
   peu d'effets ; mots anglais en italique et mots-clés en gras (règle inversée sur les pages anglaises).
 - **Accessibilité** : navigation au clavier, lien d'évitement, contrastes vérifiés, animations coupées
   quand le système demande moins de mouvement, alternatives textuelles aux visuels.
+- **Recherche** dans tout le site, en français et en anglais, sans serveur : l'index est tiré des pages à chaque
+  génération et rien de ce qui est tapé ne quitte l'appareil.
 - **Vie privée** : rideau sur les coordonnées et le CV complet, remis par un petit serveur (dépôt
   privé `cv-acces-recruteurs`, fonctions Vercel) après confirmation de l'e-mail du visiteur par un code
   (ou un lien) envoyé à cette adresse ; aucune coordonnée dans le code public, formulaire sans service tiers, mesure d'audience sans

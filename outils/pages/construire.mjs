@@ -16,6 +16,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dessinerPlan, planGoogle } from './plan.mjs';
+import { indexer } from './recherche.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MODELES = join(RACINE, 'modeles');
@@ -172,7 +173,12 @@ function principal(argumentsCommande) {
   const verifier = argumentsCommande.includes('--verifier');
   const differentes = [];
   const rendues = toutRendre();
-  for (const { sortie, contenu } of [...rendues, { sortie: 'sitemap.xml', contenu: planGoogle(rendues) }]) {
+  const pages = lireCorrespondances();
+  const annexes = [
+    { sortie: 'sitemap.xml', contenu: planGoogle(rendues) },
+    ...LANGUES.map((langue) => ({ sortie: `scripts/recherche-${langue}.json`, contenu: indexer(rendues, langue, pages) })),
+  ];
+  for (const { sortie, contenu } of [...rendues, ...annexes]) {
     const chemin = join(RACINE, sortie);
     const actuel = existsSync(chemin) ? readFileSync(chemin, 'utf8') : null;
     if (actuel === contenu) {
