@@ -1064,3 +1064,33 @@ test('paysage en plans séparés : plus un plan est loin, moins il glisse quand 
   const glisse = droite.map((x, i) => Math.abs(x - gauche[i]));
   for (let i = 1; i < 4; i++) expect(glisse[i], `plan ${i}`).toBeLessThan(glisse[i - 1] - 4);
 });
+
+test('ordinateur : toit tassé, maison entière entre les deux bandes fixes, avec une marge de parvis (#413)', async ({ page }) => {
+  for (const saison of ['hiver', 'ete']) for (const [width, height] of [[1366, 657], [1920, 945]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`pages/univers.html?saison=${saison}`);
+    await page.waitForTimeout(500);
+    const m = await page.evaluate(() => {
+      const maison = document.querySelector('.maison'), bas = maison.getBoundingClientRect().bottom;
+      const haut = Math.min(...[...maison.querySelectorAll('.chalet-pente, .neige-manteau, .chalet-souche')].filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect().top));
+      const barres = [...document.querySelectorAll('.barre')].reduce((t, e) => t + e.offsetHeight, 0);
+      const toit = document.querySelector('.maison-toit');
+      return { maison: bas - haut, dispo: innerHeight - barres, pente: toit.offsetHeight / toit.offsetWidth, parvis: document.querySelector('.univers-scene').getBoundingClientRect().bottom - bas };
+    });
+    expect(m.dispo - m.maison, `${saison} ${width}`).toBeGreaterThan(30);     // souche et neige comprises
+    expect(m.parvis).toBeGreaterThan(30);
+    expect(m.pente).toBeCloseTo(0.247, 2);
+  }
+});
+
+test('cheminée en relief : façade décollée du mur, flancs et tablette en épaisseur (#414)', async ({ page }) => {
+  for (const [width, height] of [[1366, 768], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('pages/univers.html');
+    const z = (sel) => page.locator(sel).evaluateAll((l) => l.map((e) => new DOMMatrix(getComputedStyle(e).transform).m43));
+    const [facade] = await z('.meuble-cheminee'), p = await page.locator('.maison').evaluate((e) => parseFloat(e.style.getPropertyValue('--p')));
+    expect(facade / p).toBeCloseTo(-0.8, 1);
+    for (const t of await z('.cv-tranche')) { expect(t).toBeLessThan(facade); expect(t).toBeGreaterThan(-p); }   // entre la façade et le mur
+    for (const t of await z('.cv-tablette')) expect(t).toBeGreaterThan(facade);                                    // en avant
+  }
+});
