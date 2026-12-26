@@ -805,6 +805,21 @@ test.describe('salle commune meublée (#330)', () => {
     }
   });
 
+  test('salle commune : fond grenade, côtés et plafond taupe, de jour comme de nuit (#397)', async ({ page }) => {
+    const vues = [];
+    for (const theme of ['clair', 'sombre']) {
+      await page.goto('pages/univers.html');
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      vues.push(await page.evaluate(() => ['fond', 'gauche', 'droite', 'plafond'].map((f) => {
+        const c = getComputedStyle(document.querySelector(`.piece-commune .face-${f}`));
+        return c.backgroundImage + c.backgroundColor;
+      })));
+    }
+    expect(vues[0]).toEqual(vues[1]);                                          // mêmes nuances dans les deux thèmes
+    expect(vues[0][0]).toContain('rgb(156, 53, 57)');                          // grenade
+    for (const cote of vues[0].slice(1)) expect(cote).toContain('rgb(203, 186, 174)');   // taupe chaud
+  });
+
   test('sur grand écran : les fauteuils laissent la porte libre (#380)', async ({ page }) => {
     for (const width of [1100, 1366, 1920]) {
       await page.setViewportSize({ width, height: 900 });
