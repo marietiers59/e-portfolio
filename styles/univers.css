@@ -1137,15 +1137,15 @@
   :root .maison-pieces .piece.piece-large { aspect-ratio: auto; }
 }
 /* Écurie (#313, #315) : façade en rondins comme le reste ; seul le mur gauche est en planches, avec la
-   porte d'écurie (dedans, et dehors sur le flanc) ; sol en béton gris lisse */
-:root[data-saison] .piece-sellerie .face-gauche { background: var(--nuit-murs), var(--porte-ecurie) 50% 100% / auto 82% no-repeat, var(--planches) 0 0 / auto 100% repeat-x; }
+   porte d'écurie (dedans, et dehors sur le flanc), aussi haute que les portes de box du fond (#410) ; sol en béton gris lisse */
+:root[data-saison] .piece-sellerie .face-gauche { background: var(--nuit-murs), var(--porte-ecurie) 50% 100% / 92% 98% no-repeat, var(--planches) 0 0 / auto 100% repeat-x; }
 :root[data-saison] .piece-sellerie .face-sol {
   background: var(--nuit-murs), radial-gradient(120% 90% at 40% 30%, hsl(210 6% 74%), hsl(210 5% 62%));
 }
 :root[data-saison][data-theme="sombre"] .piece-sellerie .face-sol { background: var(--nuit-murs), radial-gradient(120% 90% at 40% 30%, hsl(215 8% 40%), hsl(215 8% 30%)); }
 .chalet-ecurie {
   position: absolute; left: 0; right: 0; bottom: 0; height: var(--rdc, 30%);
-  background: var(--nuit-murs), var(--porte-ecurie) 50% 100% / auto 78% no-repeat, var(--planches) 0 100% / auto calc(var(--rdc, 8rem) * 1) repeat-x;
+  background: var(--nuit-murs), var(--porte-ecurie) 50% 100% / 92% 96% no-repeat, var(--planches) 0 100% / auto calc(var(--rdc, 8rem) * 1) repeat-x;
 }
 
 /* Galerie de photos dans le cartel (sellerie, #303) : vignettes légendées qui ouvrent la photo en grand */
@@ -1171,6 +1171,8 @@
 /* Mur du fond grenade, côtés et plafond taupe chaud : mêmes nuances de jour comme de nuit (#397) */
 /* Le même taupe au plafond de toutes les salles (#407) */
 .piece .face-plafond { --teinte-100: hsl(24 22% 74%); }
+/* papier peint à bandes satinées ton sur ton sur le seul mur du fond, grenade ; murs taupe unis (#409, outils/chalet/murs.py) */
+.piece-commune .face-fond { background: url("../medias/univers/bandes-satinees.webp") 0 0 / 130px 130px, radial-gradient(ellipse at 50% 35%, var(--teinte-100), var(--teinte-200)); }
 .piece-commune :is(.face-gauche, .face-droite) { --teinte-100: hsl(24 22% 74%); --teinte-200: hsl(22 19% 63%); }
 .piece.piece-commune .face-sol { background: var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp?v=2") 0 0 / auto 100% repeat-x; }
 :root[data-theme="sombre"] .piece.piece-commune .face-sol {
