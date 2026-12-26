@@ -27,8 +27,10 @@ const ecrire = (nom, l, h, corps) => {
    étoilée) avec pendentifs ; écoinçons bruns cernés de rinceaux jaunes ; bordure rouge à botehs et
    rosaces entre deux galons ivoire à chevrons ; franges aux extrémités. Dessin original, motifs
    traditionnels. */
-{
-  const L = 1000, H = 640, h = graine(541), cx = L / 2, cy = H / 2;
+// Le tapis a les proportions du sol qu'il couvre (#359) : étiré pour remplir un sol étroit, ses motifs se
+// déformaient. Chemin de tapis à plusieurs médaillons, de même dessin : un par tranche d'environ 1,5 fois la hauteur.
+function tapis(nom, L) {
+  const H = 640, h = graine(541), cy = H / 2;
   const C = { rouge: 'hsl(358 70% 40%)', rougeVif: 'hsl(2 76% 48%)', brun: 'hsl(8 42% 17%)', ivoire: 'hsl(40 48% 86%)', marine: 'hsl(222 44% 22%)',
     rose: 'hsl(352 52% 72%)', jaune: 'hsl(38 82% 62%)', orange: 'hsl(24 82% 56%)', vert: 'hsl(96 22% 42%)', aubergine: 'hsl(350 40% 20%)' };
   const rosace = (x, y, r, petale, coeur, n = 6) => {
@@ -72,13 +74,15 @@ const ecrire = (nom, l, h, corps) => {
     return i % 2 ? boteh(x, y, 1.5, a + 90, i % 4 === 1 ? C.marine : C.rose, C.ivoire) : rosace(x, y, 11, i % 4 ? C.ivoire : C.orange, C.rouge, 8); });
   c += `<rect x="${b2 - 46}" y="${b2}" width="${L - 2 * (b2 - 46)}" height="${H - 2 * b2}" fill="url(#chevrons)"/>`;
   const x0 = b2 - 46 + 12, y0 = g3, Lc = L - 2 * x0, Hc = H - 2 * y0;
+  const nM = Math.max(1, Math.round(L / H / 1.5)), centres = Array.from({ length: nM }, (_, k) => x0 + Lc * (k + 0.5) / nM);
+  const proche = (x) => centres.reduce((m, c) => (Math.abs(c - x) < Math.abs(m - x) ? c : m));
   c += `<rect x="${x0}" y="${y0}" width="${Lc}" height="${Hc}" fill="${C.rouge}"/>`;
   // champ (#334) : zones de couleur fondues les unes dans les autres (écoinçons bruns, médaillon rouge vif,
   // anneau ivoire, cœur aubergine), puis un treillis serré de tiges entrelacées, petites fleurs et feuilles
   c += `<clipPath id="champ"><rect x="${x0}" y="${y0}" width="${Lc}" height="${Hc}"/></clipPath>
     <filter id="fondu" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter>
     <filter id="fondu2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12"/></filter>`;
-  const lob = (rx, ry, n, amp) => {
+  const lob = (cx, rx, ry, n, amp) => {
     let d = '';
     for (let k = 0; k <= 72; k++) {
       const a = k / 72 * 2 * Math.PI, pointe = Math.pow(Math.abs(Math.cos(a)), 6) * 0.22, fest = 1 + amp * Math.cos(a * n);
@@ -91,19 +95,22 @@ const ecrire = (nom, l, h, corps) => {
     const ox = sx > 0 ? x0 : x0 + Lc, oy = sy > 0 ? y0 : y0 + Hc;
     z += `<ellipse cx="${ox}" cy="${oy}" rx="230" ry="150" fill="${C.brun}"/>`;
   }
-  z += `<path d="${lob(285, 200, 14, 0.05)}" fill="${C.rougeVif}" filter="url(#fondu2)"/>`;
-  z += `<path d="${lob(215, 150, 16, 0.06)}" fill="${C.ivoire}" filter="url(#fondu2)"/>`;
-  z += `<path d="${lob(135, 96, 12, 0.08)}" fill="${C.aubergine}" filter="url(#fondu2)"/>`;
+  for (const cx of centres) {
+    z += `<path d="${lob(cx, 285, 200, 14, 0.05)}" fill="${C.rougeVif}" filter="url(#fondu2)"/>`;
+    z += `<path d="${lob(cx, 215, 150, 16, 0.06)}" fill="${C.ivoire}" filter="url(#fondu2)"/>`;
+    z += `<path d="${lob(cx, 135, 96, 12, 0.08)}" fill="${C.aubergine}" filter="url(#fondu2)"/>`;
+  }
   c += `<g clip-path="url(#champ)"><g filter="url(#fondu)">${z.slice(0, z.indexOf('<path'))}</g>${z.slice(z.indexOf('<path'))}`;
   // treillis de tiges : rinceaux en spirale qui se croisent, chacun porte feuilles et fleurettes
   const tons = (x, y) => {                                     // couleurs lisibles selon la zone
+    const cx = proche(x);
     const e = ((x - cx) / 215) ** 2 + ((y - cy) / 150) ** 2, e2 = ((x - cx) / 135) ** 2 + ((y - cy) / 96) ** 2;
     if (e2 < 1) return [C.rose, C.ivoire, C.jaune, 'hsl(96 30% 52%)'];
     if (e < 1) return [C.rouge, C.marine, C.rose, C.vert];
     return [C.ivoire, C.rose, C.marine, 'hsl(96 26% 46%)', C.jaune];
   };
   const tiges = [];
-  for (let k = 0; k < 720; k++) {
+  for (let k = 0, nT = Math.round(720 * Lc / 884); k < nT; k++) {
     let x = x0 + h() * Lc, y = y0 + h() * Hc, a = h() * 6.3, d = `M${f(x)} ${f(y)}`;
     const pal = tons(x, y), tige = pal[pal.length - 1 - (k % 2)];
     const pas = 7 + h() * 5, n = 7 + Math.floor(h() * 8), tour = (h() < 0.5 ? -1 : 1) * (0.18 + h() * 0.25);
@@ -124,12 +131,17 @@ const ecrire = (nom, l, h, corps) => {
   }
   c += tiges.join('');
   // rosace centrale et palmettes aux pointes du médaillon
+  for (const cx of centres) {
   c += rosace(cx, cy, 30, C.ivoire, C.rouge, 12) + rosace(cx, cy, 15, C.rose, C.aubergine, 8) + `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${C.ivoire}"/>`;
   for (const sx of [-1, 1]) c += rosace(cx + sx * 300, cy, 12, C.ivoire, C.rougeVif, 8) + boteh(cx + sx * 250, cy - 40, 1.2, sx * 60, C.marine, C.ivoire) + boteh(cx + sx * 250, cy + 40, 1.2, sx * 120, C.marine, C.ivoire);
+  }
   c += '</g>';
   c += `<rect width="${L}" height="${H}" fill="#000" filter="url(#laine)"/>`;
-  ecrire('tapis.svg', L, H, c);
+  ecrire(nom, L, H, c);
 }
+// téléphone : sol d'environ 2,9 : 1 ; grand écran : salle commune très large, environ 7,2 : 1
+tapis('tapis.svg', 1856);
+tapis('tapis-long.svg', 4608);
 
 /* ---------- Fauteuil bergère et plaid écru, 360 × 340 (vu de trois quarts face) ---------- */
 {
