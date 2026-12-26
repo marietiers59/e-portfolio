@@ -783,7 +783,6 @@
       toit.append(soffite);
     }
     // Fenêtres (#372) : dans le mur de rondins des salles du bord (dedans et dehors) ; œil-de-bœuf au grenier.
-    // La sellerie garde ses murs d'écurie.
     const fenetre = (parent, classe) => {
       const e = document.createElement('span');
       e.className = `fenetre ${classe}`;
@@ -791,10 +790,15 @@
       parent?.append(e);
       return e;
     };
-    for (const [cote, nom, salles] of [['g', 'gauche', ['bibliotheque', 'atelier']], ['d', 'droite', ['piste', 'cabinet', 'commune']]]) {
-      for (const salle of salles) {
-        fenetre(maison.querySelector(`.piece-${salle} .face-${nom}`), 'fenetre-mur');
-        fenetre(maison.querySelector(`.chalet-flanc-${cote}`), 'fenetre-dehors').dataset.salle = salle;
+    // Sur téléphone, les pièces empilées touchent les deux murs (#378) : une fenêtre de chaque côté, sauf dans la
+    // sellerie, à droite seulement ; le CSS cache ces fenêtres en plus sur grand écran (.fenetre-telephone).
+    const BORDS = { g: ['bibliotheque', 'atelier'], d: ['piste', 'cabinet', 'commune'] };
+    for (const salle of ['bibliotheque', 'projection', 'jeux', 'piste', 'atelier', 'etabli', 'refuge', 'cabinet', 'commune', 'sellerie']) {
+      for (const [cote, nom] of [['g', 'gauche'], ['d', 'droite']]) {
+        if (salle === 'sellerie' && cote === 'g') continue;
+        const seul = BORDS[cote].includes(salle) ? '' : ' fenetre-telephone';
+        fenetre(maison.querySelector(`.piece-${salle} .face-${nom}`), `fenetre-mur${seul}`);
+        fenetre(maison.querySelector(`.chalet-flanc-${cote}`), `fenetre-dehors${seul}`).dataset.salle = salle;
       }
     }
     fenetre(maison.querySelector('.piece-grenier .piece-boite'), 'fenetre-oeil');
