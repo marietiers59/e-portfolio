@@ -639,6 +639,14 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       }, avant)).toBeGreaterThan(10);
     });
   }
+  test('couronne de houx et de gui sur la porte de la salle commune, l\'hiver seulement (#415)', async ({ page }) => {
+    const image = (piece) => page.locator(`.piece-${piece} .porte-fond`).evaluate((e) => getComputedStyle(e, '::after').backgroundImage);
+    await page.goto('pages/univers.html?saison=hiver');
+    expect(await image('commune')).toContain('couronne.webp');
+    expect(await image('atelier')).toBe('none');
+    await page.goto('pages/univers.html?saison=ete');
+    expect(await image('commune')).toBe('none');
+  });
   test('lampadaire en relief, tourné vers la caméra ; sapins détaillés (#283)', async ({ page }) => {
     await fixerDate(page, '2026-12-26T18:00:00');
     await page.goto('pages/univers.html');

@@ -1321,6 +1321,11 @@
   transform: translateZ(calc(var(--p) * -1 + 1px)); pointer-events: none;
   box-shadow: 0.3rem 0 0.6rem hsl(0 0% 0% / 0.18);
 }
+/* Couronne de houx et de gui en haut de la porte, l'hiver (#415) */
+:root[data-saison="hiver"] .piece-commune .porte-fond::after {
+  content: ''; position: absolute; left: 17%; top: 7%; width: 66%; aspect-ratio: 1;
+  background: url("../medias/univers/couronne.webp") 0 0 / 100% 100% no-repeat;
+}
 .piece-grenier .porte-fond { right: auto; left: 50%; translate: -50% 0; }
 :root[data-theme="sombre"] .porte-fond { filter: brightness(0.82); }
 
