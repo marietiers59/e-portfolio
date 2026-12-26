@@ -1182,8 +1182,8 @@
   transform-origin: 50% 100%;
   transform: translateZ(calc(var(--p) * var(--z) * -1));
 }
-.meuble-sapin { --image: url("../medias/univers/sapin-noel.webp"); --z: 0.8; left: 2%; height: 94%; aspect-ratio: 320 / 440; }
-.meuble-sapin::after { content: ''; position: absolute; inset: 0; background: url("../medias/univers/sapin-noel-led.webp") 50% 100% / contain no-repeat; }
+.meuble-sapin { --image: url("../medias/univers/sapin-noel.webp?v=2"); --z: 0.8; left: 2%; height: 94%; aspect-ratio: 320 / 440; }
+.meuble-sapin::after { content: ''; position: absolute; inset: 0; background: url("../medias/univers/sapin-noel-led.webp?v=2") 50% 100% / contain no-repeat; }
 .meuble-cadeau { --image: url("../medias/univers/cadeau.webp"); --z: 0.5; left: 12%; height: 22%; aspect-ratio: 1; padding: 0; border: 0; background-color: transparent; }
 .meuble-cadeaux { --image: url("../medias/univers/cadeaux-petits.webp"); --z: 0.64; left: 6%; height: 17%; aspect-ratio: 280 / 200; }   /* deux petits, derrière, inertes (#353) */
 .piece.ouverte .meuble-cadeau { pointer-events: auto; cursor: pointer; }
