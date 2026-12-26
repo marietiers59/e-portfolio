@@ -795,6 +795,11 @@ test.describe('salle commune meublée (#330)', () => {
       }
       expect(m.g[0]).toBeGreaterThan(m.tapis[0] - 4);
       await expect(page.locator('.piece-commune .meuble-fauteuil')).toBeHidden();
+      const z = await page.evaluate(() => {                                      // le voilage reste derrière le dossier du fauteuil (#393)
+        const c = document.querySelector('.piece-commune'), v = c.querySelector('.voilage-d'), t = (e) => new DOMMatrix(getComputedStyle(e).transform).m43;
+        return { rideau: Math.max(...[...v.children].map((e) => t(v) + t(e))), fauteuil: t(c.querySelector('.meuble-fauteuil-droite')) };
+      });
+      expect(z.rideau).toBeLessThan(z.fauteuil);
       expect(await page.locator('.table-vapeur').evaluateAll((v) => v.filter((x) => getComputedStyle(x).display !== 'none').length)).toBe(2);   // une par tasse
       expect(await page.locator('.meuble-fauteuil-droite').evaluate((x) => getComputedStyle(x).backgroundImage)).toContain('plaid');
     }

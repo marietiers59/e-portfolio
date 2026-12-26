@@ -1296,6 +1296,13 @@
 :root[data-theme="sombre"] .voilage > span { filter: brightness(0.86); }
 .fenetre-dehors { --voilage: url("../medias/univers/voilage.webp?v=2") 50% 62% / 126% 122% no-repeat; }   /* du dehors, ils passent derrière le cadre */
 @media (min-width: 40em) { .fenetre-telephone { display: none; } }   /* #378 */
+@media (max-width: 39.99em) {   /* salle commune : fenêtres reculées, pour que les voilages restent derrière les fauteuils (#393) */
+  .piece-commune .voilage-g { transform: translateZ(calc(var(--p) * -0.13)); }
+  .piece-commune .voilage-d { transform: translateZ(calc(var(--p) * -0.13)) scaleX(-1); }
+  .piece-commune .face-gauche .fenetre-mur { left: 39%; }
+  .piece-commune .face-droite .fenetre-mur { left: 13%; }   /* mur de droite : sa gauche est au fond */
+  /* .fenetre-dehors ne suit pas : déplacée, Chrome ne peint plus les rondins du flanc ; on ne voit jamais les deux faces à la fois */
+}
 .fenetre-dehors { background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--voilage), linear-gradient(160deg, hsl(204 60% 78%), hsl(206 34% 52%)); }   /* dehors, le ciel se reflète… */
 :root[data-theme="sombre"] .fenetre-dehors {                    /* … et le soir, la lumière de la salle passe */
   background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--voilage), radial-gradient(ellipse at 50% 30%, hsl(44 100% 78%), hsl(36 82% 56%));
