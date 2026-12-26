@@ -1077,6 +1077,11 @@
     .ng-stalactites { transform-origin: top; scale: 1 0; animation: ng-pousse var(--duree) ease-out var(--delai) forwards; }
     .ng-chapeau { transform-origin: bottom; scale: 1 0; animation: ng-pousse 4s ease-out var(--delai) forwards; }
     @keyframes ng-pousse { to { scale: 1 1; } }
+    .ng-pointe { transform-box: fill-box; transform-origin: 50% 0; transition: scale 9s ease-out; }
+    .ng-pointe.ng-cassee { scale: 1 0; transition: none; }
+    .ng-chute { position: fixed; z-index: 69; pointer-events: none; overflow: visible; }
+    .ng-eclat { position: fixed; z-index: 69; pointer-events: none; background: linear-gradient(#f6fcff, #a9d8f6); box-shadow: 0 0 2px #fff;
+      border-radius: 40% 40% 50% 50% / 15% 15% 85% 85%; }
     .ng-panneau { position: fixed; z-index: 68; top: calc(var(--barre-h, 3rem) + 0.5rem); right: 0.75rem; display: flex; gap: 0.5rem; }
     .ng-panneau button { all: unset; cursor: pointer; padding: 0.45rem 0.9rem; border-radius: 999px; background: #14161c; color: #fff;
       font: 700 0.9rem/1.2 "Trebuchet MS", sans-serif; box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.3); }
@@ -1091,18 +1096,18 @@
   let neige = null;
 
   // Une rangée de stalactites (pointes de glace de longueurs variées) et une couche de neige en vagues.
+  // Chaque pointe est son propre groupe (#361) : un doigt qui passe dessus la casse, puis elle repousse.
   const svgStalactites = (largeur) => {
-    let x = 2 + hasard() * 6, d = '', reflets = '', bas = 0;
+    let x = 2 + hasard() * 6, pointes = '', bas = 0;
     while (x < largeur - 6) {
       const l = 3 + hasard() * 6, h = 6 + hasard() ** 2 * 30;
-      d += `M${x.toFixed(1)} 0 L${(x + l / 2).toFixed(1)} ${h.toFixed(1)} L${(x + l).toFixed(1)} 0 Z `;
-      reflets += `M${(x + l * 0.3).toFixed(1)} 1 L${(x + l * 0.45).toFixed(1)} ${(h * 0.7).toFixed(1)} `;
+      pointes += `<g class="ng-pointe"><path d="M${x.toFixed(1)} 0 L${(x + l / 2).toFixed(1)} ${h.toFixed(1)} L${(x + l).toFixed(1)} 0 Z" fill="url(#ng-glace)" stroke="#bfe3fb" stroke-width="0.6"/>`
+        + `<path d="M${(x + l * 0.3).toFixed(1)} 1 L${(x + l * 0.45).toFixed(1)} ${(h * 0.7).toFixed(1)}" stroke="#fff" stroke-width="0.8" opacity="0.8"/></g>`;
       bas = Math.max(bas, h);
       x += l + hasard() * 12;
     }
     return { hauteur: Math.ceil(bas) + 2, svg: `<defs><linearGradient id="ng-glace" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f4fbff" stop-opacity="0.95"/><stop offset="1" stop-color="#9fd3f5" stop-opacity="0.55"/></linearGradient></defs>
-      <path d="${d}" fill="url(#ng-glace)" stroke="#bfe3fb" stroke-width="0.6"/><path d="${reflets}" stroke="#fff" stroke-width="0.8" opacity="0.8"/>` };
+      <stop offset="0" stop-color="#f4fbff" stop-opacity="0.95"/><stop offset="1" stop-color="#9fd3f5" stop-opacity="0.55"/></linearGradient></defs>${pointes}` };
   };
   const svgChapeau = (largeur) => {
     let d = `M0 10 `;
@@ -1110,21 +1115,13 @@
     return `<path d="${d} L${largeur} 10 Z" fill="#fdfeff" stroke="#d9ecf8" stroke-width="0.8"/>`;
   };
 
+  // Stalactites et chapeaux de neige seulement sous les boutons de la barre de navigation (#361) ; ailleurs,
+  // ils tombaient mal (pièces de la maison, cartes…).
   const poserGlace = (calque) => {
-    const haut = document.querySelector('.barre-haut')?.getBoundingClientRect().bottom ?? 0;
-    const bas = innerHeight;
-    const elements = [];
-    blocs.forEach((bloc) => bloc.querySelectorAll('*').forEach((el) => {
-      if (elements.length >= 30) return;
+    const elements = [...document.querySelectorAll('.navigation .navigation-liste > li > :is(a, button)')].filter((el) => {
       const r = el.getBoundingClientRect(), st = getComputedStyle(el);
-      if (r.width < 40 || r.height < 18 || r.width > innerWidth * 0.94 || r.bottom < haut - innerHeight || r.top > bas + innerHeight) return;
-      if (st.visibility === 'hidden' || st.display === 'inline' || el.closest('[aria-hidden="true"], [hidden], [inert]')) return;
-      const fond = st.backgroundColor !== 'rgba(0, 0, 0, 0)' && st.backgroundColor !== 'transparent';
-      const cadre = fond || parseFloat(st.borderBottomWidth) > 0 || st.boxShadow !== 'none';
-      if (!cadre && !el.matches('h1, h2, button, .bouton')) return;
-      if (elements.some((e) => e.contains(el) && e.getBoundingClientRect().bottom - r.bottom < 6)) return; // même bord du bas
-      elements.push(el);
-    }));
+      return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && !el.closest('[hidden], [inert]');
+    });
     elements.forEach((el, i) => {
       const r = el.getBoundingClientRect(), x = r.left + scrollX, y = r.top + scrollY;
       const { hauteur, svg } = svgStalactites(r.width);
@@ -1169,8 +1166,29 @@
       document.body.append(cv);
       return cv;
     };
+    // Givre (#361) : le motif est dessiné à part ; l'écran montre le motif moins la trace du doigt, et cette
+    // trace s'efface peu à peu : le givre se reforme. La scène de « Mon univers » (paysage et maison) reste nette.
     const givre = creerCanevas('ng-givre');
-    dessinerGivre(givre);
+    const horsEcran = () => Object.assign(document.createElement('canvas'), { width: givre.width, height: givre.height });
+    const motif = horsEcran(), trace = horsEcran();
+    dessinerGivre(motif);
+    const zoneNette = () => document.querySelector('.univers-scene')?.getBoundingClientRect();
+    const composer = () => {
+      const ctx = givre.getContext('2d');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, givre.width, givre.height);
+      ctx.drawImage(motif, 0, 0);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.drawImage(trace, 0, 0);
+      const z = zoneNette();
+      if (z) ctx.fillRect(z.left * dpr, z.top * dpr, z.width * dpr, z.height * dpr);
+      const t = trace.getContext('2d');                // la trace pâlit : le givre regagne le passage
+      t.globalCompositeOperation = 'destination-out';
+      t.fillStyle = 'rgba(0, 0, 0, 0.02)';
+      t.fillRect(0, 0, trace.width, trace.height);
+    };
+    composer();
+    const minuterieGivre = setInterval(composer, 100);
     const flocons = reduit ? null : creerCanevas('ng-flocons');
 
     const calque = document.createElement('div');
@@ -1189,7 +1207,8 @@
 
     requestAnimationFrame(() => requestAnimationFrame(() => givre.classList.add('ng-pris')));   // le givre gagne l'écran peu à peu
     degivrer.addEventListener('click', () => {
-      givre.style.transition = 'none'; givre.classList.remove('ng-pris'); dessinerGivre(givre);
+      givre.style.transition = 'none'; givre.classList.remove('ng-pris');
+      trace.getContext('2d').clearRect(0, 0, trace.width, trace.height);
       requestAnimationFrame(() => { givre.style.transition = ''; requestAnimationFrame(() => givre.classList.add('ng-pris')); });
     });
     stop.addEventListener('click', arreterNeige);
@@ -1197,11 +1216,50 @@
     // Essuyer le givre : bouton de souris enfoncé, ou doigt qui glisse.
     const essuyer = (e) => {
       if (e.pointerType === 'mouse' && !(e.buttons & 1)) return;
-      const ctx = givre.getContext('2d'), x = e.clientX * dpr, y = e.clientY * dpr, r = 34 * dpr;
+      const ctx = trace.getContext('2d'), x = e.clientX * dpr, y = e.clientY * dpr, r = 34 * dpr;
       const g = ctx.createRadialGradient(x, y, r * 0.3, x, y, r);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalCompositeOperation = 'destination-out';
+      ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      // les stalactites touchées se cassent, tombent et se brisent en bas de la fenêtre, puis repoussent (#361)
+      calque.querySelectorAll('.ng-pointe:not(.ng-cassee)').forEach((p) => {
+        const b = p.getBoundingClientRect();
+        if (e.clientX >= b.left - 6 && e.clientX <= b.right + 6 && e.clientY >= b.top - 6 && e.clientY <= b.bottom + 6) casser(p, b);
+      });
+    };
+    const casser = (pointe, b) => {
+      pointe.classList.add('ng-cassee');
+      setTimeout(() => pointe.classList.remove('ng-cassee'), 1500);   // elle repousse doucement (transition de 9 s)
+      if (reduit) return;
+      const bb = pointe.getBBox();
+      const chute = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      chute.setAttribute('class', 'ng-chute');
+      chute.setAttribute('viewBox', `${bb.x} ${bb.y} ${bb.width} ${bb.height}`);
+      chute.setAttribute('width', b.width); chute.setAttribute('height', b.height);
+      chute.style.cssText = `left:${b.left}px;top:${b.top}px`;
+      chute.innerHTML = pointe.innerHTML;
+      document.body.append(chute);
+      const distance = Math.max(10, innerHeight - b.bottom - 2);
+      const tourne = (hasard() - 0.5) * 50;
+      chute.animate([{ transform: 'translateY(0) rotate(0deg)' }, { transform: `translateY(${distance}px) rotate(${tourne}deg)` }],
+        { duration: 320 + Math.sqrt(distance) * 26, easing: 'cubic-bezier(0.45, 0, 1, 1)' })
+        .finished.then(() => { chute.remove(); briser(b.left + b.width / 2, innerHeight - 3, b.height); }, () => chute.remove());
+    };
+    const briser = (x, y, taille) => {                 // mille morceaux, qui rebondissent un peu puis disparaissent
+      const n = Math.round(10 + taille / 3);
+      for (let i = 0; i < n; i++) {
+        const e = document.createElement('span');
+        e.className = 'ng-eclat';
+        const l = 2 + hasard() * 4;
+        e.style.cssText = `width:${(l * 0.45).toFixed(1)}px;height:${l.toFixed(1)}px;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;
+        document.body.append(e);
+        const dx = (hasard() - 0.5) * 70, haut = -(8 + hasard() * 34), a = hasard() * 360;
+        e.animate([
+          { transform: `translate(-50%, -50%) rotate(${a}deg)`, opacity: 1 },
+          { transform: `translate(calc(-50% + ${dx * 0.6}px), calc(-50% + ${haut}px)) rotate(${a + 200}deg)`, opacity: 1, offset: 0.4, easing: 'ease-in' },
+          { transform: `translate(calc(-50% + ${dx}px), -50%) rotate(${a + 420}deg)`, opacity: 0 },
+        ], { duration: 650 + hasard() * 400, easing: 'ease-out' }).finished.then(() => e.remove(), () => e.remove());
+      }
     };
     addEventListener('pointermove', essuyer, { passive: true });
 
@@ -1224,12 +1282,14 @@
           ctx.fillStyle = `rgba(255, 255, 255, ${f.o})`; ctx.shadowColor = 'rgba(70, 115, 160, 0.85)'; ctx.shadowBlur = 3;
           ctx.fill();
         }
+        const z = zoneNette();                        // pas de flocons de l'œuf sur la scène de « Mon univers » (#361)
+        if (z) ctx.clearRect(z.left, z.top, z.width, z.height);
         raf = requestAnimationFrame(tomber);
       };
       raf = requestAnimationFrame(tomber);
     }
 
-    neige = { givre, flocons, calque, panneau, essuyer, arreter: () => raf && cancelAnimationFrame(raf) };
+    neige = { givre, flocons, calque, panneau, essuyer, arreter: () => { if (raf) cancelAnimationFrame(raf); clearInterval(minuterieGivre); } };
     annoncer('Il neige ! Le givre gagne l’écran : essuyez-le en glissant le doigt ou la souris, bouton enfoncé. « Dégivrer » le retire, Échap arrête la neige.',
              'Let it snow! Frost is creeping over the screen: wipe it by dragging your finger or the mouse with the button held. “Defrost” clears it, Escape stops the snow.');
   };
