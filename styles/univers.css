@@ -979,7 +979,8 @@
   pointer-events: none;
 }
 .chalet-flanc-g { left: 0; transform-origin: left; transform: rotateY(90deg); }
-.chalet-flanc-d { right: 0; transform-origin: right; transform: rotateY(-90deg); }
+/* monté comme le gauche, depuis son bord avant : ancré à droite, Chrome sur téléphone n'en peignait que le haut (#372) */
+.chalet-flanc-d { left: 100%; transform-origin: left; transform: rotateY(90deg); }
 .chalet-flanc-d::after { content: ''; position: absolute; inset: 0; background: hsl(25 40% 8% / 0.12); }   /* côté à l'ombre, sans filtre */
 
 .chalet-pan {                                  /* pans du toit qui partent en profondeur depuis le faîtage */
@@ -1265,6 +1266,36 @@
 }
 .piece-grenier .porte-fond { right: auto; left: 50%; translate: -50% 0; }
 :root[data-theme="sombre"] .porte-fond { filter: brightness(0.82); }
+
+/* Fenêtres (#372) : cadre de bois à vitres transparentes, le vrai paysage de la saison derrière */
+.fenetre {
+  position: absolute; pointer-events: none; backface-visibility: visible;
+  background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--paysage) 30% 78% / auto 190% no-repeat, var(--ciel);
+  box-shadow: 0 0.12rem 0.35rem hsl(0 0% 0% / 0.3);
+}
+.fenetre-mur, .fenetre-dehors { --cadre: url("../medias/univers/fenetre.webp"); left: 26%; width: 48%; }
+.fenetre-mur { top: 20%; height: 50%; }
+.fenetre-dehors { background: var(--cadre) 0 0 / 100% 100% no-repeat, linear-gradient(160deg, hsl(204 60% 78%), hsl(206 34% 52%)); }   /* dehors, le ciel se reflète… */
+:root[data-theme="sombre"] .fenetre-dehors {                    /* … et le soir, la lumière de la salle passe */
+  background: var(--cadre) 0 0 / 100% 100% no-repeat, radial-gradient(ellipse at 50% 30%, hsl(44 100% 78%), hsl(36 82% 56%));
+  box-shadow: 0 0 0.9rem hsl(42 100% 70% / 0.45);
+}
+.fenetre-oeil {                                /* au centre du pignon, au niveau de l'entrait, au-dessus de la porte (place et taille : poserCombles) */
+  --cadre: url("../medias/univers/oeil-de-boeuf.webp");
+  left: 50%; top: var(--oeil-y, 40%); width: var(--oeil, 3rem); height: var(--oeil, 3rem); border-radius: 50%;
+  transform: translate3d(-50%, -50%, calc(var(--p) * -0.88));
+}
+:root[data-theme="sombre"] .fenetre:not(.fenetre-dehors) { filter: brightness(0.9); }
+/* Le logo haltère et l'applique laissent la place à l'œil-de-bœuf : de part et d'autre, à mi-hauteur */
+.piece-grenier .face-fond { display: block; }
+.piece-grenier .face-fond > * { position: absolute; left: 33%; top: 56%; translate: -50% -50%; }
+.piece-grenier .face-fond > .pastille-bientot { translate: -50% 1.1rem; white-space: nowrap; }
+.piece-grenier .plafonnier { left: 67%; top: 56%; }
+@media (max-width: 39.99em) {                  /* pignon étroit : de part et d'autre de la porte, sans l'étiquette */
+  .piece-grenier .face-fond > .piece-picto { left: 26%; top: 80%; width: 1.5rem; }
+  .piece-grenier .face-fond > .pastille-bientot { display: none; }
+  .piece-grenier .plafonnier { left: 74%; top: 76%; }
+}
 
 /* Cheminée maçonnée de la salle commune (#340), entre le sapin et la porte, adossée au mur du fond ; feu qui
    vacille derrière la vitre de l'insert ; portrait accroché sur la souche (petite image, non agrandissable) */

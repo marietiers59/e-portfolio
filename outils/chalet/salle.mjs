@@ -384,3 +384,28 @@ ecrire('cadeaux-petits.svg', 280, 200,
   feu += `<g filter="url(#flou2)"><ellipse cx="150" cy="536" rx="56" ry="6" fill="hsl(14 100% 46%)"/></g>`;
   ecrire('cheminee-feu.svg', W, H, feu);
 }
+
+/* ----- Fenêtres (#372) : cadres de bois à vitres transparentes (le paysage de saison passe derrière, en CSS)
+   et œil-de-bœuf du grenier ----- */
+{
+  const defs = `<defs><linearGradient id="bois" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(31 48% 52%)"/><stop offset=".55" stop-color="hsl(28 46% 42%)"/><stop offset="1" stop-color="hsl(25 46% 33%)"/></linearGradient>
+    <linearGradient id="reflet" x1="0" y1="0" x2="1" y2="1"><stop offset=".12" stop-color="#fff" stop-opacity=".2"/><stop offset=".3" stop-color="#fff" stop-opacity=".03"/><stop offset=".48" stop-color="#fff" stop-opacity=".13"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  // cadre plein percé de vitres : un seul tracé en remplissage « evenodd »
+  const vantail = (x, y, l, h, nx, ny, bord, petit) => {
+    const lv = (l - 2 * bord - (nx - 1) * petit) / nx, hv = (h - 2 * bord - (ny - 1) * petit) / ny;
+    let d = `M${x} ${y}h${l}v${h}h${-l}Z`, liseres = '';
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const vx = x + bord + i * (lv + petit), vy = y + bord + j * (hv + petit);
+      d += `M${f(vx)} ${f(vy)}v${f(hv)}h${f(lv)}v${f(-hv)}Z`;
+      liseres += `<path d="M${f(vx)} ${f(vy + hv)}V${f(vy)}H${f(vx + lv)}" fill="none" stroke="hsl(24 44% 20% / .75)" stroke-width="2.4"/><path d="M${f(vx + lv)} ${f(vy)}V${f(vy + hv)}H${f(vx)}" fill="none" stroke="hsl(36 58% 68% / .7)" stroke-width="1.8"/>`;
+    }
+    return `<path d="${d}" fill="url(#bois)" fill-rule="evenodd"/>${liseres}`;
+  };
+  const cadre = (L, H) => `<rect x="1.5" y="1.5" width="${L - 3}" height="${H - 3}" fill="none" stroke="hsl(24 44% 22%)" stroke-width="3"/><path d="M4 ${H - 4}V4H${L - 4}" fill="none" stroke="hsl(36 58% 66% / .7)" stroke-width="2"/>`;
+  // une fenêtre simple, à quatre carreaux, pour les murs de rondins
+  ecrire('fenetre.svg', 160, 200, `${defs}<rect x="10" y="10" width="140" height="180" fill="url(#reflet)"/>${vantail(0, 0, 160, 200, 2, 2, 17, 9)}${cadre(160, 200)}`);
+  // œil-de-bœuf : couronne de bois et croisillon
+  ecrire('oeil-de-boeuf.svg', 200, 200, `${defs}<circle cx="100" cy="100" r="82" fill="url(#reflet)"/><path d="M96 20h8v160h-8zM20 96h160v8H20z" fill="hsl(27 46% 38%)"/><path d="M96 20v160M20 96h160" stroke="hsl(36 58% 66% / .6)" stroke-width="1.6"/>
+    <circle cx="100" cy="100" r="88" fill="none" stroke="url(#bois)" stroke-width="22"/><circle cx="100" cy="100" r="98" fill="none" stroke="hsl(24 44% 22%)" stroke-width="3"/><circle cx="100" cy="100" r="77" fill="none" stroke="hsl(24 44% 20% / .8)" stroke-width="2.4"/><circle cx="100" cy="100" r="93" fill="none" stroke="hsl(36 58% 66% / .5)" stroke-width="1.8"/>
+    ${[...Array(8)].map((_, i) => `<path d="M100 1.5V22" transform="rotate(${22.5 + i * 45} 100 100)" stroke="hsl(24 44% 24% / .7)" stroke-width="1.8"/>`).join('')}`);
+}
