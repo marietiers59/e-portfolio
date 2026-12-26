@@ -575,3 +575,33 @@ ecrire('cadeaux-petits.svg', 280, 200,
   }
   ecrire('parquet-chene.svg', W, H, c);
 }
+
+/* ---------- Poinsettia du rebord de cheminée (#399), 120 × 130 : petit pot de terre cuite, feuilles vert
+   foncé dentées en dessous, trois étoiles de bractées rouge vif nervurées, cyathes jaunes au cœur ---------- */
+{
+  const W = 120, H = 130, hp = graine(2512);
+  // une feuille ou une bractée : limbe pointu un peu denté, moitié à l'ombre, nervures
+  const limbe = (x, y, l, larg, angle, [t, s, lum]) => {
+    const c = (dl, a = 1) => `hsl(${t} ${s}% ${f(lum + dl)}% / ${a})`, k = larg / 2;
+    const bord = (d) => `C${f(l * 0.16)} ${f(-k * 0.9 * d)} ${f(l * 0.3)} ${f(-k * 1.15 * d)} ${f(l * 0.44)} ${f(-k * d)}L${f(l * 0.5)} ${f(-k * 1.12 * d)}C${f(l * 0.66)} ${f(-k * 0.75 * d)} ${f(l * 0.84)} ${f(-k * 0.3 * d)} ${f(l)} 0`;
+    let n = '';
+    for (const u of [0.22, 0.4, 0.58, 0.74]) for (const d of [-1, 1]) n += `M${f(l * u)} 0L${f(l * (u + 0.13))} ${f(d * k * 0.72 * (1 - u * 0.6))}`;
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(angle)})"><path d="M0 0${bord(1)}M0 0${bord(-1)}" fill="${c(0)}" stroke="${c(-17)}" stroke-width=".9" stroke-linejoin="round"/><path d="M0 0${bord(-1)}Z" fill="${c(-9, 0.55)}"/><path d="M1 0H${f(l * 0.94)}" stroke="${c(16, 0.9)}" stroke-width="1"/><path d="${n}" stroke="${c(13, 0.6)}" stroke-width=".55" fill="none"/></g>`;
+  };
+  let p = `<defs><linearGradient id="terre"><stop offset="0" stop-color="hsl(16 48% 32%)"/><stop offset=".35" stop-color="hsl(18 56% 55%)"/><stop offset="1" stop-color="hsl(14 50% 27%)"/></linearGradient></defs>`;
+  p += `<ellipse cx="60" cy="127" rx="25" ry="2.6" fill="hsl(20 40% 8% / .45)"/><path d="M40 98H80L75 127H45Z" fill="url(#terre)"/><rect x="37" y="92" width="46" height="9" rx="2" fill="url(#terre)" stroke="hsl(14 46% 24%)" stroke-width=".7"/><path d="M40 102H80" stroke="hsl(14 50% 18% / .6)" stroke-width="2"/>`;
+  const vert = () => [138 + hp() * 14, 50, 17 + hp() * 7].map(Math.round), rouge = (l) => [Math.round(354 + hp() * 6), 88, Math.round(l + hp() * 6)];
+  // feuillage, en couronne tombante autour du pot
+  for (const [x, y, l, a] of [[60, 58, 40, 90], [50, 66, 36, 110], [70, 66, 36, 70], [56, 84, 42, 158], [64, 84, 42, 22], [52, 80, 46, 184], [68, 80, 46, -4], [54, 88, 32, 128], [66, 88, 32, 52], [60, 88, 26, 92], [50, 70, 44, 206], [70, 70, 44, -28], [52, 58, 42, 232], [68, 58, 42, -54], [60, 54, 44, 270]])
+    p += limbe(x, y, l, l * 0.5, a + (hp() - 0.5) * 10, vert());
+  // trois fleurs : bractées extérieures larges, puis intérieures plus claires, puis cyathes
+  for (const [x, y, r, e] of [[36, 62, 29, 0.86], [84, 61, 29, 0.86], [60, 42, 35, 0.9]]) {
+    let g = '';
+    const tour = hp() * 60;
+    for (const [n, l, lum, dec] of [[7, r, 38, 0], [6, r * 0.72, 46, 26], [4, r * 0.42, 51, 10]])
+      for (let i = 0; i < n; i++) g += limbe(0, 0, l * (0.9 + hp() * 0.16), l * 0.47, tour + dec + (i * 360) / n + (hp() - 0.5) * 12, rouge(lum));
+    for (let i = 0; i < 6; i++) { const a = i * 1.05, d = i ? 2.7 : 0; g += `<circle cx="${f(Math.cos(a) * d)}" cy="${f(Math.sin(a) * d)}" r="1.7" fill="hsl(50 92% 56%)" stroke="hsl(84 56% 30%)" stroke-width=".6"/>`; }
+    p += `<g transform="translate(${x} ${y}) scale(1 ${e})">${g}</g>`;
+  }
+  ecrire('poinsettia.svg', W, H, p);
+}

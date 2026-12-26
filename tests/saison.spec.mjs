@@ -852,6 +852,11 @@ test.describe('salle commune meublée (#330)', () => {
       // le portrait au-dessus de la cheminée n'est pas caché par le plafond (#359)
       const [portrait, piece] = await page.evaluate(() => ['.cheminee-portrait', '.piece-commune'].map((s) => document.querySelector(s).getBoundingClientRect().top));
       expect(portrait, q).toBeGreaterThan(piece);
+      // poinsettia posé sur le coin gauche du rebord : il ne cache qu'un coin du portrait (#399)
+      const [fleur, cadre, foyer] = await page.evaluate(() => ['.cheminee-poinsettia', '.cheminee-portrait', '.meuble-cheminee'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { g: r.left, d: r.right, h: r.top, b: r.bottom, l: r.width, t: r.height }; }));
+      expect(Math.abs(fleur.b - (foyer.h + foyer.t * 0.533)), q).toBeLessThan(4);
+      const cache = Math.max(0, fleur.d - cadre.g) * Math.max(0, cadre.b - fleur.h);
+      expect(cache / ((cadre.d - cadre.g) * (cadre.b - cadre.h)), q).toBeLessThan(0.12);
       if (sapin) await expect(page.locator('.meuble-sapin'), q).toBeVisible(); else await expect(page.locator('.meuble-sapin'), q).toBeHidden();
       if (cadeau) await expect(page.locator('.meuble-cadeau'), q).toBeVisible(); else await expect(page.locator('.meuble-cadeau'), q).toBeHidden();
     }
