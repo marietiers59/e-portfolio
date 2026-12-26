@@ -56,6 +56,7 @@ imite l'écran et le clavier d'époque.
 | compétences | [pages/competences.html](https://marietiers59.github.io/e-portfolio/pages/competences.html) | [en/skills.html](https://marietiers59.github.io/e-portfolio/en/skills.html) | compétences par catégories, nuage Gephi en 3D et sa version texte |
 | CV vidéo | [pages/cv-video.html](https://marietiers59.github.io/e-portfolio/pages/cv-video.html) | [en/video-cv.html](https://marietiers59.github.io/e-portfolio/en/video-cv.html) | en construction |
 | accessibilité | [pages/accessibilite.html](https://marietiers59.github.io/e-portfolio/pages/accessibilite.html) | [en/accessibility.html](https://marietiers59.github.io/e-portfolio/en/accessibility.html) | déclaration et grille RGAA |
+| plan du site | [pages/plan-du-site.html](https://marietiers59.github.io/e-portfolio/pages/plan-du-site.html) | [en/site-map.html](https://marietiers59.github.io/e-portfolio/en/site-map.html) | arborescence façon `tree`, générée avec les pages |
 | 3615 TIERS | [pages/minitel.html](https://marietiers59.github.io/e-portfolio/pages/minitel.html) | [en/minitel.html](https://marietiers59.github.io/e-portfolio/en/minitel.html) | le portfolio sur Minitel, ici ou sur un vrai Minitel via [MiniPavi](https://www.minipavi.fr) |
 | CV | [cv-marie-tiers.pdf](https://marietiers59.github.io/e-portfolio/cv-marie-tiers.pdf) | [cv-marie-tiers-en.pdf](https://marietiers59.github.io/e-portfolio/cv-marie-tiers-en.pdf) | CV au format PDF |
 

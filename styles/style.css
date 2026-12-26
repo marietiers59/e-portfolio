@@ -934,6 +934,64 @@ html { font-size: calc(var(--zoom-page, 1) * 100%); }
 .declaration p a { font-weight: 700; }
 .declaration details summary { cursor: pointer; font-family: var(--police-interface); font-weight: 700; color: var(--bleu-700); }
 
+/* Plan du site : sortie de la commande « tree » (outils/pages/plan.mjs). Les branches sont tracées en CSS,
+   pour rester continues quand un intitulé passe à la ligne ; toute la largeur de la ligne est cliquable. */
+.terminal {
+  --pas: 1.6rem;                    /* largeur d'une branche */
+  --ligne: 2rem;                    /* hauteur d'une ligne */
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  background: var(--carte);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre-repos);
+  font-family: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  font-size: clamp(0.85rem, 0.8rem + 0.25vw, 1rem);
+}
+.arbre, .arbre ul:not(.sous-menu-cv) { list-style: none; margin: 0; padding: 0; }
+.arbre ul { --niveau: 1; }
+.arbre ul ul { --niveau: 2; }
+.arbre li:not(.sous-menu-cv li) { position: relative; margin: 0; }
+.arbre ul > li:not(.sous-menu-cv li) { padding-left: var(--pas); }
+.terminal-lien {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + var(--niveau, 0) * var(--pas));
+  margin-left: calc(var(--niveau, 0) * -1 * var(--pas));
+  padding: calc((var(--ligne) - 1.4em) / 2) 0.5rem calc((var(--ligne) - 1.4em) / 2) calc(var(--niveau, 0) * var(--pas) + 0.5rem);
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--encre);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.terminal-lien:is(:hover, :focus-visible) { background: var(--turquoise-100); text-decoration: underline; text-underline-offset: 0.2em; }
+.arbre > li > .terminal-lien, .arbre > li > ul > li > .terminal-lien { font-weight: 700; color: var(--bleu-700); }
+.terminal-lien[aria-current="page"] { background: var(--indigo-100); }
+.terminal-commande { font-weight: 700; }
+.terminal-invite { color: var(--sapin-700); }
+.terminal-total { margin-top: 0.75rem; color: var(--encre-douce); }
+.terminal .choix-cv { display: block; }   /* ligne du CV : rideau.js y propose « télécharger » ou « ouvrir » */
+.terminal .sous-menu-cv { font-family: var(--police-interface); }
+.terminal .sous-menu-cv::after { display: none; }   /* la ligne occupe toute la largeur : pas de queue de bulle */
+/* Branches : ├── et, pour la dernière, └── */
+.arbre ul > li:not(.sous-menu-cv li)::before, .arbre ul > li:not(.sous-menu-cv li)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0.9rem;
+  pointer-events: none;
+}
+.arbre ul > li:not(.sous-menu-cv li)::before { top: 0; bottom: 0; border-left: 1px solid var(--bord-champ); }
+.arbre ul > li:last-child:not(.sous-menu-cv li)::before { bottom: auto; height: calc(var(--ligne) / 2); }
+.arbre ul > li:not(.sous-menu-cv li)::after { top: calc(var(--ligne) / 2); width: calc(var(--pas) - 0.65rem); border-top: 1px solid var(--bord-champ); }
+
 /* ---------- 6. Cartes projets, filtres et piliers ---------- */
 /*
   Socle commun aux deux familles :
@@ -3081,7 +3139,7 @@ html.apparition-attente :is(.une, body > main, body > footer) { opacity: 0; }
 
 /* Bouton de lancement : icône dans la barre du haut */
 .visite-lancer[hidden] { display: none; }
-.visite-lancer-barre {
+.visite-lancer-barre, .plan-lien {
   display: inline-grid;
   place-items: center;
   margin-inline-start: 0.35rem;
@@ -3093,8 +3151,25 @@ html.apparition-attente :is(.une, body > main, body > footer) { opacity: 0; }
   cursor: pointer;
   transition: background-color var(--duree), transform var(--duree);
 }
-.visite-lancer-barre:hover { background: var(--bleu-100); }
-.visite-lancer-barre:active { transform: translateY(1px); }
+.visite-lancer-barre:hover, .plan-lien:hover { background: var(--bleu-100); }
+.visite-lancer-barre:active, .plan-lien:active { transform: translateY(1px); }
+
+/* Très petits écrans : la bande du haut se resserre pour que toutes ses icônes tiennent */
+@media (max-width: 23em) {
+  .barre-haut .langue, .barre-haut .theme { gap: 0.25rem; padding-inline: 0.1rem; }
+  .barre-haut :is(.visite-lancer-barre, .plan-lien) { margin-inline-start: 0.1rem; padding: 0.2rem; }
+}
+
+/* Branches et loupe : lien vers le plan du site, à droite de la visite guidée */
+.plan-icone {
+  display: block;
+  width: 1.2rem; height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .visite-icone {
   width: 1.2rem; height: 1.2rem;

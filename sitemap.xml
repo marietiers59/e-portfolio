@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Plan du site pour Google (#428) : pages indexables seulement ; cohérence vérifiée par tests/referencement.spec.mjs -->
+<!-- Plan du site pour Google (#428), généré par outils/pages/construire.mjs : ne pas modifier à la main -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://marietiers59.github.io/e-portfolio/</loc></url>
   <url><loc>https://marietiers59.github.io/e-portfolio/en/</loc></url>
@@ -11,4 +11,6 @@
   <url><loc>https://marietiers59.github.io/e-portfolio/en/accessibility.html</loc></url>
   <url><loc>https://marietiers59.github.io/e-portfolio/pages/minitel.html</loc></url>
   <url><loc>https://marietiers59.github.io/e-portfolio/en/minitel.html</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/pages/plan-du-site.html</loc></url>
+  <url><loc>https://marietiers59.github.io/e-portfolio/en/site-map.html</loc></url>
 </urlset>
