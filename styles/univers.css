@@ -1165,8 +1165,8 @@
    scintillent ; le 25/12, un cadeau à son pied. Debout dans la boîte de la pièce, face à l'ouverture. */
 /* Le tapis garde ses proportions (#359) et la taille d'un vrai tapis de salon, sous le seul coin fauteuils (#364).
    --tapis-place : position puis largeur, en part du sol */
-.piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 98% 45% / 62% auto; }   /* téléphone : sous les trois fauteuils (#374) */
-@media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 92% 50% / 30% auto; } }
+.piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 98% 45% / 62% auto; }   /* téléphone : sous les deux fauteuils (#374, #380) */
+@media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 72.1% 50% / 30% auto; } }   /* grand écran : le coin fauteuils laisse la porte libre (#380) */
 .piece.piece-commune .face-sol {
   background: var(--tapis) var(--tapis-place) no-repeat,
     repeating-linear-gradient(90deg, hsl(var(--ombre-teinte) / 0.12) 0 1px, transparent 1px 9%),
@@ -1192,8 +1192,8 @@
 @keyframes cadeau-appel { 0%, 80%, 100% { scale: 1; } 86% { scale: 1.08 0.94; } 92% { scale: 0.97 1.05; } }
 /* Coin de conversation (#351) : trois bergères en arc de cercle autour de la table basse, à droite. Celle du
    fond, de face, garde le plaid ; les deux autres, de profil, se font face (celle de gauche est retournée). */
-.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp?v=7"); --z: 0.8; right: 15%; height: 58%; aspect-ratio: 360 / 340; }
-.meuble-table { --image: url("../medias/univers/table-mug.webp?v=7"); --z: 0.5; right: 17.5%; height: 32%; aspect-ratio: 1; }
+.meuble-fauteuil { --image: url("../medias/univers/fauteuil.webp?v=7"); --z: 0.8; right: 28.9%; height: 58%; aspect-ratio: 360 / 340; }
+.meuble-table { --image: url("../medias/univers/table-mug.webp?v=7"); --z: 0.5; right: 31.4%; height: 32%; aspect-ratio: 1; }
 /* Vapeur au-dessus de chaque tasse (#362) : elle ondule doucement, chacune à son rythme, comme le feu */
 .table-vapeur { position: absolute; left: 27.6%; top: 24.1%; width: 16.9%; height: 19.7%; background: url("../medias/univers/vapeur.webp") 50% 100% / 100% 100% no-repeat; transform-origin: 50% 100%; }
 .table-vapeur:nth-child(2) { left: 55.8%; top: 24.6%; --rythme: 4.9s; --depart: -2.1s; }
@@ -1206,8 +1206,14 @@
   100% { opacity: 0.95; transform: skewX(8deg) scale(1.1, 1.02); }
 }
 .meuble-fauteuil-gauche, .meuble-fauteuil-droite { --image: url("../medias/univers/fauteuil-profil.webp"); --z: 0.4; height: 58%; aspect-ratio: 300 / 340; }
-.meuble-fauteuil-gauche { left: 59%; transform: translateZ(calc(var(--p) * var(--z) * -1)) scaleX(-1); }
-.meuble-fauteuil-droite { right: 1%; --z: 0.36; }
+.meuble-fauteuil-gauche { left: 45.1%; transform: translateZ(calc(var(--p) * var(--z) * -1)) scaleX(-1); }
+.meuble-fauteuil-droite { right: 14.9%; --z: 0.36; }
+@media (min-width: 40em) {   /* le coin fauteuils, glissé vers la gauche (#380), prend la place de l'icône et de l'étiquette */
+  .piece-commune .face-fond > * { position: absolute; left: 48.5%; top: 28%; translate: -50% -50%; }   /* entre la cheminée et les dossiers */
+  .piece-commune .face-fond > .piece-picto { width: 1.6rem; }
+  .piece-commune .face-fond > .pastille-bientot { top: 49%; font-size: 0.55rem; white-space: nowrap; }
+  .piece-commune .piece-plaque { translate: -9.5vw 0; }
+}
 :root:not([data-fete="noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-sapin,
 :root:not([data-fete="jour-de-noel"]) :is(.meuble-cadeau, .meuble-cadeaux) { display: none; }
 :root[data-theme="sombre"] .meuble { filter: brightness(0.86); }
@@ -1246,11 +1252,11 @@
   /* Sapin et bergère amincis (#350), calés de part et d'autre : la cheminée reste dégagée */
   .meuble-sapin { left: 0.5%; height: 84%; aspect-ratio: 0.44; background-size: 100% 100%; }
   .meuble-sapin::after { background-size: 100% 100%; }
-  .meuble-fauteuil { height: 40%; right: 15%; aspect-ratio: 0.74; background-size: 100% 100%; }
-  .meuble-table { height: 21%; right: 18.5%; --z: 0.18; }   /* devant : les tasses restent visibles */
+  .meuble-fauteuil, .table-vapeur:nth-child(3) { display: none; }   /* ni fauteuil de face ni troisième tasse : la porte est libre (#380) */
+  .meuble-table { --image: url("../medias/univers/table-mug-deux.webp"); height: 21%; right: 18.5%; --z: 0.18; }   /* devant : les tasses restent visibles */
   /* pièce étroite : les deux bergères de profil, amincies, encadrent la table de près */
   .meuble-fauteuil-gauche, .meuble-fauteuil-droite { height: 37%; aspect-ratio: 0.72; background-size: 100% 100%; }
-  .meuble-fauteuil-gauche { left: 44%; --z: 0.28; }   /* écarté de celui d'en face, quitte à couvrir un coin de cheminée (#374) */
+  .meuble-fauteuil-gauche { --image: url("../medias/univers/fauteuil-profil-plaid.webp"); left: 44%; --z: 0.28; }   /* écarté de celui d'en face, quitte à couvrir un coin de cheminée (#374) */
   .meuble-fauteuil-droite { right: 0%; --z: 0.3; }
   .piece-commune .piece-plaque { translate: -14.5vw 0; }   /* l'étiquette sous le sapin : elle cachait le tapis (#374) */
   .meuble-cadeau { left: 9%; height: 17%; }
@@ -1300,7 +1306,7 @@
 }
 
 /* Cheminée maçonnée de la salle commune (#340), entre le sapin et la porte, adossée au mur du fond ; feu qui
-   vacille derrière la vitre de l'insert ; portrait accroché sur la souche (petite image, non agrandissable) */
+   vacille derrière la vitre de l'insert ; portrait accroché sur la souche (petite image : nette sous la loupe, mais sans ouverture à part, #381) */
 .meuble-cheminee { --image: url("../medias/univers/cheminee.webp"); --z: 0.985; left: 27%; height: 100%; aspect-ratio: 300 / 600; }
 .meuble-cheminee > span { position: absolute; inset: 0; background: 50% 100% / 100% 100% no-repeat; }
 .meuble-cheminee > .cheminee-feu { background-image: url("../medias/univers/cheminee-feu.webp"); transform-origin: 50% 88%; }
@@ -1383,9 +1389,6 @@
 .univers-scene[data-tire] { cursor: grabbing; }
 .maison[data-glisse="net"], .maison[data-glisse="net"] .chalet-lampe { transition: none; }
 .maison[data-glisse="loupe"], .maison[data-glisse="loupe"] .chalet-lampe { transition: transform 0.55s cubic-bezier(0.25, 0.1, 0.25, 1); }   /* doux, dans les deux sens (#359) */
-/* Le portrait de la salle commune ne se laisse pas agrandir : sous la loupe, il se voile */
-.cheminee-portrait { transition: filter 0.3s; }
-.maison[data-loupe] .cheminee-portrait { filter: blur(7px) saturate(0.7); }
 /* Loupe posée : la maison n'est plus « en mouvement » pour le navigateur, qui la redessine à la taille
    affichée au lieu d'étirer l'image d'avant (textes et contours nets) */
 .maison[data-loupe]:not([data-geste]) { will-change: auto; }

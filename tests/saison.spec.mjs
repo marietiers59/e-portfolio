@@ -739,7 +739,7 @@ test.describe('pelouse sans trouée de ciel (#326)', () => {
 });
 
 test.describe('salle commune meublée (#330)', () => {
-  test('sur téléphone : les fauteuils qui se font face sont écartés, le tapis va sous les trois (#374)', async ({ page }) => {
+  test('sur téléphone : deux fauteuils écartés face à face, sans fauteuil devant la porte, le tapis dessous (#374, #380)', async ({ page }) => {
     for (const width of [360, 412]) {
       await page.setViewportSize({ width, height: 840 });
       await page.goto('pages/univers.html');
@@ -748,14 +748,30 @@ test.describe('salle commune meublée (#330)', () => {
         const e = (s) => { const x = document.querySelector(`.piece-commune ${s}`); return [x.offsetLeft, x.offsetLeft + x.offsetWidth]; };
         const sol = document.querySelector('.piece-commune .face-sol'), css = getComputedStyle(sol), i = css.backgroundImage.split('url(')[0].split('gradient(').length - 1;
         const l = sol.offsetWidth * parseFloat(css.backgroundSize.split(', ')[i]) / 100, x = (sol.offsetWidth - l) * parseFloat(css.backgroundPosition.split(', ')[i]) / 100;
-        return { l: sol.offsetWidth, tapis: [x, x + l], g: e('.meuble-fauteuil-gauche'), f: e('.meuble-fauteuil'), d: e('.meuble-fauteuil-droite') };
+        return { l: sol.offsetWidth, tapis: [x, x + l], g: e('.meuble-fauteuil-gauche'), d: e('.meuble-fauteuil-droite') };
       });
       expect(m.d[0] - m.g[1]).toBeGreaterThan(m.l * 0.12);                     // de la place entre les deux
-      for (const [a, b] of [m.g, m.f, m.d]) {                                  // l'assise de chacun est au-dessus du tapis
+      for (const [a, b] of [m.g, m.d]) {                                  // l'assise de chacun est au-dessus du tapis
         expect((a + b) / 2).toBeGreaterThan(m.tapis[0]);
         expect((a + b) / 2).toBeLessThan(m.tapis[1]);
       }
       expect(m.g[0]).toBeGreaterThan(m.tapis[0] - 4);
+      await expect(page.locator('.piece-commune .meuble-fauteuil')).toBeHidden();
+      expect(await page.locator('.table-vapeur').evaluateAll((v) => v.filter((x) => getComputedStyle(x).display !== 'none').length)).toBe(2);   // une par tasse
+      expect(await page.locator('.meuble-fauteuil-gauche').evaluate((x) => getComputedStyle(x).backgroundImage)).toContain('plaid');
+    }
+  });
+
+  test('sur grand écran : les fauteuils laissent la porte libre (#380)', async ({ page }) => {
+    for (const width of [1100, 1366, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('pages/univers.html');
+      await expect(page.locator('.piece-commune .meuble-fauteuil-droite')).toBeAttached();
+      const [fauteuil, porte] = await page.evaluate(() => {
+        const r = (s) => document.querySelector(`.piece-commune ${s}`).getBoundingClientRect();
+        return [r('.meuble-fauteuil-droite').right, r('.porte-fond').left];
+      });
+      expect(fauteuil, `${width}`).toBeLessThanOrEqual(porte + 2);
     }
   });
 
@@ -826,7 +842,7 @@ test.describe('loupe sur la maison et le paysage (#342)', () => {
         return piece.getBoundingClientRect().width / document.querySelector('.univers-scene').clientWidth;
       });
       expect(ratio).toBeLessThan(1.56);                 // l'écran montre les deux tiers de la pièce, pas moins
-      expect(await page.locator('.cheminee-portrait').evaluate((e) => getComputedStyle(e).filter)).toContain('blur');
+      expect(await page.locator('.cheminee-portrait').evaluate((e) => getComputedStyle(e).filter)).toBe('none');   // net sous la loupe (#381)
       await page.locator('[data-loupe="normal"]').click();
       await expect(page.locator('.maison')).not.toHaveAttribute('data-loupe', '');
       await expect(page.locator('[data-loupe="moins"]')).toHaveAttribute('aria-disabled', 'true');

@@ -211,6 +211,31 @@ tapis('tapis-long.svg', 1500, 1);
   c += `<path d="M46 256Q150 266 256 256L254 278Q150 288 48 278Z" fill="${bois}"/>`;                                            // ceinture
   c += `<path d="M62 332l9-72M250 332l-7-72" stroke="${bois}" stroke-width="12" stroke-linecap="round"/>`;                     // pieds du côté proche
   ecrire('fauteuil-profil.svg', 300, 340, c);
+  // le même avec le plaid écru en fausse fourrure (#380), pour téléphone : il passe par-dessus le dossier et
+  // retombe derrière ; l'autre bout, sorti de l'assise, pend devant le siège
+  const hp = graine(811);
+  const tons = ['hsl(40 36% 95%)', 'hsl(38 26% 84%)', 'hsl(36 20% 72%)', 'hsl(42 40% 99%)'];
+  const pan = (id, contour, [x0, y0, x1, y1], plis) => {       // un pan : contour, boîte à couvrir de poils, plis fondus
+    const poils = [[], [], [], []];
+    for (let k = 0; k < (x1 - x0) * (y1 - y0) / 15; k++) {
+      const x = x0 + hp() * (x1 - x0), y = y0 + hp() * (y1 - y0), a = 1.5 + Math.sin(x / 9 + y / 23) * 0.5 + (hp() - 0.5) * 0.5, l = 3 + hp() * 4;
+      poils[Math.floor(hp() * 4)].push(`M${f(x)} ${f(y)}l${f(Math.cos(a) * l)} ${f(Math.sin(a) * l)}`);
+    }
+    return `<clipPath id="${id}"><path d="${contour}"/></clipPath><g filter="url(#duvet)"><path d="${contour}" fill="url(#plaid)"/><g clip-path="url(#${id})">`
+      + `<g filter="url(#pli)" fill="none" stroke-linecap="round">${plis.map(([d, ton, e]) => `<path d="${d}" stroke="${ton}" stroke-width="${e}"/>`).join('')}</g>`
+      + poils.map((d, q) => `<path d="${d.join('')}" stroke="${tons[q]}" stroke-width="${q === 3 ? 0.7 : 1}" stroke-linecap="round" opacity=".62"/>`).join('') + '</g></g>';
+  };
+  const ombre = 'hsl(32 24% 46% / .6)', creux = 'hsl(34 24% 60% / .6)', clair = 'hsl(42 50% 98% / .8)';
+  const defs = `<linearGradient id="plaid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(42 40% 92%)"/><stop offset="1" stop-color="hsl(38 30% 78%)"/></linearGradient>
+    <filter id="duvet" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+    <filter id="pli" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`;
+  const dossier = pan('panDossier', 'M206 152Q216 92 212 44Q214 18 246 14Q280 12 288 42Q300 104 297 170Q298 196 291 212Q281 204 272 214Q262 206 254 210Q262 130 250 62Q240 48 236 66Q244 112 238 153Q222 148 206 152Z', [200, 8, 302, 218], [
+    ['M212 40Q246 22 288 44', ombre, 7], ['M216 26Q246 12 282 28', clair, 7],
+    ['M270 60Q284 130 276 206', creux, 8], ['M284 60Q294 130 288 200', clair, 6], ['M224 60Q230 110 222 150', creux, 7], ['M256 70Q268 140 262 206', ombre, 5]]);
+  const assise = pan('panAssise', 'M58 190Q36 184 22 194Q12 204 14 232Q16 262 8 292Q18 288 25 296Q34 287 43 295Q50 288 58 292Q52 262 56 236Q60 210 58 190Z', [4, 182, 64, 300], [
+    ['M20 206Q38 194 58 200', clair, 7], ['M30 212Q36 250 28 292', creux, 7], ['M46 214Q46 250 48 290', ombre, 5], ['M20 214Q24 250 16 288', clair, 5]]);
+  c = c.replace('</defs>', defs);
+  ecrire('fauteuil-profil-plaid.svg', 300, 340, c + dossier + assise);
 }
 
 /* ---------- Table basse ronde en bois et mug fumant, 220 × 220 ---------- */
@@ -238,8 +263,9 @@ tapis('tapis-long.svg', 1500, 1);
   for (const [x, y] of [[101, 82], [127, 78]]) m += `<path d="M${x - 4} ${y}Q${x} ${y - 6} ${x + 4} ${y}Z" fill="hsl(358 74% 50%)"/><circle cx="${x - 1}" cy="${y - 2.4}" r=".8" fill="#fff"/><circle cx="${x + 1.6}" cy="${y - 1.4}" r=".6" fill="#fff"/><path d="M${x} ${y}v4" stroke="hsl(40 30% 86%)" stroke-width="1.6"/>`;   // amanites
   m += `<path d="M98 70Q97 90 99 110" stroke="hsl(0 0% 100% / .6)" stroke-width="2.5" fill="none"/>`;                                  // reflet émaillé
   c += `<defs><g id="mug">${m}</g></defs>`;
-  for (const [x, y, k] of [[112, 113, 0.56], [80, 130, 0.62], [142, 131, 0.62]]) c += `<use href="#mug" transform="translate(${x} ${y}) scale(${k}) translate(-113 -118)"/>`;
-  ecrire('table-mug.svg', 220, 220, c);
+  const tasses = [[112, 113, 0.56], [80, 130, 0.62], [142, 131, 0.62]].map(([x, y, k]) => `<use href="#mug" transform="translate(${x} ${y}) scale(${k}) translate(-113 -118)"/>`);
+  ecrire('table-mug.svg', 220, 220, c + tasses.join(''));
+  ecrire('table-mug-deux.svg', 220, 220, c + tasses.slice(1).join(''));   // téléphone : deux fauteuils, deux tasses (#380)
   // vapeur diffuse (#340) : volutes larges, floues, qui s'estompent en montant ; image à part (une tasse), pour
   // onduler au-dessus de chacune (#362, .table-vapeur dans styles/univers.css)
   let v = `<defs><filter id="buee" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
