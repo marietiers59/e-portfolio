@@ -1383,8 +1383,8 @@
   :root[data-saison="hiver"] .cheminee-portrait { top: 30%; }
 }
 @media (min-width: 40em) {   /* l'icône et l'étiquette laissent la place au lustre */
-  :root[data-saison="hiver"] .piece-commune .face-fond > .piece-picto { left: 73%; top: 15%; }
-  :root[data-saison="hiver"] .piece-commune .face-fond > .pastille-bientot { left: 73%; top: 33%; }
+  :root[data-saison="hiver"] .piece-commune .face-fond > .piece-picto { left: 78.5%; top: 15%; }
+  :root[data-saison="hiver"] .piece-commune .face-fond > .pastille-bientot { left: 78.5%; top: 33%; }
 }
 
 /* Souche de cheminée sur le toit (#340), au-dessus de la cheminée de la salle commune : pot en terre cuite,
@@ -1435,6 +1435,7 @@
 .univers-scene[data-tire] { cursor: grabbing; }
 .maison[data-glisse="net"], .maison[data-glisse="net"] .chalet-lampe { transition: none; }
 .maison[data-glisse="loupe"], .maison[data-glisse="loupe"] .chalet-lampe { transition: transform 0.55s cubic-bezier(0.25, 0.1, 0.25, 1); }   /* doux, dans les deux sens (#359) */
+.univers-scene:has(.maison[data-glisse="loupe"]) { transition: perspective-origin 0.55s cubic-bezier(0.25, 0.1, 0.25, 1); }   /* l'œil suit du même pas (#405) */
 /* Loupe posée : la maison n'est plus « en mouvement » pour le navigateur, qui la redessine à la taille
    affichée au lieu d'étirer l'image d'avant (textes et contours nets) */
 .maison[data-loupe]:not([data-geste]) { will-change: auto; }

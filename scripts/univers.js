@@ -98,9 +98,9 @@
     if (sellerie) etagesEl.style.setProperty('--rdc', `${(etagesEl.offsetHeight - sellerie.offsetTop + parseFloat(getComputedStyle(sellerie).getPropertyValue('--cloison') || 0) / 2).toFixed(0)}px`);
     const grenier = maison.querySelector('.piece-grenier');           // grenier bas de plafond : moins profond
     if (grenier) grenier.style.setProperty('--p', `${Math.min(largeur * 0.32, grenier.offsetHeight * 0.45).toFixed(1)}px`);
+    poserOeil();
     if (neige) {
       poserPentes();
-      poserOeil();
       poserCombles();
       poserFenetres();
       poserSolEtDecor();
@@ -123,9 +123,11 @@
     const haut = maison.querySelector('.piece-projection'), bas = maison.querySelector('.piece-etabli');
     return (hautDans(haut, scene) + haut.offsetHeight + hautDans(bas, scene)) / 2;
   };
+  let oeilRepos = 0;                             // hauteur de l'œil dans la scène, maison au repos
   function poserOeil() {
     if (large.matches) scene.style.setProperty('--oeil-scene', `${plancherCentral().toFixed(1)}px`);
     else scene.style.removeProperty('--oeil-scene');
+    oeilRepos = large.matches ? plancherCentral() : scene.offsetHeight * 0.45;   // 45 % : perspective-origin (CSS)
   }
   function poserCombles() {
     const g = maison.querySelector('.piece-grenier');
@@ -156,7 +158,7 @@
     const enseigne = toit.querySelector('.toit-enseigne'), porte = g.querySelector('.porte-fond'), oeil = g.querySelector('.fenetre-oeil');
     if (!enseigne || !porte || !oeil) return;
     const css = getComputedStyle(scene), P = parseFloat(css.perspective) || 1400, z = parseFloat(g.style.getPropertyValue('--p')) || 60;
-    const y0 = parseFloat(css.perspectiveOrigin.split(' ')[1]) - maison.offsetTop - toit.offsetTop - hautDans(g, toit);
+    const y0 = oeilRepos - maison.offsetTop - toit.offsetTop - hautDans(g, toit);
     const auFond = (y) => y0 + (y - y0) * (P + 0.88 * z) / P;                       // hauteur, au fond, cachée derrière y
     const haut = auFond(hautDans(enseigne, toit) + enseigne.offsetHeight - hautDans(g, toit)) + 3;
     const bas = h - porte.offsetHeight - 3;
@@ -441,7 +443,7 @@
   function placerCiel(W, large_) {
     const { m, haut, crete, bout, h } = ligneToit;
     const cx = maison.offsetLeft + maison.offsetWidth / 2, faite = maison.offsetTop + toit.offsetTop;
-    const oy = parseFloat(getComputedStyle(scene).perspectiveOrigin.split(' ')[1]);   // œil : perspective-origin de la scène
+    const oy = oeilRepos;                         // œil, maison au repos (#385)
     // haut du ciel visible quand la maison est cadrée entre les deux barres (elles prennent 110 px environ)
     const jeu = (innerHeight - 110 - (maison.offsetHeight - toit.offsetTop - crete)) / 2;
     const plafond = large_ ? Math.max(12, faite + crete - jeu + 12) : 14;
@@ -1014,7 +1016,7 @@
   // d'être penchée vers l'arrière pour montrer ses planchers ; les pans de lauzes se voient en perspective.
   const reposX = () => (neige ? 0 : 6);   // grand écran : de face, l'œil à hauteur des étages (#359)
   const REPOS_X = reposX();
-  const cible = { rx: REPOS_X, ry: 0, zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 };
+  const cible = { rx: REPOS_X, ry: 0, zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0, oeil: 0 };   // oeil : de combien il monte pour la pièce ouverte (#405)
   const vue = { ...cible };
   const socle = { zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 };   // cadrage de la visite, avant la loupe
   let boutonsLoupe = null;
@@ -1026,12 +1028,16 @@
   let derniere = 0;
 
   function viser(i) {
+    cible.oeil = 0;
     if (i < 0 || !large.matches) { Object.assign(socle, { zoom: 1, dx: 0, dy: 0, ox: 0, oy: 0 }); composer(); return; }
     const li = pieces[i];
     const L = maison.offsetWidth, H = maison.offsetHeight;
     const coin = decalage(li, maison);
     const cx = coin.x + li.offsetWidth / 2 - L / 2;
     const cy = coin.y + li.offsetHeight / 2 - H / 2;
+    // L'œil se tient au moins aux trois quarts de la pièce ouverte : son sol se voit toujours (#405)
+    const repos = oeilRepos - maison.offsetTop - H / 2;
+    cible.oeil = Math.min(0, cy + li.offsetHeight / 2 - li.offsetHeight * 0.75 - repos);
     const sw = scene.clientWidth, sh = scene.clientHeight;
     const marge = 16;
     const libre = sw - (cartel.offsetWidth || sw * 0.36) - 3 * marge;     // place à gauche du cartel
@@ -1145,7 +1151,17 @@
     s.setProperty('--dy', `${vue.dy.toFixed(2)}px`);
     s.setProperty('--ox', `${vue.ox.toFixed(2)}px`);
     s.setProperty('--oy', `${vue.oy.toFixed(2)}px`);
+    suivreOeil();
     if (neige) deplacerMonde();
+  }
+
+  // L'œil accompagne la maison (#405) : quand elle grossit ou se déplace, il garde sa hauteur par rapport aux étages.
+  // Fixe dans la scène, il finissait au ras du plancher de la pièce ouverte : sol et tapis étaient vus par la tranche.
+  function suivreOeil() {
+    const milieu = maison.offsetTop + maison.offsetHeight / 2;
+    const y = milieu + vue.oy + vue.zoom * (vue.dy + oeilRepos - milieu + vue.oeil);
+    if (Math.abs(y - oeilRepos) < 0.05) scene.style.perspectiveOrigin = '';
+    else scene.style.perspectiveOrigin = `50% ${y.toFixed(1)}px`;
   }
 
   // Effet drone (#271) : la maison et le paysage ne font qu'un bloc filmé par une caméra embarquée.
@@ -1221,10 +1237,11 @@
     const pcx = cible.ox + cible.zoom * cible.dx, pcy = cible.oy + cible.zoom * cible.dy;
     const dz = Math.log(cible.zoom / vue.zoom), dpx = pcx - pvx, dpy = pcy - pvy;
     if (Math.abs(dz) < 0.002 && Math.hypot(dpx, dpy) < 0.6) {
-      for (const cle of ['zoom', 'ox', 'oy', 'dx', 'dy']) vue[cle] = cible[cle];   // pile sur la cible (#307)
+      for (const cle of ['zoom', 'ox', 'oy', 'dx', 'dy', 'oeil']) vue[cle] = cible[cle];   // pile sur la cible (#307)
     } else {
       vue.zoom *= Math.exp(dz * kz);
       vue.dx = cible.dx; vue.dy = cible.dy;
+      vue.oeil += (cible.oeil - vue.oeil) * kz;
       vue.ox = pvx + dpx * kz - vue.zoom * vue.dx;
       vue.oy = pvy + dpy * kz - vue.zoom * vue.dy;
       ecart = Math.max(ecart, 1);
