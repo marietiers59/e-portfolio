@@ -240,6 +240,7 @@
         + `transform-origin:50% ${(oeilRepos - maison.offsetTop - y0 - ih * haut).toFixed(0)}px`;   // l'œil : agrandi sans se décaler
     });
     plansLoin = loin; finSol = p;
+    maison.style.setProperty('--vue-h', `${(ih * f).toFixed(0)}px`);   // le même paysage, dans l'œil-de-bœuf (#421)
     deplacerPlans();
     montagnes = { f, iw, ih, y0: maison.offsetTop + maison.offsetHeight - h + H - ih };
     // sol : de l'avant (devant = 1,6 p) jusqu'au pied du paysage
@@ -640,8 +641,10 @@
     <path class="neige" d="M23.4 18.6Q32 14.4 40.6 18.6L45.2 26.6Q42.6 28.6 40 27Q37.4 29.4 34.6 27.6Q32 29 29.6 27.7Q26.6 29.6 24 27.2Q21.3 28.8 18.8 26.7Z"/>
     <path class="neige" d="M15.2 29.2Q15.8 27.6 18.6 28.4Q32 30.4 45.4 28.4Q48.2 27.6 48.8 29.2Q32 31.6 15.2 29.2Z"/>
     <path class="neige" d="M29 5.4Q32 0.9 35 5.4Q33.5 4.5 32 4.8Q30.5 4.5 29 5.4Z"/>
+    <path class="manchon" d="M30.6 71v-9.5h2.8V71zM29.6 61.5q-1.4-9 2.4-10.5 3.8 1.5 2.4 10.5z"/>
     <path class="verre" d="M21.4 35.5h21.2l-3.4 35H24.8z" fill="url(#chalet-verre)"/>
     <path d="M21.4 35.5h21.2l-3.4 35H24.8z" fill="url(#chalet-vitres)"/>
+    <path class="verre-reflet" d="M24 38l4.6 0-1.4 30-1.4 0zM39.6 38l1.2 0-2.2 26-.8 0z"/>
     <path class="montants" d="M21.4 35.5l3.4 35M32 35.5v35M42.6 35.5l-3.4 35" fill="none"/>
     <path class="fonte" d="M18 33h28l-.3 3H18.3z"/>
     ${bague(20, 44, 72, 3.4, 1)}
@@ -1467,9 +1470,17 @@
      la rotation est alors libre dans les deux sens ; départ vertical : la page défile. */
   const limites = () => (large.matches ? { rx: 20, ry: 18 } : { rx: 12, ry: 18 });   // amplitude réduite, à la demande de Marie (#411)
   const borne = (v, max) => Math.max(-max, Math.min(max, v));
+  /* Vers les plafonds, l'œil descend ; il ne passe jamais sous le sol, dont on verrait l'envers (#422). Dans le repère
+     de la maison penchée de a, il est à la hauteur e·cos a + P·sin a (e : sa hauteur au repos, P : son recul), à garder
+     au-dessus du pied de la maison, avec une marge pour que le pré ne se réduise pas à un trait. */
+  function montee() {
+    const H = maison.offsetHeight, e = oeilRepos - maison.offsetTop - H / 2, pied = H / 2 - H * 0.07;
+    const a = Math.asin(Math.min(1, pied / Math.hypot(e, PERSPECTIVE))) - Math.atan2(e, PERSPECTIVE);
+    return Math.max(0, Math.min(limites().rx, a * 180 / Math.PI));
+  }
   function orienter(rx, ry) {
     const max = limites();
-    tenue = { rx: borne(rx, max.rx), ry: borne(ry, max.ry) };
+    tenue = { rx: neige ? Math.min(montee(), Math.max(-max.rx, rx)) : borne(rx, max.rx), ry: borne(ry, max.ry) };
     demarrer();
   }
   let suivi = false;                             // le curseur est entré dans la scène
@@ -1488,7 +1499,8 @@
     }
     // au milieu du plancher central (#385) : de face, sans inclinaison ; petit écran : milieu de la scène visible
     const cy = large.matches ? r.top + plancherCentral() : (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
-    orienter(-(e.clientY - cy) / (innerHeight / 2) * 17, (e.clientX - (r.left + maison.offsetLeft + maison.offsetWidth / 2)) / (r.width / 2) * 12);
+    const haut = e.clientY < cy && neige ? Math.min(17, montee()) : 17;   // course entière du curseur jusqu'à la limite (#422)
+    orienter(-(e.clientY - cy) / (innerHeight / 2) * haut, (e.clientX - (r.left + maison.offsetLeft + maison.offsetWidth / 2)) / (r.width / 2) * 12);
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', (e) => {
     if (!survole(e) || e.buttons || !suivi || !visible || ouverte >= 0 || loupeActive()) return;
