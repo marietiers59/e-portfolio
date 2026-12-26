@@ -386,6 +386,41 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     }
   });
 
+  test('voilages aux fenêtres, plafonniers au centre du plafond, lampe pendue sous la poutre (#383, #384)', async ({ page }) => {
+    for (const [width, height] of [[1366, 768], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('pages/univers.html');
+      const m = await page.evaluate(() => {
+        const q = (s) => document.querySelector(s), z = (x) => new DOMMatrix(getComputedStyle(x).transform).m43;
+        const p = parseFloat(q('.maison').style.getPropertyValue('--p')), fil = q('.piece-grenier .plafonnier');
+        const poutre = Math.max(...q('.piece-grenier .chalet-ferme path').getAttribute('d').match(/M50 0V([\d.]+)/).slice(1).map(Number));
+        return { voilage: getComputedStyle(q('.fenetre-mur'), '::after').backgroundImage, oeil: getComputedStyle(q('.fenetre-oeil'), '::after').content,
+          centre: z(q('.piece-commune .plafonnier')) / -p, sousPoutre: fil.offsetHeight - (poutre / 100) * q('.piece-grenier').offsetHeight };
+      });
+      expect(m.voilage).toContain('voilage');
+      expect(m.oeil).toBe('none');
+      expect(m.centre).toBeCloseTo(0.5, 1);
+      expect(m.sousPoutre).toBeGreaterThan(0);
+      expect(m.sousPoutre).toBeLessThan(12);
+    }
+  });
+
+  test('curseur au milieu du plancher central : maison droite, vue de face à cette hauteur (#385)', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto('pages/univers.html');
+    const vue = () => page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect(), a = r('.piece-projection'), b = r('.piece-refuge'), s = r('.univers-scene');
+      return { x: (a.right + b.left) / 2, y: (a.bottom + b.top) / 2, oeil: s.top + parseFloat(getComputedStyle(document.querySelector('.univers-scene')).perspectiveOrigin.split(' ')[1]) };
+    });
+    await page.evaluate(() => scrollBy({ top: document.querySelector('.piece-refuge').getBoundingClientRect().top - 450, behavior: 'instant' }));
+    await page.waitForTimeout(800);
+    const c = await vue();
+    expect(Math.abs(c.oeil - c.y)).toBeLessThan(3);
+    await page.mouse.move(c.x + 300, c.y - 200);
+    await page.mouse.move(c.x, c.y, { steps: 3 });
+    await expect.poll(() => page.locator('.maison').evaluate((e) => Math.max(...['--rx', '--ry'].map((v) => Math.abs(parseFloat(e.style.getPropertyValue(v))))))).toBeLessThan(0.3);
+  });
+
   test('ciel de nuit : constellations entières, étoile du berger à l\'écart (#371)', async ({ page }) => {
     await fixerDate(page, '2026-12-26T22:00:00');
     for (const [width, height] of [[1920, 945], [1366, 657], [820, 1100], [390, 844]]) {
@@ -758,7 +793,7 @@ test.describe('salle commune meublée (#330)', () => {
       expect(m.g[0]).toBeGreaterThan(m.tapis[0] - 4);
       await expect(page.locator('.piece-commune .meuble-fauteuil')).toBeHidden();
       expect(await page.locator('.table-vapeur').evaluateAll((v) => v.filter((x) => getComputedStyle(x).display !== 'none').length)).toBe(2);   // une par tasse
-      expect(await page.locator('.meuble-fauteuil-gauche').evaluate((x) => getComputedStyle(x).backgroundImage)).toContain('plaid');
+      expect(await page.locator('.meuble-fauteuil-droite').evaluate((x) => getComputedStyle(x).backgroundImage)).toContain('plaid');
     }
   });
 

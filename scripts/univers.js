@@ -100,6 +100,7 @@
     if (grenier) grenier.style.setProperty('--p', `${Math.min(largeur * 0.32, grenier.offsetHeight * 0.45).toFixed(1)}px`);
     if (neige) {
       poserPentes();
+      poserOeil();
       poserCombles();
       poserFenetres();
       poserSolEtDecor();
@@ -116,6 +117,16 @@
     for (; e && e !== parent; e = e.offsetParent) y += e.offsetTop;
     return y;
   };
+  // L'œil (#385), sur grand écran : au milieu du plancher central, entre le 2e et le 3e étage, donc entre la salle de
+  // projection, la salle de jeux, l'établi et le refuge. Curseur à cet endroit, la maison est droite, vue de face.
+  const plancherCentral = () => {
+    const haut = maison.querySelector('.piece-projection'), bas = maison.querySelector('.piece-etabli');
+    return (hautDans(haut, scene) + haut.offsetHeight + hautDans(bas, scene)) / 2;
+  };
+  function poserOeil() {
+    if (large.matches) scene.style.setProperty('--oeil-scene', `${plancherCentral().toFixed(1)}px`);
+    else scene.style.removeProperty('--oeil-scene');
+  }
   function poserCombles() {
     const g = maison.querySelector('.piece-grenier');
     if (!g) return;
@@ -139,6 +150,7 @@
     const d = `M50 0L${kx.toFixed(1)} ${ky.toFixed(1)}M50 0L${(100 - kx).toFixed(1)} ${ky.toFixed(1)}`
       + `M${ex.toFixed(1)} ${ey.toFixed(1)}H${(100 - ex).toFixed(1)}M50 0V${ey.toFixed(1)}`;
     g.querySelectorAll('.chalet-ferme path').forEach((p) => p.setAttribute('d', d));
+    g.style.setProperty('--lampe-y', `${((ey / 100) * h + 5).toFixed(1)}px`);             // la lampe suspendue arrive sous l'entrait (#384)
     // Œil-de-bœuf (#372) : au plus près de l'entrait, entre l'enseigne du faîte et le haut de la porte. L'enseigne
     // est devant, lui au fond : on compare leurs hauteurs à l'écran, maison de face.
     const enseigne = toit.querySelector('.toit-enseigne'), porte = g.querySelector('.porte-fond'), oeil = g.querySelector('.fenetre-oeil');
@@ -429,7 +441,7 @@
   function placerCiel(W, large_) {
     const { m, haut, crete, bout, h } = ligneToit;
     const cx = maison.offsetLeft + maison.offsetWidth / 2, faite = maison.offsetTop + toit.offsetTop;
-    const oy = scene.clientHeight * (large_ ? 0.28 : 0.5);                       // œil : perspective-origin de la scène
+    const oy = parseFloat(getComputedStyle(scene).perspectiveOrigin.split(' ')[1]);   // œil : perspective-origin de la scène
     // haut du ciel visible quand la maison est cadrée entre les deux barres (elles prennent 110 px environ)
     const jeu = (innerHeight - 110 - (maison.offsetHeight - toit.offsetTop - crete)) / 2;
     const plafond = large_ ? Math.max(12, faite + crete - jeu + 12) : 14;
@@ -645,7 +657,7 @@
     }
     // Salle commune meublée (#330) : sapin (et ses LED), cadeau, fauteuil, table et mug ; l'affichage du
     // sapin et du cadeau suit le temps fort (CSS)
-    maison.querySelectorAll('.piece .piece-boite').forEach((boite) => {   // plafonnier (#340), dans chaque pièce
+    maison.querySelectorAll('.piece .piece-boite').forEach((boite) => {   // plafonnier (#340, #384), dans chaque pièce
       if (boite.querySelector('.plafonnier')) return;
       const lampe = document.createElement('span');
       lampe.className = 'plafonnier';
@@ -1363,9 +1375,9 @@
       tournee.bouge = true; glisse = true;
       scene.setPointerCapture?.(e.pointerId);     // le curseur reste suivi hors de la fenêtre
     }
-    // milieu de la partie visible de la scène : de face
-    const cy = (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
-    orienter(-(e.clientY - cy) / (innerHeight / 2) * 28, (e.clientX - (r.left + r.width / 2)) / (r.width / 2) * 22);
+    // au milieu du plancher central (#385) : de face, sans inclinaison ; petit écran : milieu de la scène visible
+    const cy = large.matches ? r.top + plancherCentral() : (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
+    orienter(-(e.clientY - cy) / (innerHeight / 2) * 28, (e.clientX - (r.left + maison.offsetLeft + maison.offsetWidth / 2)) / (r.width / 2) * 22);
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', (e) => {
     if (!survole(e) || e.buttons || !suivi || !visible || ouverte >= 0 || loupeActive()) return;

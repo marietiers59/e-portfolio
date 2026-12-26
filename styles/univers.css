@@ -796,7 +796,7 @@
 }
 /* Vue un peu plongeante sur grand écran (#312) : l'œil au-dessus du faîtage, les deux pans de lauzes fuient
    vers l'arrière en perspective ; le dessous de l'avancée se découvre quand on lève la souris */
-@media (min-width: 40em) { :root[data-saison] .univers-scene { perspective-origin: 50% 28%; } }   /* l'œil à hauteur des étages (#359) : on voit le haut des murs et les plafonniers ; avant : au-dessus du faîtage (#312) */
+@media (min-width: 40em) { :root[data-saison] .univers-scene { perspective-origin: 50% var(--oeil-scene, 50%); } }   /* l'œil au milieu du plancher central (#385, poserOeil) : les pièces vues de face, à hauteur */
 /* Téléphone (#323) : la maison fait plusieurs écrans de haut, l'œil est loin du rez-de-chaussée et du grenier ;
    une perspective plus longue adoucit la plongée : le haut des murs du fond (photos de la sellerie) reste visible */
 @media (max-width: 39.99em) { .univers-scene { perspective: 2600px; } }
@@ -1167,23 +1167,20 @@
    --tapis-place : position puis largeur, en part du sol */
 .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 98% 45% / 62% auto; }   /* téléphone : sous les deux fauteuils (#374, #380) */
 @media (min-width: 40em) { .piece.piece-commune { --tapis: url("../medias/univers/tapis-long.webp?v=2"); --tapis-place: 72.1% 50% / 30% auto; } }   /* grand écran : le coin fauteuils laisse la porte libre (#380) */
-.piece.piece-commune .face-sol {
-  background: var(--tapis) var(--tapis-place) no-repeat,
-    repeating-linear-gradient(90deg, hsl(var(--ombre-teinte) / 0.12) 0 1px, transparent 1px 9%),
-    linear-gradient(0deg, hsl(32 40% 78%), hsl(32 36% 70%));
-}
+/* parquet de chêne massif clair, à larges lattes (#387) */
+.piece.piece-commune .face-sol { background: var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp") 0 0 / auto 100% repeat-x; }
 :root[data-theme="sombre"] .piece.piece-commune .face-sol {
-  background: linear-gradient(hsl(230 30% 8% / 0.28), hsl(230 30% 8% / 0.28)), var(--tapis) var(--tapis-place) no-repeat,
-    repeating-linear-gradient(90deg, hsl(0 0% 0% / 0.2) 0 1px, transparent 1px 9%), linear-gradient(0deg, hsl(30 16% 30%), hsl(30 14% 25%));
+  background: linear-gradient(hsl(230 30% 8% / 0.2), hsl(230 30% 8% / 0.2)), var(--tapis) var(--tapis-place) no-repeat, url("../medias/univers/parquet-chene.webp") 0 0 / auto 100% repeat-x;
 }
 .meuble {
-  position: absolute; bottom: 0; display: block; pointer-events: none; backface-visibility: visible;
+  position: absolute; bottom: 2px; display: block; pointer-events: none; backface-visibility: visible;   /* 2px : à ras du plan du sol, le navigateur coupait le bas du sapin et de la cheminée (#386) */
   background: var(--image) 50% 100% / contain no-repeat;
   transform-origin: 50% 100%;
   transform: translateZ(calc(var(--p) * var(--z) * -1));
 }
-.meuble-sapin { --image: url("../medias/univers/sapin-noel.webp?v=2"); --z: 0.8; left: 2%; height: 94%; aspect-ratio: 320 / 440; }
+.meuble-sapin { --image: url("../medias/univers/sapin-noel.webp?v=2"); --z: 0.6; left: 2.5%; height: 90%; aspect-ratio: 320 / 440; }
 .meuble-sapin::after { content: ''; position: absolute; inset: 0; background: url("../medias/univers/sapin-noel-led.webp?v=2") 50% 100% / contain no-repeat; }
+.meuble-sapin::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: -3%; height: 9%; background: radial-gradient(closest-side, hsl(24 40% 8% / 0.5), transparent); }   /* ombre au sol (#386) */
 .meuble-cadeau { --image: url("../medias/univers/cadeau.webp"); --z: 0.5; left: 12%; height: 22%; aspect-ratio: 1; padding: 0; border: 0; background-color: transparent; }
 .meuble-cadeaux { --image: url("../medias/univers/cadeaux-petits.webp"); --z: 0.64; left: 6%; height: 17%; aspect-ratio: 280 / 200; }   /* deux petits, derrière, inertes (#353) */
 .piece.ouverte .meuble-cadeau { pointer-events: auto; cursor: pointer; }
@@ -1209,10 +1206,10 @@
 .meuble-fauteuil-gauche { left: 45.1%; transform: translateZ(calc(var(--p) * var(--z) * -1)) scaleX(-1); }
 .meuble-fauteuil-droite { right: 14.9%; --z: 0.36; }
 @media (min-width: 40em) {   /* le coin fauteuils, glissé vers la gauche (#380), prend la place de l'icône et de l'étiquette */
-  .piece-commune .face-fond > * { position: absolute; left: 48.5%; top: 28%; translate: -50% -50%; }   /* entre la cheminée et les dossiers */
+  .piece-commune .face-fond > * { position: absolute; left: 48.5%; top: 25%; translate: -50% -50%; }   /* entre la cheminée et les dossiers */
   .piece-commune .face-fond > .piece-picto { width: 1.6rem; }
-  .piece-commune .face-fond > .pastille-bientot { top: 49%; font-size: 0.55rem; white-space: nowrap; }
-  .piece-commune .piece-plaque { translate: -9.5vw 0; }
+  .piece-commune .face-fond > .pastille-bientot { top: 45%; font-size: 0.55rem; white-space: nowrap; }
+  .piece-commune .piece-plaque { translate: -7vw 0.95rem; }   /* sur la poutre : le pied de la cheminée reste visible */
 }
 :root:not([data-fete="noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-sapin,
 :root:not([data-fete="jour-de-noel"]) :is(.meuble-cadeau, .meuble-cadeaux) { display: none; }
@@ -1256,8 +1253,8 @@
   .meuble-table { --image: url("../medias/univers/table-mug-deux.webp"); height: 21%; right: 18.5%; --z: 0.18; }   /* devant : les tasses restent visibles */
   /* pièce étroite : les deux bergères de profil, amincies, encadrent la table de près */
   .meuble-fauteuil-gauche, .meuble-fauteuil-droite { height: 37%; aspect-ratio: 0.72; background-size: 100% 100%; }
-  .meuble-fauteuil-gauche { --image: url("../medias/univers/fauteuil-profil-plaid.webp"); left: 44%; --z: 0.28; }   /* écarté de celui d'en face, quitte à couvrir un coin de cheminée (#374) */
-  .meuble-fauteuil-droite { right: 0%; --z: 0.3; }
+  .meuble-fauteuil-gauche { left: 44%; --z: 0.28; }   /* écarté de celui d'en face, quitte à couvrir un coin de cheminée (#374) */
+  .meuble-fauteuil-droite { --image: url("../medias/univers/fauteuil-profil-plaid.webp?v=2"); right: 0%; --z: 0.3; }
   .piece-commune .piece-plaque { translate: -14.5vw 0; }   /* l'étiquette sous le sapin : elle cachait le tapis (#374) */
   .meuble-cadeau { left: 9%; height: 17%; }
   .meuble-cadeaux { left: 2%; height: 13%; }
@@ -1282,10 +1279,12 @@
 }
 .fenetre-mur, .fenetre-dehors { --cadre: url("../medias/univers/fenetre.webp"); left: 26%; width: 48%; }
 .fenetre-mur { top: 20%; height: 50%; }
+.fenetre-mur::after { content: ''; position: absolute; inset: -11% -15% -8%; background: url("../medias/univers/voilage.webp") 0 0 / 100% 100% no-repeat; }   /* voilages sur tringle (#383), plus larges que la fenêtre */
+.fenetre-dehors { --voilage: url("../medias/univers/voilage.webp") 50% 62% / 126% 122% no-repeat; }   /* du dehors, ils passent derrière le cadre */
 @media (min-width: 40em) { .fenetre-telephone { display: none; } }   /* #378 */
-.fenetre-dehors { background: var(--cadre) 0 0 / 100% 100% no-repeat, linear-gradient(160deg, hsl(204 60% 78%), hsl(206 34% 52%)); }   /* dehors, le ciel se reflète… */
+.fenetre-dehors { background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--voilage), linear-gradient(160deg, hsl(204 60% 78%), hsl(206 34% 52%)); }   /* dehors, le ciel se reflète… */
 :root[data-theme="sombre"] .fenetre-dehors {                    /* … et le soir, la lumière de la salle passe */
-  background: var(--cadre) 0 0 / 100% 100% no-repeat, radial-gradient(ellipse at 50% 30%, hsl(44 100% 78%), hsl(36 82% 56%));
+  background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--voilage), radial-gradient(ellipse at 50% 30%, hsl(44 100% 78%), hsl(36 82% 56%));
   box-shadow: 0 0 0.9rem hsl(42 100% 70% / 0.45);
 }
 .fenetre-oeil {                                /* au centre du pignon, au niveau de l'entrait, au-dessus de la porte (place et taille : poserCombles) */
@@ -1294,20 +1293,18 @@
   transform: translate3d(-50%, -50%, calc(var(--p) * -0.88));
 }
 :root[data-theme="sombre"] .fenetre:not(.fenetre-dehors) { filter: brightness(0.9); }
-/* Le logo haltère et l'applique laissent la place à l'œil-de-bœuf : de part et d'autre, à mi-hauteur */
+/* Le logo haltère laisse la place à l'œil-de-bœuf : à gauche, à mi-hauteur */
 .piece-grenier .face-fond { display: block; }
 .piece-grenier .face-fond > * { position: absolute; left: 33%; top: 56%; translate: -50% -50%; }
 .piece-grenier .face-fond > .pastille-bientot { translate: -50% 1.1rem; white-space: nowrap; }
-.piece-grenier .plafonnier { left: 67%; top: 56%; }
-@media (max-width: 39.99em) {                  /* pignon étroit : de part et d'autre de la porte, sans l'étiquette */
+@media (max-width: 39.99em) {                  /* pignon étroit : à gauche de la porte, sans l'étiquette */
   .piece-grenier .face-fond > .piece-picto { left: 26%; top: 80%; width: 1.5rem; }
   .piece-grenier .face-fond > .pastille-bientot { display: none; }
-  .piece-grenier .plafonnier { left: 74%; top: 76%; }
 }
 
 /* Cheminée maçonnée de la salle commune (#340), entre le sapin et la porte, adossée au mur du fond ; feu qui
    vacille derrière la vitre de l'insert ; portrait accroché sur la souche (petite image : nette sous la loupe, mais sans ouverture à part, #381) */
-.meuble-cheminee { --image: url("../medias/univers/cheminee.webp"); --z: 0.985; left: 27%; height: 100%; aspect-ratio: 300 / 600; }
+.meuble-cheminee { --image: url("../medias/univers/cheminee.webp"); --z: 0.94; left: 27%; height: 100%; aspect-ratio: 300 / 600; }
 .meuble-cheminee > span { position: absolute; inset: 0; background: 50% 100% / 100% 100% no-repeat; }
 .meuble-cheminee > .cheminee-feu { background-image: url("../medias/univers/cheminee-feu.webp"); transform-origin: 50% 88%; }
 .meuble-cheminee > .cheminee-vitre { background-image: url("../medias/univers/cheminee-vitre.webp"); }
@@ -1321,25 +1318,27 @@
 @keyframes feu-vacille { 0% { opacity: 0.85; scale: 1 0.97; } 35% { opacity: 1; scale: 1.02 1.03; } 70% { opacity: 0.9; scale: 0.99 1; } 100% { opacity: 1; scale: 1.01 1.04; } }
 @media (max-width: 39.99em) { .meuble-cheminee { left: 30%; } }
 
-/* Plafonnier (#340) : petite ampoule ronde au bout d'un fil, au milieu du plafond, lumière blanc chaud diffuse */
-.plafonnier {                                  /* plafonnier plat contre le plafond (#344) : ni fil ni ampoule qui pend */
-  position: absolute; top: 0; left: 50%; width: calc(var(--porte-h, 4rem) * 0.14); aspect-ratio: 2.4;
-  translate: -50% 0; transform: translateZ(calc(var(--p) * -1 + 2px)); transform-style: preserve-3d; pointer-events: none;   /* au fond, contre le plafond : visible sous la bande du plafond sur téléphone */
+/* Plafonnier (#340, #344) : demi-globe opalin contre le plafond, au centre de la pièce (#384), lumière blanc chaud */
+.plafonnier {
+  position: absolute; top: 0; left: 50%; width: calc(var(--porte-h, 4rem) * 0.2); aspect-ratio: 2.2;
+  translate: -50% 0; transform: translateZ(calc(var(--p) * -0.5)); transform-style: preserve-3d; pointer-events: none;
 }
 .plafonnier::before {                          /* demi-globe de verre opalin, collé au plafond */
   content: ''; position: absolute; inset: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%;
   background: radial-gradient(ellipse 70% 120% at 45% 0%, #fff, hsl(44 100% 90%) 45%, hsl(40 85% 76%) 100%);
-  box-shadow: 0 0.1rem 0.45rem 0.12rem hsl(42 100% 82% / 0.75);
+  box-shadow: 0 0.1rem 0.45rem 0.12rem hsl(42 100% 82% / 0.75); clip-path: inset(0 -1rem -1rem);   /* rien au-dessus du plafond */
 }
-.plafonnier::after {                           /* halo blanc chaud diffus, posé sur le mur du fond */
-  content: ''; position: absolute; left: 50%; top: -40%; width: 620%; aspect-ratio: 1.3; translate: -50% 0; border-radius: 50%;
-  transform: translateZ(-1px);
-  background: radial-gradient(closest-side, hsl(42 100% 84% / 0.5), hsl(40 100% 78% / 0.18) 55%, transparent);
+.plafonnier::after {                           /* à plat sur le plafond : la base du globe et son halo, vus d'en bas */
+  content: ''; position: absolute; left: 50%; top: 1px; width: 500%; height: calc(var(--p) * 0.96); translate: -50% -50%;
+  transform: rotateX(-90deg); backface-visibility: hidden;   /* vu d'en haut, il traversait le plancher de l'étage */
+  background: radial-gradient(circle at 50% 50%, #fff calc(var(--porte-h, 4rem) * 0.09), hsl(42 100% 84% / 0.6) calc(var(--porte-h, 4rem) * 0.1), transparent 70%);
 }
-/* Grenier : sous le faîtage, pas de plafond plat ; applique ronde posée à plat sur le pignon du fond */
-.piece-grenier .plafonnier { top: 41%; aspect-ratio: 1; width: calc(var(--porte-h, 4rem) * 0.09); }
-.piece-grenier .plafonnier::before { border-radius: 50%; }
-:root[data-theme="sombre"] .plafonnier::after { background: radial-gradient(closest-side, hsl(42 100% 80% / 0.5), hsl(40 100% 72% / 0.16) 55%, transparent); }
+/* Grenier : le plafond est le faîtage ; la lampe pend au bout d'un fil, juste sous la poutre (--lampe-y : poserCombles) */
+.piece-grenier .plafonnier { width: 2px; height: var(--lampe-y, 40%); aspect-ratio: auto; background: hsl(28 20% 22%); }
+.piece-grenier .plafonnier::before {
+  inset: auto; top: 100%; left: 50%; translate: -50% 0; width: calc(var(--porte-h, 4rem) * 0.15); aspect-ratio: 1; border-radius: 50%; clip-path: none;
+}
+.piece-grenier .plafonnier::after { display: none; }
 
 /* Souche de cheminée sur le toit (#340), au-dessus de la cheminée de la salle commune : pot en terre cuite,
    chapeau de pierre, briques ; un coussin de neige l'hiver. Tout est peint dans la boîte de l'élément (les
