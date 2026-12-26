@@ -1843,4 +1843,12 @@
   mesurer();
   appliquer();
   demarrer();
+
+  /* ----- Arrivée sur une pièce précise (univers.html#piece-sellerie, depuis la recherche du site, #434) ----- */
+  const allerALaPiece = () => {
+    const i = pieces.findIndex((li) => location.hash === `#piece-${li.dataset.piece}`);
+    if (i >= 0 && i !== ouverte) ouvrir(i);
+  };
+  allerALaPiece();
+  addEventListener('hashchange', allerALaPiece);
 })();

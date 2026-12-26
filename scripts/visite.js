@@ -1,7 +1,7 @@
 /*
   Visite guidée de l'accueil, des projets et des compétences (français et anglais)
 
-  · Lancement : bouton ▷ de la barre du haut, à droite de l'interrupteur clair / sombre (avec info-bulle).
+  · Lancement : bouton ▷ de la barre du haut, à droite de la recherche (avec info-bulle).
   · Chaque halte éclaire un disque aux bords flous ; le reste de la page est voilé de noir translucide.
     Entre deux haltes, le voile s'estompe, la page défile, puis le voile revient sur la halte suivante.
   · Commandes (icônes, info-bulle au survol ou au focus) : retour au début, précédent, lecture / pause,
@@ -98,11 +98,18 @@
             'The <strong>form</strong>, LinkedIn or GitHub: your choice. My email address and phone number are kept for <strong class="kw">recruiters</strong>.'),
         },
         {
-          cible: ['.langue', '.theme'],
-          titre: t('Langue et thème', 'Language and theme'),
+          cible: ['.langue', '.recherche'],
+          titre: t('Langue et recherche', 'Language and search'),
           texte: t(
-            'Le site existe aussi <strong>en anglais</strong> et en <strong>thème sombre</strong> : un clic sur les drapeaux ou sur le soleil.',
-            'The site also comes <strong>in French</strong> and in a <strong>dark theme</strong>: one click on the flags or on the sun.'),
+            'Le site existe aussi <strong>en anglais</strong> : un clic sur les drapeaux. À côté, la loupe <strong>cherche dans tout le site</strong>.',
+            'The site also comes <strong>in French</strong>: one click on the flags. Next to them, the magnifier <strong>searches the whole site</strong>.'),
+        },
+        {
+          cible: ['.zoom', '.theme'],
+          titre: t('Zoom et thème', 'Zoom and theme'),
+          texte: t(
+            'Plus grand, plus petit, en <strong>thème clair</strong> ou <strong>sombre</strong> : le site s\'adapte à vos yeux.',
+            'Larger, smaller, in <strong>light</strong> or <strong>dark theme</strong>: the site adapts to your eyes.'),
         },
         RELANCE,
       ],
@@ -252,8 +259,7 @@
     b.dataset.infobulle = t('Visite guidée', 'Guided tour');
     b.dataset.bulle = 'bas';
     b.innerHTML = ICONES.lancer;
-    const theme = barre.querySelector('.theme');
-    (theme ?? barre.querySelector('.langue'))?.after(b);
+    barre.querySelector('.langue')?.after(b);
     lanceurs.push(b);
   }
 

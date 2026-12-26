@@ -11,6 +11,7 @@ GoatCounter, ipapi.is et dns.google sont interceptés (`tests/fixtures.mjs`).
 | `theme-zoom.spec.mjs` | thème selon l'appareil, posé avant l'affichage, bascule et mémorisation ; zoom : boutons, limites, mémorisation, plafond sur écran étroit |
 | `pages.spec.mjs` | chacune des 21 pages : langue, titre, liens et images internes valides, aucune erreur JavaScript ; drapeau de langue ; nuage de compétences |
 | `plan.spec.mjs` | plan du site : chaque ligne est un lien vers une page et une ancre qui existent, toutes les pages et tous les projets y figurent, aucun débordement sur téléphone |
+| `recherche.spec.mjs` | recherche du site : index complet et sans contenu masqué, accents et majuscules ignorés, clavier, index injoignable, pièce de « Mon univers » ouverte à l'arrivée ; outils des deux barres sans chevauchement de 288 à 1366 px |
 | `minitel.spec.mjs` | 3615 TIERS : connexion et sommaire dans les deux langues, Suite et Retour d'un bout à l'autre du service, chiffre + Envoi, erreur en ligne 0, Correction, Guide, Connexion/Fin, affichage progressif à 1200 bauds, accès par « 3615 » au clavier et par le formulaire de contact, taille des XML et absence de coordonnées |
 | `smartphone.spec.mjs` | actualiser ramène à l'accueil ; arrivée animée après un balayage |
 

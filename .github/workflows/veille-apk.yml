@@ -79,7 +79,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branche"
-          git add modeles/projets.html pages/projets.html en/projects.html
+          git add modeles/projets.html pages/projets.html en/projects.html scripts/recherche-fr.json scripts/recherche-en.json
           printf 'Projets : nouvelle version des applis Android (#%s)\n\n%s\n\nVeille automatique des APK (#247).\n' "$n" "$RESUME" > message.txt
           git commit -q -F message.txt
           git push -q origin "$branche"

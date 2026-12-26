@@ -70,5 +70,8 @@ Le **plan du site** et `sitemap.xml` se mettent à jour à chaque génération :
 rubriques (titres `h2` dotés d'un `id`), cartes de projets et PDF. Pour laisser une page hors du plan
 visible, ajouter `"plan": false` à son entrée.
 
+L'**index de la recherche** (`scripts/recherche-fr.json` et `scripts/recherche-en.json`) suit le même chemin
+(`recherche.mjs`) : textes visibles des mêmes pages, sans les éléments `.masque` ni `hidden`.
+
 En cas d'erreur (bloc jamais refermé, page ou variable inconnue), le script indique le modèle et
 la ligne concernés, et n'écrit rien.

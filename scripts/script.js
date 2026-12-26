@@ -788,7 +788,7 @@ document.querySelectorAll('time[data-calendrier]').forEach((date, rang) => {
 // (choix encore valable, sinon thème de saison, sinon thème du soleil encore valable, sinon réglage
 // de l'appareil). Pendant la neige saisonnière (#251), le thème par défaut est sombre (#253) :
 // tete.js le signale par html[data-theme-saison] ; le choix au bouton l'emporte toujours. Ici :
-//  · le bouton soleil ⇄ lune de la barre du haut (caché sans JavaScript) ;
+//  · le bouton soleil ⇄ lune de la barre du bas (caché sans JavaScript) ;
 //  · la mémorisation du choix sur cet appareil (localStorage, clé « theme ») ;
 //  · le thème au rythme du soleil (#208) : si le visiteur autorise sa localisation, clair entre le lever
 //    et le coucher du soleil chez lui, sombre la nuit, avec bascule automatique à l'heure dite.
@@ -927,7 +927,6 @@ document.querySelectorAll('time[data-calendrier]').forEach((date, rang) => {
       }
     }
     bouton.dataset.infobulle = texte;
-    bouton.dataset.bulle = 'bas-debut';
   }
 
   // Demande de localisation dès l'arrivée sur le site (une fois par session tant que le visiteur n'a pas répondu)
