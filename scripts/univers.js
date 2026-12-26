@@ -261,6 +261,7 @@
       : [...maison.querySelectorAll('.maison-pieces .piece')].reduce((a, b) => (b.offsetTop > a.offsetTop ? b : a), maison.querySelector('.maison-pieces .piece-large'));
     if (commune) {
       const y = commune.offsetTop - 2, l = maison.querySelector('.maison-pieces').offsetWidth;
+      const vague = maison.querySelector('.chalet-lampions')?.offsetHeight * 120 / 140;   // dans l'image, une vague fait 120 sur 140
       maison.querySelectorAll('.chalet-lampions').forEach((g) => {
         const cote = g.className.match(/chalet-lampions-(\w+)/)[1];
         g.style.top = `${y.toFixed(0)}px`;
@@ -272,35 +273,46 @@
           g.style.width = `${(p + 12).toFixed(0)}px`;
           g.style.left = cote === 'g' ? '-6px' : `${(l + 6).toFixed(0)}px`;
           g.style.transformOrigin = '0 0';
-          g.style.transform = cote === 'g' ? 'translateZ(6px) rotateY(90deg)' : 'translateZ(6px) rotateY(90deg)';
+          g.style.transform = 'translateZ(6px) rotateY(90deg)';
         }
+        // un nombre entier de vagues : le fil finit sur une attache, aucun lampion n'est coupé (#426)
+        const large_ = parseFloat(g.style.width), n = Math.max(1, Math.round(large_ / vague));
+        g.style.backgroundSize = `${(large_ / n * LAMPIONS).toFixed(2)}px 100%`;
+        if (cote === 'avant') g.dataset.vagues = n;
       });
     }
-    // … et une guirlande lâche du coin de la façade jusque sous la lanterne du lampadaire (#312)
-    const lien = maison.querySelector('.chalet-guirlande-lampe'), lampe = maison.querySelector('.chalet-lampe');
-    if (lien && lampe && commune) {
-      const pieces = maison.querySelector('.maison-pieces');
-      const x0 = pieces.offsetLeft + pieces.offsetWidth + 10, y0 = pieces.offsetTop + commune.offsetTop + 4;
-      const x1 = lampe.offsetLeft + lampe.offsetWidth / 2, y1 = lampe.offsetTop + lampe.offsetHeight * (76 / 280);
-      const w = x1 - x0, creux = Math.max(18, w * 0.18), haut = Math.min(y0, y1) - 6, bas = Math.max(y0, y1) + creux + 30;
-      if (w > 20) {
-        const ax = 0, ay = y0 - haut, bx = w, by = y1 - haut, cx = w / 2, cy = (ay + by) / 2 + creux * 2;   // courbe en creux
-        const pt = (t) => [(1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t * t * by];
-        const r = Math.max(4, (parseFloat(getComputedStyle(maison).getPropertyValue('--rondin')) || 16) * 0.85);   // même taille que ceux de la façade
-        const couleurs = ['hsl(2 74% 52%)', 'hsl(214 70% 50%)', 'hsl(130 50% 40%)', 'hsl(46 92% 54%)'];
-        const n = Math.max(3, Math.round(w / (r * 4.2)));
-        let svg = `<path d="M${ax} ${ay}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx} ${by}" stroke="hsl(30 20% 22%)" stroke-width="1.2" fill="none"/>`;
-        for (let i = 1; i < n; i++) {
-          const [x, y] = pt(i / n), c = couleurs[(i - 1) % 4];
-          svg += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}v${(r * 0.5).toFixed(1)}" stroke="hsl(30 20% 22%)" stroke-width="1"/>`
-            + `<rect x="${(x - r * 0.45).toFixed(1)}" y="${(y + r * 0.4).toFixed(1)}" width="${(r * 0.9).toFixed(1)}" height="${(r * 0.3).toFixed(1)}" fill="hsl(30 15% 20%)"/>`
-            + `<ellipse cx="${x.toFixed(1)}" cy="${(y + r * 1.55).toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * 1.2).toFixed(1)}" fill="${c}"/>`
-            + `<path d="M${(x - r * 0.5).toFixed(1)} ${(y + r * 0.6).toFixed(1)}q${(-r * 0.25).toFixed(1)} ${(r * 0.95).toFixed(1)} 0 ${(r * 1.9).toFixed(1)}M${(x + r * 0.5).toFixed(1)} ${(y + r * 0.6).toFixed(1)}q${(r * 0.25).toFixed(1)} ${(r * 0.95).toFixed(1)} 0 ${(r * 1.9).toFixed(1)}" stroke="hsl(0 0% 0% / .18)" stroke-width="1" fill="none"/>`
-            + `<ellipse cx="${(x - r * 0.35).toFixed(1)}" cy="${(y + r * 1.2).toFixed(1)}" rx="${(r * 0.25).toFixed(1)}" ry="${(r * 0.45).toFixed(1)}" fill="hsl(0 0% 100% / .35)"/>`
-            + `<rect x="${(x - r * 0.45).toFixed(1)}" y="${(y + r * 2.6).toFixed(1)}" width="${(r * 0.9).toFixed(1)}" height="${(r * 0.3).toFixed(1)}" fill="hsl(30 15% 20%)"/>`;
+    // … et la guirlande continue, de vague en vague, des coins de la façade jusqu'au lampadaire à droite (#312) et au
+    // premier arbre à gauche (#426) : même fil, mêmes lampions, dans la suite des couleurs
+    const facade = maison.querySelector('.chalet-lampions-avant');
+    if (facade && commune) {
+      const boite = maison.querySelector('.maison-pieces'), haut = facade.offsetHeight, e = haut / 140;
+      const y0 = boite.offsetTop + facade.offsetTop + 10 * e, g = boite.offsetLeft - 14, d = boite.offsetLeft + boite.offsetWidth + 14;
+      const tendre = (lien, a, b, premier, versGauche, garnie = true) => {       // a, b : [x, y, z], de gauche à droite ; premier : couleur du 1er lampion depuis la façade
+        const w = Math.hypot(b[0] - a[0], b[2] - a[2]), n = garnie ? Math.max(1, Math.round(w / (120 * e))) : 1, pas = w / n;
+        if (!lien || w < 20) { lien?.replaceChildren(); return; }
+        const sommet = Math.min(a[1], b[1]) - 4, fond = Math.max(a[1], b[1]) + 140 * e;
+        let svg = '', lampions = '';
+        for (let i = 0; i < n; i++) {
+          const x = i * pas, ya = a[1] - sommet + (b[1] - a[1]) * i / n, yb = a[1] - sommet + (b[1] - a[1]) * (i + 1) / n, rang = versGauche ? premier - (n - 1 - i) : premier + i;
+          svg += `<path d="M${x.toFixed(1)} ${ya.toFixed(1)}Q${(x + pas / 2).toFixed(1)} ${((ya + yb) / 2 + 52 * e).toFixed(1)} ${(x + pas).toFixed(1)} ${yb.toFixed(1)}" stroke="hsl(30 20% 22%)" stroke-width="${(1.6 * e).toFixed(2)}" fill="none"/>`;
+          // le lampion : la même image que sur la façade, réduite à lui (de 37 à 140 en hauteur, 80 de large)
+          if (garnie) lampions += `<span class="lampion" style="left:${(x + pas / 2 - 40 * e).toFixed(1)}px;top:${((ya + yb) / 2 + 27 * e).toFixed(1)}px;width:${(80 * e).toFixed(1)}px;height:${(103 * e).toFixed(1)}px;`
+            + `--taille:${(LAMPIONS * 120 * e).toFixed(1)}px ${(140 * e).toFixed(1)}px;--place:${(-((((rang % LAMPIONS) + LAMPIONS) % LAMPIONS) * 120 + 20) * e).toFixed(1)}px ${(-37 * e).toFixed(1)}px"></span>`;
         }
-        lien.innerHTML = `<svg width="${w.toFixed(0)}" height="${(bas - haut).toFixed(0)}" viewBox="0 0 ${w.toFixed(1)} ${(bas - haut).toFixed(1)}" aria-hidden="true" focusable="false">${svg}</svg>`;
-        lien.style.cssText = `left:${x0.toFixed(0)}px;top:${haut.toFixed(0)}px;width:${w.toFixed(0)}px;height:${(bas - haut).toFixed(0)}px`;
+        lien.innerHTML = `<svg width="${w.toFixed(0)}" height="${(fond - sommet).toFixed(0)}" aria-hidden="true" focusable="false">${svg}</svg>${lampions}`;
+        lien.style.cssText = `left:${a[0].toFixed(1)}px;top:${sommet.toFixed(1)}px;width:${w.toFixed(0)}px;height:${(fond - sommet).toFixed(0)}px;transform-origin:0 0;`
+          + `transform:translateZ(${a[2].toFixed(1)}px) rotateY(${(Math.atan2(a[2] - b[2], b[0] - a[0]) * 180 / Math.PI).toFixed(2)}deg)`;
+      };
+      const lampe = maison.querySelector('.chalet-lampe'), arbre = maison.querySelector('.chalet-sapin[data-premier]');
+      // téléphone : la maison touche presque les bords, la guirlande reste sur la façade
+      if (lampe && large.matches) tendre(maison.querySelector('.chalet-guirlande-lampe'), [d, y0, 6], [lampe.offsetLeft + lampe.offsetWidth / 2, lampe.offsetTop + lampe.offsetHeight * (76 / 280), 6], Number(facade.dataset.vagues), false);
+      if (arbre && large.matches) {
+        // d'abord un brin de fil nu, de la façade au bord du feuillage, qui avance jusqu'à l'arbre ; puis la guirlande, posée devant
+        // lui : tendue en biais, elle passerait derrière le feuillage
+        const [fx, fz, fh] = arbre.dataset.place.split(' ').map(Number), h = L * fh, sol = maison.offsetHeight, z = p * fz + 3;
+        const bord = [Math.min(L * fx + h * 0.4, g), sol - h * 0.8, z];
+        tendre(maison.querySelector('.chalet-guirlande-arbre'), bord, [g, y0, 6], 0, true, false);
+        tendre(maison.querySelector('.chalet-guirlande-feuillage'), [L * fx - h * 0.32, sol - h * 0.74, z], bord, -1, true);
       }
     }
     // conifères : image 144 × 240 ; arbres à feuilles caduques : 240 × 240 (#312) ;
@@ -602,6 +614,9 @@
     }
   }
 
+  // nombre de vagues, donc de lampions, dans l'image du jour (outils/chalet/saisons.mjs, #426)
+  const LAMPIONS = { bariole: 4, belge: 2 }[document.documentElement.dataset.lampions] ?? 3;
+
   // Lampadaire façon becs de gaz parisiens des années 1920 : fonte vert sombre, lanterne vitrée, couronne.
   // Neige (#285) sur le toit de la lanterne, la boule, les bras et le dessus des bagues et du socle.
   // En relief (#283) : chaque pièce de fonte est un corps de révolution, ombré comme un cylindre (bord
@@ -700,6 +715,7 @@
       a.className = 'chalet-sapin';
       a.dataset.essence = essence;
       a.dataset.place = [fx, fz, fh].join(' ');
+      if (fx > -0.2 && fx < 0 && fz > 0) a.dataset.premier = '';   // premier plan, juste à gauche de la maison : la guirlande y va (#426)
       a.setAttribute('aria-hidden', 'true');
       maison.append(a);
     }
@@ -735,7 +751,7 @@
         + [0.97, 0.935, 0.9, 0.865, 0.83, 0.805].map((z) => plan('tranche g', z) + plan('tranche d', z)).join('')
         + [0.785, 0.77, 0.755, 0.74].map((z) => plan('tablette', z)).join('');
       boiteCommune.append(volume, cheminee);
-      for (const nom of ['sapin', 'cadeaux', 'cadeau', 'fauteuil', 'table', 'fauteuil-gauche', 'fauteuil-droite']) {   // trois fauteuils en arc autour de la table (#351)
+      for (const nom of ['sapin', 'dracaena', 'cadeaux', 'cadeau', 'fauteuil', 'table', 'fauteuil-gauche', 'fauteuil-droite']) {   // trois fauteuils en arc autour de la table (#351)
         const m = document.createElement(nom === 'cadeau' ? 'button' : 'span');
         m.className = `meuble meuble-${nom}`;
         if (nom === 'cadeau') {                                   // le 25/12, un billet à ouvrir (#330)
@@ -791,10 +807,12 @@
         g.setAttribute('aria-hidden', 'true');
         maison.querySelector('.maison-pieces').append(g);
       }
-      const lien = document.createElement('span');                    // jusqu'au lampadaire (#312)
-      lien.className = 'chalet-guirlande-lampe';
-      lien.setAttribute('aria-hidden', 'true');
-      maison.append(lien);
+      for (const bout of ['lampe', 'arbre', 'feuillage']) {                       // jusqu'au lampadaire (#312) et au premier arbre à gauche (#426)
+        const lien = document.createElement('span');
+        lien.className = `chalet-guirlande chalet-guirlande-${bout}`;
+        lien.setAttribute('aria-hidden', 'true');
+        maison.append(lien);
+      }
     }
     // Le lampadaire est posé avec la maison (dans .maison) : il suit son balancement (#259) ; toute l'année (#312)
     {
