@@ -656,11 +656,17 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     });
     expect(duree).toBe('0s');
   });
-  test('lampions du jour : bariolés le 21 juin, jaune et rouge le 21 juillet, tricolores entre les deux (#426)', async ({ page }) => {
+  test('lampions du jour : bariolés le 21 juin, tricolores le 14 juillet, jaune et rouge le 21, aucun les autres jours (#426, #442)', async ({ page }) => {
     for (const [date, image] of [['2027-06-21', 'lampions-bariole.webp'], ['2027-07-14', 'lampions.webp'], ['2027-07-21', 'lampions-belge.webp']]) {
       await fixerDate(page, `${date}T12:00:00`);
       await page.goto('pages/univers.html');
       expect(await page.locator('.chalet-lampions-avant').evaluate((e) => getComputedStyle(e).backgroundImage), date).toContain(image);
+    }
+    for (const date of ['2027-06-20', '2027-06-22', '2027-07-13', '2027-07-15', '2027-07-20', '2027-07-22']) {
+      await fixerDate(page, `${date}T12:00:00`);
+      await page.goto('pages/univers.html');
+      await expect(page.locator('.chalet-lampe'), date).toBeAttached();
+      await expect(page.locator('.chalet-lampions, .lampion'), date).toHaveCount(0);
     }
   });
   test("arbres à l'échelle de la maison : conifères de 1,5 à 2 étages, feuillus de 1 à 1,5 (#440)", async ({ page }) => {
@@ -855,8 +861,8 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-fete', /./);
   });
 
-  test('temps forts : lampions du 21 juin au 21 juillet, traîneau du 6 au 24 décembre, étoile du berger jusqu\'à l\'Épiphanie (#312)', async ({ page }) => {
-    await fixerDate(page, '2027-07-01T15:00:00');
+  test('temps forts : lampions le 14 juillet, traîneau du 6 au 24 décembre, étoile du berger jusqu\'à l\'Épiphanie (#312)', async ({ page }) => {
+    await fixerDate(page, '2027-07-14T15:00:00');
     await page.goto('pages/univers.html');
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
     await expect(page.locator('html')).toHaveAttribute('data-fete', 'lampions');

@@ -738,10 +738,10 @@
 .chalet-sapin[data-essence="erable"] { background-image: var(--arbre-erable); }
 .chalet-sapin[data-essence="pommier"] { background-image: var(--arbre-pommier); }
 .chalet-sapin[data-essence="cerisier"] { background-image: var(--arbre-cerisier); }
-/* Lampions, du 21 juin au 21 juillet (#310) : guirlande lâche, en vagues, tout autour de la maison */
+/* Lampions, les 21 juin, 14 juillet et 21 juillet (#310, #442) : guirlande lâche, en vagues, tout autour de la maison */
 .chalet-guirlande { position: absolute; pointer-events: none; backface-visibility: visible; }   /* des coins de la façade au lampadaire et à l'arbre (#426) */
 .chalet-guirlande svg { display: block; overflow: visible; }
-/* Jeux de lampions (#426) : bleu, blanc, rouge ; bariolés le 21 juin ; jaune et rouge le 21 juillet (html[data-lampions], tete.js) */
+/* Jeux de lampions (#426) : bleu, blanc, rouge le 14 juillet ; bariolés le 21 juin ; jaune et rouge le 21 juillet (html[data-lampions], tete.js) */
 :root { --lampions: url("../medias/univers/lampions.webp?v=2"); --lueur-a: url("../medias/univers/lampions-lueur-a.webp"); --lueur-b: url("../medias/univers/lampions-lueur-b.webp"); }
 :root[data-lampions="bariole"] { --lampions: url("../medias/univers/lampions-bariole.webp"); --lueur-a: url("../medias/univers/lampions-bariole-lueur-a.webp"); --lueur-b: url("../medias/univers/lampions-bariole-lueur-b.webp"); }
 :root[data-lampions="belge"] { --lampions: url("../medias/univers/lampions-belge.webp"); --lueur-a: url("../medias/univers/lampions-belge-lueur-a.webp"); --lueur-b: url("../medias/univers/lampions-belge-lueur-b.webp"); }

@@ -8,7 +8,7 @@
      · pre, pre-printemps, pre-automne       sol au pied de la maison : herbe non tondue, chemin, fossé herbeux
      · paysage-<printemps|ete|automne|hiver>(-nuit)  le même relief (relief.mjs), village, chemin, fossé,
        forêts mêlées (en altitude : sapins blancs et épicéas seulement), bétail en estive l'été
-     · temps forts : lapins, poules suitées, œufs dans l'herbe (Pâques, #309), lampions (21/6-21/7, #310)
+     · temps forts : lapins, poules suitées, œufs dans l'herbe (Pâques, #309), lampions (21/6, 14/7 et 21/7, #310, #442)
    Conifères isolés (sapin blanc, épicéa, pin) : outils/chalet/generer.mjs (arbre-*.svg, arbre-*-vert.svg).
    Le rendu fin vient de filtres de bruit : sans coût dans la page, car matricer.mjs convertit ensuite
    chaque SVG en WebP une fois pour toutes.

@@ -50,9 +50,12 @@
     { nom: 'jour-de-noel', du: [12, 25], au: [12, 25] },                // cadeau au pied du sapin, étoile du berger (#330)
     { nom: 'berger', du: [12, 26], au: [1, 6] },                       // l'étoile du berger brille plus fort, jusqu'à l'Épiphanie
     { nom: 'paques', paques: [-14, 1], script: 'petales.js?v=3' },     // œufs, poules, lapins, pétales (#309)
-    { nom: 'lampions', du: [6, 21], au: [7, 21] },                     // lampions autour de la maison (#310)
+    // lampions autour de la maison (#310), trois jours seulement (#442) : fête de la musique, 14 juillet, fête nationale belge
+    { nom: 'lampions', du: [6, 21], au: [6, 21] },
+    { nom: 'lampions', du: [7, 14], au: [7, 14] },
+    { nom: 'lampions', du: [7, 21], au: [7, 21] },
   ];
-  // Lampions bleu, blanc, rouge, sauf deux jours (#426) : bariolés le 21 juin, jaune et rouge pour la fête nationale belge
+  // Lampions bleu, blanc, rouge, le 14 juillet (#426) ; bariolés le 21 juin, jaune et rouge le 21 juillet
   const LAMPIONS = [
     { nom: 'bariole', du: [6, 21], au: [6, 21] },
     { nom: 'belge', du: [7, 21], au: [7, 21] },
@@ -249,9 +252,9 @@
     const anglais = (racine.lang || '').startsWith('en');
     const NOMS = anglais
       ? { auto: 'Season: today', hiver: 'Winter', 'hiver:noel': 'Winter + sleigh', 'hiver:jour-de-noel': 'Winter + Christmas Day', 'hiver:berger': 'Winter + evening star', printemps: 'Spring',
-        'printemps:paques': 'Spring + Easter', ete: 'Summer', 'ete:lampions': 'Summer + lanterns', 'ete:lampions:bariole': 'Summer + 21 June lanterns', 'ete:lampions:belge': 'Summer + 21 July lanterns', automne: 'Autumn' }
+        'printemps:paques': 'Spring + Easter', ete: 'Summer', 'ete:lampions': 'Summer + 14 July lanterns', 'ete:lampions:bariole': 'Summer + 21 June lanterns', 'ete:lampions:belge': 'Summer + 21 July lanterns', automne: 'Autumn' }
       : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:noel': 'Hiver + traîneau', 'hiver:jour-de-noel': 'Hiver + jour de Noël', 'hiver:berger': 'Hiver + étoile du berger', printemps: 'Printemps',
-        'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions', 'ete:lampions:bariole': 'Été + lampions du 21 juin', 'ete:lampions:belge': 'Été + lampions du 21 juillet', automne: 'Automne' };
+        'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions du 14 juillet', 'ete:lampions:bariole': 'Été + lampions du 21 juin', 'ete:lampions:belge': 'Été + lampions du 21 juillet', automne: 'Automne' };
     const style = document.createElement('style');
     style.textContent = `
       /* caché dans le bas du pied du lampadaire de la page Mon univers (#312) : invisible, mais un clic
