@@ -624,7 +624,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
   });
   test('mode clair, paysage de jour ; mode sombre, paysage de nuit : à toute saison et à chaque date spéciale (#453)', async ({ page }) => {
     test.setTimeout(60_000);
-    for (const decor of ['hiver', 'hiver:noel', 'hiver:jour-de-noel', 'hiver:berger', 'printemps', 'printemps:paques', 'ete', 'ete:lampions', 'ete:lampions:bariole', 'ete:lampions:belge', 'automne', 'automne:citrouilles']) {
+    for (const decor of ['hiver', 'hiver:sapin', 'hiver:nuit-de-noel', 'hiver:jour-de-noel', 'hiver:berger', 'printemps', 'printemps:paques', 'ete', 'ete:lampions', 'ete:lampions:bariole', 'ete:lampions:belge', 'automne', 'automne:citrouilles']) {
       await page.goto(`pages/univers.html?saison=${decor}`);
       for (const theme of ['clair', 'sombre', 'clair']) {                                    // et la bascule marche dans les deux sens
         await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
@@ -701,13 +701,17 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       }, avant)).toBeGreaterThan(10);
     });
   }
-  test('couronne de houx et de gui sur la porte de la salle commune, l\'hiver seulement (#415)', async ({ page }) => {
+  test('couronne de houx et de gui sur la porte de la salle commune, tant que le sapin est là (#415, #455)', async ({ page }) => {
     const image = (piece) => page.locator(`.piece-${piece} .porte-fond`).evaluate((e) => getComputedStyle(e, '::after').backgroundImage);
-    await page.goto('pages/univers.html?saison=hiver');
-    expect(await image('commune')).toContain('couronne.webp');
-    expect(await image('atelier')).toBe('none');
-    await page.goto('pages/univers.html?saison=ete');
-    expect(await image('commune')).toBe('none');
+    for (const decor of ['hiver:sapin', 'hiver:nuit-de-noel', 'hiver:jour-de-noel', 'hiver:berger']) {
+      await page.goto(`pages/univers.html?saison=${decor}`);
+      expect(await image('commune'), decor).toContain('couronne.webp');
+      expect(await image('atelier'), decor).toBe('none');
+    }
+    for (const decor of ['hiver', 'ete']) {
+      await page.goto(`pages/univers.html?saison=${decor}`);
+      expect(await image('commune'), decor).toBe('none');
+    }
   });
   test('bascule du thème : aucun fondu dans la maison (#425)', async ({ page }) => {
     await page.goto('pages/univers.html?saison=ete');
@@ -771,7 +775,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(m.fond, 'pot décollé du mur du fond').toBeLessThan(0.7);
   });
   test("Dracaena à la place du sapin, bûche neuve l'été, feu allumé sinon (#418, #419)", async ({ page }) => {
-    for (const [saison, sapin, foyer] of [['hiver:noel', true, 'cheminee-feu'], ['hiver', false, 'cheminee-feu'], ['printemps', false, 'cheminee-feu'], ['ete', false, 'cheminee-buche'], ['automne', false, 'cheminee-feu']]) {
+    for (const [saison, sapin, foyer] of [['hiver:sapin', true, 'cheminee-feu'], ['hiver', false, 'cheminee-feu'], ['printemps', false, 'cheminee-feu'], ['ete', false, 'cheminee-buche'], ['automne', false, 'cheminee-feu']]) {
       await page.goto(`pages/univers.html?saison=${saison}`);
       await expect(page.locator('.meuble-sapin'), saison).toBeVisible({ visible: sapin });
       await expect(page.locator('.meuble-dracaena'), saison).toBeVisible({ visible: !sapin });
@@ -924,7 +928,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-fete', /./);
   });
 
-  test('temps forts : lampions le 14 juillet, traîneau du 6 au 24 décembre, étoile du berger jusqu\'à l\'Épiphanie (#312)', async ({ page }) => {
+  test('temps forts : lampions le 14 juillet, traîneau la nuit de Noël, étoile du berger jusqu\'à l\'Épiphanie (#312)', async ({ page }) => {
     await fixerDate(page, '2027-07-14T15:00:00');
     await page.goto('pages/univers.html');
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
@@ -943,7 +947,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
     await expect(page.locator('.chalet-lampions')).toHaveCount(0);
-    for (const [date, fete, traineau] of [['2026-12-05T20:00:00', null, 0], ['2026-12-06T20:00:00', 'noel', 1], ['2026-12-25T20:00:00', 'jour-de-noel', 0], ['2026-12-26T20:00:00', 'berger', 0], ['2027-01-07T20:00:00', null, 0]]) {
+    for (const [date, fete, traineau] of [['2026-12-05T20:00:00', null, 0], ['2026-12-06T20:00:00', 'sapin', 0], ['2026-12-24T16:00:00', 'sapin', 0], ['2026-12-24T18:00:00', 'nuit-de-noel', 1], ['2026-12-25T03:00:00', 'jour-de-noel', 1], ['2026-12-25T20:00:00', 'jour-de-noel', 0], ['2026-12-26T20:00:00', 'berger', 0], ['2027-01-07T20:00:00', null, 0]]) {
       await fixerDate(page, date);
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('data-saison', 'hiver');
@@ -954,6 +958,17 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await fixerDate(page, '2026-12-28T20:00:00');
     await page.reload();
     expect(await page.locator('.univers-voute').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('radial-gradient');   // l'étoile du berger
+  });
+
+  test('Pâques : le dimanche et le lundi seulement ; intitulés du menu (#455)', async ({ page }) => {
+    for (const [date, paques] of [['2027-03-27T15:00:00', false], ['2027-03-28T15:00:00', true], ['2027-03-29T15:00:00', true], ['2027-03-30T15:00:00', false]]) {
+      await fixerDate(page, date);
+      await page.goto('pages/univers.html');
+      const fete = await page.evaluate(() => document.documentElement.dataset.fete ?? null);
+      expect(fete, date).toBe(paques ? 'paques' : null);
+    }
+    expect(await page.locator('.saison-test option').allTextContents()).toEqual(['Saison : du jour', 'Hiver', 'Hiver avec sapin', 'Nuit de Noël', 'Noël', 'Hiver + étoile du berger',
+      'Printemps', 'Pâques', 'Été', 'Fête Nationale française', 'Fête de la musique et solstice d\'été', 'Fête Nationale belge', 'Automne', 'Halloween']);
   });
 
   test('effet drone : le ciel glisse avec la maison, moins que le paysage (#271, #299)', async ({ page }) => {
@@ -1070,7 +1085,7 @@ test.describe('salle commune meublée (#330)', () => {
   test('tapis et fauteuil toute l\'année ; sapin du 6 décembre à l\'Épiphanie ; cadeau le 25/12 seulement', async ({ page }) => {
     test.setTimeout(60_000);   // cinq chargements complets de la page : 25 à 30 s sur les serveurs de GitHub (#453)
     await page.setViewportSize({ width: 1600, height: 900 });
-    for (const [q, sapin, cadeau] of [['ete', false, false], ['hiver:noel', true, false], ['hiver:jour-de-noel', true, true], ['hiver:berger', true, false]]) {
+    for (const [q, sapin, cadeau] of [['ete', false, false], ['hiver:sapin', true, false], ['hiver:nuit-de-noel', true, false], ['hiver:jour-de-noel', true, true], ['hiver:berger', true, false]]) {
       await page.goto(`pages/univers.html?saison=${q}`);
       await expect(page.locator('.piece-commune .meuble-fauteuil'), q).toBeVisible();
       await expect(page.locator('.piece-commune .meuble-table'), q).toBeVisible();
