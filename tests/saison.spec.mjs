@@ -264,12 +264,17 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
         const b = p.getBoundingClientRect();
         return lampe.left < b.right - 1 && lampe.right > b.left + 1 && lampe.top < b.bottom && lampe.bottom > b.top;
       });
-      return { gauche: pieces.left - scene.left, droite: scene.right - pieces.right, bas: scene.bottom - pieces.bottom, chevauche };
+      return { gauche: pieces.left - scene.left, droite: scene.right - pieces.right, bas: scene.bottom - pieces.bottom, chevauche,
+        lampe: lampe.height / document.querySelector('.piece-commune').getBoundingClientRect().height, // le dessin lui-même : son cadre est plus large que lui
+        bord: Math.min(...[...document.querySelectorAll('.chalet-lampadaire :is(path, rect, ellipse, circle)')].filter((e) => !e.closest('defs') && e.getBoundingClientRect().width).map((e) => e.getBoundingClientRect().left)) - scene.left };
     });
     expect(mesures.gauche).toBeGreaterThan(16);
     expect(mesures.droite).toBeGreaterThan(16);
     expect(mesures.bas).toBeGreaterThan(16);
     expect(mesures.chevauche).toBe(false);
+    expect(mesures.lampe, 'un peu plus d’un étage (#444)').toBeGreaterThan(1);
+    expect(mesures.lampe).toBeLessThan(1.4);
+    expect(mesures.bord, 'entier dans la scène').toBeGreaterThanOrEqual(0);
   });
 
   test('maison immobile d\'elle-même ; sur téléphone, seul le doigt la tourne et elle reste où on la laisse (#367)', async ({ page }) => {

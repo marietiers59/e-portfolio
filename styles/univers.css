@@ -915,7 +915,7 @@
    grand écran, dans la marge de gauche sur téléphone (jamais devant une pièce) */
 /* face à la caméra : il compense la rotation de la maison, comme une colonne ronde vue de partout (#283) */
 .chalet-lampe { position: absolute; transform: translateZ(4px) rotateY(calc(var(--ry, 0deg) * -1)); transform-origin: 50% 100%; transform-style: preserve-3d; left: 122%; bottom: 0; height: min(42%, 21rem); aspect-ratio: 64 / 280; pointer-events: none; }
-@media (max-width: 39.99em) { .chalet-lampe { left: auto; right: calc(100% + 0.15rem); height: 8rem; } }
+@media (max-width: 39.99em) { .chalet-lampe { left: auto; right: calc(100% - 0.75rem); height: calc(var(--p) * 2.5); } }   /* un étage fait 2,3 p : le lampadaire en fait un peu plus d’un (#444) */
 .chalet-lampadaire { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
 .chalet-lampadaire .fonte { fill: url(#chalet-cyl); }      /* fonte en relief : ombrage de cylindre (#283) */
 .chalet-lampadaire :is(.dessus, .neige) { fill: hsl(210 45% 97%); }   /* neige sur le dessus des bagues, le toit, la boule (#285) */
