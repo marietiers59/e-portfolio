@@ -514,7 +514,7 @@
 }
 :root[data-theme="sombre"] .piece:is([data-avec-image], .piece-commune) .face-sol { background: repeating-linear-gradient(90deg, hsl(0 0% 0% / 0.2) 0 1px, transparent 1px 9%), linear-gradient(0deg, hsl(30 16% 30%), hsl(30 14% 25%)); }
 /* Salles pas encore aménagées : les couleurs du thème clair, de jour comme de nuit (#446) ; mêmes valeurs que dans style.css */
-:root[data-theme="sombre"] .piece:not([data-avec-image], .piece-commune) {
+:root[data-theme="sombre"] .piece:not([data-avec-image], [data-meublee], .piece-commune) {
   --turquoise-100: hsl(197 66% 92%); --turquoise-200: hsl(197 52% 82%); --cyan-trait: hsl(197 50% 50%);
   --sapin-100: hsl(165 40% 93% / 0.95); --sapin-200: hsl(165 26% 78%); --sapin-400: hsl(165 26% 48%);
   --indigo-100: hsl(235 55% 96%); --indigo-200: hsl(235 42% 89%); --indigo-400: hsl(235 32% 64%);
@@ -523,7 +523,7 @@
   --lavande-100: hsl(260 50% 96%); --lavande-200: hsl(260 38% 88%); --lavande-400: hsl(260 26% 66%);
   --bleu-100: hsl(205 75% 93%); --bleu-200: hsl(205 68% 86%); --bleu-400: hsl(205 58% 62%);
 }
-:root[data-theme="sombre"] .piece:not([data-avec-image], .piece-commune) .face-sol { --ombre-teinte: 30 20% 25%; }
+:root[data-theme="sombre"] .piece:not([data-avec-image], [data-meublee], .piece-commune) .face-sol { --ombre-teinte: 30 20% 25%; }
 :root[data-theme="sombre"] .socle-regle { filter: brightness(0.78); }
 :root[data-theme="sombre"] .piece[data-avec-image] .face-fond { filter: brightness(0.88); }
 :root[data-theme="sombre"] .piece::after { background: hsl(228 18% 10% / 0.6); }
@@ -1439,7 +1439,7 @@
   background: url("../medias/univers/couronne.webp") 0 0 / 100% 100% no-repeat;
 }
 .piece-grenier .porte-fond { right: auto; left: 50%; translate: -50% 0; }
-:root[data-theme="sombre"] .piece-commune .porte-fond { filter: brightness(0.82); }
+:root[data-theme="sombre"] .piece:is([data-meublee], .piece-commune) .porte-fond { filter: brightness(0.82); }
 
 /* Fenêtres (#372) : cadre de bois à vitres transparentes, le vrai paysage de la saison derrière */
 .fenetre {
@@ -1469,7 +1469,7 @@
 }
 .voilage > .voilage-bout { background-image: url("../medias/univers/voilage-bout.webp"); }
 .voilage > .voilage-pli { background-image: url("../medias/univers/voilage-pli.webp"); }
-:root[data-theme="sombre"] .piece:is([data-avec-image], .piece-commune) .voilage > span { filter: brightness(0.86); }
+:root[data-theme="sombre"] .piece:is([data-avec-image], [data-meublee], .piece-commune) .voilage > span { filter: brightness(0.86); }
 .fenetre-dehors { --voilage: url("../medias/univers/voilage.webp?v=2") 50% 62% / 126% 122% no-repeat; }   /* du dehors, ils passent derrière le cadre */
 @media (min-width: 40em) { .fenetre-telephone { display: none; } }   /* #378 */
 @media (max-width: 39.99em) {   /* salle commune : fenêtres reculées, pour que les voilages restent derrière les fauteuils (#393) */
@@ -1496,7 +1496,7 @@
   background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--paysage-monts) 50% var(--vue-y) / auto var(--vue-h, 400px) no-repeat,
     var(--paysage-loin) 50% var(--vue-y) / auto var(--vue-h, 400px) no-repeat, var(--ciel);
 }
-:root[data-theme="sombre"] .piece:is([data-avec-image], .piece-commune) .fenetre:not(.fenetre-dehors) { filter: brightness(0.9); }
+:root[data-theme="sombre"] .piece:is([data-avec-image], [data-meublee], .piece-commune) .fenetre:not(.fenetre-dehors) { filter: brightness(0.9); }
 /* Le logo haltère laisse la place à l'œil-de-bœuf : à gauche, à mi-hauteur */
 .piece-grenier .face-fond { display: block; }
 .piece-grenier .face-fond > * { position: absolute; left: 33%; top: 56%; translate: -50% -50%; }
@@ -1583,6 +1583,29 @@
   :root[data-saison="hiver"] .piece-commune .face-fond > .piece-picto { left: 78.5%; top: 20%; }
   :root[data-saison="hiver"] .piece-commune .face-fond > .pastille-bientot { left: 78.5%; top: 41%; }
 }
+
+/* ---------- Salles aménagées (#464) ----------
+   Grenier et huit salles des étages : murs à la chaux, lambris, pierre, parquets, tomettes et meubles de bois, calculés
+   en 3D (outils/salles/). Mur, sol et côtés prennent la place des couleurs unies : pas de calque de plus. Les meubles
+   sont à l'échelle de l'étage (--etage-h), comptés depuis le mur de gauche : sur téléphone, la pièce, plus étroite,
+   coupe le mur à droite, derrière la porte. Mêmes murs de jour comme de nuit. */
+.piece[data-meublee] .face-fond > * { display: none; }
+.piece[data-meublee] .face-fond { background-size: auto 100%; background-position: 0 0; background-repeat: no-repeat; }
+.piece[data-meublee] .face-sol { background-size: calc(var(--etage-h, 8rem) * 5 / 3) 100%; background-position: 0 0; background-repeat: no-repeat; }
+.piece[data-meublee] :is(.face-gauche, .face-droite) { background-size: 100% 100%; background-repeat: no-repeat; }
+.piece-grenier[data-meublee] .face-fond { background-size: cover; background-position: 50% 100%; }
+.piece-grenier[data-meublee] .face-sol { background-size: cover; background-position: 50% 50%; }
+.mobilier { bottom: 1px; left: calc(var(--x) * var(--etage-h, 8rem)); height: calc(var(--h) * var(--etage-h, 8rem)); background-size: auto 100%; background-position: 0 0; }
+.piece-grenier .mobilier { left: calc(50% + var(--x) * var(--etage-h, 8rem)); }
+/* pastilles et indices : même repère que les meubles, devant eux */
+.piece[data-meublee] .piece-calque { right: auto; width: calc(var(--etage-h, 8rem) * 5 / 3); transform: translateZ(calc(var(--p) * -0.08)); }
+.piece-grenier[data-meublee] .piece-calque { top: auto; left: calc(50% - var(--etage-h, 8rem) * 2); width: calc(var(--etage-h, 8rem) * 4); height: var(--etage-h, 8rem); }
+@media (max-width: 39.99em) { .mobilier-planning { bottom: calc(var(--etage-h, 8rem) * 0.3); } }
+@media (max-width: 39.99em) { .piece-grenier .piece-calque > * { left: var(--xt, var(--x)); top: var(--yt, var(--y)); } }
+/* l'étiquette descend sur la poutre : le pied des meubles reste visible */
+.piece[data-meublee] .piece-plaque { translate: 0 0.95rem; white-space: nowrap; }
+@media (min-width: 40em) { .piece[data-meublee] .piece-plaque { padding: 0.05rem 0.5rem; font-size: clamp(0.62rem, 0.5rem + 0.22vw, 0.78rem); } }
+:root[data-theme="sombre"] .piece[data-meublee] .face-sol { filter: brightness(0.86); }
 
 /* Souche de cheminée sur le toit (#340), au-dessus de la cheminée de la salle commune : pot en terre cuite,
    chapeau de pierre, briques ; un coussin de neige l'hiver. Tout est peint dans la boîte de l'élément (les

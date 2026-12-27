@@ -116,6 +116,7 @@ outils/nuage-competences/  construction du nuage (Python, Java, Gephi)
 outils/carte-zone/         composition de la carte (Python)
 outils/minitel/            écriture du service Minitel (Node, sans dépendance)
 outils/chalet/             textures du chalet enneigé de « Mon univers » et paysage provisoire (Node, sans dépendance)
+outils/salles/             murs, sols et meubles des salles de « Mon univers », modélisés en 3D (Python, Blender)
 tests/                     tests de bout en bout (Playwright), mode d'emploi dans tests/LISEZMOI.md
 .github/                   modèles de tickets et de merge requests, CODEOWNERS, vérifications
 .githooks/                 contrôles locaux : messages de commit, pages à jour
