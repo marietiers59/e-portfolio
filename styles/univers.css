@@ -1326,7 +1326,7 @@
 @media (prefers-reduced-motion: reduce) { .billet, .billet.sortie { animation: none; } }
 @media (max-width: 39.99em) {                 /* pièce en 4:3 sur téléphone : meubles un peu plus petits (#330) */
   /* Sapin et bergère amincis (#350), calés de part et d'autre : la cheminée reste dégagée */
-  .meuble-dracaena { left: -5%; height: 76%; }
+  .meuble-dracaena { --z: 0.96; left: 0.5%; bottom: -1.8%; height: 67%; }   /* au fond, derrière tout le voilage : à mi-profondeur, ses feuilles le traversaient (#436) */
   .meuble-sapin { left: 0.5%; height: 84%; aspect-ratio: 0.44; background-size: 100% 100%; }
   .meuble-sapin::after { background-size: 100% 100%; }
   .meuble-fauteuil, .table-vapeur:nth-child(3) { display: none; }   /* ni fauteuil de face ni troisième tasse : la porte est libre (#380) */
@@ -1442,7 +1442,7 @@
 }
 :root:not([data-saison="hiver"]) .cheminee-poinsettia { display: none; }   /* plante de l'hiver (#403) */
 @media (prefers-reduced-motion: no-preference) { :root:not([data-saison="ete"]) .meuble-cheminee > .cheminee-feu { animation: feu-vacille 1.7s ease-in-out infinite alternate; } }
-:root[data-saison="ete"] .meuble-cheminee > .cheminee-feu { background-image: url("../medias/univers/cheminee-buche.webp"); }   /* l'été : feu éteint, une bûche neuve (#419) */
+:root[data-saison="ete"] .meuble-cheminee > .cheminee-feu { background-image: url("../medias/univers/cheminee-buche.webp?v=2"); }   /* l'été : feu éteint, une bûche neuve (#419) */
 @keyframes feu-vacille { 0% { opacity: 0.85; scale: 1 0.97; } 35% { opacity: 1; scale: 1.02 1.03; } 70% { opacity: 0.9; scale: 0.99 1; } 100% { opacity: 1; scale: 1.01 1.04; } }
 /* Épaisseur de la cheminée (#414) : la façade avance d'un cinquième de la pièce (--z ci-dessus : 0.8). Ses flancs sont
    faits de tranches parallèles au mur, serrées de la façade au mur, comme les plis des voilages : des plans posés

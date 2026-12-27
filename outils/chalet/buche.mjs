@@ -13,7 +13,7 @@ const sortie = process.argv[2] ?? fileURLToPath(new URL('../../medias/univers/ch
 const h = graine(419);
 
 // Bûche couchée, vue un peu de côté : bout scié à droite (ellipse), l'autre bout arrondi dans l'ombre
-const XG = 93, XD = 190, Y = 499, R = 23, E = 13;                    // extrémités de l'axe, hauteur, rayon, aplatissement du bout
+const XG = 98, XD = 200, Y = 484, R = 26, E = 14;                    // extrémités de l'axe, hauteur, rayon, aplatissement du bout ; centrée dans l'âtre (#436)
 const corps = `M${XG} ${Y - R + 1}C${XG + 30} ${Y - R - 2} ${XD - 30} ${Y - R + 1} ${XD} ${Y - R}A${E} ${R} 0 0 1 ${XD} ${Y + R}C${XD - 34} ${Y + R + 2} ${XG + 26} ${Y + R - 1} ${XG} ${Y + R - 1}A${E - 2} ${R - 1} 0 0 1 ${XG} ${Y - R + 1}Z`;
 let s = `<defs>
   <linearGradient id="ecorce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(28 20% 40%)"/><stop offset=".22" stop-color="hsl(29 24% 48%)"/><stop offset=".6" stop-color="hsl(25 24% 31%)"/><stop offset="1" stop-color="hsl(22 26% 14%)"/></linearGradient>
@@ -22,9 +22,9 @@ let s = `<defs>
   <radialGradient id="jour" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="hsl(34 22% 62% / .3)"/><stop offset="1" stop-color="hsl(34 20% 50% / 0)"/></radialGradient>
   <radialGradient id="pose"><stop offset="0" stop-color="hsl(20 20% 3% / .75)"/><stop offset="1" stop-color="hsl(20 20% 3% / 0)"/></radialGradient>
   <clipPath id="c"><path d="${corps}"/></clipPath><clipPath id="b"><ellipse cx="${XD}" cy="${Y}" rx="${E}" ry="${R}"/></clipPath></defs>`;
-s += '<rect x="70" y="400" width="160" height="140" fill="url(#jour)"/><ellipse cx="146" cy="537" rx="68" ry="6" fill="url(#pose)"/>';
+s += '<rect x="70" y="400" width="160" height="140" fill="url(#jour)"/><ellipse cx="150" cy="537" rx="68" ry="6" fill="url(#pose)"/>';
 // chenets : barre, pieds, montant à boule
-for (const x of [112, 172]) s += `<path d="M${x - 9} 538Q${x - 7} 526 ${x} 525Q${x + 7} 526 ${x + 9} 538" fill="none" stroke="url(#fonte)" stroke-width="4.2" stroke-linecap="round"/><rect x="${x - 2.6}" y="518" width="5.2" height="10" fill="url(#fonte)"/>`;
+for (const x of [118, 182]) s += `<path d="M${x - 9} 538Q${x - 7} 526 ${x} 525Q${x + 7} 526 ${x + 9} 538" fill="none" stroke="url(#fonte)" stroke-width="4.2" stroke-linecap="round"/><rect x="${x - 2.6}" y="${Y + R - 4}" width="5.2" height="${532 - Y - R}" fill="url(#fonte)"/>`;
 s += `<path d="${corps}" fill="url(#ecorce)"/><g clip-path="url(#c)">`;
 // écorce : plaques allongées, séparées de crevasses sombres, une arête claire au-dessus de chacune
 for (let i = 0; i < 150; i++) {
