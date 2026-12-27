@@ -1068,6 +1068,7 @@ test.describe('salle commune meublée (#330)', () => {
   });
 
   test('tapis et fauteuil toute l\'année ; sapin du 6 décembre à l\'Épiphanie ; cadeau le 25/12 seulement', async ({ page }) => {
+    test.setTimeout(60_000);   // cinq chargements complets de la page : 25 à 30 s sur les serveurs de GitHub (#453)
     await page.setViewportSize({ width: 1600, height: 900 });
     for (const [q, sapin, cadeau] of [['ete', false, false], ['hiver:noel', true, false], ['hiver:jour-de-noel', true, true], ['hiver:berger', true, false]]) {
       await page.goto(`pages/univers.html?saison=${q}`);
@@ -1184,6 +1185,7 @@ test('CV vidéo : page « vidéo seule » avec le bouton vers le site, et bouton
 });
 
 test('« let it snow » : stalactites sur la seule barre de navigation, cassables ; givre qui se reforme ; maison épargnée (#361)', async ({ page }) => {
+  test.setTimeout(60_000);   // l'attente du givre seule peut prendre 25 s
   await page.goto('pages/univers.html');
   await page.locator('#formulaire-contact textarea[name="message"]').fill('let it snow');
   await expect(page.locator('.ng-givre')).toBeAttached();
