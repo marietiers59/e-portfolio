@@ -812,7 +812,7 @@
         + [0.97, 0.935, 0.9, 0.865, 0.83, 0.805].map((z) => plan('tranche g', z) + plan('tranche d', z)).join('')
         + [0.785, 0.77, 0.755, 0.74].map((z) => plan('tablette', z)).join('');
       boiteCommune.append(volume, cheminee);
-      for (const nom of ['sapin', 'dracaena', 'cadeaux', 'cadeau', 'fauteuil', 'table', 'fauteuil-gauche', 'fauteuil-droite']) {   // trois fauteuils en arc autour de la table (#351)
+      for (const nom of ['sapin', 'dracaena', 'cadeaux', 'cadeau', 'fauteuil', 'table', 'fauteuil-gauche', 'fauteuil-droite', 'musique']) {   // trois fauteuils en arc autour de la table (#351) ; pupitre et violon le 21 juin (#471)
         const m = document.createElement(nom === 'cadeau' ? 'button' : 'span');
         m.className = `meuble meuble-${nom}`;
         if (nom === 'cadeau') {                                   // le 25/12, un billet à ouvrir (#330)

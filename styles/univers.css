@@ -1349,6 +1349,10 @@
 }
 :root:not([data-fete="sapin"], [data-fete="nuit-de-noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-sapin,
 :root:not([data-fete="jour-de-noel"]) :is(.meuble-cadeau, .meuble-cadeaux) { display: none; }
+/* Fête de la musique (#471) : pupitre, partitions, tabouret et violon, entre la plante et la cheminée, le seul 21 juin (outils/salles/musique.py) */
+.meuble-musique { --image: url("../medias/univers/musique.webp"); --z: 0.42; left: 19.2%; height: 58%; aspect-ratio: 355 / 484; }
+:root:not([data-fete="lampions"][data-lampions="bariole"]) .meuble-musique { display: none; }
+:root[data-lampions="bariole"] .piece-commune .piece-plaque { translate: 0 0.95rem; }   /* le nom de la salle, sur la poutre, ne cache pas le tabouret */
 :root[data-theme="sombre"] .meuble { filter: brightness(0.86); }
 :root[data-theme="sombre"] .meuble-sapin::after { filter: brightness(1.25); }
 @media (prefers-reduced-motion: no-preference) {
@@ -1418,6 +1422,7 @@
   .meuble-table { --image: url("../medias/univers/table-mug-deux.webp?v=2"); height: 21%; right: 18.5%; --z: 0.18; }   /* devant : les tasses restent visibles */
   /* pièce étroite : les deux bergères de profil, amincies, encadrent la table de près */
   .meuble-fauteuil-gauche, .meuble-fauteuil-droite { height: 37%; aspect-ratio: 0.72; background-size: 100% 100%; }
+  .meuble-musique { left: 21%; height: 39%; --z: 0.2; }   /* devant le coin de la cheminée */
   .meuble-fauteuil-gauche { left: 44%; --z: 0.28; }   /* écarté de celui d'en face, quitte à couvrir un coin de cheminée (#374) */
   .meuble-fauteuil-droite { --image: url("../medias/univers/fauteuil-profil-plaid.webp?v=3"); right: 0%; --z: 0.3; }
   .piece-commune .piece-plaque { translate: -14.5vw 0; }   /* l'étiquette sous le sapin : elle cachait le tapis (#374) */
