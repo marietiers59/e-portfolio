@@ -800,21 +800,23 @@
     }
     // Pâques (#309) : deux lapins, deux poules suitées de poussins, œufs colorés dans des touffes d'herbe
     // [abscisse, profondeur, hauteur (en largeurs de maison), sorte, variante, sens]
+    // à l'échelle de la maison (#451) : une poule ou un lapin arrive à peine au quart d'un étage
     if (fete === 'paques') {
       const BETES = large.matches
-        ? [[-0.2, 0.9, 0.085, 'lapin', 'assis', 1], [1.14, 0.5, 0.08, 'lapin', 'broute', 1],
-          [0.16, 1.6, 0.11, 'poule', 'rousse', 1], [0.92, 1.3, 0.1, 'poule', 'blanche', -1],
-          [0.04, 0.5, 0.06, 'oeufs', 'a', 1], [0.62, 1.9, 0.055, 'oeufs', 'b', 1], [-0.44, -0.4, 0.06, 'oeufs', 'c', 1],
-          [1.3, -0.3, 0.06, 'oeufs', 'a', -1], [1.02, 2.2, 0.055, 'oeufs', 'c', -1]]
-        : [[0.08, 1.4, 0.1, 'lapin', 'assis', 1], [0.78, 1.1, 0.14, 'poule', 'rousse', -1],
-          [0.42, 1.9, 0.09, 'oeufs', 'a', 1], [0.94, 0.4, 0.09, 'oeufs', 'c', -1]];
+        ? [[-0.085, 1.1, 0.032, 'lapin', 'assis', 1], [1.1, 1.1, 0.03, 'lapin', 'broute', 1],
+          [0.16, 1.6, 0.04, 'poule', 'rousse', 1], [0.92, 1.3, 0.038, 'poule', 'blanche', -1],
+          [0.04, 0.9, 0.024, 'oeufs', 'a', 1], [0.62, 1.9, 0.023, 'oeufs', 'b', 1], [-0.44, -0.4, 0.024, 'oeufs', 'c', 1],
+          [1.3, -0.3, 0.024, 'oeufs', 'a', -1], [1.02, 2.2, 0.023, 'oeufs', 'c', -1]]
+        : [[0.6, 0.7, 0.075, 'lapin', 'assis', 1], [0.8, 1.1, 0.1, 'poule', 'rousse', -1],
+          [0.48, 1.7, 0.06, 'oeufs', 'a', 1], [0.94, 0.4, 0.06, 'oeufs', 'c', -1]];
       BETES.forEach(([fx, fz, fh, sorte, variante, sens], i) => {
         const b = document.createElement('span');
         b.className = `chalet-bete chalet-${sorte}`;
         b.dataset.variante = variante;
         b.dataset.place = [fx, fz, fh].join(' ');
         b.style.setProperty('--sens', sens);
-        b.style.setProperty('--delai', `${(-i * 3.7).toFixed(1)}s`);          // mouvements décalés
+        b.style.setProperty('--delai', `${(-i * 7.3).toFixed(1)}s`);          // mouvements décalés, et jamais au même rythme (#451)
+        b.style.setProperty('--duree', `${36 + (i * 7) % 11}s`);
         b.setAttribute('aria-hidden', 'true');
         maison.append(b);
       });
