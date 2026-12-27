@@ -607,14 +607,28 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(r.ns).toBe(0);                               // fond de la scène jamais repeint
   });
 
-  test('lampadaire : éteint et translucide le jour, allumé la nuit (#420)', async ({ page }) => {
-    for (const [theme, translucide] of [['clair', true], ['sombre', false]]) {
-      await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
-      await page.goto('pages/univers.html?saison=ete');
+  test('lampadaire : allumé seulement sous un ciel de nuit, donc jamais hors hiver (#420, #446)', async ({ page }) => {
+    for (const [theme, saison, eteint] of [['clair', 'hiver', true], ['sombre', 'hiver', false], ['clair', 'ete', true], ['sombre', 'ete', true], ['sombre', 'printemps', true], ['sombre', 'automne', true]]) {
+      await page.goto(`pages/univers.html?saison=${saison}`);
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
       const lire = (sel, prop) => page.locator(sel).first().evaluate((e, p) => getComputedStyle(e)[p], prop);
-      expect(Number(await lire('.chalet-lampadaire .verre-coeur', 'stopOpacity')) < 0.5).toBe(translucide);
-      expect(await lire('.chalet-halo', 'display')).toBe(translucide ? 'none' : 'block');
+      expect(Number(await lire('.chalet-lampadaire .verre-coeur', 'stopOpacity')) < 0.5, `${saison} ${theme}`).toBe(eteint);
+      expect(await lire('.chalet-halo', 'display')).toBe(eteint ? 'none' : 'block');
     }
+  });
+  test('salles pas encore aménagées : mêmes couleurs en clair et en sombre (#446)', async ({ page }) => {
+    await page.goto('pages/univers.html?saison=ete');
+    const lire = (theme) => page.evaluate((t) => {
+      document.documentElement.dataset.theme = t;
+      return [...document.querySelectorAll('.piece:not([data-avec-image], .piece-commune)')].flatMap((p) =>
+        [...p.querySelectorAll('.face, .piece-picto, .porte-fond, .voilage > span, .fenetre:not(.fenetre-dehors)')].map((e) => {
+          const c = getComputedStyle(e);
+          return [p.dataset.piece, e.className.baseVal ?? e.className, c.backgroundImage, c.backgroundColor, c.stroke, c.filter].join(' | ');
+        }));
+    }, theme);
+    const clair = await lire('clair');
+    expect(clair.length).toBeGreaterThan(40);
+    expect(await lire('sombre')).toEqual(clair);
   });
   test("œil-de-bœuf : les montagnes de l'arrière-plan hors hiver (#421)", async ({ page }) => {
     for (const saison of ['printemps', 'ete', 'automne']) {
@@ -877,7 +891,10 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(Math.abs(vagues - Math.round(vagues))).toBeLessThan(0.02);                        // vagues entières : aucun lampion coupé
     const flamme = () => page.locator('.chalet-lampions-avant').evaluate((e) => getComputedStyle(e, '::after').backgroundImage);
     await page.evaluate(() => { document.documentElement.dataset.theme = 'sombre'; });
-    expect(await flamme()).toContain('lampions-lueur-b.webp');                               // la nuit seulement (#426)
+    expect(await flamme()).toBe('none');                                                      // paysage de jour : éteints, même en thème sombre (#446)
+    await page.evaluate(() => { document.documentElement.dataset.saison = 'hiver'; });
+    expect(await flamme()).toContain('lampions-lueur-b.webp');                               // sous un ciel de nuit seulement (#426)
+    await page.evaluate(() => { document.documentElement.dataset.saison = 'ete'; });
     await page.evaluate(() => { document.documentElement.dataset.theme = 'clair'; });
     expect(await flamme()).toBe('none');
     await expect(page.locator('.chalet-lampe')).toHaveCount(1);                       // le lampadaire, toute l'année
