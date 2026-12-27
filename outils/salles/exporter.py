@@ -53,7 +53,7 @@ for salle, g in groupes.items():
         (x0, y0, x1, y1), d = pied(im, haut); im.crop((x0, y0, x1, y1)).save(f'{dst}/{salle}-{nom}.webp', quality=84, method=6, alpha_quality=90)
         z = min(.96, max(.03, 1 - (1 if ou == 'pc' else 1.25 if gr else d) / prof))
         x = x0 / PPM - M - (larg / 2 if gr else 0); h = (y1 - y0) / PPM / H; tel = 1                       # tel : 1 = pareil sur téléphone
-        if nom == 'fond' and 'appoint' in parts: tel = round((COUPE - (.03 if salle == "piste" else RECUL.get(salle, 0)) - x) * PPM / (x1 - x0), 4)              # part de l'image gardée
+        if nom == 'fond' and 'appoint' in parts: tel = round((COUPE - {'piste': .03, 'bibliotheque': .07}.get(salle, RECUL.get(salle, 0)) - x) * PPM / (x1 - x0), 4)              # part de l'image gardée
         if ou == 'pc': tel = 0
         elif ou: x, h = ou[0] * H, h * ou[1]; tel = -1                                                    # téléphone seulement
         P.setdefault(salle, []).append((nom, round(x / H, 4), round(h, 4), f'{x1 - x0} / {y1 - y0}', round(z, 3), tel)); print(salle, P[salle][-1])
