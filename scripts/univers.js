@@ -316,8 +316,8 @@
       }
     }
     // conifères : image 144 × 240 ; arbres à feuilles caduques : 240 × 240 (#312) ;
-    // lapins 120 × 90, poules 220 × 130, œufs 140 × 80
-    const PROPORTIONS = { lapin: 4 / 3, poule: 22 / 13, oeufs: 7 / 4, joncs: 1 };
+    // lapins 120 × 90, poules 220 × 130, œufs 140 × 80, citrouilles 240 × 224 (la grosse) et 180 × 236 (la pile)
+    const PROPORTIONS = { grosse: 240 / 224, pile: 180 / 236, lapin: 4 / 3, poule: 22 / 13, oeufs: 7 / 4, joncs: 1 };
     const CADUCS = ['erable', 'pommier', 'cerisier'];
     maison.querySelectorAll('.chalet-sapin, .chalet-bete').forEach((a) => {
       let fx, fz, fh;
@@ -325,7 +325,7 @@
         const [u, v, hh] = a.dataset.sol.split(' ').map(Number);
         fx = u * (1 + 2 * marge) - marge; fz = (devant - (1 - v) * prof) / p; fh = hh;
       } else [fx, fz, fh] = a.dataset.place.split(' ').map(Number);
-      const sorte = Object.keys(PROPORTIONS).find((k) => a.classList.contains(`chalet-${k}`));
+      const sorte = Object.keys(PROPORTIONS).find((k) => k === a.dataset.variante || a.classList.contains(`chalet-${k}`));
       const h = L * fh, w = h * (sorte ? PROPORTIONS[sorte] : CADUCS.includes(a.dataset.essence) ? 1 : 0.6);
       a.style.height = `${h.toFixed(0)}px`;
       a.style.width = `${w.toFixed(0)}px`;
@@ -458,6 +458,14 @@
       [5.59, -5.39, 4.2, 'hsl(330 50% 82%)', 2.2], [5.59, -4.84, 4.6], [5.59, -5.9, 4.6]] },
     { nom: 'pleiades', etoiles: [[3.791, 24.1, 2.9], [3.82, 24.05, 3.6], [3.748, 24.11, 3.7], [3.763, 24.37, 3.9],
       [3.772, 23.95, 4.2], [3.753, 24.47, 4.3], [3.82, 24.14, 5]], voile: 1 },
+    // printemps, été, automne (#448)
+    { nom: 'lion', etoiles: [[10.139, 11.97, 1.4, 'hsl(212 80% 92%)'], [10.122, 16.76, 3.5], [10.333, 19.84, 2], [10.278, 23.42, 3.4], [9.879, 26.01, 3.9],
+      [9.764, 23.77, 3], [11.235, 20.52, 2.6], [11.237, 15.43, 3.3], [11.818, 14.57, 2.1]] },
+    { nom: 'cygne', etoiles: [[20.69, 45.28, 1.25], [20.37, 40.26, 2.2], [20.77, 33.97, 2.5], [19.75, 45.13, 2.9], [19.512, 27.96, 3.1, 'hsl(36 90% 76%)'],
+      [19.938, 35.08, 3.9], [21.216, 30.23, 3.2], [19.285, 53.37, 3.8], [19.495, 51.73, 3.8]] },
+    { nom: 'lyre', etoiles: [[18.616, 38.78, 0, 'hsl(212 90% 90%)'], [18.746, 37.61, 4.3], [18.908, 36.9, 4.3], [18.982, 32.69, 3.2], [18.835, 33.36, 3.5], [18.739, 39.67, 4.6]] },
+    { nom: 'pegase', etoiles: [[23.079, 15.21, 2.5], [23.063, 28.08, 2.4, 'hsl(28 90% 76%)'], [0.22, 15.18, 2.8], [0.14, 29.09, 2.1], [21.736, 9.88, 2.4],
+      [22.691, 10.83, 3.4], [22.17, 6.2, 3.5], [22.717, 30.22, 2.9]] },
   ];
   /* Place des constellations (#371) : chacune entière, dans le ciel laissé libre par le toit, les montagnes et
      la barre du haut. Avant, leur place était fixe : la montagne coupait Orion et le bord du haut la Grande
@@ -468,10 +476,18 @@
      est basse au nord-nord-est (à gauche), Orion se lève à l'est-sud-est (à droite), les Pléiades au-dessus de lui,
      Cassiopée très haut à gauche. Inclinaison de chaque figure et taille relative sont calculées pour cette heure ;
      seules les distances entre elles sont resserrées, un demi-tour d'horizon ne tenant pas dans l'image. */
-  const LATITUDE = 50.4, HEURE_SIDERALE = 1.55;
+  /* Les autres saisons ont leur propre ciel (#448), au même endroit : 15 avril à 22 h (Lion au sud-est, Grande Ourse
+     très haut), 21 juin à 23 h (Cygne et Lyre à l'est, Cassiopée basse au nord), 31 octobre à 20 h (Pégase au sud-est). */
+  const LATITUDE = 50.4;
+  const { heure: HEURE_SIDERALE, gauche: AGAUCHE, droite: ADROITE, hautGauche: HAUT_GAUCHE, hautDroite: HAUT_DROITE } = {
+    hiver: { heure: 1.55, gauche: 'grande-ourse', droite: 'orion', hautGauche: 'cassiopee', hautDroite: 'pleiades' },
+    printemps: { heure: 9.75, gauche: 'grande-ourse', droite: 'lion' },
+    ete: { heure: 15.1, gauche: 'cassiopee', droite: 'cygne', hautDroite: 'lyre' },
+    automne: { heure: 21.7, gauche: 'grande-ourse', droite: 'pegase', hautGauche: 'cassiopee' },
+  }[saison] ?? { heure: 1.55, gauche: 'grande-ourse', droite: 'orion' };
   const PREFERES = {                             // abscisse, en part de la largeur : écran large / téléphone
-    large: { 'grande-ourse': 0.16, orion: 0.84, cassiopee: 0.04, pleiades: 0.9 },
-    etroit: { 'grande-ourse': 0.14, orion: 0.86, cassiopee: 0.12, pleiades: 0.92 },
+    large: { [AGAUCHE]: 0.16, [ADROITE]: 0.84, [HAUT_GAUCHE]: 0.04, [HAUT_DROITE]: 0.9 },
+    etroit: { [AGAUCHE]: 0.14, [ADROITE]: 0.86, [HAUT_GAUCHE]: 0.12, [HAUT_DROITE]: 0.92 },
   };
   function figure(c) {                           // étoiles en degrés autour du centre de leur cadre, telles qu'on les voit à cette heure
     const rad = Math.PI / 180, zoom = c.voile ? 2.2 : 1;                          // les Pléiades, minuscules, un peu agrandies
@@ -532,12 +548,12 @@
       return null;
     };
     const retenir = (nom, p) => { if (p) { places[nom] = p; pris.push(p); } };
-    // Grande Ourse à gauche, Orion à droite, à la même échelle : celle de la plus à l'étroit
+    // les deux grandes figures (l'hiver, Grande Ourse à gauche, Orion à droite), à la même échelle : celle de la plus à l'étroit
     const gauche = { x: [0, cx], y: Infinity }, droite = { x: [cx, W], y: Infinity };
     const kMax = Math.min(12, W / (large_ ? 110 : 50));
-    const k = Math.min(...[poser('grande-ourse', kMax, gauche), poser('orion', kMax, droite)].map((p) => p?.k ?? kMax));
-    retenir('grande-ourse', poser('grande-ourse', k, gauche));
-    retenir('orion', poser('orion', k, droite));
+    const k = Math.min(...[poser(AGAUCHE, kMax, gauche), poser(ADROITE, kMax, droite)].map((p) => p?.k ?? kMax));
+    retenir(AGAUCHE, poser(AGAUCHE, k, gauche));
+    retenir(ADROITE, poser(ADROITE, k, droite));
     // Étoile du berger : le coin de ciel le plus dégagé, le plus loin possible des constellations
     let astre = null;
     for (let x = 34; x <= W - 34; x += 8) {
@@ -548,9 +564,9 @@
       }
     }
     if (astre) pris.push(astre);
-    const { 'grande-ourse': ourse, orion } = places;
-    if (orion) retenir('pleiades', poser('pleiades', k, { x: [orion.x, W], y: orion.y }));
-    if (ourse) retenir('cassiopee', poser('cassiopee', k, { x: [0, ourse.x], y: ourse.y }));
+    const { [AGAUCHE]: g, [ADROITE]: d } = places;
+    if (d && HAUT_DROITE) retenir(HAUT_DROITE, poser(HAUT_DROITE, k, { x: [d.x, W], y: d.y }));
+    if (g && HAUT_GAUCHE) retenir(HAUT_GAUCHE, poser(HAUT_GAUCHE, k, { x: [0, g.x], y: g.y }));
     return { places, astre };
   }
   function calqueConstellations(W, H, large_, { places, astre }) {
@@ -567,7 +583,7 @@
       ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
     };
     for (const p of Object.values(places)) assombrir(p.x, p.y, p.l * 1.4 + 16, p.h * 1.4 + 16, 0.6);
-    if (astre && document.documentElement.dataset.fete) assombrir(astre.x, astre.y, 105, 105, 0.94);
+    if (astre && hiver && document.documentElement.dataset.fete) assombrir(astre.x, astre.y, 105, 105, 0.94);
     for (const c of CONSTELLATIONS) {
       const p = places[c.nom];
       if (!p) continue;
@@ -801,6 +817,21 @@
         b.style.setProperty('--delai', `${(-i * 3.7).toFixed(1)}s`);          // mouvements décalés
         b.setAttribute('aria-hidden', 'true');
         maison.append(b);
+      });
+    }
+    // 31 octobre (#449) : une grosse citrouille creusée d'un côté du parvis, une petite sur une moyenne de l'autre
+    // [abscisse, profondeur, hauteur (en largeurs de maison), dessin]
+    if (fete === 'citrouilles') {
+      const CITROUILLES = large.matches
+        ? [[0.955, 1.15, 0.08, 'grosse'], [0.03, 1.15, 0.092, 'pile']]
+        : [[0.87, 0.8, 0.15, 'grosse'], [0.65, 0.95, 0.17, 'pile']];   // à droite : les boutons de zoom occupent la gauche
+      CITROUILLES.forEach(([fx, fz, fh, variante]) => {
+        const c = document.createElement('span');
+        c.className = 'chalet-bete chalet-citrouille';
+        c.dataset.variante = variante;
+        c.dataset.place = [fx, fz, fh].join(' ');
+        c.setAttribute('aria-hidden', 'true');
+        maison.append(c);
       });
     }
     // Été (#310) : lampions en guirlande tout autour de la maison (façade, deux flancs, arrière)

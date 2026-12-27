@@ -54,6 +54,7 @@
     { nom: 'lampions', du: [6, 21], au: [6, 21] },
     { nom: 'lampions', du: [7, 14], au: [7, 14] },
     { nom: 'lampions', du: [7, 21], au: [7, 21] },
+    { nom: 'citrouilles', du: [10, 31], au: [10, 31] },                // trois citrouilles creusées sur le parvis (#449)
   ];
   // Lampions bleu, blanc, rouge, le 14 juillet (#426) ; bariolés le 21 juin, jaune et rouge le 21 juillet
   const LAMPIONS = [
@@ -252,9 +253,9 @@
     const anglais = (racine.lang || '').startsWith('en');
     const NOMS = anglais
       ? { auto: 'Season: today', hiver: 'Winter', 'hiver:noel': 'Winter + sleigh', 'hiver:jour-de-noel': 'Winter + Christmas Day', 'hiver:berger': 'Winter + evening star', printemps: 'Spring',
-        'printemps:paques': 'Spring + Easter', ete: 'Summer', 'ete:lampions': 'Summer + 14 July lanterns', 'ete:lampions:bariole': 'Summer + 21 June lanterns', 'ete:lampions:belge': 'Summer + 21 July lanterns', automne: 'Autumn' }
+        'printemps:paques': 'Spring + Easter', ete: 'Summer', 'ete:lampions': 'Summer + 14 July lanterns', 'ete:lampions:bariole': 'Summer + 21 June lanterns', 'ete:lampions:belge': 'Summer + 21 July lanterns', automne: 'Autumn', 'automne:citrouilles': 'Autumn + 31 October pumpkins' }
       : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:noel': 'Hiver + traîneau', 'hiver:jour-de-noel': 'Hiver + jour de Noël', 'hiver:berger': 'Hiver + étoile du berger', printemps: 'Printemps',
-        'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions du 14 juillet', 'ete:lampions:bariole': 'Été + lampions du 21 juin', 'ete:lampions:belge': 'Été + lampions du 21 juillet', automne: 'Automne' };
+        'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions du 14 juillet', 'ete:lampions:bariole': 'Été + lampions du 21 juin', 'ete:lampions:belge': 'Été + lampions du 21 juillet', automne: 'Automne', 'automne:citrouilles': 'Automne + citrouilles du 31 octobre' };
     const style = document.createElement('style');
     style.textContent = `
       /* caché dans le bas du pied du lampadaire de la page Mon univers (#312) : invisible, mais un clic

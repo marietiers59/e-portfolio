@@ -234,17 +234,20 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('[data-total-lettres]')).toHaveText('eleven');
   });
 
-  test('toute l\'année : la même maison ; au printemps, paysage en fleurs, sans neige ni nuit (#312)', async ({ page }) => {
+  test('toute l\'année : la même maison ; au printemps, paysage en fleurs, sans neige (#312), étoilé en thème sombre (#448)', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await fixerDate(page, '2027-04-10T22:00:00');
     await page.goto('pages/univers.html');
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'printemps');
     await expect(page.locator('html')).not.toHaveAttribute('data-fete', /./);
     await expect(page.locator('.chalet-lampe, .chalet-pente-g, .chalet-faite')).toHaveCount(3);
-    expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('paysage-printemps.webp');
+    expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('paysage-printemps-nuit.webp');
     await expect(page.locator('.neige-manteau, .neige-pan')).toHaveCount(0);       // pas de neige sur le toit (#369)
-    const fond = await page.locator('.univers-scene').evaluate((e) => getComputedStyle(e).backgroundImage);
-    expect(fond).not.toContain('data:image/png');                                 // ciel bleu, même en thème sombre
+    const etoiles = () => page.locator('.univers-voute').evaluate((e) => getComputedStyle(e).backgroundImage);
+    expect(await etoiles()).toContain('data:image/png');                          // thème sombre : une vraie nuit (#448)
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'clair'; });
+    expect(await etoiles()).not.toContain('data:image/png');
+    expect(await page.locator('.chalet-decor').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('paysage-printemps.webp');
     const arbres = await page.locator('.chalet-sapin').evaluateAll((l) => l.map((e) => getComputedStyle(e).backgroundImage));
     for (const nom of ['arbre-cerisier-printemps', 'arbre-pommier-printemps', 'arbre-erable-printemps', 'arbre-epicea-vert', 'arbre-sapin-vert']) expect(arbres.some((b) => b.includes(nom)), nom).toBe(true);
     await expect(page.locator('.maison-socle')).toBeHidden();
@@ -607,14 +610,37 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(r.ns).toBe(0);                               // fond de la scène jamais repeint
   });
 
-  test('lampadaire : allumé seulement sous un ciel de nuit, donc jamais hors hiver (#420, #446)', async ({ page }) => {
-    for (const [theme, saison, eteint] of [['clair', 'hiver', true], ['sombre', 'hiver', false], ['clair', 'ete', true], ['sombre', 'ete', true], ['sombre', 'printemps', true], ['sombre', 'automne', true]]) {
+  test('lampadaire : allumé la nuit (thème sombre), éteint le jour, en toute saison (#420, #446, #448)', async ({ page }) => {
+    for (const saison of ['hiver', 'printemps', 'ete', 'automne']) {
       await page.goto(`pages/univers.html?saison=${saison}`);
-      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
-      const lire = (sel, prop) => page.locator(sel).first().evaluate((e, p) => getComputedStyle(e)[p], prop);
-      expect(Number(await lire('.chalet-lampadaire .verre-coeur', 'stopOpacity')) < 0.5, `${saison} ${theme}`).toBe(eteint);
-      expect(await lire('.chalet-halo', 'display')).toBe(eteint ? 'none' : 'block');
+      for (const [theme, eteint] of [['clair', true], ['sombre', false]]) {
+        await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+        const lire = (sel, prop) => page.locator(sel).first().evaluate((e, p) => getComputedStyle(e)[p], prop);
+        expect(Number(await lire('.chalet-lampadaire .verre-coeur', 'stopOpacity')) < 0.5, `${saison} ${theme}`).toBe(eteint);
+        expect(await lire('.chalet-halo', 'display')).toBe(eteint ? 'none' : 'block');
+        expect((await lire('.chalet-decor', 'backgroundImage')).includes('-nuit.webp')).toBe(!eteint);
+      }
     }
+  });
+  test('constellations de la saison, entières dans le ciel libre (#448)', async ({ page }) => {
+    for (const [saison, noms] of [['printemps', ['grande-ourse', 'lion']], ['ete', ['cassiopee', 'cygne']], ['automne', ['grande-ourse', 'pegase']]]) {
+      await page.goto(`pages/univers.html?saison=${saison}`);
+      await expect.poll(() => page.locator('.univers-scene').evaluate((e, l) => l.every((n) => JSON.parse(e.dataset.ciel ?? '{}')[n]), noms), saison).toBe(true);
+    }
+  });
+  test('31 octobre : trois citrouilles creusées sur le parvis, bougies allumées la nuit seulement (#449)', async ({ page }) => {
+    await fixerDate(page, '2027-10-31T15:00:00');
+    await page.goto('pages/univers.html');
+    await expect(page.locator('html')).toHaveAttribute('data-fete', 'citrouilles');
+    await expect(page.locator('.chalet-citrouille')).toHaveCount(2);                          // la grosse ; la petite sur la moyenne
+    const bougies = () => page.locator('.chalet-citrouille').evaluateAll((l) => l.map((e) => getComputedStyle(e, '::after')).map((c) => c.content !== 'none' && c.backgroundImage.includes('-lueur.webp')));
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'clair'; });
+    expect(await bougies()).toEqual([false, false]);
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'sombre'; });
+    expect(await bougies()).toEqual([true, true]);
+    await fixerDate(page, '2027-11-01T15:00:00');
+    await page.reload();
+    await expect(page.locator('.chalet-citrouille')).toHaveCount(0);
   });
   test('salles pas encore aménagées : mêmes couleurs en clair et en sombre (#446)', async ({ page }) => {
     await page.goto('pages/univers.html?saison=ete');
@@ -622,8 +648,8 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       document.documentElement.dataset.theme = t;
       return [...document.querySelectorAll('.piece:not([data-avec-image], .piece-commune)')].flatMap((p) =>
         [...p.querySelectorAll('.face, .piece-picto, .porte-fond, .voilage > span, .fenetre:not(.fenetre-dehors)')].map((e) => {
-          const c = getComputedStyle(e);
-          return [p.dataset.piece, e.className.baseVal ?? e.className, c.backgroundImage, c.backgroundColor, c.stroke, c.filter].join(' | ');
+          const c = getComputedStyle(e);                    // le paysage vu par les fenêtres, lui, suit la nuit (#448)
+          return [p.dataset.piece, e.className.baseVal ?? e.className, e.matches('.fenetre') ? '' : c.backgroundImage, c.backgroundColor, c.stroke, c.filter].join(' | ');
         }));
     }, theme);
     const clair = await lire('clair');
@@ -891,10 +917,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(Math.abs(vagues - Math.round(vagues))).toBeLessThan(0.02);                        // vagues entières : aucun lampion coupé
     const flamme = () => page.locator('.chalet-lampions-avant').evaluate((e) => getComputedStyle(e, '::after').backgroundImage);
     await page.evaluate(() => { document.documentElement.dataset.theme = 'sombre'; });
-    expect(await flamme()).toBe('none');                                                      // paysage de jour : éteints, même en thème sombre (#446)
-    await page.evaluate(() => { document.documentElement.dataset.saison = 'hiver'; });
-    expect(await flamme()).toContain('lampions-lueur-b.webp');                               // sous un ciel de nuit seulement (#426)
-    await page.evaluate(() => { document.documentElement.dataset.saison = 'ete'; });
+    expect(await flamme()).toContain('lampions-lueur-b.webp');                               // la nuit seulement (#426)
     await page.evaluate(() => { document.documentElement.dataset.theme = 'clair'; });
     expect(await flamme()).toBe('none');
     await expect(page.locator('.chalet-lampe')).toHaveCount(1);                       // le lampadaire, toute l'année
