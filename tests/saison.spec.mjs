@@ -663,6 +663,16 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       expect(await page.locator('.chalet-lampions-avant').evaluate((e) => getComputedStyle(e).backgroundImage), date).toContain(image);
     }
   });
+  test('téléphone : le Dracaena se tient derrière tout le voilage, sans le traverser (#436)', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 839 });
+    await page.goto('pages/univers.html?saison=ete');
+    const fond = (sel) => page.locator(`.piece-commune ${sel}`).evaluateAll((es) => es.map((e) => {   // profondeur dans la pièce
+      let z = 0; for (let n = e; !n.matches('.piece-boite'); n = n.parentElement) z += new DOMMatrix(getComputedStyle(n).transform).m43;
+      return z;
+    }));
+    const [plante] = await fond('.meuble-dracaena');
+    expect(plante).toBeLessThan(Math.min(...await fond('.voilage-g > span')));
+  });
   test("Dracaena à la place du sapin, bûche neuve l'été, feu allumé sinon (#418, #419)", async ({ page }) => {
     for (const [saison, sapin, foyer] of [['hiver:noel', true, 'cheminee-feu'], ['hiver', false, 'cheminee-feu'], ['printemps', false, 'cheminee-feu'], ['ete', false, 'cheminee-buche'], ['automne', false, 'cheminee-feu']]) {
       await page.goto(`pages/univers.html?saison=${saison}`);
