@@ -322,28 +322,54 @@ const NUIT = '<filter id="nuit" color-interpolation-filters="sRGB"><feColorMatri
 const deNuit = (corps) => `${NUIT}<g filter="url(#nuit)">${corps}</g>`;
 
 /* ---------- Arbres à feuilles caduques : érable, pommier, cerisier (240 × 240) ----------
-   Un squelette par essence, tiré d'un hasard fixe : c'est le même arbre en toute saison. */
+   Un squelette par essence, tiré d'un hasard fixe : c'est le même arbre en toute saison. Port montant (#457) : le tronc
+   monte jusqu'à la cime, les branches s'étagent le long et se redressent, le houppier est ovoïde, plus haut que large.
+   Deux âges : jeune (près de la maison), peu de branches, feuillage clairsemé où le ciel passe ; mûr (vallée), plus dense.
+     cime : hauteur ; pied : début du houppier (part de la hauteur) ; large : demi-largeur ; ventre : hauteur du plus
+     large (part du houppier) ; ouvre : angle des branches basses ; tordu : irrégularité */
 const ESSENCES_CADUQUES = {
-  erable:   { tronc: 66, ecart: 0.52, ratio: [0.7, 0.8], profondeur: 5, ecorce: ['hsl(30 10% 40%)', 'hsl(28 12% 28%)'], graine: 461 },
-  pommier:  { tronc: 44, ecart: 0.72, ratio: [0.68, 0.8], profondeur: 5, ecorce: ['hsl(28 16% 36%)', 'hsl(26 18% 24%)'], graine: 463, tordu: 0.35 },
-  cerisier: { tronc: 58, ecart: 0.42, ratio: [0.7, 0.8], profondeur: 5, ecorce: ['hsl(8 26% 34%)', 'hsl(6 28% 22%)'], graine: 467 },
+  erable:   { cime: 222, pied: 0.24, large: 62, ventre: 0.34, ouvre: 1.02, ecorce: ['hsl(30 10% 46%)', 'hsl(28 12% 28%)'], graine: 461, tordu: 0.1 },
+  pommier:  { cime: 186, pied: 0.25, large: 66, ventre: 0.42, ouvre: 1.12, ecorce: ['hsl(28 16% 42%)', 'hsl(26 18% 24%)'], graine: 463, tordu: 0.24 },
+  cerisier: { cime: 214, pied: 0.27, large: 50, ventre: 0.3, ouvre: 0.86, ecorce: ['hsl(8 26% 40%)', 'hsl(6 28% 22%)'], graine: 467, tordu: 0.08 },
 };
-function squelette(sorte, haut = 1) {
-  const es = ESSENCES_CADUQUES[sorte], h = graine(es.graine);
+function squelette(sorte, mur) {
+  const es = ESSENCES_CADUQUES[sorte], h = graine(es.graine + (mur ? 1000 : 0));
   const segments = [], bouts = [];
-  const branche = (x, y, a, lg, ep, d) => {
-    const ex = x + Math.sin(a) * lg, ey = y - Math.cos(a) * lg;
-    const cx = (x + ex) / 2 + (h() - 0.5) * lg * (es.tordu || 0.18), cy = (y + ey) / 2 + (h() - 0.5) * lg * 0.12;
-    segments.push({ x, y, cx, cy, ex, ey, ep, d });
-    if (d === 0) { bouts.push([ex, ey, 1]); return; }
-    if (d <= 2) bouts.push([ex, ey, 0.6]);
-    const n = 2 + (h() < 0.45 ? 1 : 0);
+  const large = es.large * (mur ? 1.22 : 1), nb = mur ? 15 : 17, epais = mur ? 13 : 9;
+  // tronc : une ligne presque droite, qui ondule un peu et s'affine jusqu'à la flèche
+  const phase = h() * 6, axe = (t) => [120 + Math.sin(t * 5 + phase) * 26 * es.tordu * t + (Math.sin(phase) * -8) * es.tordu * t, 236 - es.cime * t];
+  const PAS = 14;
+  for (let k = 0; k < PAS; k++) {
+    const a = axe(k / PAS), b = axe((k + 1) / PAS), m = axe((k + 0.5) / PAS);
+    segments.push({ x: a[0], y: a[1], cx: m[0], cy: m[1], ex: b[0], ey: b[1], ep: epais * Math.pow(1 - k / PAS, 0.85) + 0.8, d: 3 });
+  }
+  // rameau courbe qui se redresse vers la lumière, avec ses ramilles alternes
+  const rameau = (x, y, a, lg, ep, d, redresse) => {
+    const n = d === 2 ? 5 : d === 1 ? 3 : 1;
+    let px = x, py = y, an = a, cote = h() < 0.5 ? 1 : -1;
     for (let k = 0; k < n; k++) {
-      const da = (n === 3 && k === 1 ? 0 : (k === 0 ? -1 : 1)) * es.ecart * (0.55 + h() * 0.5) + (h() - 0.5) * 0.2;
-      branche(ex, ey, a * 0.55 + da, lg * (es.ratio[0] + h() * (es.ratio[1] - es.ratio[0])), ep * 0.66, d - 1);
+      const pas = lg / n, an2 = an * (1 - redresse / n) + (h() - 0.5) * es.tordu * 2.4;
+      const cx = px + Math.sin(an) * pas / 2, cy = py - Math.cos(an) * pas / 2, ex = cx + Math.sin(an2) * pas / 2, ey = cy - Math.cos(an2) * pas / 2;
+      segments.push({ x: px, y: py, cx, cy, ex, ey, ep: Math.max(0.6, ep * (1 - 0.75 * k / n)), d });
+      px = ex; py = ey; an = an2;
+      if (d > 0 && (k > 0 || d === 1)) {
+        cote = -cote;
+        rameau(px, py, an + cote * (0.5 + h() * 0.45), lg * (d === 2 ? 0.42 : 0.45) * (1 - 0.35 * k / n) * (0.75 + h() * 0.5), ep * 0.5, d - 1, 0.35);
+      }
+      if (d < 2 || k > 1) bouts.push([px, py, d === 0 ? 1 : 0.75]);
     }
   };
-  branche(120, 236, 0, es.tronc * haut, 13 * haut, es.profondeur);
+  for (let k = 0; k < nb; k++) {
+    const u = 1 - Math.pow(1 - (k + h() * 0.6) / nb, 0.72),   // moins de branches près de la cime
+       t = es.pied + (0.97 - es.pied) * u, [x, y] = axe(t);
+    // profil ovoïde : s'élargit jusqu'au ventre, puis se resserre vers la cime
+    const w = u < es.ventre ? 0.62 + 0.38 * Math.sin((u / es.ventre) * Math.PI / 2) : Math.pow(Math.cos(((u - es.ventre) / (1 - es.ventre)) * Math.PI / 2), 0.8);
+    const sens = (k % 2 ? 1 : -1) * (h() < 0.12 ? -1 : 1), face = 0.68 + h() * 0.36;      // face : certaines branches viennent vers nous, plus courtes à l'œil
+    const angle = es.ouvre * (1 - 0.5 * u) * (0.85 + h() * 0.3) * face;
+    rameau(x, y, sens * angle, Math.max(10, large * w * 1.12 * (0.8 + h() * 0.35)), Math.max(1.2, epais * 0.42 * (1 - 0.7 * u)), u > 0.78 ? 1 : 2, 0.45);
+  }
+  const [sx, sy] = axe(1);
+  bouts.push([sx, sy, 0.8], [sx - 2, sy + 8, 0.9], [sx + 3, sy + 15, 1]);
   return { segments, bouts, h, es };
 }
 const FEUILLAGES = {
@@ -364,16 +390,17 @@ const FEUILLAGES = {
   },
 };
 function arbreCaduc(sorte, saison, { x = 120, y = 236, echelle = 1, loin = false } = {}) {
-  const { segments, bouts, h } = squelette(sorte);
-  const es = ESSENCES_CADUQUES[sorte];
+  const { segments, bouts: tous, h } = squelette(sorte, loin);         // de loin, dans la vallée : arbres mûrs
+  const es = ESSENCES_CADUQUES[sorte], bouts = loin ? tous.filter((_, i) => i % 2 === 0) : tous;
   let g = '';
   // écorce : chaque segment en courbe, plus clair côté soleil (gauche)
-  const bois = segments.map(({ x: a, y: b, cx, cy, ex, ey, ep }) => `<path d="M${f(a)} ${f(b)}Q${f(cx)} ${f(cy)} ${f(ex)} ${f(ey)}" stroke="${es.ecorce[1]}" stroke-width="${f(Math.max(0.8, ep))}" stroke-linecap="round" fill="none"/>`
-    + (ep > 3 ? `<path d="M${f(a - ep * 0.22)} ${f(b)}Q${f(cx - ep * 0.22)} ${f(cy)} ${f(ex - ep * 0.15)} ${f(ey)}" stroke="${es.ecorce[0]}" stroke-width="${f(ep * 0.35)}" stroke-linecap="round" fill="none"/>` : '')).join('');
+  const trait = ({ x: a, y: b, cx, cy, ex, ey }, dx, teinte, l) => `<path d="M${f(a - dx)} ${f(b)}Q${f(cx - dx)} ${f(cy)} ${f(ex - dx)} ${f(ey)}" stroke="${teinte}" stroke-width="${f(Math.max(0.6, l))}" stroke-linecap="round" fill="none"/>`;
+  const vus = loin ? segments.filter((sg) => sg.d > 0) : segments;
+  const bois = vus.map((sg) => trait(sg, 0, es.ecorce[1], sg.ep)).join('') + vus.filter((sg) => sg.ep > 3).map((sg) => trait(sg, sg.ep * 0.2, es.ecorce[0], sg.ep * 0.35)).join('');
   // brindilles des branches nues
   const brindilles = segments.filter((sg) => sg.d === 0).map(({ ex, ey }) => {
     let t = '';
-    for (let k = 0; k < 3; k++) { const a = (h() - 0.5) * 2.2; t += `<path d="M${f(ex)} ${f(ey)}l${f(Math.sin(a) * (5 + h() * 6))} ${f(-Math.cos(a) * (5 + h() * 6))}" stroke="${es.ecorce[1]}" stroke-width=".7" stroke-linecap="round"/>`; }
+    for (let k = 0; k < 2; k++) { const a = (h() - 0.5) * 1.6; t += `<path d="M${f(ex)} ${f(ey)}l${f(Math.sin(a) * (5 + h() * 6))} ${f(-Math.cos(a) * (5 + h() * 6))}" stroke="${es.ecorce[1]}" stroke-width=".7" stroke-linecap="round"/>`; }
     return t;
   }).join('');
   const amas = (cx, cy, r, teintes, n, dy = 0) => {
@@ -384,50 +411,70 @@ function arbreCaduc(sorte, saison, { x = 120, y = 236, echelle = 1, loin = false
     }
     return t;
   };
+  // jeunes arbres (#457) : feuilles (ou pétales) une à une au bout des rameaux, le ciel passe entre elles ; un tracé par teinte
+  const semis = (teintes, n, rayon, taille, dx = 0, dy = 0, garde = () => true) => {
+    const traces = teintes.map(() => []);
+    for (const [bx, by, k] of bouts) for (let i = 0; i < n * k; i++) {
+      const a = h() * Math.PI * 2, d = Math.sqrt(h()) * rayon, px = bx + dx + Math.cos(a) * d, py = by + dy + Math.sin(a) * d;
+      const o = h() * Math.PI * 2, t = taille * (0.75 + h() * 0.5), ux = Math.cos(o) * t, uy = Math.sin(o) * t;
+      if (!garde(px, py)) continue;
+      traces[Math.floor(h() * teintes.length)].push(`M${f(px - ux)} ${f(py - uy)}Q${f(px - uy * 0.95)} ${f(py + ux * 0.95)} ${f(px + ux)} ${f(py + uy)}Q${f(px + uy * 0.95)} ${f(py - ux * 0.95)} ${f(px - ux)} ${f(py - uy)}`);
+    }
+    return traces.map((d, i) => `<path d="${d.join('')}" fill="${teintes[i]}"/>`).join('');
+  };
   if (saison === 'hiver') {
     g += bois + brindilles;
     // neige sur le dessus des branches épaisses
     // neige : quelques paquets posés sur le dessus des branches maîtresses, pas tout le long
-    g += segments.filter((sg) => sg.ep > 2.4 && sg.d < 5 && sg.d > 1).map(({ x: a, y: b, cx, cy, ex, ey, ep }) => {
+    g += segments.filter((sg) => sg.d === 2 && sg.ep > 1.3 && h() < 0.7).map(({ x: a, y: b, cx, cy, ex, ey, ep }) => {
       const u = 0.25 + h() * 0.4, v = Math.min(0.95, u + 0.2 + h() * 0.25);
       const pt = (t) => [(1 - t) ** 2 * a + 2 * (1 - t) * t * cx + t * t * ex, (1 - t) ** 2 * b + 2 * (1 - t) * t * cy + t * t * ey];
       const [p1x, p1y] = pt(u), [p2x, p2y] = pt(v), [mx, my] = pt((u + v) / 2);
-      return `<path d="M${f(p1x)} ${f(p1y - ep * 0.4)}Q${f(mx)} ${f(my - ep * 0.75)} ${f(p2x)} ${f(p2y - ep * 0.4)}" stroke="hsl(210 45% 97%)" stroke-width="${f(ep * 0.42)}" stroke-linecap="round" fill="none"/>`;
+      return `<path d="M${f(p1x)} ${f(p1y - ep * 0.4)}Q${f(mx)} ${f(my - ep * 0.75)} ${f(p2x)} ${f(p2y - ep * 0.4)}" stroke="hsl(210 45% 97%)" stroke-width="${f(Math.max(1.1, ep * 0.55))}" stroke-linecap="round" fill="none"/>`;
     }).join('');
     if (!loin) g += `<ellipse cx="${x}" cy="${y - 1}" rx="46" ry="4" fill="hsl(212 30% 70% / .4)"/>`;
   } else {
     const p = FEUILLAGES[sorte][saison];
-    const r0 = 24 * p.r;
-    if (p.fleurs) {
+    const r0 = 18 * p.r;                                     // arbres mûrs, de loin : touffes serrées
+    if (!loin) {
+      const eclaire = (px, py) => h() < 0.28 + 0.4 * ((120 - px) / 120 + (150 - py) / 150);   // le soleil vient d'en haut à gauche
+      if (p.fleurs) {
+        g += semis(p.ombre, 1.6, 8, 2.4, 1, 2) + bois + semis(p.feuilles, 0.8, 8, 2.6) + semis(p.fleurs, 3.6, 7.5, 2.3) + semis(p.fleurs.slice(0, 3), 1.6, 7, 2.6, -1, -1, eclaire);
+        for (const [bx, by] of bouts) if (h() < 0.3) g += fleurArbre(bx + (h() - 0.5) * 9, by + (h() - 0.5) * 9, 2.4 + h() * 1.4, p.fleurs[Math.floor(h() * 3)], 'hsl(48 85% 60%)', h);
+      } else {
+        g += semis(p.ombre, 2 * p.r, 9, 3.2, 1.5, 3) + bois + semis(p.milieu, 2.8 * p.r, 9, 3) + semis(p.clair, 2 * p.r, 8.5, 2.7, -1, -1.5, eclaire);
+      }
+    } else if (p.fleurs) {
       // printemps des fruitiers : fleurs serrées sur les rameaux, quelques jeunes feuilles
       g += bois;
-      for (const [bx, by, k] of bouts) g += amas(bx + 3, by + 6, r0 * k, p.ombre, 6);
-      for (const [bx, by, k] of bouts) g += amas(bx, by, r0 * k * 0.6, p.feuilles, 2);
+      for (const [bx, by, k] of bouts) g += amas(bx + 3, by + 6, r0 * k, p.ombre, 3);
+      for (const [bx, by, k] of bouts) g += amas(bx, by, r0 * k * 0.6, p.feuilles, 1);
       for (const [bx, by, k] of bouts) {
-        for (let n = 0; n < 9; n++) {
+        for (let n = 0; n < 4; n++) {
           const a = h() * Math.PI * 2, d = Math.sqrt(h()) * r0 * k;
           const clair = Math.sin(a) < 0 || Math.cos(a) < -0.3;
           g += `<circle cx="${f(bx + Math.cos(a) * d)}" cy="${f(by + Math.sin(a) * d * 0.85)}" r="${f(r0 * k * (0.24 + h() * 0.18))}" fill="${p.fleurs[Math.floor(h() * (clair ? 3 : 5))]}"/>`;
         }
-        if (!loin) for (let n = 0; n < 4; n++) { const a = h() * Math.PI * 2, d = (0.6 + h() * 0.5) * r0 * k; g += fleurArbre(bx + Math.cos(a) * d, by + Math.sin(a) * d * 0.85, 3 + h() * 2, p.fleurs[Math.floor(h() * 3)], 'hsl(48 85% 60%)', h); }
       }
     } else {
       // feuillage : ombre dessous, milieu, lumière en haut à gauche ; les branches passent devant l'ombre
-      for (const [bx, by, k] of bouts) g += amas(bx + 3, by + 7, r0 * k, p.ombre, loin ? 5 : 9);
+      for (const [bx, by, k] of bouts) g += amas(bx + 3, by + 7, r0 * k, p.ombre, 3);
       g += bois;
-      for (const [bx, by, k] of bouts) g += amas(bx, by, r0 * k * 0.92, p.milieu, loin ? 6 : 12, -2);
-      for (const [bx, by, k] of bouts) g += amas(bx - r0 * k * 0.25, by - r0 * k * 0.3, r0 * k * 0.5, p.clair, loin ? 2 : 5);
-      if (p.fruits && !loin) for (const [bx, by] of bouts) if (h() < 0.5) g += `<circle cx="${f(bx + (h() - 0.5) * 18)}" cy="${f(by + 4 + h() * 10)}" r="${f(sorte === 'cerisier' ? 1.8 : 3)}" fill="${p.fruits[Math.floor(h() * p.fruits.length)]}"/>`;
-      if (p.tombees && !loin) for (let n = 0; n < 26; n++) g += `<ellipse cx="${f(x + (h() - 0.5) * 120)}" cy="${f(y - h() * 4)}" rx="2.6" ry="1.3" fill="${p.tombees[Math.floor(h() * p.tombees.length)]}" transform="rotate(${f(h() * 180)} ${f(x + 0)} ${f(y)})" opacity=".9"/>`;
+      for (const [bx, by, k] of bouts) g += amas(bx, by, r0 * k * 0.92, p.milieu, 3, -2);
+      for (const [bx, by, k] of bouts) g += amas(bx - r0 * k * 0.25, by - r0 * k * 0.3, r0 * k * 0.5, p.clair, 1);
     }
     if (!loin) {
-      g = `<ellipse cx="${x + 10}" cy="${y - 1}" rx="64" ry="5" fill="hsl(110 40% 16% / .28)"/>` + g;
+      if (p.fruits) for (const [bx, by] of bouts) if (h() < 0.14) g += `<circle cx="${f(bx + (h() - 0.5) * 9)}" cy="${f(by + 3 + h() * 5)}" r="${f(sorte === 'cerisier' ? 1.6 : 2.7)}" fill="${p.fruits[Math.floor(h() * p.fruits.length)]}"/>`;
+      if (p.tombees) for (let n = 0; n < 26; n++) { const fx = x + (h() - 0.5) * 120, fy = y - h() * 4; g += `<ellipse cx="${f(fx)}" cy="${f(fy)}" rx="2.6" ry="1.3" fill="${p.tombees[Math.floor(h() * p.tombees.length)]}" transform="rotate(${f((h() - 0.5) * 50)} ${f(fx)} ${f(fy)})" opacity=".9"/>`; }
+    }
+    if (!loin) {
+      g = `<ellipse cx="${x + 10}" cy="${y - 1}" rx="50" ry="4.5" fill="hsl(110 40% 16% / .24)"/>` + g;
       for (let k = 0; k < 22; k++) g += `<path d="M${f(x + (h() - 0.5) * 80)} ${f(y)}q${f((h() - 0.5) * 4)} -5 ${f((h() - 0.5) * 6)} -${f(6 + h() * 8)}" stroke="hsl(${f(88 + h() * 20)} 46% ${f(30 + h() * 16)}%)" stroke-width="1.4" fill="none"/>`;
     }
   }
   // l'arbre est dessiné pour une base en (120, 236) ; ramené dans son cadre (la couronne entière, marge
   // comprise), puis placé et mis à l'échelle
-  const marge = 24 * 1.05;
+  const marge = 12;
   const ymin = Math.min(...bouts.map((b) => b[1])) - marge;
   const dx = Math.max(...bouts.map((b) => Math.abs(b[0] - 120))) + marge;
   const k = Math.min(1, 226 / (236 - ymin), 116 / dx) * echelle;

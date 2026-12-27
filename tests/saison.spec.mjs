@@ -363,7 +363,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     }
   });
 
-  test('fenêtres : murs de rondins des salles du bord, œil-de-bœuf entre l\'enseigne et la porte (#372)', async ({ page }) => {
+  test('fenêtres : murs de rondins des salles du bord, œil-de-bœuf entre l\'enseigne et la porte (#372), sans toucher la poutre du fond (#458)', async ({ page }) => {
     await fixerDate(page, '2026-12-26T18:00:00');
     for (const [width, height] of [[1920, 945], [1366, 657], [390, 844]]) {
       await page.setViewportSize({ width, height });
@@ -384,9 +384,12 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       const m = await page.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
         const o = r('.fenetre-oeil'), p = r('.piece-grenier .porte-fond'), e = r('.toit-enseigne'), h = r('.piece-grenier .piece-picto');
-        return { sousEnseigne: o.top - e.bottom, surPorte: p.top - o.bottom, axe: o.left + o.width / 2 - p.left - p.width / 2, taille: o.width, logo: o.left - h.right };
+        const f = [...document.querySelectorAll('.chalet-ferme')].at(-1), b = f.getBoundingClientRect(), y = b.top + b.height * f.querySelector('path').getAttribute('d').match(/V([\d.]+)/)[1] / 100;
+        const poutre = Math.max(o.top - y, y - o.bottom) - 3 * b.height / f.offsetHeight;   // au-dessous, ou au-dessus sur téléphone
+        return { poutre, sousEnseigne: o.top - e.bottom, surPorte: p.top - o.bottom, axe: o.left + o.width / 2 - p.left - p.width / 2, taille: o.width, logo: o.left - h.right };
       });
       expect(m.sousEnseigne).toBeGreaterThanOrEqual(0);
+      expect(m.poutre).toBeGreaterThanOrEqual(0);
       expect(m.surPorte).toBeGreaterThanOrEqual(0);
       expect(Math.abs(m.axe)).toBeLessThan(2);
       expect(m.taille).toBeGreaterThan(16);
