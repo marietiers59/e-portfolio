@@ -1034,6 +1034,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
   });
 
   test('temps forts : lampions le 14 juillet, traîneau la nuit de Noël, étoile du berger jusqu\'à l\'Épiphanie (#312)', async ({ page }) => {
+    test.slow();                                                                     // une douzaine de rechargements : 30 s ne suffisaient pas sur une machine lente
     await fixerDate(page, '2027-07-14T15:00:00');
     await page.goto('pages/univers.html');
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
