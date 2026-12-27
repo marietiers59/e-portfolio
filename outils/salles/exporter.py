@@ -1,7 +1,7 @@
 """Réunit les meubles rendus en deux plans par salle (la mémoire graphique est comptée), les détoure, les convertit en WebP
 et écrit leurs places. python exporter.py <dossier des rendus> <medias/univers/salles> [scripts/univers.js]"""
 import sys, os, glob, math
-from PIL import Image, ImageStat, ImageChops
+from PIL import Image, ImageStat, ImageChops, ImageFilter
 src, dst = sys.argv[1:3]; JS = sys.argv[3] if len(sys.argv) > 3 else None
 PPM, M, PL, H = 230, .5, math.radians(10), 2.6                        # comme dans lib.rendre ; H : hauteur d'un étage, en mètres
 RECUL = {'piste': .12, 'jeux': .1, 'cabinet': .17}                                 # mètres : salles vues de la gauche, meuble d'appoint écarté de la porte
@@ -9,6 +9,20 @@ COUPE = 2.4                                                            # télép
 GRENIER = {'gauche': (['planning', 'espalier', 'ballon', 'velo'], 'pc'), 'droite': (['halteres', 'banc', 'poids', 'panier', 'bouton'], 'pc'),
            # sous la pente étroite du téléphone, quatre objets à part : [x, échelle]
            'planning': (['planning'], (-.355, .72)), 'ballon': (['ballon'], (-.44, .7)), 'panier': (['panier'], (.2, .8)), 'bouton': (['bouton'], (.37, .8))}
+def eclaircir(im, papier=None):
+    """Derrière un meuble posé contre le mur, l'image calculée est noire : vu de biais, ce noir dépasserait.
+    On y remet la teinte du mur, prise sur la même rangée (ou le papier peint), un peu ombrée."""
+    noir = im.convert('L').point(lambda v: 255 if v < 48 else 0).filter(ImageFilter.MinFilter(15)).filter(ImageFilter.MaxFilter(15))
+    if not noir.getbbox(): return im
+    zone = noir.filter(ImageFilter.MaxFilter(41)).filter(ImageFilter.GaussianBlur(6))
+    if papier: fond = papier
+    else:                                                              # médiane de chaque rangée, hors du noir
+        px, n, fond = im.load(), noir.load(), Image.new('RGB', (1, im.height))
+        for y in range(im.height):
+            r = [px[x, y] for x in range(0, im.width, 3) if not n[x, y]] or [(128, 128, 128)]
+            fond.putpixel((0, y), tuple(sorted(c)[len(r) // 2] for c in zip(*r)))
+        fond = fond.resize(im.size)
+    return Image.composite(ImageChops.lighter(im, fond.point(lambda v: int(v * .8))), im, zone)
 PAPIER = {'jeux': os.path.join(os.path.dirname(os.path.abspath(src)), 'tex/gouttelettes.png')}      # papiers peints, tirés de textures.py
 os.makedirs(dst, exist_ok=True); groupes = {}; P = {}
 for f in sorted(glob.glob(src + '/*.png')):
@@ -17,6 +31,9 @@ for f in sorted(glob.glob(src + '/*.png')):
         im = im.convert('RGB'); papier = PAPIER.get(salle)
         if papier:                                                     # papier peint à fond blanc pur : la lumière chaude est neutralisée, les ombres des meubles restent
             im = Image.merge('RGB', [c.point(lambda v, m=ImageStat.Stat(c).median[0]: min(255, round(v * 257 / m))) for c in im.split()])
+            feuille = Image.open(papier).convert('RGB'); k = feuille.width / 4.94; x0, y1 = (4.94 - H * 5 / 3) / 2 * k, feuille.height - .1 * k      # la partie visible du papier
+            im = eclaircir(im, feuille.crop((int(x0), int(y1 - H * k), int(x0 + H * 5 / 3 * k), int(y1))).resize(im.size, Image.LANCZOS))
+        else: im = eclaircir(im)
         im.save(f'{dst}/{salle}-mur.webp', quality=86 if papier else 80, method=6)
         if papier: Image.open(papier).convert('RGB').crop((0, 0, 851, 1196)).resize((426, 598), Image.LANCZOS).save(f'{dst}/{salle}-cote.webp', quality=84, method=6); continue
         im.crop((int(im.width * .8), 0, int(im.width * .985), im.height)).resize((240, 400), Image.LANCZOS).save(f'{dst}/{salle}-cote.webp', quality=78, method=6)

@@ -23,3 +23,5 @@ SAE_BYCLOWATT=/chemin/SAE1.5-6 ~/bl/bin/python textures.py
 Repères : une salle d'étage mesure 2,60 m de haut et 4,33 m de large (5 sur 3) ; `x` part du mur de gauche, `d` du mur du
 fond. Sur téléphone (4 sur 3), la partie droite du mur est coupée : les meubles restent à gauche de 2,34 m, sauf le groupe
 « appoint », réservé aux grands écrans. La porte occupe la droite du mur du fond : ne rien poser devant.
+
+Papier peint de la salle de jeux : `gouttelettes()` dans `textures.py` (motif original) ; `exporter.py` en garde le fond blanc pur.
