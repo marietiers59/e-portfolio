@@ -506,7 +506,18 @@
 :root[data-theme="sombre"] .section-univers {
   --carton: hsl(30 14% 34%); --carton-fonce: hsl(28 14% 26%); --carton-tranche: hsl(30 13% 30%); --ficelle: hsl(30 20% 62%);
 }
-:root[data-theme="sombre"] .face-sol { background: repeating-linear-gradient(90deg, hsl(0 0% 0% / 0.2) 0 1px, transparent 1px 9%), linear-gradient(0deg, hsl(30 16% 30%), hsl(30 14% 25%)); }
+:root[data-theme="sombre"] .piece:is([data-avec-image], .piece-commune) .face-sol { background: repeating-linear-gradient(90deg, hsl(0 0% 0% / 0.2) 0 1px, transparent 1px 9%), linear-gradient(0deg, hsl(30 16% 30%), hsl(30 14% 25%)); }
+/* Salles pas encore aménagées : les couleurs du thème clair, de jour comme de nuit (#446) ; mêmes valeurs que dans style.css */
+:root[data-theme="sombre"] .piece:not([data-avec-image], .piece-commune) {
+  --turquoise-100: hsl(197 66% 92%); --turquoise-200: hsl(197 52% 82%); --cyan-trait: hsl(197 50% 50%);
+  --sapin-100: hsl(165 40% 93% / 0.95); --sapin-200: hsl(165 26% 78%); --sapin-400: hsl(165 26% 48%);
+  --indigo-100: hsl(235 55% 96%); --indigo-200: hsl(235 42% 89%); --indigo-400: hsl(235 32% 64%);
+  --anis-100: hsl(85 55% 92%); --anis-200: hsl(85 45% 81%); --anis-400: hsl(85 38% 55%);
+  --rose-100: hsl(325 70% 95%); --rose-200: hsl(325 58% 87%); --rose-400: hsl(325 45% 64%);
+  --lavande-100: hsl(260 50% 96%); --lavande-200: hsl(260 38% 88%); --lavande-400: hsl(260 26% 66%);
+  --bleu-100: hsl(205 75% 93%); --bleu-200: hsl(205 68% 86%); --bleu-400: hsl(205 58% 62%);
+}
+:root[data-theme="sombre"] .piece:not([data-avec-image], .piece-commune) .face-sol { --ombre-teinte: 30 20% 25%; }
 :root[data-theme="sombre"] .socle-regle { filter: brightness(0.78); }
 :root[data-theme="sombre"] .piece[data-avec-image] .face-fond { filter: brightness(0.88); }
 :root[data-theme="sombre"] .piece::after { background: hsl(228 18% 10% / 0.6); }
@@ -748,17 +759,17 @@
 .chalet-lampions { position: absolute; left: 0; height: calc(var(--rondin, 1rem) * 3.6); pointer-events: none; backface-visibility: visible;
   background: var(--lampions) 0 0 / auto 100% repeat-x; }
 .chalet-guirlande .lampion { position: absolute; background: var(--lampions) var(--place) / var(--taille) no-repeat; }
-/* La nuit, lueur dansante d'une flamme à l'intérieur (#426) : deux images dont l'éclat varie à contretemps ; seule
+/* Sous un ciel de nuit (seul l'hiver en a un, #446), lueur dansante d'une flamme à l'intérieur (#426) : deux images dont l'éclat varie à contretemps ; seule
    l'opacité est animée, sans redessiner la guirlande */
-:root[data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::before,
-:root[data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::after {
+:root[data-saison="hiver"][data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::before,
+:root[data-saison="hiver"][data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::after {
   content: ''; position: absolute; inset: 0; opacity: 0.75;
   background-image: var(--lueur-a); background-size: inherit; background-position: inherit; background-repeat: inherit;
 }
-:root[data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::after { background-image: var(--lueur-b); }
+:root[data-saison="hiver"][data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::after { background-image: var(--lueur-b); }
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::before { animation: lampion-flamme 1.9s ease-in-out infinite; }
-  :root[data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::after { animation: lampion-flamme 2.7s ease-in-out -1.1s infinite reverse; }
+  :root[data-saison="hiver"][data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::before { animation: lampion-flamme 1.9s ease-in-out infinite; }
+  :root[data-saison="hiver"][data-theme="sombre"] :is(.chalet-lampions, .chalet-guirlande .lampion)::after { animation: lampion-flamme 2.7s ease-in-out -1.1s infinite reverse; }
 }
 @keyframes lampion-flamme { 0%, 100% { opacity: 0.85; } 17% { opacity: 0.35; } 31% { opacity: 0.95; } 48% { opacity: 0.55; } 60% { opacity: 1; } 82% { opacity: 0.3; } }
 /* Basse-cour de Pâques (#309) : lapins, poules suitées de poussins, œufs dans l'herbe ; face à la caméra
@@ -928,23 +939,23 @@
 .chalet-lampadaire .volute { stroke: hsl(160 18% 13%); stroke-width: 1.8; stroke-linecap: round; }
 .chalet-lampadaire .cannelures { stroke: hsl(160 22% 4% / 0.55); stroke-width: 0.6; stroke-linecap: round; }
 .chalet-lampadaire .montants { stroke: hsl(160 18% 12%); stroke-width: 1.1; }
-/* le jour : lanterne éteinte, verre translucide ; on voit le paysage et le manchon à gaz au travers (#420) */
+/* de jour, quel que soit le thème (hors hiver, le paysage reste ensoleillé, #446) : lanterne éteinte, verre translucide ; on voit le paysage et le manchon à gaz au travers (#420) */
 .chalet-lampadaire .verre-coeur { stop-color: hsl(200 30% 92%); stop-opacity: 0.1; }
 .chalet-lampadaire .verre-bord { stop-color: hsl(200 24% 78%); stop-opacity: 0.34; }
 .chalet-lampadaire .verre-reflet { fill: hsl(200 40% 98% / 0.42); }
 .chalet-lampadaire .manchon { fill: hsl(40 14% 84%); stroke: hsl(160 10% 30%); stroke-width: 0.5; }
-:root[data-theme="sombre"] .chalet-lampadaire :is(.verre-reflet, .manchon) { display: none; }
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-lampadaire :is(.verre-reflet, .manchon) { display: none; }
 .chalet-halo, .chalet-flaque { position: absolute; display: none; pointer-events: none; }
-:root[data-theme="sombre"] .chalet-lampadaire .verre-coeur { stop-color: hsl(48 100% 94%); stop-opacity: 1; }
-:root[data-theme="sombre"] .chalet-lampadaire .verre-bord { stop-color: hsl(36 100% 62%); stop-opacity: 1; }
-:root[data-theme="sombre"] .chalet-lampadaire .cyl-bord { stop-color: hsl(160 22% 2%); }
-:root[data-theme="sombre"] .chalet-lampadaire .cyl-flanc { stop-color: hsl(160 14% 9%); }
-:root[data-theme="sombre"] .chalet-lampadaire .cyl-reflet { stop-color: hsl(38 34% 26%); }   /* reflet chaud de la lanterne */
-:root[data-theme="sombre"] .chalet-lampadaire .cyl-ombre { stop-color: hsl(160 20% 4%); }
-:root[data-theme="sombre"] .chalet-lampadaire .cyl-revers { stop-color: hsl(222 24% 15%); }  /* clair de lune sur la neige */
-:root[data-theme="sombre"] .chalet-lampadaire :is(.dessus, .neige) { fill: hsl(220 28% 70%); }   /* neige sous la lune */
-:root[data-theme="sombre"] .chalet-lampadaire .neige-fil { stroke: hsl(220 28% 70%); }
-:root[data-theme="sombre"] .chalet-halo, :root[data-theme="sombre"] .chalet-flaque { display: block; }
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-lampadaire .verre-coeur { stop-color: hsl(48 100% 94%); stop-opacity: 1; }
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-lampadaire .verre-bord { stop-color: hsl(36 100% 62%); stop-opacity: 1; }
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-lampadaire .cyl-bord { stop-color: hsl(160 22% 2%); }
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-lampadaire .cyl-flanc { stop-color: hsl(160 14% 9%); }
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-lampadaire .cyl-reflet { stop-color: hsl(38 34% 26%); }   /* reflet chaud de la lanterne */
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-lampadaire .cyl-ombre { stop-color: hsl(160 20% 4%); }
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-lampadaire .cyl-revers { stop-color: hsl(222 24% 15%); }  /* clair de lune sur la neige */
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-lampadaire :is(.dessus, .neige) { fill: hsl(220 28% 70%); }   /* neige sous la lune */
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-lampadaire .neige-fil { stroke: hsl(220 28% 70%); }
+:root[data-saison="hiver"][data-theme="sombre"] .chalet-halo, :root[data-saison="hiver"][data-theme="sombre"] .chalet-flaque { display: block; }
 .chalet-halo {                                 /* halo très fondu autour de la lanterne ; il s'arrête au sol (#275) */
   left: 50%; bottom: 0;
   width: 40rem; height: calc(81.4% + 20rem);   /* du sol jusqu'à 20rem au-dessus de la lanterne */
@@ -1365,7 +1376,7 @@
   background: url("../medias/univers/couronne.webp") 0 0 / 100% 100% no-repeat;
 }
 .piece-grenier .porte-fond { right: auto; left: 50%; translate: -50% 0; }
-:root[data-theme="sombre"] .porte-fond { filter: brightness(0.82); }
+:root[data-theme="sombre"] .piece-commune .porte-fond { filter: brightness(0.82); }
 
 /* Fenêtres (#372) : cadre de bois à vitres transparentes, le vrai paysage de la saison derrière */
 .fenetre {
@@ -1395,7 +1406,7 @@
 }
 .voilage > .voilage-bout { background-image: url("../medias/univers/voilage-bout.webp"); }
 .voilage > .voilage-pli { background-image: url("../medias/univers/voilage-pli.webp"); }
-:root[data-theme="sombre"] .voilage > span { filter: brightness(0.86); }
+:root[data-theme="sombre"] .piece:is([data-avec-image], .piece-commune) .voilage > span { filter: brightness(0.86); }
 .fenetre-dehors { --voilage: url("../medias/univers/voilage.webp?v=2") 50% 62% / 126% 122% no-repeat; }   /* du dehors, ils passent derrière le cadre */
 @media (min-width: 40em) { .fenetre-telephone { display: none; } }   /* #378 */
 @media (max-width: 39.99em) {   /* salle commune : fenêtres reculées, pour que les voilages restent derrière les fauteuils (#393) */
@@ -1422,7 +1433,7 @@
   background: var(--cadre) 0 0 / 100% 100% no-repeat, var(--paysage-monts) 50% var(--vue-y) / auto var(--vue-h, 400px) no-repeat,
     var(--paysage-loin) 50% var(--vue-y) / auto var(--vue-h, 400px) no-repeat, var(--ciel);
 }
-:root[data-theme="sombre"] .fenetre:not(.fenetre-dehors) { filter: brightness(0.9); }
+:root[data-theme="sombre"] .piece:is([data-avec-image], .piece-commune) .fenetre:not(.fenetre-dehors) { filter: brightness(0.9); }
 /* Le logo haltère laisse la place à l'œil-de-bœuf : à gauche, à mi-hauteur */
 .piece-grenier .face-fond { display: block; }
 .piece-grenier .face-fond > * { position: absolute; left: 33%; top: 56%; translate: -50% -50%; }
