@@ -1305,7 +1305,7 @@
 .meuble-sapin { --image: url("../medias/univers/sapin-noel.webp?v=3"); --z: 0.6; left: 2.5%; height: 90%; aspect-ratio: 320 / 440; }
 /* Hors période du sapin, à sa place : grand Dracaena marginata tricolor, pot de grès grège, pouzzolane (#418) */
 .meuble-dracaena { --image: url("../medias/univers/dracaena.webp"); --z: 0.6; left: 2.5%; height: 95%; aspect-ratio: 320 / 440; }
-:root:is([data-fete="noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-dracaena { display: none; }
+:root:is([data-fete="sapin"], [data-fete="nuit-de-noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-dracaena { display: none; }
 .meuble-sapin::after { content: ''; position: absolute; inset: 0; background: url("../medias/univers/sapin-noel-led.webp?v=2") 50% 100% / contain no-repeat; }
 .meuble-sapin::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: -3%; height: 9%; background: radial-gradient(closest-side, hsl(24 40% 8% / 0.5), transparent); }   /* ombre au sol (#386) */
 .meuble-cadeau { --image: url("../medias/univers/cadeau.webp"); --z: 0.5; left: 12%; height: 22%; aspect-ratio: 1; padding: 0; border: 0; background-color: transparent; }
@@ -1338,7 +1338,7 @@
   .piece-commune .face-fond > .pastille-bientot { top: 45%; font-size: 0.55rem; white-space: nowrap; }
   .piece-commune .piece-plaque { translate: -7vw 0.95rem; }   /* sur la poutre : le pied de la cheminée reste visible */
 }
-:root:not([data-fete="noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-sapin,
+:root:not([data-fete="sapin"], [data-fete="nuit-de-noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-sapin,
 :root:not([data-fete="jour-de-noel"]) :is(.meuble-cadeau, .meuble-cadeaux) { display: none; }
 :root[data-theme="sombre"] .meuble { filter: brightness(0.86); }
 :root[data-theme="sombre"] .meuble-sapin::after { filter: brightness(1.25); }
@@ -1424,8 +1424,8 @@
   transform: translateZ(calc(var(--p) * -1 + 1px)); pointer-events: none;
   box-shadow: 0.3rem 0 0.6rem hsl(0 0% 0% / 0.18);
 }
-/* Couronne de houx et de gui en haut de la porte, l'hiver (#415) */
-:root[data-saison="hiver"] .piece-commune .porte-fond::after {
+/* Couronne de houx et de gui en haut de la porte, tant que le sapin est là (#415, #455) */
+:root:is([data-fete="sapin"], [data-fete="nuit-de-noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .piece-commune .porte-fond::after {
   content: ''; position: absolute; left: 17%; top: 7%; width: 66%; aspect-ratio: 1;
   background: url("../medias/univers/couronne.webp") 0 0 / 100% 100% no-repeat;
 }

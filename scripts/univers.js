@@ -33,7 +33,7 @@
   const position = cartel.querySelector('.cartel-position');
   const message = racine.querySelector('.univers-message');
   // Maison 3D dans son paysage, toute l'année (#312) : le terrain suit la saison (html[data-saison] :
-  // hiver, printemps, ete, automne) ; les temps forts s'y ajoutent (html[data-fete] : noel, berger,
+  // hiver, printemps, ete, automne) ; les temps forts s'y ajoutent (html[data-fete] : sapin, nuit-de-noel, berger,
   // paques, lampions). Sans saison (script de saison absent), la maquette sur table d'origine.
   const saison = document.documentElement.dataset.saison || '';
   const fete = document.documentElement.dataset.fete || '';
@@ -1116,7 +1116,7 @@
   racine.querySelectorAll('[data-total-lettres]').forEach((el) => { el.textContent = totalLettres; });
   if (neige) {
     installerChalet();
-    if (fete === 'noel') installerTraineau();            // du 6 au 24 décembre (#312)
+    if ('traineau' in document.documentElement.dataset) installerTraineau();   // la nuit de Noël seulement (#312, #455)
   }
 
   /* ----- État de la caméra : valeurs visées et valeurs affichées (rapprochées à chaque image) ----- */

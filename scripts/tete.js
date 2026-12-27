@@ -46,10 +46,12 @@
     { nom: 'automne', du: [9, 1], au: [11, 30] },
   ];
   const FETES = [
-    { nom: 'noel', du: [12, 6], au: [12, 24] },                        // le traîneau du Père Noël passe
-    { nom: 'jour-de-noel', du: [12, 25], au: [12, 25] },                // cadeau au pied du sapin, étoile du berger (#330)
+    // Du 6 décembre à l'Épiphanie (#455), sapin dans la salle commune et couronne sur sa porte ; s'y ajoutent :
+    { nom: 'sapin', du: [12, 6], au: [12, 24] },
+    { nom: 'nuit-de-noel' },                                           // le traîneau du Père Noël passe : voir nuitDeNoel()
+    { nom: 'jour-de-noel', du: [12, 25], au: [12, 25] },                // cadeaux au pied du sapin, étoile du berger (#330)
     { nom: 'berger', du: [12, 26], au: [1, 6] },                       // l'étoile du berger brille plus fort, jusqu'à l'Épiphanie
-    { nom: 'paques', paques: [-14, 1], script: 'petales.js?v=3' },     // œufs, poules, lapins, pétales (#309)
+    { nom: 'paques', paques: [0, 1], script: 'petales.js?v=3' },       // dimanche et lundi : œufs, poules, lapins, pétales (#309, #455)
     // lampions autour de la maison (#310), trois jours seulement (#442) : fête de la musique, 14 juillet, fête nationale belge
     { nom: 'lampions', du: [6, 21], au: [6, 21] },
     { nom: 'lampions', du: [7, 14], au: [7, 14] },
@@ -75,6 +77,7 @@
     const aujourdhui = new Date();
     const jour = (aujourdhui.getMonth() + 1) * 100 + aujourdhui.getDate();   // 20 décembre → 1220
     return liste.find(({ du, au, paques }) => {
+      if (!du && !paques) return false;
       if (paques) {                              // bornes en jours autour du dimanche de Pâques de l'année
         const [mois, j] = dimancheDePaques(aujourdhui.getFullYear());
         const dimanche = new Date(aujourdhui.getFullYear(), mois - 1, j);
@@ -85,6 +88,12 @@
       const fin = au[0] * 100 + au[1];
       return debut <= fin ? jour >= debut && jour <= fin : jour >= debut || jour <= fin;   // à cheval sur deux années
     }) ?? null;
+  }
+
+  /** Du crépuscule du 24 décembre (17 h) à l'aube du 25 (8 h) : cette nuit-là seulement (#455). */
+  function nuitDeNoel() {
+    const t = new Date();
+    return t.getMonth() === 11 && ((t.getDate() === 24 && t.getHours() >= 17) || (t.getDate() === 25 && t.getHours() < 8));
   }
 
   // Saison forcée pour tester les décors (#311) : ?saison=ete ou ?saison=printemps:paques dans l'adresse,
@@ -100,6 +109,7 @@
   let saison = null;
   let fete = null;
   let lampions = null;
+  let traineau = false;
   let testee = null;
   try {
     testee = saisonTestee();
@@ -112,9 +122,12 @@
       saison = SAISONS.find(({ nom }) => nom === s) ?? null;
       fete = FETES.find(({ nom }) => nom === f) ?? null;
       lampions = LAMPIONS.find(({ nom }) => nom === l) ?? null;
+      traineau = fete?.nom === 'nuit-de-noel';
     } else {
       saison = enCours(SAISONS);
       fete = enCours(FETES);
+      traineau = nuitDeNoel();                   // le 25 avant l'aube : traîneau, étoile du berger et cadeaux ensemble
+      if (traineau && fete?.nom === 'sapin') fete = FETES.find(({ nom }) => nom === 'nuit-de-noel');
       lampions = enCours(LAMPIONS);
     }
   } catch {
@@ -122,6 +135,7 @@
   }
   if (saison) racine.dataset.saison = saison.nom;          // terrain de la maison (Mon univers)
   if (fete) racine.dataset.fete = fete.nom;
+  if (traineau) racine.dataset.traineau = '';
   if (fete?.nom === 'lampions' && lampions) racine.dataset.lampions = lampions.nom;
   if (saison?.theme) {
     racine.dataset.themeSaison = saison.theme;   // lu par script.js (bascule, soleil, infobulle)
@@ -252,10 +266,12 @@
   function menuSaisons() {
     const anglais = (racine.lang || '').startsWith('en');
     const NOMS = anglais
-      ? { auto: 'Season: today', hiver: 'Winter', 'hiver:noel': 'Winter + sleigh', 'hiver:jour-de-noel': 'Winter + Christmas Day', 'hiver:berger': 'Winter + evening star', printemps: 'Spring',
-        'printemps:paques': 'Spring + Easter', ete: 'Summer', 'ete:lampions': 'Summer + 14 July lanterns', 'ete:lampions:bariole': 'Summer + 21 June lanterns', 'ete:lampions:belge': 'Summer + 21 July lanterns', automne: 'Autumn', 'automne:citrouilles': 'Autumn + 31 October pumpkins' }
-      : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:noel': 'Hiver + traîneau', 'hiver:jour-de-noel': 'Hiver + jour de Noël', 'hiver:berger': 'Hiver + étoile du berger', printemps: 'Printemps',
-        'printemps:paques': 'Printemps + Pâques', ete: 'Été', 'ete:lampions': 'Été + lampions du 14 juillet', 'ete:lampions:bariole': 'Été + lampions du 21 juin', 'ete:lampions:belge': 'Été + lampions du 21 juillet', automne: 'Automne', 'automne:citrouilles': 'Automne + citrouilles du 31 octobre' };
+      ? { auto: 'Season: today', hiver: 'Winter', 'hiver:sapin': 'Winter with Christmas tree', 'hiver:nuit-de-noel': 'Christmas Eve night', 'hiver:jour-de-noel': 'Christmas Day', 'hiver:berger': 'Winter + evening star',
+        printemps: 'Spring', 'printemps:paques': 'Easter', ete: 'Summer', 'ete:lampions': 'French National Day', 'ete:lampions:bariole': 'World Music Day and summer solstice', 'ete:lampions:belge': 'Belgian National Day',
+        automne: 'Autumn', 'automne:citrouilles': 'Halloween' }
+      : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:sapin': 'Hiver avec sapin', 'hiver:nuit-de-noel': 'Nuit de Noël', 'hiver:jour-de-noel': 'Noël', 'hiver:berger': 'Hiver + étoile du berger',
+        printemps: 'Printemps', 'printemps:paques': 'Pâques', ete: 'Été', 'ete:lampions': 'Fête Nationale française', 'ete:lampions:bariole': 'Fête de la musique et solstice d\'été', 'ete:lampions:belge': 'Fête Nationale belge',
+        automne: 'Automne', 'automne:citrouilles': 'Halloween' };
     const style = document.createElement('style');
     style.textContent = `
       /* caché dans le bas du pied du lampadaire de la page Mon univers (#312) : invisible, mais un clic
