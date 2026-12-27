@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Nunito:wght@600;800&amp;display=swap">
 
   <!-- Réglages posés avant l'affichage : thème, zoom mémorisé, apparition, retour à l'accueil (scripts/tete.js) -->
-  <script src="../scripts/tete.js?v=24" data-zoom data-apparition data-balayage="index.html"></script>
+  <script src="../scripts/tete.js?v=25" data-zoom data-apparition data-balayage="index.html"></script>
 
   <link rel="stylesheet" href="../styles/style.css?v=66">
   <link rel="stylesheet" href="../styles/univers.css?v=106">
@@ -460,7 +460,8 @@
               <button class="univers-bouton" type="button" data-action="precedente"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6 8.5 12l6 6"/></svg><span>Previous room</span></button>
               <button class="univers-bouton" type="button" data-action="ensemble"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Overview</span></button>
               <button class="univers-bouton" type="button" data-action="suivante"><span>Next room</span><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6"/></svg></button>
-              <button class="univers-bouton" type="button" data-action="pause" aria-pressed="false"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg><span>Pause</span></button>
+              <button class="univers-bouton" type="button" data-action="pause" aria-pressed="false" aria-describedby="aide-pause" data-infobulle="Holds the house still: it no longer turns as you move"><svg class="univers-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg><span>Pause</span></button>
+              <p class="univers-aide" id="aide-pause"><strong>Pause</strong>: <span>holds the house still, it no longer turns as you move</span>.</p>
             </div>
             <div class="univers-groupe univers-jeu" role="group" aria-labelledby="jeu-titre">
               <p class="univers-jeu-texte" id="jeu-titre"><strong>The clue game</strong>: this set is a model, and <span data-total-lettres>fourteen</span> details give it away. <span class="univers-compteur"><span data-trouves>0</span> / <span data-total>14</span> found</span></p>

@@ -1001,11 +1001,12 @@
       zone.prepend(plan);
     }
     // Téléphone : les boîtes 3D des pièces éloignées de l'écran ne sont plus dessinées ;
-    // elles le sont de nouveau avant d'entrer à l'écran (#279)
+    // elles le sont de nouveau avant d'entrer à l'écran (#279). Grand écran, au zoom : les pièces hors de
+    // l'écran gardent leur image d'avant, sans être redessinées en grand (#465)
     if ('IntersectionObserver' in window) {
       const loin = new IntersectionObserver((entrees) => {
         for (const e of entrees) e.target.toggleAttribute('data-loin', !e.isIntersecting);
-      }, { rootMargin: '60% 0px' });                   // un peu plus d'une pièce au-dessus et au-dessous de l'écran
+      }, { rootMargin: large.matches ? '0px' : '60% 0px' });   // téléphone : un peu plus d'une pièce au-dessus et au-dessous de l'écran
       for (const piece of maison.querySelectorAll('.piece')) loin.observe(piece);
     }
   }
@@ -1405,10 +1406,16 @@
     // la boucle ne tourne que le temps de rejoindre la cible
     const encore = visible && ecart > 0.004;
     clearTimeout(finMouvement);
-    if (encore) { maison.toggleAttribute('data-anime', true); idImage = requestAnimationFrame(image); }
-    else finMouvement = setTimeout(() => maison.removeAttribute('data-anime'), 1200);   // posée : le navigateur la redessine nette (#359)
+    if (encore) {
+      // Dézoom : la maison dessinée en grand rentre tout entière à l'écran et déborderait la mémoire graphique.
+      // Chaque fois que l'image a réduit de moitié, elle est redessinée une fois, à sa taille du moment (#465)
+      const palier = vue.zoom < dessinee / 2;
+      if (palier) dessinee = vue.zoom;
+      maison.toggleAttribute('data-anime', !palier);
+      idImage = requestAnimationFrame(image);
+    } else finMouvement = setTimeout(() => { maison.removeAttribute('data-anime'); dessinee = vue.zoom; }, 1200);   // posée : le navigateur la redessine nette (#359)
   }
-  let finMouvement = 0;
+  let finMouvement = 0, dessinee = 1;             // dessinee : grossissement auquel la maison a été dessinée
   function demarrer() {
     if (idImage === null && visible) { derniere = 0; idImage = requestAnimationFrame(image); }
   }
@@ -1855,6 +1862,7 @@
   }
 
   /* ----- Commandes ----- */
+  const aidePause = racine.querySelector('#aide-pause');
   racine.querySelector('.univers-commandes').addEventListener('click', (e) => {
     const b = e.target.closest('[data-action]');
     if (!b) return;
@@ -1867,6 +1875,14 @@
         pause = !pause;
         b.setAttribute('aria-pressed', String(pause));
         b.querySelector('span').textContent = pause ? t('Reprendre', 'Resume') : t('Pause', 'Pause');
+        // l'explication suit le bouton (#466) : info-bulle, et texte sous les boutons sur écran tactile
+        b.dataset.infobulle = pause
+          ? t('Remet la maison en mouvement : elle tourne à nouveau quand vous bougez', 'Sets the house moving: it turns again as you move')
+          : t('Immobilise la maison : elle ne tourne plus quand vous bougez', 'Holds the house still: it no longer turns as you move');
+        aidePause.querySelector('strong').textContent = b.querySelector('span').textContent;
+        aidePause.querySelector('span').textContent = pause
+          ? t('remet la maison en mouvement, elle tourne à nouveau quand vous bougez', 'sets the house moving, it turns again as you move')
+          : t('immobilise la maison, elle ne tourne plus quand vous bougez', 'holds the house still, it no longer turns as you move');
         demarrer();
         break;
       case 'indice':   pisteSuivante(); break;

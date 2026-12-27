@@ -479,6 +479,13 @@
 .univers-bouton:hover { border-color: var(--lavande-400); transform: translateY(-1px); }
 .univers-bouton[aria-pressed="true"] { background: var(--turquoise-100); border-color: var(--turquoise-200); }
 .univers-bouton:disabled { opacity: 0.5; cursor: default; transform: none; }
+/* Bouton « Pause » (#466) : explication en info-bulle au survol et au clavier ; écran tactile, en toutes lettres sous les boutons */
+.univers-bouton[data-infobulle]::after { width: max-content; max-width: 17rem; white-space: normal; text-align: center; }
+.univers-aide { display: none; flex-basis: 100%; margin: 0; font-size: 0.88rem; text-align: center; }
+@media (hover: none) {
+  .univers-bouton[data-infobulle]::after { display: none; }
+  .univers-aide { display: block; }
+}
 .univers-icone { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- 7. Écrans larges, thème sombre, mouvement réduit ---------- */
@@ -840,7 +847,9 @@
   .chalet-poule { animation: poule-pas var(--duree, 40s) var(--delai, 0s) ease-out infinite; }
 }
 /* La nuit, ils sont dans l'ombre comme le pré (#451) */
-:root[data-saison][data-theme="sombre"] :is(.chalet-lapin, .chalet-poule, .chalet-oeufs) { filter: brightness(0.45) saturate(0.7); }
+:root[data-saison][data-theme="sombre"] :is(.chalet-lapin, .chalet-oeufs) { filter: brightness(0.45) saturate(0.7); }
+/* Poules et poussins dorment au poulailler : là à l'aube, partis au crépuscule (#467) */
+:root[data-saison][data-theme="sombre"] .chalet-poule { display: none; }
 /* Bond du lapin (#325) : il pousse sur ses postérieurs (détente), se reçoit sur ses antérieurs, croupe haute
    et dessous blanc de la queue visible (réception), ramène ses postérieurs devant (accroupi).
    Deux bonds isolés, un long repos, demi-tour, deux bonds rapprochés de retour ; chaque bond ralentit en montant et
@@ -1656,12 +1665,20 @@
 .maison[data-glisse="net"], .maison[data-glisse="net"] .chalet-lampe { transition: none; }
 .maison[data-glisse="loupe"], .maison[data-glisse="loupe"] .chalet-lampe { transition: transform 0.55s cubic-bezier(0.25, 0.1, 0.25, 1); }   /* doux, dans les deux sens (#359) */
 .univers-scene:has(.maison[data-glisse="loupe"]) { transition: perspective-origin 0.55s cubic-bezier(0.25, 0.1, 0.25, 1); }   /* l'œil suit du même pas (#405) */
-/* Loupe posée : la maison n'est plus « en mouvement » pour le navigateur, qui la redessine à la taille
-   affichée au lieu d'étirer l'image d'avant (textes et contours nets) */
-.maison[data-loupe]:not([data-geste]) { will-change: auto; }
+/* Téléphone, loupe posée : la maison n'est plus « en mouvement » pour le navigateur, qui la redessine à la taille
+   affichée au lieu d'étirer l'image d'avant (textes et contours nets). Sur grand écran, où le zoom avance image par
+   image, cette règle la faisait redessiner tout entière à chaque image : elle clignotait (#465) */
+@media (max-width: 39.99em) { .maison[data-loupe]:not([data-geste]) { will-change: auto; } }
 @media (max-width: 39.99em) { .cartel { padding-bottom: 3.6rem; } }   /* la bascule de zoom ne cache pas la fin du texte */
 /* Bascule de la maison : le plateau dessiné se décale de la marge intérieure, la crête reste au milieu (#359) */
 .univers-loupe .zoom-plateau { left: calc(0.55rem + 0.4rem + 1.15rem + 0.4rem); }
 /* Grand écran, maison posée (pièce ouverte, loupe, ou pause) : plus « en mouvement » pour le navigateur, qui la
    redessine à la taille affichée au lieu d'étirer l'image d'avant (photos de la sellerie nettes, #359) */
-@media (min-width: 40em) { .maison:not([data-anime]) { will-change: auto; } }
+@media (min-width: 40em) {
+  .maison:not([data-anime]) { will-change: auto; }
+  /* … sauf le paysage, le toit, le socle et les pièces hors de l'écran : redessinés en grand eux aussi, ils
+     débordaient la mémoire graphique ; le navigateur effaçait des morceaux puis les repeignait (#465) */
+  .maison :is(.chalet-plan, .chalet-decor, .chalet-sol, .chalet-sapin, .chalet-bete,
+    .maison-socle, .chalet-fond-murs, .chalet-pan, .chalet-pente, .chalet-soffite, .chalet-flanc, .chalet-faite, .chalet-souche,
+    .neige-toit, .toit-pignon, [data-loin]) { will-change: transform; }
+}
