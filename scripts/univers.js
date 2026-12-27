@@ -157,17 +157,21 @@
       + `M${ex.toFixed(1)} ${ey.toFixed(1)}H${(100 - ex).toFixed(1)}M50 0V${ey.toFixed(1)}`;
     g.querySelectorAll('.chalet-ferme path').forEach((p) => p.setAttribute('d', d));
     g.style.setProperty('--lampe-y', `${((ey / 100) * h + 5).toFixed(1)}px`);             // la lampe suspendue arrive sous l'entrait (#384)
-    // Œil-de-bœuf (#372) : au plus près de l'entrait, entre l'enseigne du faîte et le haut de la porte. L'enseigne
+    // Œil-de-bœuf (#372) : sous l'entrait du fond, sans le toucher (#458), entre l'enseigne du faîte et le haut de la porte ; si la
+    // porte monte jusqu'à l'entrait (téléphone), au-dessus de lui. L'enseigne
     // est devant, lui au fond : on compare leurs hauteurs à l'écran, maison de face.
     const enseigne = toit.querySelector('.toit-enseigne'), porte = g.querySelector('.porte-fond'), oeil = g.querySelector('.fenetre-oeil');
     if (!enseigne || !porte || !oeil) return;
     const css = getComputedStyle(scene), P = parseFloat(css.perspective) || 1400, z = parseFloat(g.style.getPropertyValue('--p')) || 60;
     const y0 = oeilRepos - maison.offsetTop - toit.offsetTop - hautDans(g, toit);
     const auFond = (y) => y0 + (y - y0) * (P + 0.88 * z) / P;                       // hauteur, au fond, cachée derrière y
-    const haut = auFond(hautDans(enseigne, toit) + enseigne.offsetHeight - hautDans(g, toit)) + 3;
-    const bas = h - porte.offsetHeight - 3;
+    let haut = auFond(hautDans(enseigne, toit) + enseigne.offsetHeight - hautDans(g, toit)) + 3;
+    let bas = h - porte.offsetHeight - 3;
+    const entrait = (ey / 100) * h, ecart = 4.5;                                  // demi-épaisseur de la poutre (3 px), et un jour
+    if (bas - entrait - ecart >= 18) haut = Math.max(haut, entrait + ecart);
+    else bas = Math.min(bas, entrait - ecart);
     const d2 = Math.max(18, Math.min(bas - haut, porte.offsetHeight * 0.8));
-    const centre = Math.max(haut + d2 / 2, Math.min(bas - d2 / 2, (ey / 100) * h));
+    const centre = Math.max(haut + d2 / 2, Math.min(bas - d2 / 2, entrait));
     g.style.setProperty('--oeil', `${d2.toFixed(1)}px`);
     g.style.setProperty('--oeil-y', `${centre.toFixed(1)}px`);
   }
