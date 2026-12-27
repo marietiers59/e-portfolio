@@ -661,19 +661,35 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.reload();
     await expect(page.locator('.chalet-citrouille')).toHaveCount(0);
   });
-  test('salles pas encore aménagées : mêmes couleurs en clair et en sombre (#446)', async ({ page }) => {
+  test('neuf salles aménagées : images présentes, porte dégagée, mêmes murs en clair et en sombre (#446, #464)', async ({ page }) => {
     await page.goto('pages/univers.html?saison=ete');
-    const lire = (theme) => page.evaluate((t) => {
+    const salles = page.locator('.piece[data-meublee]');
+    await expect(salles).toHaveCount(9);
+    const murs = (theme) => page.evaluate((t) => {
       document.documentElement.dataset.theme = t;
-      return [...document.querySelectorAll('.piece:not([data-avec-image], .piece-commune)')].flatMap((p) =>
-        [...p.querySelectorAll('.face, .piece-picto, .porte-fond, .voilage > span, .fenetre:not(.fenetre-dehors)')].map((e) => {
-          const c = getComputedStyle(e);                    // le paysage vu par les fenêtres, lui, suit la nuit (#448)
-          return [p.dataset.piece, e.className.baseVal ?? e.className, e.matches('.fenetre') ? '' : c.backgroundImage, c.backgroundColor, c.stroke, c.filter].join(' | ');
-        }));
+      return [...document.querySelectorAll('.piece[data-meublee] :is(.face-fond, .face-gauche, .face-droite)')].map((e) => {
+        const c = getComputedStyle(e); return [c.backgroundImage, c.backgroundColor, c.filter].join(' | ');
+      });
     }, theme);
-    const clair = await lire('clair');
-    expect(clair.length).toBeGreaterThan(40);
-    expect(await lire('sombre')).toEqual(clair);
+    const clair = await murs('clair');
+    expect(clair).toHaveLength(27);
+    expect(await murs('sombre')).toEqual(clair);
+    const images = await page.evaluate(() => [...new Set([...document.querySelectorAll('.piece[data-meublee] :is(.face, .mobilier)')]
+      .map((e) => getComputedStyle(e).backgroundImage.match(/url\("([^"]+)"\)/)?.[1]).filter(Boolean))]);
+    expect(images.length).toBeGreaterThan(40);
+    for (const r of await Promise.all(images.map((u) => page.request.get(u)))) expect(r.status(), r.url()).toBe(200);
+    for (const piece of await salles.all()) {
+      const m = await piece.evaluate((p) => {
+        const porte = p.querySelector('.porte-fond');
+        const boite = (e) => [e.offsetLeft - (e === porte && p.dataset.piece === 'grenier' ? e.offsetWidth / 2 : 0), e.offsetWidth];
+        return { salle: p.dataset.piece, l: p.offsetWidth, porte: boite(porte), meubles: [...p.querySelectorAll('.mobilier')].map(boite) };
+      });
+      expect(m.meubles.length, m.salle).toBe(2);                                    // mémoire graphique : deux plans par salle
+      for (const [x, l] of m.meubles) {
+        expect(x >= -1 && x + l <= m.l + 1, `${m.salle} : un meuble sort de la pièce`).toBe(true);
+        expect(x + l <= m.porte[0] + 2 || x >= m.porte[0] + m.porte[1] - 2, `${m.salle} : un meuble cache la porte`).toBe(true);
+      }
+    }
   });
   test("œil-de-bœuf : les montagnes de l'arrière-plan hors hiver (#421)", async ({ page }) => {
     for (const saison of ['printemps', 'ete', 'automne']) {

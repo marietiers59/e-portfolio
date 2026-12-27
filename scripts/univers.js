@@ -45,6 +45,24 @@
   const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
   const large = window.matchMedia('(min-width: 40em)');
 
+  /* ----- Mobilier des salles (#464), écrit par outils/salles/exporter.py -----
+     [image, x, hauteur, largeur / hauteur, profondeur (0 devant, 1 au fond), téléphone : 1 = pareil, 0 = absent, -1 = seulement
+     là, entre 0 et 1 = part gardée de l'image, coupée avant la porte].
+     x : du mur gauche au bord gauche du meuble ; au grenier, depuis le milieu. En hauteurs d'étage. */
+  // <mobilier>
+  const MOBILIER = {
+    atelier: [['fond', 0.0686, 0.8579, '656 / 513', 0.722, 0.779], ['avant', 0.3863, 0.6455, '280 / 386', 0.167, 1]],
+    bibliotheque: [['fond', 0.0485, 0.898, '680 / 537', 0.83, 0.7454], ['avant', 0.4415, 0.5201, '263 / 311', 0.113, 1]],
+    cabinet: [['fond', 0.0535, 0.8194, '642 / 490', 0.817, 0.7491], ['avant', 0.2525, 0.4849, '395 / 290', 0.235, 1]],
+    etabli: [['fond', 0.1873, 0.6823, '575 / 408', 0.668, 0.7652], ['avant', 0.097, 0.3344, '356 / 200', 0.235, 1]],
+    grenier: [['gauche', -1.9264, 0.6973, '969 / 417', 0.333, 0], ['droite', 0.3294, 0.3997, '944 / 239', 0.333, 0], ['planning', -0.355, 0.177, '117 / 147', 0.167, -1], ['ballon', -0.44, 0.1955, '167 / 167', 0.167, -1], ['panier', 0.2, 0.2127, '111 / 159', 0.167, -1], ['bouton', 0.37, 0.1151, '100 / 86', 0.167, -1]],
+    jeux: [['fond', 0.0602, 0.8094, '660 / 484', 0.803, 0.747], ['avant', 0.2642, 0.3478, '387 / 208', 0.316, 1]],
+    piste: [['fond', 0.0719, 0.6087, '627 / 364', 0.668, 0.8008], ['avant', 0.2943, 0.5936, '400 / 355', 0.208, 1]],
+    projection: [['fond', 0.1873, 0.4849, '553 / 290', 0.722, 0.7957], ['avant', 0.0585, 0.6104, '487 / 365', 0.235, 1]],
+    refuge: [['fond', 0.0318, 0.587, '663 / 351', 0.668, 0.8039], ['avant', 0.2809, 0.6054, '367 / 362', 0.235, 1]],
+  };
+  // </mobilier>
+
   /* ----- Images des pièces : data-image="../medias/univers/atelier.webp" ----- */
   pieces.forEach((li) => {
     const src = li.dataset.image;
@@ -94,6 +112,7 @@
     maison.style.setProperty('--p', `${(largeur * 0.32 * (colonnes > 1 ? colonnes / 3 : 1)).toFixed(1)}px`);
     // porte du fond (#336) : même taille dans toutes les pièces, bien plus haute que les fauteuils (#461)
     const etage = etagesEl.querySelector('.piece-bibliotheque') || etagesEl.querySelector('.piece');
+    maison.style.setProperty('--etage-h', `${etage.offsetHeight}px`);            // échelle des meubles (#464)
     maison.style.setProperty('--porte-h', `${(etage.offsetHeight * (large.matches ? 0.84 : 0.75)).toFixed(1)}px`);
     const sellerie = etagesEl.querySelector('.piece-sellerie');          // hauteur du rez-de-chaussée, pour l'écurie (#313)
     if (sellerie) etagesEl.style.setProperty('--rdc', `${(etagesEl.offsetHeight - sellerie.offsetTop + parseFloat(getComputedStyle(sellerie).getPropertyValue('--cloison') || 0) / 2).toFixed(0)}px`);
@@ -759,6 +778,24 @@
       porte.setAttribute('aria-hidden', 'true');
       boite.append(porte);
     });
+    // Salles aménagées (#464) : mur, sol et côtés en images, puis les meubles, debout dans la boîte de la pièce, face à l'ouverture.
+    // Images et places calculées par outils/salles/ ; unité : la hauteur d'un étage (--etage-h), pour garder la même échelle partout.
+    for (const [salle, meubles] of Object.entries(MOBILIER)) {
+      const li = maison.querySelector(`.piece-${salle}`), boite = li?.querySelector('.piece-boite');
+      if (!boite) continue;
+      const fichier = (nom) => `url("../medias/univers/salles/${salle}-${nom}.webp")`;
+      li.setAttribute('data-meublee', '');
+      for (const [face, nom] of [['fond', 'mur'], ['sol', 'sol'], ['gauche', 'cote'], ['droite', 'cote']]) boite.querySelector(`.face-${face}`).style.backgroundImage = fichier(nom);
+      for (const [nom, x, h, rapport, z, tel] of meubles) {
+        if (large.matches ? tel < 0 : tel === 0) continue;
+        const m = document.createElement('span');
+        m.className = `meuble mobilier mobilier-${nom}`;
+        m.setAttribute('aria-hidden', 'true');
+        m.style.cssText = `--x:${x};--h:${h};--z:${z};aspect-ratio:${rapport};background-image:${fichier(nom)}`;
+        if (!large.matches && tel > 0 && tel < 1) { const [l, t] = rapport.split(' / '); m.style.aspectRatio = `${(l * tel).toFixed(1)} / ${t}`; }   // coupé avant la porte
+        boite.append(m);
+      }
+    }
     const boiteCommune = maison.querySelector('.piece-commune .piece-boite');
     if (boiteCommune && !boiteCommune.querySelector('.meuble')) {
       const cheminee = document.createElement('span');           // cheminée, son feu, sa vitre, le portrait au-dessus (#340)
