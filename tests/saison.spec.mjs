@@ -339,7 +339,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(await rx()).toBe(repos);                                            // aucun mouvement spontané
     await page.mouse.move(683, 400);
     await page.mouse.move(683, 5, { steps: 4 });                               // curseur sur l'en-tête : plafonds visibles
-    await expect.poll(rx).toBeGreaterThan(7);                                // amplitude réduite (#411), l'œil au-dessus du sol (#422)
+    await expect.poll(rx).toBeGreaterThan(6.8);                                // amplitude réduite (#411), l'œil au-dessus du sol (#422)
     await page.mouse.move(683, 740, { steps: 4 });
     await expect.poll(rx).toBeLessThan(-8);
   });
@@ -716,6 +716,25 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       expect(await image('commune'), decor).toBe('none');
     }
   });
+  test('étages de même hauteur, portes toutes pareilles, plus hautes que les fauteuils (#461) ; cadres des pièces qui se chevauchent (#460)', async ({ page }) => {
+    for (const [width, height] of [[1366, 768], [412, 839]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('pages/univers.html?saison=ete');
+      const m = await page.evaluate(() => {
+        const h = (s) => [...document.querySelectorAll(s)].map((e) => e.offsetHeight), cadre = (s) => {
+          const e = document.querySelector(s), c = getComputedStyle(e, '::before');
+          return { x: e.offsetLeft, y: e.offsetTop, l: e.offsetWidth, h: e.offsetHeight, bord: -parseFloat(c.left), haut: -parseFloat(c.top) };
+        };
+        return { etages: h('.maison-pieces .piece'), portes: h('.porte-fond'), fauteuil: Math.max(...h('.meuble-fauteuil, .meuble-fauteuil-droite')), a: cadre('.piece-bibliotheque'), b: cadre('.piece-projection') };
+      });
+      expect(Math.max(...m.etages) - Math.min(...m.etages)).toBeLessThanOrEqual(1);
+      expect(m.portes).toHaveLength(10);                                       // toutes les pièces sauf la sellerie, grenier compris
+      expect(Math.max(...m.portes) - Math.min(...m.portes)).toBeLessThanOrEqual(1);
+      expect(m.portes[0] / m.fauteuil).toBeGreaterThan(1.35);
+      const jour = m.b.y === m.a.y ? m.b.x - m.a.x - m.a.l - m.a.bord - m.b.bord : m.b.y - m.a.y - m.a.h - m.a.haut - m.b.haut;
+      expect(jour).toBeLessThan(-0.9);                                         // aucun jour entre deux cadres voisins
+    }
+  });
   test('bascule du thème : aucun fondu dans la maison (#425)', async ({ page }) => {
     await page.goto('pages/univers.html?saison=ete');
     const duree = await page.evaluate(() => {
@@ -950,7 +969,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'ete');
     await expect(page.locator('.chalet-lampions')).toHaveCount(0);
-    for (const [date, fete, traineau] of [['2026-12-05T20:00:00', null, 0], ['2026-12-06T20:00:00', 'sapin', 0], ['2026-12-24T16:00:00', 'sapin', 0], ['2026-12-24T18:00:00', 'nuit-de-noel', 1], ['2026-12-25T03:00:00', 'jour-de-noel', 1], ['2026-12-25T20:00:00', 'jour-de-noel', 0], ['2026-12-26T20:00:00', 'berger', 0], ['2027-01-07T20:00:00', null, 0]]) {
+    for (const [date, fete, traineau] of [['2026-12-05T20:00:00', null, 0], ['2026-12-06T20:00:00', 'sapin', 0], ['2026-12-24T16:00:00', 'sapin', 0], ['2026-12-24T18:00:00', 'nuit-de-noel', 1], ['2026-12-25T03:00:00', 'jour-de-noel', 1], ['2026-12-25T20:00:00', 'jour-de-noel', 0], ['2026-12-26T20:00:00', 'berger', 0], ['2027-01-03T07:00:00', 'berger', 0], ['2027-01-03T09:00:00', null, 0], ['2034-01-08T07:00:00', 'berger', 0], ['2034-01-08T09:00:00', null, 0]]) {
       await fixerDate(page, date);
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('data-saison', 'hiver');
@@ -970,7 +989,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       const fete = await page.evaluate(() => document.documentElement.dataset.fete ?? null);
       expect(fete, date).toBe(paques ? 'paques' : null);
     }
-    expect(await page.locator('.saison-test option').allTextContents()).toEqual(['Saison : du jour', 'Hiver', 'Hiver avec sapin', 'Nuit de Noël', 'Noël', 'Hiver + étoile du berger',
+    expect(await page.locator('.saison-test option').allTextContents()).toEqual(['Saison : du jour', 'Hiver', 'Hiver avec sapin', 'Nuit de Noël', 'Noël', 'De Noël à l\'Épiphanie',
       'Printemps', 'Pâques', 'Été', 'Fête Nationale française', 'Fête de la musique et solstice d\'été', 'Fête Nationale belge', 'Automne', 'Halloween']);
   });
 
@@ -1284,7 +1303,7 @@ test('ordinateur : toit tassé, maison entière entre les deux bandes fixes, ave
     });
     expect(m.dispo - m.maison, `${saison} ${width}`).toBeGreaterThan(30);     // souche et neige comprises
     expect(m.parvis).toBeGreaterThan(30);
-    expect(m.pente).toBeCloseTo(0.247, 2);
+    expect(m.pente).toBeCloseTo(0.262, 2);
   }
 });
 

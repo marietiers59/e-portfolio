@@ -400,21 +400,29 @@ ecrire('cadeaux-petits.svg', 280, 200,
   + `<g transform="translate(130 74) scale(.63)">${dessinCadeau('B', 218, 'hsl(210 10% 82%)', 'hsl(0 0% 98%)', 'hsl(210 8% 64%)')}</g>`);
 
 
-/* ---------- Porte de pièce (#336), 180 × 400 : chambranle, deux panneaux moulurés, poignée ---------- */
+/* ---------- Porte de pièce (#336, #461), 180 × 400 : un seul panneau dans le chêne du parquet de la salle commune ----------
+   Mêmes teintes, même fil, mêmes flammes que les lattes, sans joint ; chambranle du même chêne, plus sombre. */
 {
-  const W = 180, H = 400;
-  let c = `<defs><linearGradient id="bois" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(28 44% 34%)"/><stop offset=".5" stop-color="hsl(30 48% 42%)"/><stop offset="1" stop-color="hsl(27 44% 32%)"/></linearGradient>
-    <linearGradient id="panneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(30 46% 38%)"/><stop offset="1" stop-color="hsl(26 44% 28%)"/></linearGradient></defs>`;
-  c += `<rect width="${W}" height="${H}" fill="hsl(26 40% 22%)"/>`;                                     // chambranle
-  c += `<rect x="12" y="12" width="${W - 24}" height="${H - 12}" fill="url(#bois)"/>`;                  // vantail
-  const hp = graine(563);
-  for (let k = 0; k < 40; k++) { const x = 14 + hp() * (W - 28); c += `<path d="M${f(x)} 12C${f(x + 3)} 120 ${f(x - 3)} 260 ${f(x)} ${H}" stroke="hsl(26 40% 26% / .35)" stroke-width="${f(0.6 + hp())}" fill="none"/>`; }
-  for (const [y, h2] of [[34, 150], [208, 166]]) {                                                    // panneaux moulurés
-    c += `<rect x="30" y="${y}" width="${W - 60}" height="${h2}" rx="3" fill="url(#panneau)" stroke="hsl(26 40% 20%)" stroke-width="3"/>`;
-    c += `<path d="M33 ${y + h2 - 3}V${y + 3}H${W - 33}" stroke="hsl(34 50% 56% / .6)" stroke-width="2" fill="none"/>`;
+  const W = 180, H = 400, M = 13, hp = graine(563), veine = 'hsl(29 40% 38%';
+  const alea = (a, b) => a + hp() * (b - a);
+  let c = `<defs><linearGradient id="chene" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="hsl(32 45% 53%)"/><stop offset=".3" stop-color="hsl(34 48% 59%)"/><stop offset=".62" stop-color="hsl(33 47% 57%)"/><stop offset="1" stop-color="hsl(31 44% 51%)"/></linearGradient>
+    <clipPath id="vantail"><rect x="${M}" y="${M}" width="${W - 2 * M}" height="${H - M}"/></clipPath></defs>`;
+  c += `<rect width="${W}" height="${H}" fill="hsl(29 42% 38%)"/>`;                                     // chambranle
+  for (let k = 0; k < 14; k++) { const x = (k % 2 ? W - M : 0) + alea(1.5, M - 1.5); c += `<path d="M${f(x)} 0V${H}" stroke="hsl(27 42% 26% / .4)" stroke-width="${f(alea(0.5, 1.2))}"/>`; }
+  c += `<g clip-path="url(#vantail)"><rect x="${M}" y="${M}" width="${W - 2 * M}" height="${H}" fill="url(#chene)"/>`;
+  // flammes : ogives très allongées, emboîtées, larges sur ce panneau d'une seule pièce ; une seconde série naît plus bas
+  for (const [cx, haut, nb, pas] of [[84, 24, 11, 5.6], [98, 236, 6, 4.4]]) for (let k = nb; k > 0; k--) {
+    const e = 2 + k * pas * alea(0.92, 1.08), h0 = haut + (nb - k) * alea(17, 23), bas = H + 60;
+    c += `<path d="M${f(cx - e * 1.12)} ${bas}C${f(cx - e)} ${f(h0 + 130)} ${f(cx - e * 0.72)} ${f(h0)} ${cx} ${f(h0)}S${f(cx + e)} ${f(h0 + 130)} ${f(cx + e * 1.12)} ${bas}" fill="none" stroke="${veine} / ${(0.28 + hp() * 0.22).toFixed(2)})" stroke-width="${f(alea(0.8, 1.9))}"/>`;
   }
-  c += `<rect x="${W - 40}" y="196" width="12" height="34" rx="4" fill="hsl(40 40% 28%)"/><circle cx="${W - 34}" cy="208" r="7" fill="hsl(42 66% 54%)"/><circle cx="${W - 36}" cy="206" r="2.5" fill="hsl(46 90% 84%)"/>`;   // poignée en laiton
-  c += `<rect x="12" y="${H - 6}" width="${W - 24}" height="6" fill="hsl(0 0% 0% / .25)"/>`;
+  for (let k = 0; k < 90; k++) {                                          // fil du bois et pores, serrés vers les rives
+    const u = hp() < 0.72 ? (hp() < 0.5 ? hp() * 0.26 : 0.74 + hp() * 0.26) : hp(), x = M + (W - 2 * M) * u, a = alea(M, H), b = a + alea(24, 150);
+    c += `<path d="M${f(x)} ${f(a)}Q${f(x + alea(-2, 2))} ${f((a + b) / 2)} ${f(x + alea(-1, 1))} ${f(b)}" stroke="${veine} / ${(0.2 + hp() * 0.3).toFixed(2)})" stroke-width="${f(alea(0.5, 1.3))}" fill="none"/>`;
+  }
+  c += `<ellipse cx="50" cy="292" rx="3.4" ry="6" fill="hsl(24 42% 34% / .7)" stroke="${veine} / .5)" stroke-width="3"/></g>`;   // nœud
+  c += `<path d="M${M + 1} ${H}V${M + 1}H${W - M - 1}V${H}" stroke="hsl(26 42% 22% / .75)" stroke-width="2.4" fill="none"/><path d="M${M + 3.4} ${H}V${M + 3.4}H${W - M - 3}" stroke="hsl(40 62% 80% / .55)" stroke-width="1.4" fill="none"/>`;   // jeu sombre et arête claire
+  c += `<rect x="${W - 38}" y="196" width="12" height="34" rx="4" fill="hsl(40 40% 30%)"/><circle cx="${W - 32}" cy="208" r="7.4" fill="hsl(42 66% 50%)" stroke="hsl(36 60% 30%)" stroke-width="1"/><circle cx="${W - 34}" cy="206" r="2.5" fill="hsl(46 90% 86%)"/>`;   // poignée en laiton
+  c += `<rect x="${M}" y="${H - 5}" width="${W - 2 * M}" height="5" fill="hsl(0 0% 0% / .22)"/>`;
   ecrire('porte-piece.svg', W, H, c);
 }
 
