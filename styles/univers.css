@@ -611,8 +611,8 @@
   --lauzes-g: url("../medias/univers/lauzes-g.webp");
   --lauzes-tranche: url("../medias/univers/lauzes-tranche.webp");
   --lambrequin: url("../medias/univers/lambrequin.webp");
-  --arbre-epicea: url("../medias/univers/arbre-epicea-vert.webp");   /* six essences (#295, #312) */
-  --arbre-sapin: url("../medias/univers/arbre-sapin-vert.webp");
+  --arbre-epicea: url("../medias/univers/arbre-epicea-vert.webp?v=2");   /* six essences (#295, #312) */
+  --arbre-sapin: url("../medias/univers/arbre-sapin-vert.webp?v=2");
   --arbre-pin: url("../medias/univers/arbre-pin-vert.webp");
   --paysage-h: min(72%, 46rem);                                   /* hauteur du paysage, au bas de la scène */
   --nuit-etoiles: none;
@@ -631,17 +631,17 @@
   --paysage: url("../medias/univers/paysage-printemps.webp?v=2");
   --paysage-loin: url("../medias/univers/paysage-printemps-loin.webp"); --paysage-monts: url("../medias/univers/paysage-printemps-monts.webp"); --paysage-collines: url("../medias/univers/paysage-printemps-collines.webp");
   --pre: url("../medias/univers/pre-printemps.webp");
-  --arbre-erable: url("../medias/univers/arbre-erable-printemps.webp");
+  --arbre-erable: url("../medias/univers/arbre-erable-printemps.webp?v=2");
   --arbre-pommier: url("../medias/univers/arbre-pommier-printemps.webp");
-  --arbre-cerisier: url("../medias/univers/arbre-cerisier-printemps.webp");
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier-printemps.webp?v=2");
 }
 :root[data-saison="ete"] .section-univers {
   --paysage: url("../medias/univers/paysage-ete.webp?v=2");
   --paysage-loin: url("../medias/univers/paysage-ete-loin.webp"); --paysage-monts: url("../medias/univers/paysage-ete-monts.webp"); --paysage-collines: url("../medias/univers/paysage-ete-collines.webp");
   --pre: url("../medias/univers/pre-ete.webp");
-  --arbre-erable: url("../medias/univers/arbre-erable-ete.webp");
+  --arbre-erable: url("../medias/univers/arbre-erable-ete.webp?v=2");
   --arbre-pommier: url("../medias/univers/arbre-pommier-ete.webp");
-  --arbre-cerisier: url("../medias/univers/arbre-cerisier-ete.webp");
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier-ete.webp?v=2");
   --neige-sol: hsl(98 42% 38%);
 }
 :root[data-saison="automne"] .section-univers {
@@ -649,9 +649,9 @@
   --paysage: url("../medias/univers/paysage-automne.webp?v=2");
   --paysage-loin: url("../medias/univers/paysage-automne-loin.webp"); --paysage-monts: url("../medias/univers/paysage-automne-monts.webp"); --paysage-collines: url("../medias/univers/paysage-automne-collines.webp");
   --pre: url("../medias/univers/pre-automne.webp");
-  --arbre-erable: url("../medias/univers/arbre-erable-automne.webp");
+  --arbre-erable: url("../medias/univers/arbre-erable-automne.webp?v=2");
   --arbre-pommier: url("../medias/univers/arbre-pommier-automne.webp");
-  --arbre-cerisier: url("../medias/univers/arbre-cerisier-automne.webp");
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier-automne.webp?v=2");
   /* bleu plus clair, plus jaune à l'horizon */
   --ciel: linear-gradient(180deg, hsl(206 62% 64%) 0%, hsl(200 56% 76%) 40%, hsl(52 52% 84%) 80%, hsl(44 66% 82%) 100%);
   --neige-sol: hsl(70 30% 40%);
@@ -659,12 +659,12 @@
 /* Hiver (#255, #312) : neige, branches nues, nuit étoilée en thème sombre (le thème par défaut l'hiver) */
 :root[data-saison="hiver"] .section-univers {
   --joncs-a: url("../medias/univers/joncs-a-neige.webp"); --joncs-b: url("../medias/univers/joncs-b-neige.webp");
-  --arbre-epicea: url("../medias/univers/arbre-epicea.webp");
-  --arbre-sapin: url("../medias/univers/arbre-sapin.webp");
+  --arbre-epicea: url("../medias/univers/arbre-epicea.webp?v=2");
+  --arbre-sapin: url("../medias/univers/arbre-sapin.webp?v=2");
   --arbre-pin: url("../medias/univers/arbre-pin.webp");
-  --arbre-erable: url("../medias/univers/arbre-erable-hiver.webp");
+  --arbre-erable: url("../medias/univers/arbre-erable-hiver.webp?v=2");
   --arbre-pommier: url("../medias/univers/arbre-pommier-hiver.webp");
-  --arbre-cerisier: url("../medias/univers/arbre-cerisier-hiver.webp");
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier-hiver.webp?v=2");
   --neige-plan: hsl(210 40% 97%);                                 /* sol de neige en 3D (#275) */
   --paysage: url("../medias/univers/paysage-hiver.webp?v=2");
   --paysage-loin: url("../medias/univers/paysage-hiver-loin.webp"); --paysage-monts: url("../medias/univers/paysage-hiver-monts.webp"); --paysage-collines: url("../medias/univers/paysage-hiver-collines.webp");
@@ -684,12 +684,12 @@
   --cotes: url("../medias/univers/cotes-nuit.webp");
   --lambrequin: url("../medias/univers/lambrequin-nuit.webp");
   --lauzes-tranche: url("../medias/univers/lauzes-tranche-nuit.webp");
-  --arbre-epicea: url("../medias/univers/arbre-epicea-nuit.webp");
-  --arbre-sapin: url("../medias/univers/arbre-sapin-nuit.webp");
+  --arbre-epicea: url("../medias/univers/arbre-epicea-nuit.webp?v=2");
+  --arbre-sapin: url("../medias/univers/arbre-sapin-nuit.webp?v=2");
   --arbre-pin: url("../medias/univers/arbre-pin-nuit.webp");
-  --arbre-erable: url("../medias/univers/arbre-erable-hiver-nuit.webp");
+  --arbre-erable: url("../medias/univers/arbre-erable-hiver-nuit.webp?v=2");
   --arbre-pommier: url("../medias/univers/arbre-pommier-hiver-nuit.webp");
-  --arbre-cerisier: url("../medias/univers/arbre-cerisier-hiver-nuit.webp");
+  --arbre-cerisier: url("../medias/univers/arbre-cerisier-hiver-nuit.webp?v=2");
   --neige-plan: rgb(66 84 136);
   --mur-derriere: hsl(245 14% 24%);
   --neige-sol: rgb(59 77 128);                                    /* le même, sous les étoiles */

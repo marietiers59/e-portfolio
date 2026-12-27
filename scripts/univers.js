@@ -710,9 +710,10 @@
     //  Les mêmes arbres toute l'année (#312) : sapins blancs, épicéas, pins, érables, pommiers, cerisiers ;
     //  leur image suit la saison (feuilles, fleurs, couleurs d'automne, branches nues sous la neige)
     const SAPINS = large.matches
-      ? [[-0.44, -1.3, 0.36, 'epicea'], [-0.24, -2.6, 0.3, 'sapin'], [-0.74, -3, 0.4, 'pin'], [-0.32, -0.4, 0.27, 'cerisier'], [-0.12, 0.7, 0.2, 'erable'],
-        [1.62, -0.7, 0.3, 'pommier'], [1.72, -2.3, 0.34, 'sapin'], [1.62, -2.9, 0.38, 'erable'], [1.5, 0.4, 0.22, 'epicea'], [1.85, -1.4, 0.36, 'cerisier']]
-      : [[-0.06, -1.6, 0.42, 'sapin'], [1.08, 0.5, 0.26, 'erable'], [1.12, -2.2, 0.48, 'epicea'], [-0.1, 0.4, 0.24, 'cerisier']];
+      ? [[-0.44, -1.3, 0.36, 'epicea'], [-0.24, -2.6, 0.3, 'sapin'], [-0.74, -3, 0.4, 'pin'], [-0.32, -0.4, 0.25, 'cerisier'], [-0.12, 0.7, 0.2, 'erable'],
+        [1.62, -0.7, 0.25, 'pommier'], [1.72, -2.3, 0.34, 'sapin'], [1.62, -2.9, 0.29, 'erable'], [1.5, 0.4, 0.26, 'epicea'], [1.85, -1.4, 0.27, 'cerisier']]
+      // téléphone (#440) : un étage fait 0,73 largeur ; conifères de 1,5 à 2 étages, feuillus de 1 à 1,5. Aussi larges, ils passent derrière la maison
+      : [[-0.05, -1.7, 1.28, 'sapin'], [1.08, -1.2, 1, 'erable'], [1.07, -2.2, 1.56, 'epicea'], [-0.08, -1.2, 0.82, 'cerisier']];
     for (const [fx, fz, fh, essence] of SAPINS) {
       const a = document.createElement('span');
       a.className = 'chalet-sapin';
