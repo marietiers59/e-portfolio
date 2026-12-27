@@ -663,7 +663,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       expect(await page.locator('.chalet-lampions-avant').evaluate((e) => getComputedStyle(e).backgroundImage), date).toContain(image);
     }
   });
-  test("arbres à l'échelle de la maison : conifères de 1,5 à 2 étages, érables de 1 à 1,5 (#440)", async ({ page }) => {
+  test("arbres à l'échelle de la maison : conifères de 1,5 à 2 étages, feuillus de 1 à 1,5 (#440)", async ({ page }) => {
     for (const [width, height] of [[412, 839], [1366, 768]]) {
       await page.setViewportSize({ width, height });
       await page.goto('pages/univers.html?saison=ete');
@@ -674,7 +674,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
         return [...document.querySelectorAll('.chalet-sapin')].map((e) => [e.dataset.essence, e.getBoundingClientRect().height / etage]);
       });
       for (const [essence, h] of vus) {
-        const [mini, maxi] = { epicea: [1.5, 2], sapin: [1.5, 2], pin: [1.5, 2], erable: [1, 1.5] }[essence] ?? [1, 2];
+        const [mini, maxi] = { epicea: [1.5, 2], sapin: [1.5, 2], pin: [1.5, 2] }[essence] ?? [1, 1.5];
         expect(h, `${essence}, ${width} px`).toBeGreaterThan(mini - 0.08);
         expect(h, `${essence}, ${width} px`).toBeLessThan(maxi + 0.08);
       }
