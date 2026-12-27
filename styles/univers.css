@@ -818,8 +818,8 @@
 .chalet-oeufs[data-variante="c"] { background-image: url("../medias/univers/oeufs-c.webp"); }
 /* Citrouilles creusées du 31 octobre (#449) ; sous un ciel de nuit, une bougie luit dans chacune : la peau s'assombrit,
    la lueur, posée par-dessus, danse (seule son opacité est animée) */
-.chalet-citrouille { --dessin: url("../medias/univers/citrouille-grosse.webp"); --soir: url("../medias/univers/citrouille-grosse-nuit.webp"); --lueur: url("../medias/univers/citrouille-grosse-lueur.webp"); }
-.chalet-citrouille[data-variante="pile"] { --dessin: url("../medias/univers/citrouilles-pile.webp"); --soir: url("../medias/univers/citrouilles-pile-nuit.webp"); --lueur: url("../medias/univers/citrouilles-pile-lueur.webp"); }
+.chalet-citrouille { --dessin: url("../medias/univers/citrouille-grosse.webp?v=2"); --soir: url("../medias/univers/citrouille-grosse-nuit.webp?v=2"); --lueur: url("../medias/univers/citrouille-grosse-lueur.webp?v=2"); }
+.chalet-citrouille[data-variante="pile"] { --dessin: url("../medias/univers/citrouilles-pile.webp?v=2"); --soir: url("../medias/univers/citrouilles-pile-nuit.webp?v=2"); --lueur: url("../medias/univers/citrouilles-pile-lueur.webp?v=2"); }
 .chalet-citrouille::before, .chalet-citrouille::after { position: absolute; inset: 0; background: var(--dessin) 50% 100% / contain no-repeat; }
 .chalet-citrouille::before { content: ''; }
 :root[data-saison][data-theme="sombre"] .chalet-citrouille::before { background-image: var(--soir); }

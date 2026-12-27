@@ -622,6 +622,22 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       }
     }
   });
+  test('mode clair, paysage de jour ; mode sombre, paysage de nuit : à toute saison et à chaque date spéciale (#453)', async ({ page }) => {
+    test.setTimeout(60_000);
+    for (const decor of ['hiver', 'hiver:noel', 'hiver:jour-de-noel', 'hiver:berger', 'printemps', 'printemps:paques', 'ete', 'ete:lampions', 'ete:lampions:bariole', 'ete:lampions:belge', 'automne', 'automne:citrouilles']) {
+      await page.goto(`pages/univers.html?saison=${decor}`);
+      for (const theme of ['clair', 'sombre', 'clair']) {                                    // et la bascule marche dans les deux sens
+        await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+        const vu = await page.evaluate(() => {
+          const images = (sel) => [...document.querySelectorAll(sel)].flatMap((e) => [...getComputedStyle(e).backgroundImage.matchAll(/univers\/([\w-]+)\.webp/g)].map((m) => m[1]));
+          return { paysage: images('.chalet-decor, .chalet-monts, .chalet-sol, .chalet-sapin, .chalet-joncs'), etoiles: getComputedStyle(document.querySelector('.univers-voute')).backgroundImage.includes('data:image/png') };
+        });
+        expect(vu.paysage.length).toBeGreaterThan(5);
+        expect(vu.paysage.filter((n) => n.endsWith('-nuit') !== (theme === 'sombre')), `${decor} ${theme}`).toEqual([]);
+        expect(vu.etoiles, `${decor} ${theme}`).toBe(theme === 'sombre');
+      }
+    }
+  });
   test('constellations de la saison, entières dans le ciel libre (#448)', async ({ page }) => {
     for (const [saison, noms] of [['printemps', ['grande-ourse', 'lion']], ['ete', ['cassiopee', 'cygne']], ['automne', ['grande-ourse', 'pegase']]]) {
       await page.goto(`pages/univers.html?saison=${saison}`);
@@ -1052,6 +1068,7 @@ test.describe('salle commune meublée (#330)', () => {
   });
 
   test('tapis et fauteuil toute l\'année ; sapin du 6 décembre à l\'Épiphanie ; cadeau le 25/12 seulement', async ({ page }) => {
+    test.setTimeout(60_000);   // cinq chargements complets de la page : 25 à 30 s sur les serveurs de GitHub (#453)
     await page.setViewportSize({ width: 1600, height: 900 });
     for (const [q, sapin, cadeau] of [['ete', false, false], ['hiver:noel', true, false], ['hiver:jour-de-noel', true, true], ['hiver:berger', true, false]]) {
       await page.goto(`pages/univers.html?saison=${q}`);
@@ -1168,6 +1185,7 @@ test('CV vidéo : page « vidéo seule » avec le bouton vers le site, et bouton
 });
 
 test('« let it snow » : stalactites sur la seule barre de navigation, cassables ; givre qui se reforme ; maison épargnée (#361)', async ({ page }) => {
+  test.setTimeout(60_000);   // l'attente du givre seule peut prendre 25 s
   await page.goto('pages/univers.html');
   await page.locator('#formulaire-contact textarea[name="message"]').fill('let it snow');
   await expect(page.locator('.ng-givre')).toBeAttached();
