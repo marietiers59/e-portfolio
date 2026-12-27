@@ -896,6 +896,8 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-saison', 'printemps');
     await expect(page.locator('html')).toHaveAttribute('data-fete', 'paques');
     await expect(page.locator('.chalet-poule')).toHaveCount(2);
+    const part = await page.locator('.chalet-poule, .chalet-lapin').evaluateAll((l) => Math.max(...l.map((e) => e.offsetHeight / document.querySelector('.piece-commune').offsetHeight)));
+    expect(part).toBeLessThan(0.36);                                                          // à l'échelle de la maison (#451)
     await page.goto('pages/projets.html');                                   // gardée pendant la visite
     await expect(page.locator('html')).toHaveAttribute('data-fete', 'paques');
     await expect(page.locator('.saison-test')).toBeHidden();                 // le menu n'est que dans le lampadaire (#312)
