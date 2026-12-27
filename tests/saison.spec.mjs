@@ -663,15 +663,28 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       expect(await page.locator('.chalet-lampions-avant').evaluate((e) => getComputedStyle(e).backgroundImage), date).toContain(image);
     }
   });
-  test('téléphone : le Dracaena se tient derrière tout le voilage, sans le traverser (#436)', async ({ page }) => {
+  test("tourner la maison ne fait repeindre aucune pièce du décor (#438)", async ({ page }) => {
+    await page.goto('pages/univers.html?saison=ete');
+    // l'angle n'est pas hérité : ni le style ni l'image des descendants ne sont recalculés quand il change
+    await page.locator('.maison').evaluate((e) => e.style.setProperty('--ry', '10deg', 'important'));
+    const lire = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).getPropertyValue('--ry'));
+    expect(await lire('.maison')).toBe('10deg');
+    for (const sel of ['.chalet-sol', '.chalet-decor', '.piece', '.meuble']) expect(await lire(sel), sel).toBe('0deg');
+    // les montagnes glissent par leur boîte : l'image elle-même ne reçoit aucune transformation
+    expect(await page.locator('.chalet-monts[data-plan="monts"]').evaluate((e) => [getComputedStyle(e).transform, getComputedStyle(e.parentElement).transform !== 'none'])).toEqual(['none', true]);
+  });
+  test('téléphone : les feuilles du Dracaena longent le voilage sans le traverser, le pot dans la pièce (#436, #438)', async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 839 });
     await page.goto('pages/univers.html?saison=ete');
-    const fond = (sel) => page.locator(`.piece-commune ${sel}`).evaluateAll((es) => es.map((e) => {   // profondeur dans la pièce
-      let z = 0; for (let n = e; !n.matches('.piece-boite'); n = n.parentElement) z += new DOMMatrix(getComputedStyle(n).transform).m43;
-      return z;
-    }));
-    const [plante] = await fond('.meuble-dracaena');
-    expect(plante).toBeLessThan(Math.min(...await fond('.voilage-g > span')));
+    const m = await page.locator('.piece-commune').evaluate((e) => {
+      const plante = e.querySelector('.meuble-dracaena'), pli = e.querySelector('.voilage-g > .voilage-pli');
+      return { feuilles: plante.offsetLeft + plante.offsetWidth * (66 + 8) / 336, voilage: pli.offsetWidth * 0.87,   // dessins : voilage à x = 66 dans un cadre de -8 à 328 ; pli opaque sur 87 % de sa largeur
+        image: getComputedStyle(plante).backgroundImage, fond: -new DOMMatrix(getComputedStyle(plante).transform).m43 / parseFloat(getComputedStyle(e).getPropertyValue('--p')) };
+    });
+    expect(m.image).toContain('dracaena-rideau.webp');
+    expect(m.feuilles).toBeGreaterThanOrEqual(m.voilage);
+    expect(m.feuilles - m.voilage, 'contre le voilage').toBeLessThan(14);
+    expect(m.fond, 'pot décollé du mur du fond').toBeLessThan(0.7);
   });
   test("Dracaena à la place du sapin, bûche neuve l'été, feu allumé sinon (#418, #419)", async ({ page }) => {
     for (const [saison, sapin, foyer] of [['hiver:noel', true, 'cheminee-feu'], ['hiver', false, 'cheminee-feu'], ['printemps', false, 'cheminee-feu'], ['ete', false, 'cheminee-buche'], ['automne', false, 'cheminee-feu']]) {
@@ -691,7 +704,7 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
     expect(await page.locator('.chalet-lampadaire .dessus').count()).toBeGreaterThanOrEqual(6);
     // la maison tourne : le lampadaire tourne en sens inverse et reste face à nous
     await page.locator('.univers-scene').scrollIntoViewIfNeeded();
-    await page.addStyleTag({ content: '.maison { --ry: 10deg !important }' });
+    await page.addStyleTag({ content: '.maison, .chalet-lampe { --ry: 10deg !important }' });   // le script pose l'angle sur les deux (#438)
     const tr = await lampe.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform));
     expect(Math.asin(tr.m31) * 180 / Math.PI).toBeCloseTo(-10, 0);  // rotateY(-10deg)
     // neige sur le haut du lampadaire (#285)

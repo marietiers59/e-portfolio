@@ -39,6 +39,16 @@
 }
 
 /* ---------- 2. Scène, maison, toit et socle ---------- */
+/* Pose de la maison (#438) : réglée à chaque mouvement du doigt ou du curseur, et sans héritage. Héritée, elle faisait
+   recalculer le style de tous les descendants, et Chrome repeignait ceux dont l'image de fond passe par une variable :
+   une quarantaine de calques par mouvement, d'où les clignotements sur téléphone. */
+@property --rx { syntax: "<angle>"; inherits: false; initial-value: 6deg; }
+@property --ry { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --zoom { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --dx { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --dy { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ox { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --oy { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .section-univers { --carton: hsl(34 32% 80%); --carton-fonce: hsl(30 26% 64%); --carton-tranche: hsl(32 28% 72%); --ficelle: hsl(28 22% 42%); }
 .univers-mode { margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--encre-douce); text-align: center; }
 
@@ -1105,7 +1115,7 @@
 /* ---------- 13. Un seul bloc : sol de neige, paysage et sapins en 3D (#275) ----------
    Dans la maison : ils tournent et s'inclinent avec elle. Tailles et places posées par
    scripts/univers.js (poserSolEtDecor). */
-.chalet-sol, .chalet-decor, .chalet-monts, .chalet-sapin { position: absolute; pointer-events: none; backface-visibility: visible; }
+.chalet-sol, .chalet-decor, .chalet-plan, .chalet-sapin { position: absolute; pointer-events: none; backface-visibility: visible; }
 .chalet-sol {                                  /* plan horizontal au pied de la maison, ombre au pied */
   bottom: -3px;                                /* juste sous les murs, sapins et décor : aucun plan ne touche le sol,
                                                   l'ordre d'affichage reste stable quand la maison pivote (#277) */
@@ -1117,6 +1127,7 @@
 .chalet-decor { background: var(--paysage) no-repeat; }   /* taille et position posées par univers.js */
 /* Paysage en plans séparés (#411) : la vallée devant, puis collines, montagnes et lointains, que univers.js fait
    glisser d'autant moins qu'ils sont loin. Téléphone : deux plans seulement, la mémoire y est comptée (#279). */
+.chalet-monts { display: block; height: 100%; }
 .chalet-monts[data-plan="collines"] { background-image: var(--paysage-collines); }
 .chalet-monts[data-plan="monts"] { background-image: var(--paysage-monts); }
 .chalet-monts[data-plan="loin"] { background-image: var(--paysage-loin); }
@@ -1326,7 +1337,7 @@
 @media (prefers-reduced-motion: reduce) { .billet, .billet.sortie { animation: none; } }
 @media (max-width: 39.99em) {                 /* pièce en 4:3 sur téléphone : meubles un peu plus petits (#330) */
   /* Sapin et bergère amincis (#350), calés de part et d'autre : la cheminée reste dégagée */
-  .meuble-dracaena { --z: 0.96; left: 0.5%; bottom: -1.8%; height: 67%; }   /* au fond, derrière tout le voilage : à mi-profondeur, ses feuilles le traversaient (#436) */
+  .meuble-dracaena { --image: url("../medias/univers/dracaena-rideau.webp"); left: -2.2%; height: 72%; }   /* à côté du voilage : ses feuilles s'y plient, sans le traverser (#436, #438) */
   .meuble-sapin { left: 0.5%; height: 84%; aspect-ratio: 0.44; background-size: 100% 100%; }
   .meuble-sapin::after { background-size: 100% 100%; }
   .meuble-fauteuil, .table-vapeur:nth-child(3) { display: none; }   /* ni fauteuil de face ni troisième tasse : la porte est libre (#380) */

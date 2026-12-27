@@ -192,7 +192,7 @@
     const pente = Math.tan(angleY * Math.PI / 180);
     const f = PERSPECTIVE / (PERSPECTIVE + plansLoin);
     Object.entries(PLANS).forEach(([nom, part], i) => {
-      const e = maison.querySelector(`.chalet-monts[data-plan="${nom}"]`);
+      const e = maison.querySelector(`.chalet-monts[data-plan="${nom}"]`)?.parentElement;   // la boîte glisse, l'image dedans n'est pas repeinte (#438)
       if (!e) return;
       // au-delà du bout du sol : aucun plan ne le coupe (sinon Chrome en perdait un morceau), agrandi d'autant
       const z = plansLoin + finSol + 6 * (i + 1), k = f * (PERSPECTIVE + z) / PERSPECTIVE;
@@ -233,10 +233,10 @@
     const lPlan = W * 0.88;
     maison.querySelectorAll('.chalet-monts').forEach((e) => {
       const [haut, bas] = BANDES[e.dataset.plan], y0 = maison.offsetHeight - h + H - ih;
-      e.style.cssText = `width:${lPlan.toFixed(0)}px;height:${(ih * (bas - haut)).toFixed(0)}px;`
+      e.style.cssText = `background-size:${iw.toFixed(0)}px ${ih.toFixed(0)}px;background-position:50% ${(-ih * haut).toFixed(0)}px;`
+        + `background-repeat:${iw < lPlan ? 'repeat-x' : 'no-repeat'}`;
+      e.parentElement.style.cssText = `width:${lPlan.toFixed(0)}px;height:${(ih * (bas - haut)).toFixed(0)}px;`
         + `left:${(scene.clientWidth / 2 - maison.offsetLeft - lPlan / 2).toFixed(0)}px;top:${(y0 + ih * haut).toFixed(0)}px;`
-        + `background-size:${iw.toFixed(0)}px ${ih.toFixed(0)}px;background-position:50% ${(-ih * haut).toFixed(0)}px;`
-        + `background-repeat:${iw < lPlan ? 'repeat-x' : 'no-repeat'};`
         + `transform-origin:50% ${(oeilRepos - maison.offsetTop - y0 - ih * haut).toFixed(0)}px`;   // l'œil : agrandi sans se décaler
     });
     plansLoin = loin; finSol = p;
@@ -699,8 +699,11 @@
       const e = document.createElement('span');
       e.className = 'chalet-monts';
       e.dataset.plan = nom;
-      e.setAttribute('aria-hidden', 'true');
-      maison.prepend(e);
+      const boite = document.createElement('span');
+      boite.className = 'chalet-plan';
+      boite.setAttribute('aria-hidden', 'true');
+      boite.append(e);
+      maison.prepend(boite);
     }
     // [abscisse (en largeurs de maison, 0 = bord gauche), profondeur (en p, + = devant), hauteur (en largeurs),
     //  essence (#295) : épicéa, sapin pectiné ou pin sylvestre]
@@ -1219,6 +1222,8 @@
     const s = maison.style;
     s.setProperty('--rx', `${vue.rx.toFixed(3)}deg`);
     s.setProperty('--ry', `${vue.ry.toFixed(3)}deg`);
+    // le lampadaire reste face à nous : posé sur lui, l'angle n'est pas hérité, rien d'autre n'est repeint (#438)
+    maison.querySelector('.chalet-lampe')?.style.setProperty('--ry', `${vue.ry.toFixed(3)}deg`);
     s.setProperty('--zoom', vue.zoom.toFixed(4));
     s.setProperty('--dx', `${vue.dx.toFixed(2)}px`);
     s.setProperty('--dy', `${vue.dy.toFixed(2)}px`);
