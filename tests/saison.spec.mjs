@@ -927,6 +927,68 @@ test.describe('Mon univers : chalet enneigé pendant la neige (#255)', () => {
       { timeout: 6000 }).toBe('0.000deg 0.000deg');
   });
 
+  test('zoom sur grand écran : la maison n’est redessinée qu’une fois posée, et le paysage jamais en grand (#465)', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 850 });
+    await page.goto('pages/univers.html?saison=hiver');
+    const maison = page.locator('.maison');
+    const calque = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).willChange);
+    const redessins = await maison.evaluate(async (m) => {                  // images où toute la maison serait redessinée, pendant un zoom
+      document.querySelector('[data-loupe="plus"]').click();
+      let n = 0;
+      for (let i = 0; i < 30; i++) {
+        await new Promise((r) => requestAnimationFrame(() => r()));
+        if (i > 1 && getComputedStyle(m).willChange === 'auto') n++;
+      }
+      return n;
+    });
+    expect(redessins).toBe(0);
+    await expect(maison).not.toHaveAttribute('data-anime', { timeout: 15_000 });
+    expect(await calque('.maison')).toBe('auto');                            // posée : nette
+    for (const sel of ['.chalet-plan', '.chalet-sol', '.neige-toit']) expect(await calque(sel), sel).toBe('transform');
+  });
+  test('« Pause » : explication au survol, au clavier et sur écran tactile, en français et en anglais (#466)', async ({ page }) => {
+    for (const [adresse, avant, apres] of [['pages/univers.html', /Immobilise la maison/, /Remet la maison en mouvement/], ['en/my-world.html', /Holds the house still/, /Sets the house moving/]]) {
+      await page.goto(adresse);
+      const b = page.locator('[data-action="pause"]');
+      const bulle = () => b.evaluate((e) => { const c = getComputedStyle(e, '::after'); return { texte: c.content, vue: c.opacity }; });
+      await b.scrollIntoViewIfNeeded();
+      expect((await bulle()).texte).toMatch(avant);
+      if (await page.evaluate(() => matchMedia('(hover: none)').matches)) await expect(page.locator('#aide-pause')).toBeVisible();
+      else {
+        await expect(page.locator('#aide-pause')).toBeHidden();
+        await b.hover();
+        await expect.poll(async () => (await bulle()).vue).toBe('1');
+      }
+      await b.click();
+      expect((await bulle()).texte).toMatch(apres);
+      await expect(page.locator('#aide-pause')).toContainText(apres.source.slice(1));
+    }
+  });
+  test('Pâques : poules et poussins dorment la nuit, lapins et œufs restent (#467)', async ({ page }) => {
+    await page.goto('pages/univers.html?saison=printemps:paques');
+    for (const theme of ['clair', 'sombre', 'clair']) {
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      const vus = await page.evaluate(() => ['.chalet-poule', '.chalet-lapin', '.chalet-oeufs'].map((q) => [...document.querySelectorAll(q)].every((e) => getComputedStyle(e).display !== 'none')));
+      expect(vus, theme).toEqual([theme === 'clair', true, true]);
+    }
+  });
+  test('pétales : naissent dans les arbres en fleurs, en grandissant et en fondu ; plus sombres la nuit (#468)', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('pages/univers.html?saison=printemps:paques');
+    await page.locator('.maison').evaluate((e) => scrollBy({ top: e.getBoundingClientRect().bottom - innerHeight + 40, behavior: 'instant' }));
+    const petale = page.locator('.saison-petales .petale').first();
+    await expect(petale).toBeAttached({ timeout: 15_000 });
+    const nait = await petale.evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      const arbres = [...document.querySelectorAll('.chalet-sapin:is([data-essence="pommier"], [data-essence="cerisier"])')].map((a) => a.getBoundingClientRect());
+      return { dansUnArbre: arbres.some((a) => r.left > a.left - 40 && r.left < a.right + 40 && r.top > a.top - 5 && r.top < a.bottom), opacite: +e.style.opacity };
+    });
+    expect(nait.dansUnArbre).toBe(true);
+    expect(nait.opacite).toBeLessThan(0.9);
+    await expect.poll(() => petale.evaluate((e) => +e.style.opacity), { timeout: 15_000 }).toBe(1);
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'sombre'; });
+    expect(await petale.locator('svg').evaluate((e) => getComputedStyle(e).filter)).toContain('brightness(0.46)');
+  });
   test('menu de test des saisons : printemps et Pâques, puis retour à la date du jour (#311)', async ({ page }) => {
     await fixerDate(page, '2026-10-15T15:00:00');
     await page.goto('pages/univers.html');

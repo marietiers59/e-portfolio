@@ -51,7 +51,7 @@
     { nom: 'nuit-de-noel' },                                           // le traîneau du Père Noël passe : voir nuitDeNoel()
     { nom: 'jour-de-noel', du: [12, 25], au: [12, 25] },                // cadeaux au pied du sapin, étoile du berger (#330)
     { nom: 'berger', du: [12, 26], au: [1, 8] },                       // étoile du berger, jusqu'au dimanche de l'Épiphanie à l'aube : voir epiphaniePassee()
-    { nom: 'paques', paques: [0, 1], script: 'petales.js?v=3' },       // dimanche et lundi : œufs, poules, lapins, pétales (#309, #455)
+    { nom: 'paques', paques: [0, 1], script: 'petales.js?v=4' },       // dimanche et lundi : œufs, poules, lapins, pétales (#309, #455)
     // lampions autour de la maison (#310), trois jours seulement (#442) : fête de la musique, 14 juillet, fête nationale belge
     { nom: 'lampions', du: [6, 21], au: [6, 21] },
     { nom: 'lampions', du: [7, 14], au: [7, 14] },
