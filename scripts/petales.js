@@ -3,9 +3,11 @@
    ---------------------------------------------------------------------
    Chargé par scripts/tete.js pendant la saison de Pâques seulement, et
    seulement si l'appareil accepte les animations.
-   De temps en temps (toutes les 1,5 à 4 s), un pétale se détache : il descend
-   lentement en se balançant et en se retournant sur lui-même, puis disparaît
-   en bas de l'écran. Jamais plus de 7 à la fois. Calque sans clic.
+   De temps en temps (toutes les 1,5 à 4 s), un pétale se détache : il apparaît
+   en grandissant et en fondu, descend lentement en se balançant et en se
+   retournant sur lui-même, puis disparaît en bas de l'écran. Sur « Mon univers »,
+   il naît dans la couronne d'un arbre en fleurs, jamais plus haut (#468) ;
+   ailleurs, en plein écran, jamais depuis le bord du haut. Plus sombre la nuit. Jamais plus de 7 à la fois. Calque sans clic.
    Comme les flocons de l'hiver (saison.js), la souris, le stylet et le doigt
    soulèvent des turbulences (#347) : les pétales proches tourbillonnent autour
    du geste, pivotent, puis la brise reprend.
@@ -18,6 +20,7 @@
     .saison-petales { position: fixed; inset: 0; z-index: 96; pointer-events: none; overflow: hidden; contain: strict; }
     .saison-petales .petale { position: absolute; left: 0; top: 0; width: var(--t); height: var(--t); will-change: transform; }
     .saison-petales svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 1px hsl(340 30% 40% / 0.25)); }
+    :root[data-theme="sombre"] .saison-petales svg { filter: brightness(0.46) hue-rotate(-55deg); }   /* la nuit (#468) */
     @media print { .saison-petales { display: none; } }`;
   document.head.append(style);
 
@@ -32,8 +35,30 @@
   const petales = [];
   const hasard = (a, b) => a + Math.random() * (b - a);
 
+  /* Lieu de naissance (#468) : la couronne d'un pommier ou d'un cerisier visible, d'où la brise pousse le pétale
+     vers la maison ; une page sans arbres le voit naître entre le quart et les deux tiers de l'écran. */
+  const ARBRES = '.chalet-sapin:is([data-essence="pommier"], [data-essence="cerisier"])';
+  function naissance() {
+    if (!document.querySelector('.univers-scene')) {
+      return { x: hasard(0.05, 0.95) * innerWidth, y: hasard(0.25, 0.65) * innerHeight, vent: hasard(-10, 14), arbre: false };
+    }
+    const lieux = [];
+    for (const arbre of document.querySelectorAll(ARBRES)) {
+      const r = arbre.getBoundingClientRect();
+      const g = Math.max(0, r.left + r.width * 0.2), d = Math.min(innerWidth - 20, r.right - r.width * 0.2);
+      const h = Math.max(0, r.top + r.height * 0.18), b = Math.min(innerHeight, r.top + r.height * 0.6);
+      if (d > g && b > h) lieux.push([g, d, h, b]);
+    }
+    if (!lieux.length) return null;                        // aucun arbre en fleurs à l'écran : pas de pétale
+    const [g, d, h, b] = lieux[Math.floor(Math.random() * lieux.length)];
+    const x = hasard(g, d);
+    return { x, y: hasard(h, b), vent: hasard(4, 34) * (x < innerWidth / 2 ? 1 : -1), arbre: true };
+  }
+
   function lacher() {
     if (petales.length >= MAX || document.hidden) return;
+    const lieu = naissance();
+    if (!lieu) return;
     const [clair, fonce] = TEINTES[Math.floor(Math.random() * TEINTES.length)];
     const e = document.createElement('span');
     e.className = 'petale';
@@ -43,13 +68,14 @@
     e.innerHTML = `<svg viewBox="-10 -11 20 21" focusable="false"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">`
       + `<stop offset="0" stop-color="${fonce}"/><stop offset=".55" stop-color="${clair}"/></linearGradient></defs>`
       + `<path d="${FORME}" fill="url(#${id})"/><path d="M0 7V-6" stroke="${fonce}" stroke-width=".5" opacity=".5"/></svg>`;
+    e.style.opacity = '0';
     calque.append(e);
     petales.push({
       e,
-      x: hasard(0.05, 0.95) * innerWidth, y: -t * 2,
+      x: lieu.x, y: lieu.y, arbre: lieu.arbre, age: 0, eclos: 0,
       vy: hasard(26, 48),                                  // px/s : chute lente de pétale
       ampli: hasard(18, 46), freq: hasard(0.35, 0.8), phase: hasard(0, 6.3),
-      vent: hasard(-10, 14),                               // brise légère
+      vent: lieu.vent,                                     // brise légère
       tour: hasard(0, 360), vTour: hasard(-90, 90),        // rotation dans le plan
       flip: hasard(0, 6.3), vFlip: hasard(1.6, 3.4),       // se retourne : vu de face, de profil, de dos
       remous: null,
@@ -81,7 +107,7 @@
     const t = l2 ? Math.max(0, Math.min(1, ((px - s.x0) * bx + (py - s.y0) * by) / l2)) : 1;
     return { x: s.x0 + t * bx, y: s.y0 + t * by };
   }
-  const affiche = (p) => ({ x: p.x + Math.sin(p.phase) * p.ampli, y: p.y });
+  const affiche = (p) => ({ x: p.x + Math.sin(p.phase) * p.ampli * p.eclos, y: p.y });
   function turbulence() {
     if (!souffle) return;
     const { x, y, x0, y0, vx, vy } = souffle;
@@ -120,22 +146,31 @@
     if (Math.abs(r.om) < 0.05 && Math.hypot(r.dx, r.dy) < 1) p.remous = null;
   }
 
+  const ECLOSION = 1.8;                                    // secondes : il grandit et se dessine peu à peu (#468)
+  let defilement = scrollY;
   let avant = performance.now(), prochain = avant + hasard(600, 1800);
   function image(maintenant) {
     const dt = Math.min(0.05, (maintenant - avant) / 1000);
     avant = maintenant;
     if (maintenant >= prochain) { lacher(); prochain = maintenant + hasard(1500, 4000); }
     turbulence();
+    const glisse = scrollY - defilement;                     // né d'un arbre, il défile avec le paysage
+    defilement = scrollY;
     for (let i = petales.length - 1; i >= 0; i--) {
       const p = petales[i];
       remous(p, dt);
-      p.y += p.vy * dt * (0.75 + 0.35 * Math.abs(Math.cos(p.flip)));   // de profil, il tombe un peu plus vite
+      p.age += dt;
+      const n = Math.min(1, p.age / ECLOSION), eclos = n * n * (3 - 2 * n);
+      p.eclos = eclos;
+      if (p.arbre) p.y -= glisse;
+      p.y += p.vy * eclos * dt * (0.75 + 0.35 * Math.abs(Math.cos(p.flip)));   // de profil, il tombe un peu plus vite
       p.phase += p.freq * 2 * Math.PI * dt;
-      p.x += p.vent * dt;
+      p.x += p.vent * eclos * dt;
       p.tour += p.vTour * dt;
       p.flip += p.vFlip * dt;
-      const x = p.x + Math.sin(p.phase) * p.ampli;
-      p.e.style.transform = `translate(${x.toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${p.tour.toFixed(0)}deg) rotateX(${(p.flip * 57.3 % 360).toFixed(0)}deg)`;
+      const x = p.x + Math.sin(p.phase) * p.ampli * eclos;
+      p.e.style.opacity = eclos.toFixed(2);
+      p.e.style.transform = `translate(${x.toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${p.tour.toFixed(0)}deg) rotateX(${(p.flip * 57.3 % 360).toFixed(0)}deg) scale(${(0.15 + 0.85 * eclos).toFixed(2)})`;
       if (p.y > innerHeight + 30) { p.e.remove(); petales.splice(i, 1); }
     }
     requestAnimationFrame(image);

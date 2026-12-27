@@ -479,6 +479,13 @@
 .univers-bouton:hover { border-color: var(--lavande-400); transform: translateY(-1px); }
 .univers-bouton[aria-pressed="true"] { background: var(--turquoise-100); border-color: var(--turquoise-200); }
 .univers-bouton:disabled { opacity: 0.5; cursor: default; transform: none; }
+/* Bouton « Pause » (#466) : explication en info-bulle au survol et au clavier ; écran tactile, en toutes lettres sous les boutons */
+.univers-bouton[data-infobulle]::after { width: max-content; max-width: 17rem; white-space: normal; text-align: center; }
+.univers-aide { display: none; flex-basis: 100%; margin: 0; font-size: 0.88rem; text-align: center; }
+@media (hover: none) {
+  .univers-bouton[data-infobulle]::after { display: none; }
+  .univers-aide { display: block; }
+}
 .univers-icone { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- 7. Écrans larges, thème sombre, mouvement réduit ---------- */
@@ -840,7 +847,9 @@
   .chalet-poule { animation: poule-pas var(--duree, 40s) var(--delai, 0s) ease-out infinite; }
 }
 /* La nuit, ils sont dans l'ombre comme le pré (#451) */
-:root[data-saison][data-theme="sombre"] :is(.chalet-lapin, .chalet-poule, .chalet-oeufs) { filter: brightness(0.45) saturate(0.7); }
+:root[data-saison][data-theme="sombre"] :is(.chalet-lapin, .chalet-oeufs) { filter: brightness(0.45) saturate(0.7); }
+/* Poules et poussins dorment au poulailler : là à l'aube, partis au crépuscule (#467) */
+:root[data-saison][data-theme="sombre"] .chalet-poule { display: none; }
 /* Bond du lapin (#325) : il pousse sur ses postérieurs (détente), se reçoit sur ses antérieurs, croupe haute
    et dessous blanc de la queue visible (réception), ramène ses postérieurs devant (accroupi).
    Deux bonds isolés, un long repos, demi-tour, deux bonds rapprochés de retour ; chaque bond ralentit en montant et
@@ -1549,9 +1558,9 @@
 :root[data-theme="sombre"] .cv-tablette { background: linear-gradient(180deg, hsl(32 46% 40%) 0 22%, hsl(28 44% 26%) 26%, hsl(26 44% 20%)); }
 @media (max-width: 39.99em) { .meuble-cheminee, .cheminee-volume { left: 30%; } }
 
-/* Plafonnier (#340, #344) : demi-globe opalin contre le plafond, au centre de la pièce (#384), lumière blanc chaud */
+/* Plafonnier (#340, #344) : demi-globe opalin contre le plafond, au centre de la pièce (#384), lumière blanc chaud ; diamètre réduit (#472) */
 .plafonnier {
-  position: absolute; top: 0; left: 50%; width: calc(var(--porte-h, 4rem) * 0.2); aspect-ratio: 2.2;
+  position: absolute; top: 0; left: 50%; width: calc(var(--porte-h, 4rem) * 0.12); aspect-ratio: 2.2;
   translate: -50% 0; transform: translateZ(calc(var(--p) * -0.5)); transform-style: preserve-3d; pointer-events: none;
 }
 .plafonnier::before {                          /* demi-globe de verre opalin, collé au plafond */
@@ -1560,14 +1569,14 @@
   box-shadow: 0 0.1rem 0.45rem 0.12rem hsl(42 100% 82% / 0.75); clip-path: inset(0 -1rem -1rem);   /* rien au-dessus du plafond */
 }
 .plafonnier::after {                           /* à plat sur le plafond : la base du globe et son halo, vus d'en bas */
-  content: ''; position: absolute; left: 50%; top: 1px; width: 500%; height: calc(var(--p) * 0.96); translate: -50% -50%;
+  content: ''; position: absolute; left: 50%; top: 1px; width: 830%; height: calc(var(--p) * 0.96); translate: -50% -50%;
   transform: rotateX(-90deg); backface-visibility: hidden;   /* vu d'en haut, il traversait le plancher de l'étage */
-  background: radial-gradient(circle at 50% 50%, #fff calc(var(--porte-h, 4rem) * 0.09), hsl(42 100% 84% / 0.6) calc(var(--porte-h, 4rem) * 0.1), transparent 70%);
+  background: radial-gradient(circle at 50% 50%, #fff calc(var(--porte-h, 4rem) * 0.054), hsl(42 100% 84% / 0.6) calc(var(--porte-h, 4rem) * 0.062), transparent 70%);
 }
 /* Grenier : le plafond est le faîtage ; la lampe pend au bout d'un fil, juste sous la poutre (--lampe-y : poserCombles) */
 .piece-grenier .plafonnier { width: 2px; height: var(--lampe-y, 40%); aspect-ratio: auto; background: hsl(28 20% 22%); }
 .piece-grenier .plafonnier::before {
-  inset: auto; top: 100%; left: 50%; translate: -50% 0; width: calc(var(--porte-h, 4rem) * 0.15); aspect-ratio: 1; border-radius: 50%; clip-path: none;
+  inset: auto; top: 100%; left: 50%; translate: -50% 0; width: calc(var(--porte-h, 4rem) * 0.1); aspect-ratio: 1; border-radius: 50%; clip-path: none;
 }
 .piece-grenier .plafonnier::after { display: none; }
 /* Lustre d'hiver de la salle commune (#403) : échelle en bois flotté et lampes de mineur, au centre du plafond. Sur
@@ -1661,12 +1670,20 @@
 .maison[data-glisse="net"], .maison[data-glisse="net"] .chalet-lampe { transition: none; }
 .maison[data-glisse="loupe"], .maison[data-glisse="loupe"] .chalet-lampe { transition: transform 0.55s cubic-bezier(0.25, 0.1, 0.25, 1); }   /* doux, dans les deux sens (#359) */
 .univers-scene:has(.maison[data-glisse="loupe"]) { transition: perspective-origin 0.55s cubic-bezier(0.25, 0.1, 0.25, 1); }   /* l'œil suit du même pas (#405) */
-/* Loupe posée : la maison n'est plus « en mouvement » pour le navigateur, qui la redessine à la taille
-   affichée au lieu d'étirer l'image d'avant (textes et contours nets) */
-.maison[data-loupe]:not([data-geste]) { will-change: auto; }
+/* Téléphone, loupe posée : la maison n'est plus « en mouvement » pour le navigateur, qui la redessine à la taille
+   affichée au lieu d'étirer l'image d'avant (textes et contours nets). Sur grand écran, où le zoom avance image par
+   image, cette règle la faisait redessiner tout entière à chaque image : elle clignotait (#465) */
+@media (max-width: 39.99em) { .maison[data-loupe]:not([data-geste]) { will-change: auto; } }
 @media (max-width: 39.99em) { .cartel { padding-bottom: 3.6rem; } }   /* la bascule de zoom ne cache pas la fin du texte */
 /* Bascule de la maison : le plateau dessiné se décale de la marge intérieure, la crête reste au milieu (#359) */
 .univers-loupe .zoom-plateau { left: calc(0.55rem + 0.4rem + 1.15rem + 0.4rem); }
 /* Grand écran, maison posée (pièce ouverte, loupe, ou pause) : plus « en mouvement » pour le navigateur, qui la
    redessine à la taille affichée au lieu d'étirer l'image d'avant (photos de la sellerie nettes, #359) */
-@media (min-width: 40em) { .maison:not([data-anime]) { will-change: auto; } }
+@media (min-width: 40em) {
+  .maison:not([data-anime]) { will-change: auto; }
+  /* … sauf le paysage, le toit, le socle et les pièces hors de l'écran : redessinés en grand eux aussi, ils
+     débordaient la mémoire graphique ; le navigateur effaçait des morceaux puis les repeignait (#465) */
+  .maison :is(.chalet-plan, .chalet-decor, .chalet-sol, .chalet-sapin, .chalet-bete,
+    .maison-socle, .chalet-fond-murs, .chalet-pan, .chalet-pente, .chalet-soffite, .chalet-flanc, .chalet-faite, .chalet-souche,
+    .neige-toit, .toit-pignon, [data-loin]) { will-change: transform; }
+}

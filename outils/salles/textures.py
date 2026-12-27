@@ -1,6 +1,6 @@
 """Images posées sur les objets : ticket, timbre, carte, affiches, planning, partition, certificats…"""
 import math, random, os
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageFilter
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tex/'); R = random.Random(3)
 S = os.environ['SAE_BYCLOWATT'].rstrip('/') + '/'                 # dossier de la SAÉ BycloWatt (affiches, police), hors du dépôt; OLD = S + 'autre brouillons versions éditables etc/OLD/'; IMG = S + 'SAE_COM_final/SAE_COM/img/'
 F = S + 'SAE_COM_final/SAE_COM/style/font/'
@@ -143,25 +143,35 @@ im, d = feuille(400, 260, (160, 60, 66)); d.rectangle([16, 16, 384, 244], outlin
 for k in range(5): d.rounded_rectangle([44 + k * 66, 150, 96 + k * 66, 216], 10, fill=[(250, 200, 90), (110, 180, 190), (236, 130, 110), (150, 190, 110), (240, 230, 200)][k])
 im.save(T + 'jukebox.png')
 print('textures', len(os.listdir(T)))
-# papier peint de la salle de jeux : gouttelettes de peinture multicolores, réparties également sur blanc pur
-def gouttelettes(nom, larg=4.94, haut=2.9, ppm=460, pas=.105, graine=11):
-    r = random.Random(graine); s = 2; k = ppm * s; L, H = int(larg * ppm) * s, int(haut * ppm) * s; im = Image.new('RGB', (L, H), 'white'); d = ImageDraw.Draw(im)
+# papier peint de la salle de jeux : projections de peinture multicolores sur blanc pur. Chaque « coup de pinceau » a sa teinte,
+# sa direction et sa force : grosses gouttes près du point d'impact, éclats allongés dans le sens du jet, bruine de plus en plus fine.
+def projections(nom, larg=4.94, haut=2.9, ppm=460, coups=250, graine=5):
+    r = random.Random(graine); s = 2; k = ppm * s; L, H = int(larg * ppm) * s, int(haut * ppm) * s; im = Image.new('RGB', (L, H), 'white')
     teintes = [(240, 24, 62), (252, 214, 16), (252, 128, 22), (232, 26, 176), (48, 58, 232), (22, 196, 226), (150, 214, 60), (66, 140, 236)]
-    def rond(x, y, t, c): d.ellipse([x - t, y - t, x + t, y + t], fill=c)
-    def goutte(x, y, t, c):                                             # un rond un peu irrégulier, des langues fines et des éclats autour
-        p = [r.uniform(0, 6.28) for _ in range(3)]; b = [1 + .05 * math.sin(2 * a + p[0]) + .05 * math.sin(3 * a + p[1]) + .03 * math.sin(7 * a + p[2]) for a in [i * math.pi / 24 for i in range(48)]]
-        d.polygon([(x + t * v * math.cos(i * math.pi / 24), y + t * v * math.sin(i * math.pi / 24)) for i, v in enumerate(b)], fill=c)
-        for _ in range(r.randint(3, 6)):
-            a, l = r.uniform(0, 6.28), t * r.uniform(1.15, 1.5); u, v = math.cos(a), math.sin(a); e = t * r.uniform(.12, .24)
-            d.polygon([(x + t * .8 * u - e * 1.8 * v, y + t * .8 * v + e * 1.8 * u), (x + l * u, y + l * v), (x + t * .8 * u + e * 1.8 * v, y + t * .8 * v - e * 1.8 * u)], fill=c); rond(x + l * u, y + l * v, e * .8, c)
-        for _ in range(r.randint(5, 10)): a, l = r.uniform(0, 6.28), t * r.uniform(1.7, 3.1); rond(x + l * math.cos(a), y + l * math.sin(a), t * r.uniform(.06, .2), c)
-    pts = []                                                             # tirage à distance minimale : ni amas, ni alignement
-    for _ in range(60000):
-        x, y = r.uniform(0, larg), r.uniform(0, haut)
-        if all((x - a) ** 2 + (y - b) ** 2 > pas * pas for a, b, _ in pts):
-            pres = {c for a, b, c in pts if (x - a) ** 2 + (y - b) ** 2 < (pas * 1.7) ** 2}
-            pts.append((x, y, r.choice([c for c in range(8) if c not in pres] or range(8))))
-    for x, y, c in pts: goutte(x * k, y * k, r.choice((.011, .014, .017, .02, .025)) * k, teintes[c])
-    for _ in range(int(larg * haut * 150)): rond(r.uniform(0, L), r.uniform(0, H), r.uniform(.0015, .004) * k, r.choice(teintes))
+    def goutte(d, x, y, t, a, e):                                       # tache de rayon t, étirée e fois dans la direction a ; bord irrégulier, langues d'un seul côté
+        ca, sa = math.cos(a), math.sin(a); p = [r.uniform(0, 6.28) for _ in range(4)]; q = [r.uniform(0, .11) for _ in range(4)]; pts = []
+        for i in range(56):
+            b = i * math.pi / 28; v = 1 + sum(q[j] * math.sin((j + 2) * b + p[j]) for j in range(4)) * min(1, t / (.006 * k))
+            u, w = t * v * math.cos(b) * e, t * v * math.sin(b) / e ** .5; pts.append((x + u * ca - w * sa, y + u * sa + w * ca))
+        d.polygon(pts, fill=255)
+        if t > .011 * k:
+            for _ in range(r.choice((0, 1, 2, 3, 4, 6))):
+                b = a + r.gauss(0, 1.1); l = t * r.uniform(1.2, 2.6) * (e if abs(b - a) < .6 else 1); g = t * r.uniform(.05, .2); cb, sb = math.cos(b), math.sin(b)
+                d.polygon([(x + t * .7 * cb - g * 2 * sb, y + t * .7 * sb + g * 2 * cb), (x + l * cb, y + l * sb), (x + t * .7 * cb + g * 2 * sb, y + t * .7 * sb - g * 2 * cb)], fill=255)
+                g *= r.uniform(.6, 1.5); d.ellipse([x + l * cb - g, y + l * sb - g, x + l * cb + g, y + l * sb + g], fill=255)
+    def poser(c, tirer):                                                # encre translucide : les teintes se mêlent où elles se croisent
+        nonlocal im
+        m = Image.new('L', (L, H), 0); tirer(ImageDraw.Draw(m)); im = ImageChops.multiply(im, Image.composite(Image.new('RGB', (L, H), c), Image.new('RGB', (L, H), 'white'), m))
+    jets = [[] for _ in teintes]
+    for n in range(coups): jets[n % 8].append((*max(((r.uniform(-.1, larg + .1), r.uniform(-.1, haut + .1)) for _ in range(3)), key=lambda p: min([(p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 for j in jets for q in j] or [0])), r.uniform(0, 6.28), r.lognormvariate(0, .55)))
+    for c, js in zip(teintes, jets):
+        def tirer(d):
+            for x, y, a, f in js:
+                if r.random() < .45: goutte(d, x * k, y * k, min(.032, .014 * f * r.uniform(.8, 1.5)) * k, a, r.uniform(1, 1.25))
+                for _ in range(int(r.uniform(14, 60) * f ** .5)):
+                    l = abs(r.gauss(0, .3)) * f ** .4 + .02; b = a + r.gauss(0, .55 if r.random() < .7 else 2)
+                    t = min(.024, r.lognormvariate(-5.75, .75)) * (1.15 - min(.8, l)); goutte(d, (x + l * math.cos(b)) * k, (y + l * math.sin(b)) * k, max(.0009, t) * k, b, r.choice((1, 1, 1.05, 1.15, 1.4, 1.9)))
+            for _ in range(int(larg * haut * 45)): t = r.uniform(.0008, .0028) * k; x, y = r.uniform(0, L), r.uniform(0, H); d.ellipse([x - t, y - t, x + t, y + t], fill=255)
+        poser(c, tirer)
     im.resize((L // s, H // s), Image.LANCZOS).save(T + nom)
-gouttelettes('gouttelettes.png')
+projections('gouttelettes.png')
