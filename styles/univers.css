@@ -283,6 +283,12 @@
     linear-gradient(0deg, hsl(32 40% 78%), hsl(32 36% 70%));
 }
 .face-plafond { top: 0; transform-origin: top; transform: rotateX(-90deg); background: var(--teinte-100); filter: brightness(1.04); }
+/* Angles des pièces : chaque face déborde un peu derrière sa voisine, dans sa propre teinte ; bord à bord, un jour
+   s'ouvrait entre elles à certains angles et clignotait (#460). Rien ne déborde vers l'avant, devant la façade. */
+.face-fond { box-shadow: 0 0 0 1.5px var(--teinte-200); }
+.face-gauche, .face-droite { box-shadow: 0 -1.5px 0 var(--teinte-100), 0 1.5px 0 var(--teinte-200); }
+.piece-commune .face-fond { box-shadow: 0 0 0 1.5px hsl(350 48% 30%); }
+.piece-sellerie :is(.face-fond, .face-gauche, .face-droite) { box-shadow: 0 -1.5px 0 hsl(26 40% 22%), 0 1.5px 0 hsl(26 40% 22%); }
 
 /* Bouton d'entrée : couvre l'ouverture de la pièce */
 .piece-ouvrir {
@@ -478,7 +484,7 @@
 /* ---------- 7. Écrans larges, thème sombre, mouvement réduit ---------- */
 @media (min-width: 40em) {
   .maison-pieces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .maison { --ga: 38%; --gh: 57%; --toit: 100 / 24.7; }   /* toit tassé de 5 % de la hauteur de la maison (#413) */
+  .maison { --ga: 38%; --gh: 57%; --toit: 100 / 26.2; }   /* toit tassé (#413) ; il reprend la hauteur rendue par le rez-de-chaussée (#461) : la maison entière ne grandit pas */
   .piece-large { grid-column: 1 / -1; aspect-ratio: 3 / 1; }   /* salle commune : tout le rez-de-chaussée (#187) */
   .univers-scene { padding-block: 5rem 3rem; }
   /* Cartel posé dans la scène, à droite de la pièce agrandie */
@@ -925,6 +931,9 @@
    haut et en bas de chaque pièce : deux pièces voisines en font un entier). */
 :root[data-saison] .maison-pieces::before { border-image-width: 1 0; }
 :root[data-saison] .piece::before { border-image-slice: 24; }
+/* Deux cadres voisins se chevauchent de 2 px, et mordent d'un pixel sur les murs : bord à bord, un jour plus fin
+   qu'un pixel s'ouvrait à certains angles, et une ligne claire clignotait sur toute la façade (#460) */
+:root[data-saison] .piece::before { inset: calc(var(--cloison) / -2 - 1px); border-width: calc(var(--cloison) / 2 + 2px); }
 :root[data-saison] .maison-pieces::after {
   content: '';
   position: absolute;
@@ -1133,8 +1142,7 @@
   height: var(--p);
   transform-origin: 0 0;
   background:
-    repeating-linear-gradient(0deg, hsl(28 40% 30% / 0.85) 0 7%, transparent 7% 25%),          /* chevrons, de l'avant au fond */
-    repeating-linear-gradient(90deg, hsl(30 30% 40% / 0.25) 0 1px, transparent 1px 0.7rem),   /* lambris */
+    repeating-linear-gradient(0deg, hsl(28 40% 30% / 0.7) 0 5%, hsl(28 40% 30% / 0) 11% 19%, hsl(28 40% 30% / 0.7) 25%),   /* chevrons, de l'avant au fond : bords fondus, sinon ils scintillent, vus par la tranche (#460) */
     var(--nuit-murs),
     linear-gradient(90deg, hsl(33 48% 62%), hsl(30 42% 50%));
   backface-visibility: visible;
@@ -1238,7 +1246,7 @@
 /* Chalet moins haut et plus large sur écran large (#301) : pièces panoramiques, l'intérieur se voit
    en plus grand ; la largeur de la maison suit (ajusterChalet, scripts/univers.js) */
 @media (min-width: 40em) {
-  :root[data-saison] .maison-pieces .piece { aspect-ratio: 16 / 9; }
+  :root[data-saison] .maison-pieces .piece { aspect-ratio: 5 / 3; }   /* même hauteur à tous les étages, rez-de-chaussée compris (#461) */
   :root[data-saison] .maison-pieces .piece-large { aspect-ratio: 9 / 2; }
 }
 /* Téléphone (#321) : une salle par étage ; la sellerie, au rez-de-chaussée, passe sous la salle commune */
@@ -1251,7 +1259,7 @@
   .maison-pieces { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .maison-pieces .piece-sellerie { grid-column: 1; grid-row: 3; }
   .maison-pieces .piece-commune { grid-column: 2 / -1; grid-row: 3; }
-  :root .maison-pieces .piece.piece-sellerie { aspect-ratio: 4 / 3; }
+  :root .maison-pieces .piece.piece-sellerie { aspect-ratio: 5 / 3; }
   :root .maison-pieces .piece.piece-large { aspect-ratio: auto; }
 }
 /* Écurie (#313, #315) : façade en rondins comme le reste ; seul le mur gauche est en planches, avec la
@@ -1331,11 +1339,12 @@
 }
 .meuble-fauteuil-gauche, .meuble-fauteuil-droite { --image: url("../medias/univers/fauteuil-profil.webp?v=2"); --z: 0.32; height: 58%; aspect-ratio: 300 / 340; }
 .meuble-fauteuil-gauche { left: 45.1%; transform: translateZ(calc(var(--p) * var(--z) * -1)) scaleX(-1); }
-.meuble-fauteuil-droite { right: 14.9%; --z: 0.3; }
+.meuble-fauteuil-droite { right: 16%; --z: 0.3; }   /* la porte, plus large, reste libre (#461) */
 @media (min-width: 40em) {   /* le coin fauteuils, glissé vers la gauche (#380), prend la place de l'icône et de l'étiquette */
   .piece-commune .face-fond > * { position: absolute; left: 48.5%; top: 25%; translate: -50% -50%; }   /* entre la cheminée et les dossiers */
   .piece-commune .face-fond > .piece-picto { width: 1.6rem; }
   .piece-commune .face-fond > .pastille-bientot { top: 45%; font-size: 0.55rem; white-space: nowrap; }
+  .piece-sellerie .piece-plaque { translate: 0 0.95rem; }      /* de même : les photos du bas restent visibles (#461) */
   .piece-commune .piece-plaque { translate: -7vw 0.95rem; }   /* sur la poutre : le pied de la cheminée reste visible */
 }
 :root:not([data-fete="sapin"], [data-fete="nuit-de-noel"], [data-fete="jour-de-noel"], [data-fete="berger"]) .meuble-sapin,
@@ -1420,7 +1429,7 @@
    droite ; au centre du grenier ; pas dans la sellerie, dont le fond porte déjà trois portes de box */
 .porte-fond {
   position: absolute; bottom: 0; right: 7%; height: var(--porte-h, 75%); aspect-ratio: 180 / 400;
-  background: url("../medias/univers/porte-piece.webp") 50% 100% / 100% 100% no-repeat;
+  background: url("../medias/univers/porte-piece.webp?v=2") 50% 100% / 100% 100% no-repeat;
   transform: translateZ(calc(var(--p) * -1 + 1px)); pointer-events: none;
   box-shadow: 0.3rem 0 0.6rem hsl(0 0% 0% / 0.18);
 }
@@ -1571,8 +1580,8 @@
   :root[data-saison="hiver"] .cheminee-portrait { top: 30%; }
 }
 @media (min-width: 40em) {   /* l'icône et l'étiquette laissent la place au lustre */
-  :root[data-saison="hiver"] .piece-commune .face-fond > .piece-picto { left: 78.5%; top: 15%; }
-  :root[data-saison="hiver"] .piece-commune .face-fond > .pastille-bientot { left: 78.5%; top: 33%; }
+  :root[data-saison="hiver"] .piece-commune .face-fond > .piece-picto { left: 78.5%; top: 20%; }
+  :root[data-saison="hiver"] .piece-commune .face-fond > .pastille-bientot { left: 78.5%; top: 41%; }
 }
 
 /* Souche de cheminée sur le toit (#340), au-dessus de la cheminée de la salle commune : pot en terre cuite,

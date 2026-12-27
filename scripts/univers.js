@@ -92,9 +92,9 @@
     const etagesEl = maison.querySelector('.maison-pieces');
     const colonnes = getComputedStyle(etagesEl).gridTemplateColumns.split(' ').length;
     maison.style.setProperty('--p', `${(largeur * 0.32 * (colonnes > 1 ? colonnes / 3 : 1)).toFixed(1)}px`);
-    // porte du fond (#336) : même taille dans toutes les pièces, les 3/4 de la hauteur d'une pièce d'étage
+    // porte du fond (#336) : même taille dans toutes les pièces, bien plus haute que les fauteuils (#461)
     const etage = etagesEl.querySelector('.piece-bibliotheque') || etagesEl.querySelector('.piece');
-    maison.style.setProperty('--porte-h', `${(etage.offsetHeight * 0.75).toFixed(1)}px`);
+    maison.style.setProperty('--porte-h', `${(etage.offsetHeight * (large.matches ? 0.84 : 0.75)).toFixed(1)}px`);
     const sellerie = etagesEl.querySelector('.piece-sellerie');          // hauteur du rez-de-chaussée, pour l'écurie (#313)
     if (sellerie) etagesEl.style.setProperty('--rdc', `${(etagesEl.offsetHeight - sellerie.offsetTop + parseFloat(getComputedStyle(sellerie).getPropertyValue('--cloison') || 0) / 2).toFixed(0)}px`);
     const grenier = maison.querySelector('.piece-grenier');           // grenier bas de plafond : moins profond
@@ -152,7 +152,7 @@
     toit.style.setProperty('--genou-x', `${bout.toFixed(1)}px`);
     // Ferme (en % du grenier) : arbalétriers jusqu'au genou, entrait haut (combles aménagés), poinçon court
     const ky = (genou / h) * 100, kx = 50 - ((long * Math.cos(pente)) / l) * 100;
-    const ey = ky * 0.36, ex = 50 - (50 - kx) * 0.36;
+    const ey = ky * 0.34, ex = 50 - (50 - kx) * 0.34;
     const d = `M50 0L${kx.toFixed(1)} ${ky.toFixed(1)}M50 0L${(100 - kx).toFixed(1)} ${ky.toFixed(1)}`
       + `M${ex.toFixed(1)} ${ey.toFixed(1)}H${(100 - ex).toFixed(1)}M50 0V${ey.toFixed(1)}`;
     g.querySelectorAll('.chalet-ferme path').forEach((p) => p.setAttribute('d', d));
@@ -730,7 +730,7 @@
     //  Les mêmes arbres toute l'année (#312) : sapins blancs, épicéas, pins, érables, pommiers, cerisiers ;
     //  leur image suit la saison (feuilles, fleurs, couleurs d'automne, branches nues sous la neige)
     const SAPINS = large.matches
-      ? [[-0.44, -1.3, 0.36, 'epicea'], [-0.24, -2.6, 0.3, 'sapin'], [-0.74, -3, 0.4, 'pin'], [-0.32, -0.4, 0.25, 'cerisier'], [-0.12, 0.7, 0.2, 'erable'],
+      ? [[-0.44, -1.3, 0.36, 'epicea'], [-0.24, -2.6, 0.3, 'sapin'], [-0.74, -3, 0.385, 'pin'], [-0.32, -0.4, 0.25, 'cerisier'], [-0.12, 0.7, 0.2, 'erable'],
         [1.62, -0.7, 0.25, 'pommier'], [1.72, -2.3, 0.34, 'sapin'], [1.62, -2.9, 0.29, 'erable'], [1.5, 0.4, 0.26, 'epicea'], [1.85, -1.4, 0.27, 'cerisier']]
       // téléphone (#440) : un étage fait 0,73 largeur ; conifères de 1,5 à 2 étages, feuillus de 1 à 1,5. Aussi larges, ils passent derrière la maison
       : [[-0.05, -1.7, 1.28, 'sapin'], [1.08, -1.2, 1, 'erable'], [1.07, -2.2, 1.56, 'epicea'], [-0.08, -1.2, 0.82, 'cerisier']];
@@ -1369,7 +1369,7 @@
     const encore = visible && ecart > 0.004;
     clearTimeout(finMouvement);
     if (encore) { maison.toggleAttribute('data-anime', true); idImage = requestAnimationFrame(image); }
-    else finMouvement = setTimeout(() => maison.removeAttribute('data-anime'), 350);   // posée : le navigateur la redessine nette (#359)
+    else finMouvement = setTimeout(() => maison.removeAttribute('data-anime'), 1200);   // posée : le navigateur la redessine nette (#359)
   }
   let finMouvement = 0;
   function demarrer() {

@@ -50,7 +50,7 @@
     { nom: 'sapin', du: [12, 6], au: [12, 24] },
     { nom: 'nuit-de-noel' },                                           // le traîneau du Père Noël passe : voir nuitDeNoel()
     { nom: 'jour-de-noel', du: [12, 25], au: [12, 25] },                // cadeaux au pied du sapin, étoile du berger (#330)
-    { nom: 'berger', du: [12, 26], au: [1, 6] },                       // l'étoile du berger brille plus fort, jusqu'à l'Épiphanie
+    { nom: 'berger', du: [12, 26], au: [1, 8] },                       // étoile du berger, jusqu'au dimanche de l'Épiphanie à l'aube : voir epiphaniePassee()
     { nom: 'paques', paques: [0, 1], script: 'petales.js?v=3' },       // dimanche et lundi : œufs, poules, lapins, pétales (#309, #455)
     // lampions autour de la maison (#310), trois jours seulement (#442) : fête de la musique, 14 juillet, fête nationale belge
     { nom: 'lampions', du: [6, 21], au: [6, 21] },
@@ -90,6 +90,14 @@
     }) ?? null;
   }
 
+  /** L'Épiphanie se fête le dimanche entre le 2 et le 8 janvier : ce jour-là, à l'aube (8 h), sapin et étoile s'en vont (#462). */
+  function epiphaniePassee() {
+    const t = new Date(), an = t.getFullYear();
+    if (t.getMonth() !== 0) return false;
+    const dimanche = 2 + (7 - new Date(an, 0, 2).getDay()) % 7;
+    return t >= new Date(an, 0, dimanche, 8);
+  }
+
   /** Du crépuscule du 24 décembre (17 h) à l'aube du 25 (8 h) : cette nuit-là seulement (#455). */
   function nuitDeNoel() {
     const t = new Date();
@@ -126,6 +134,7 @@
     } else {
       saison = enCours(SAISONS);
       fete = enCours(FETES);
+      if (fete?.nom === 'berger' && epiphaniePassee()) fete = null;
       traineau = nuitDeNoel();                   // le 25 avant l'aube : traîneau, étoile du berger et cadeaux ensemble
       if (traineau && fete?.nom === 'sapin') fete = FETES.find(({ nom }) => nom === 'nuit-de-noel');
       lampions = enCours(LAMPIONS);
@@ -266,10 +275,10 @@
   function menuSaisons() {
     const anglais = (racine.lang || '').startsWith('en');
     const NOMS = anglais
-      ? { auto: 'Season: today', hiver: 'Winter', 'hiver:sapin': 'Winter with Christmas tree', 'hiver:nuit-de-noel': 'Christmas Eve night', 'hiver:jour-de-noel': 'Christmas Day', 'hiver:berger': 'Winter + evening star',
+      ? { auto: 'Season: today', hiver: 'Winter', 'hiver:sapin': 'Winter with Christmas tree', 'hiver:nuit-de-noel': 'Christmas Eve night', 'hiver:jour-de-noel': 'Christmas Day', 'hiver:berger': 'Christmas to Epiphany',
         printemps: 'Spring', 'printemps:paques': 'Easter', ete: 'Summer', 'ete:lampions': 'French National Day', 'ete:lampions:bariole': 'World Music Day and summer solstice', 'ete:lampions:belge': 'Belgian National Day',
         automne: 'Autumn', 'automne:citrouilles': 'Halloween' }
-      : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:sapin': 'Hiver avec sapin', 'hiver:nuit-de-noel': 'Nuit de Noël', 'hiver:jour-de-noel': 'Noël', 'hiver:berger': 'Hiver + étoile du berger',
+      : { auto: 'Saison : du jour', hiver: 'Hiver', 'hiver:sapin': 'Hiver avec sapin', 'hiver:nuit-de-noel': 'Nuit de Noël', 'hiver:jour-de-noel': 'Noël', 'hiver:berger': 'De Noël à l\'Épiphanie',
         printemps: 'Printemps', 'printemps:paques': 'Pâques', ete: 'Été', 'ete:lampions': 'Fête Nationale française', 'ete:lampions:bariole': 'Fête de la musique et solstice d\'été', 'ete:lampions:belge': 'Fête Nationale belge',
         automne: 'Automne', 'automne:citrouilles': 'Halloween' };
     const style = document.createElement('style');
