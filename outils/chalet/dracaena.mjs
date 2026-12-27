@@ -3,19 +3,29 @@
    ---------------------------------------------------------------------
    Écrit medias/univers/dracaena.svg (320 × 440, cadre du sapin) : cannes grises annelées et ramifiées, touffes de
    feuilles fines et arquées (cœur vert, bandes crème, lisérés roses), pot en grès grège.
-   Usage : node outils/chalet/dracaena.mjs [fichier]
+   Et dracaena-rideau.svg, pour téléphone : même plante, serrée contre le voilage à sa gauche ; les cannes de ce côté
+   sont plus droites et les feuilles qui le touchent s'y plient et le longent, au lieu de le traverser (#438).
+   Usage : node outils/chalet/dracaena.mjs
    ===================================================================== */
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { graine, f } from './relief.mjs';
 
-const sortie = process.argv[2] ?? fileURLToPath(new URL('../../medias/univers/dracaena.svg', import.meta.url));
-const W = 320, H = 440, h = graine(417), rad = Math.PI / 180;
+const W = 320, H = 440, rad = Math.PI / 180;
+for (const [nom, rideau] of [['dracaena', null], ['dracaena-rideau', 66]]) ecrire(nom, rideau);   // rideau : abscisse du voilage dans le dessin
+
+function ecrire(nom, rideau) {
+const h = graine(417);
 
 /** Feuille en ruban, de la base (x, y) dans la direction a (0 = vers le haut), longueur l, qui retombe de g. */
 function feuille(x, y, a, l, g, ombre) {
   const r = a * rad, dx = Math.sin(r), dy = -Math.cos(r);
-  const mx = x + dx * l * 0.55, my = y + dy * l * 0.55, bx = x + dx * l * 0.96, by = y + dy * l * 0.82 + g;
+  let mx = x + dx * l * 0.55, my = y + dy * l * 0.55, bx = x + dx * l * 0.96, by = y + dy * l * 0.82 + g;
+  if (rideau !== null && bx < rideau + 3) {      // pli au contact du voilage : la pointe le longe, vers le haut ou vers le bas
+    const t = (x - rideau) / (x - bx), reste = l * (1 - t) * (0.6 + h() * 0.3), haut = dy < -0.45;
+    mx = rideau + 1.5; my = y + (by - y) * t;
+    bx = rideau + 2 + h() * 7; by = my + (haut ? -reste : reste);
+  }
   // ruban : deux bords autour de la ligne du milieu, qui se rejoignent à la pointe
   const nx = -dy, ny = dx;
   const ruban = (k) => `M${f(x - nx * k * 0.5)} ${f(y - ny * k * 0.5)}Q${f(mx - nx * k)} ${f(my - ny * k)} ${f(bx)} ${f(by)}Q${f(mx + nx * k)} ${f(my + ny * k)} ${f(x + nx * k * 0.5)} ${f(y + ny * k * 0.5)}Z`;
@@ -59,7 +69,8 @@ function canne(x0, y0, x1, y1, courbe, e0, e1) {
 // Ramure : quatre cannes dans le pot, qui se divisent une ou deux fois ; [x, y] des nœuds, dans le cadre 320 × 440
 const bois = [], touffes = [];
 const branche = (x0, y0, a, l, e, niveau) => {
-  const r = a * rad, x1 = x0 + Math.sin(r) * l, y1 = y0 - Math.cos(r) * l;
+  const r = a * rad, xl = x0 + Math.sin(r) * l, y1 = y0 - Math.cos(r) * l;
+  const x1 = rideau === null || xl > 150 ? xl : 150 - (150 - xl) * 0.62;   // côté voilage, ramure resserrée
   bois.push(canne(x0, y0, x1, y1, (h() - 0.5) * l * 0.13, e, e * 0.82));
   if (niveau === 0) { touffes.push([x1, y1, a]); return; }
   const n = niveau === 2 ? 3 : 2, ouv = niveau === 2 ? 28 : 21;
@@ -113,4 +124,5 @@ s += gravier(371.5, 374, 1.7);                                                  
 const levre = 'M108 366A52 9 0 0 0 212 366L211 376A51 9 0 0 1 109 376Z';
 for (const d of [pot, levre]) s += `<path d="${d}" fill="url(#gres)"/><path d="${d}" filter="url(#pierre)" fill="#000" style="mix-blend-mode:multiply"/><path d="${d}" filter="url(#mineral)" fill="#000" opacity=".5"/>`;
 s += `<path d="M108 366A52 9 0 0 0 212 366" stroke="hsl(38 22% 84% / .75)" stroke-width="1.1" stroke-dasharray="17 1.2 9 .8 23 1.6" fill="none"/><path d="M109 376.8A51 9 0 0 0 211 376.8" stroke="hsl(28 14% 22% / .55)" stroke-width="1.8" fill="none"/>`;
-writeFileSync(sortie, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="-8 -22 336 462">${s}</svg>\n`);
+writeFileSync(fileURLToPath(new URL(`../../medias/univers/${nom}.svg`, import.meta.url)), `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="-8 -22 336 462">${s}</svg>\n`);
+}
