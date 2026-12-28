@@ -199,7 +199,7 @@ BL, JA, RO, VE, BU = (248, 246, 236), (250, 216, 120), (246, 172, 160), (178, 22
 tableau('a-lectures.png', 820, 1000, 'Mes lectures', [('Dan Brown', (150, 52, 46), True), ('Harry Potter', (44, 84, 130), True), ('Tolkien', (62, 104, 62), True), ('Astérix, Tintin, Gaston', (120, 76, 30), True), ('Science & Vie', (106, 60, 120), True), ('atlas, encyclopédies', (40, 104, 108), True)], (250, 243, 222), 88, 104, 46)
 tableau('a-jeux.png', 820, 960, 'À vous de jouer !', [('ambiance', JA, True), ('culture générale', RO, True), ('plateau', VE, True), ('cartes', BU, True), ('énigmes', BL, True)], None, 104, 104, 46)
 tableau('a-musique.png', 960, 920, 'Ma musique', [('flûte à bec', JA, True, '4 ans'), ('batterie', RO, True, '2 ans'), ('violon', VE, True, '2 ans'), ('piano', BU, True, '1 an'), ('solfège', BL, True, '1er cycle'), ('karaoké', JA, True, 'solo, groupe')], None, 100, 112, 50)
-tableau('a-langues.png', 1100, 440, '22 pays et territoires', [('anglais, espagnol, italien', (150, 52, 46), True), ('allemand, néerlandais, chinois', (44, 84, 130), True)], (250, 243, 222), 84, 100, 40)
+tableau('a-langues.png', 900, 540, '22 pays et territoires', [('anglais, espagnol', (150, 52, 46), True), ('italien, allemand', (44, 84, 130), True), ('néerlandais, chinois', (62, 104, 62), True)], (250, 243, 222), 84, 96, 36)
 im, d = feuille(1240, 300, (244, 232, 200)); mil(d, 620, 92, '88 départements', po(130, True), (150, 52, 46)); mil(d, 620, 218, '22 pays et territoires', po(108, True), (62, 104, 62)); im.save(T + 'a-voyages.png')
 # planche du chevalet : ce que Marie dessine, un pictogramme au crayon par sujet
 im, d = feuille(760, 900, (252, 249, 238)); g = (88, 80, 90); mil(d, 380, 62, 'Je dessine', po(92, True), (150, 60, 80)); mil(d, 380, 134, 'depuis mes 2 ans', po(56, i=True), g); d.line([(60, 176), (700, 176)], fill=(196, 150, 160), width=6)
@@ -235,10 +235,10 @@ d.rounded_rectangle([476, 462, 528, 514], 10, fill=(255, 206, 96)); d.ellipse([4
 mil(d, 225, 734, 'sellerie', po(74, True), b); mil(d, 225, 806, 'mobile', po(74, True), b); mil(d, 625, 734, 'robot', po(74, True), (255, 214, 120)); mil(d, 625, 806, 'Arduino', po(74, True), (255, 214, 120)); mil(d, 430, 892, 'domotique, couture, tricot', po(58), b)
 im.save(T + 'a-plan.png')
 # grenier : une planche peinte par sport
-for k, (nom, det, fond, c) in enumerate([('Mes sports', '', (74, 138, 150), (255, 255, 255)), ('pilates', '1 h par semaine, à l’IUT', (248, 222, 160), (110, 70, 30)), ('gym d’entretien', '1 h 30 par semaine, en club', (206, 226, 184), (56, 86, 50)), ('marche rapide', 'chaque jour', (244, 200, 184), (130, 56, 44)), ('petite randonnée', 'le week-end', (200, 222, 234), (44, 78, 112))]):
+for k, (nom, det, fond, c) in enumerate([('Mes sports', '', (74, 138, 150), (255, 255, 255)), ('pilates', '1 h par semaine, à l’IUT', (248, 222, 160), (110, 70, 30)), ('gym d’entretien', '1 h 30 par semaine, en club', (206, 226, 184), (56, 86, 50)), ('marche rapide', 'chaque jour', (244, 200, 184), (130, 56, 44)), ('petite randonnée', 'le week-end', (200, 222, 234), (44, 78, 112)), ('bike and run', 'finisher, en duo', (222, 208, 236), (82, 56, 118))]):
     im, d = feuille(860, 190, fond)
     for j in range(40): y = R.uniform(0, 190); x = R.uniform(-200, 860); d.line([(x, y), (x + R.uniform(150, 500), y + R.uniform(-3, 3))], fill=tuple(int(v * R.uniform(.93, 1.0)) for v in fond), width=2)
-    if det: mil(d, 430, 62, nom, po(98, True), c); mil(d, 430, 146, det, po(60), c)
+    if det: mil(d, 430, 62, nom, po(98, True) if k < 5 else ImageFont.truetype(F + 'Trebuchet MS Italic.ttf', 104), c); mil(d, 430, 146, det, po(60), c)
     else: mil(d, 430, 92, nom, po(128, True), c)
     im.save(T + f'a-sport{k}.png')
 # album d'herbier (A3, 69 pages) : une plante séchée, son étiquette
@@ -287,3 +287,23 @@ for y0, h, f in ((540, 66, no), (612, 96, ro), (714, 62, no), (782, 96, (92, 40,
         if h < 80: d.polygon([(x - 17, y0 + h - 12), (x, y0 + 12), (x + 17, y0 + h - 12)], fill=cr); d.ellipse([x - 6, y0 + h - 30, x + 6, y0 + h - 16], fill=ro)
         else: palme(x + 10, y0 + 38, 30, -1, cr, (112, 48, 32))
 d.rectangle([0, 884, 600, 1000], fill=no); im.save(T + 'a-chale.png')
+# robe d'apparât : devant écru entre deux galons rouille et or, côtés bordeaux ; l'image couvre toute la largeur de la robe, à chaque hauteur
+def galon(d, x, y, l, h, vert=True):
+    d.rectangle([x, y, x + l, y + h], fill=(152, 76, 44)); o = (226, 178, 112)
+    if vert: d.rectangle([x, y, x + 5, y + h], fill=o); d.rectangle([x + l - 5, y, x + l, y + h], fill=o)
+    else: d.rectangle([x, y, x + l, y + 5], fill=o); d.rectangle([x, y + h - 5, x + l, y + h], fill=o)
+def robe(l=900, h=1200, haut=1.84, bas=.62):
+    im, d = feuille(l, h, (94, 26, 54)); o = (226, 178, 112); LARG = [(1.84, .1), (1.79, .165), (1.62, .138), (1.38, .108), (1.2, .15), (.62, .225)]; OUV = [(1.84, .062), (1.7, .064), (1.38, .04), (1.2, .05), (.62, .098)]
+    def v(t, z):
+        k = next((i for i in range(len(t) - 1) if t[i + 1][0] <= z), len(t) - 2); a, b = t[k], t[k + 1]; u = (z - a[0]) / (b[0] - a[0]); u = u * u * (3 - 2 * u) if t is LARG else u; return a[1] + (b[1] - a[1]) * u
+    for y in range(h):
+        z = haut - (haut - bas) * y / h; k = l / 2 / v(LARG, z); a = v(OUV, z) * k; g = .03 * k
+        d.line([(l / 2 - a, y), (l / 2 + a, y)], fill=(62, 18, 36) if z > 1.7 else (242, 235, 216))
+        for s in (-1, 1):
+            q = sorted((l / 2 + s * a, l / 2 + s * (a + g))); d.line([(q[0], y), (q[1], y)], fill=(152, 76, 44)); [d.line([(x - 3, y), (x + 3, y)], fill=o) for x in (q[0] + 3, q[1] - 3)]
+            m = (y % 34) / 34 * 2 * math.pi; x = l / 2 + s * (a + g / 2) + g * .26 * math.sin(m); d.line([(x - 5, y), (x + 5, y)], fill=o)
+            if 12 < y % 34 < 20: x = l / 2 + s * (a + g / 2) - g * .24 * math.sin(m); d.line([(x - 6, y), (x + 6, y)], fill=o)
+    y = int((haut - 1.715) / (haut - bas) * h); k = l / 2 / v(LARG, 1.7); a = .064 * k; galon(d, l / 2 - a, y, 2 * a, 30, False); [d.ellipse([x - 7, y + 9, x + 7, y + 21], outline=o, width=4) for x in range(int(l / 2 - a) + 14, int(l / 2 + a), 24)]
+    im.save(T + 'a-robe.png')
+robe()
+im, d = feuille(300, 80, (152, 76, 44)); galon(d, 0, 0, 299, 79, False); [d.ellipse([x - 13, 27, x + 13, 53], outline=(226, 178, 112), width=6) for x in range(20, 300, 37)]; im.save(T + 'a-galon.png')

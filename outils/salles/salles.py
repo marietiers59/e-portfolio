@@ -273,18 +273,18 @@ def sabot(x, d, z):
     m = bois('miel', 'x'); tour(x - .1, d, z + .045, [(0, 0), (.034, .012), (.046, .05), (.046, .1), (.05, .15), (.036, .2), (.014, .235), (0, .245)], m, rot=(0, 86, 0), ech=(.95, 1, 1))
     balle(x - .062, d, z + .058, .046, m, (1, 1, .95)); balle(x - .045, d + .006, z + .094, .04, uni(26, 40, 14, .9), (1.25, .95, .28)); balle(x + .137, d, z + .068, .016, m, (1.2, 1, 1.1))
     tube([(x + .015, d + .05, z + .03), (x + .022, d + .042, z + .085), (x + .025, d, z + .108), (x + .022, d - .042, z + .085)], .013, uni(20, 58, 24, .6))
-def tenues(x):
-    """patère : tenue franc-comtoise (danse folklorique) et robe médiévale à lacet ; la première dessinée d'après des photos de Marie, la seconde provisoire"""
-    boite(x, .015, 1.9, .82, .03, .1, bois('chene', 'x'), bis=.008)
+def tenues(x, pas=.365):
+    """patère : robe médiévale réaliste, tenue franc-comtoise (danse folklorique) et robe d'apparât à lacet, d'après celles de Marie"""
+    boite(x, .015, 1.9, 1.2, .03, .1, bois('chene', 'x'), bis=.008)
     def ti(h, s, l): return uni(h, s, l, .95, grain=.8)
-    for px in (x - .185, x + .185):
+    for px in (x - pas, x, x + pas):
         barre((px, .02, 1.945), (px, .1, 1.965), .011, bois('noyer', 'y')); balle(px, .105, 1.967, .02, bois('noyer', 'y'))
         tube([(px, .1, 1.95), (px + .02, .1, 1.92), (px, .1, 1.89), (px, .1, 1.865)], .005, ACIER()); tube([(px - .15, .07, 1.8), (px, .09, 1.865), (px + .15, .07, 1.8)], .011, bois('miel', 'x'))
     # tenue franc-comtoise, d'après celle de Marie : coiffe à volant, col de dentelle, châle cachemire frangé, chemise, tablier à bavette fleuri, jupe vieux rose foncé
-    c = x - .185; bl = ti(40, 16, 93); ta = image('a-tablier.png', rough=.95); fr = ti(8, 28, 13)
+    c = x; bl = ti(40, 16, 93); ta = image('a-tablier.png', rough=.95); fr = ti(8, 28, 13)
     for s in (-1, 1): etoffe([(1.8, c + s * .125, .04, .035), (1.6, c + s * .185, .058, .055), (1.3, c + s * .195, .055, .05), (1.24, c + s * .195, .03, .03), (1.21, c + s * .195, .04, .035)], bl, 3, .007, .05, 36, 40)
     etoffe([(1.84, c, .075, .03), (1.79, c, .15, .06), (1.6, c, .13, .08), (1.34, c, .1, .08)], bl, 0, 0, .06)
-    etoffe([(1.37, c, .105, .09), (1.2, c, .165, .11), (.62, c, .22, .12)], ti(346, 34, 44), 9, .012, .055)
+    etoffe([(1.37, c, .105, .09), (1.2, c, .165, .11), (.62, c, .22, .12)], ti(347, 34, 41), 9, .012, .055)
     etoffe([(1.56, c, .08, .05), (1.37, c, .088, .06)], ta, 2, .003, .1, 40, 30, motif=.16)
     etoffe([(1.375, c, .095, .06), (1.2, c, .14, .075), (.76, c, .178, .088)], ta, 7, .009, .124, motif=.16); etoffe([(1.385, c, .1, .062), (1.36, c, .1, .062)], bl, 0, 0, .118, 30, 4)
     for s in (-1, 1):
@@ -294,26 +294,37 @@ def tenues(x):
         etoffe([(1.855, c + s * .04, .03, .02), (1.785, c + s * .062, .062, .03)], bl, 5, .006, .155, 60, 20, pente=s * .02)
         tube([(c + s * .008, .19, 1.82), (c + s * .02, .195, 1.74), (c + s * .012, .19, 1.66)], .004, bl)
     # coiffe blanche à volant, brodée, accrochée à la patère
-    balle(c, .1, 2.025, .085, bl, (1, .75, .92)); vo = [(c + (.088 + .007 * math.sin(k * 1.57)) * math.cos(k * math.pi / 40), .15 + .006 * math.cos(k * 1.57), 2.02 + (.084 + .007 * math.sin(k * 1.57)) * math.sin(k * math.pi / 40)) for k in range(80)]; tube(vo, .009, bl, ferme=True)
-    for k in range(24): a = k * 2.4; q = .068 * math.sqrt((k + .5) / 24); balle(c + q * math.cos(a), .1 + .064 * math.sqrt(1 - (q / .085) ** 2), 2.025 + q * math.sin(a), .0036, uni(262, 20, 66, .8))
+    balle(c, .1, 2.005, .075, bl, (1, .75, .92)); vo = [(c + (.078 + .007 * math.sin(k * 1.57)) * math.cos(k * math.pi / 40), .15 + .006 * math.cos(k * 1.57), 2.0 + (.075 + .007 * math.sin(k * 1.57)) * math.sin(k * math.pi / 40)) for k in range(80)]; tube(vo, .009, bl, ferme=True)
+    for k in range(24): a = k * 2.4; q = .06 * math.sqrt((k + .5) / 24); balle(c + q * math.cos(a), .1 + .0565 * math.sqrt(1 - (q / .075) ** 2), 2.005 + q * math.sin(a), .0036, uni(262, 20, 66, .8))
     for s in (-1, 1): tube([(c + s * .06, .15, 1.965), (c + s * .075, .155, 1.92), (c + s * .06, .15, 1.87)], .006, bl)
-    # robe médiévale : cotte claire dessous, surcot vert à larges manches, lacet croisé
-    c = x + .185; ve = ti(150, 34, 24); cr = ti(40, 34, 82); la = uni(42, 40, 84, .8); gal = uni(42, 52, 52, .5, .3)
-    etoffe([(1.84, c, .07, .03), (1.7, c, .1, .07), (1.3, c, .1, .09), (.66, c, .17, .1)], cr, 6, .01, .06)
-    for s in (-1, 1): etoffe([(1.81, c + s * .13, .035, .03), (1.6, c + s * .165, .045, .045), (1.36, c + s * .185, .075, .05), (1.06, c + s * .18, .02, .02)], ve, 2, .007, .07, 30, 30); tube([(c + s * .245, .1, 1.35), (c + s * .19, .13, 1.2), (c + s * .165, .1, 1.07)], .005, gal)
-    etoffe([(1.72, c, .125, .075), (1.45, c, .105, .09), (1.3, c, .135, .1), (.7, c, .215, .12)], ve, 8, .013, .068)
-    for s in (-1, 1): etoffe([(1.84, c + s * .1, .035, .03), (1.7, c + s * .09, .04, .05)], ve, 0, 0, .075, 20, 20)
-    etoffe([(1.7, c, .034, .02), (1.42, c, .02, .015)], cr, 0, 0, .152, 20, 20)
-    for k in range(6):
-        z = 1.69 - k * .046; l = .042 - k * .003
-        for s in (-1, 1): tube([(c - s * l, .172, z), (c, .182, z - .023), (c + s * l, .176, z - .046)], .0042, la); balle(c + s * l, .174, z, .006, LAITON())
-    tube([(c, .18, 1.41), (c - .03, .185, 1.36), (c - .035, .19, 1.27)], .0042, la); tube([(c, .18, 1.41), (c + .025, .185, 1.35), (c + .035, .19, 1.24)], .0042, la)
-    tube([(c + a * .0268, .2 - abs(a) * .012, .71 + .003 * (a % 2)) for a in range(-7, 8)], .007, gal)
+    # robe réaliste : longue cotte écrue, surcot brun-roux sans manches, camail vert à surpiqûres claires
+    c = x - pas; ec = ti(42, 30, 82); br = ti(15, 52, 27); ve = ti(150, 26, 24); fi = uni(44, 42, 72, .8)
+    for s in (-1, 1): etoffe([(1.8, c + s * .13, .04, .035), (1.55, c + s * .18, .05, .05), (1.24, c + s * .2, .036, .035)], ec, 1, .004, .05, 30, 30)
+    etoffe([(1.78, c, .12, .06), (1.35, c, .13, .08), (.6, c, .205, .1)], ec, 6, .01, .055)
+    etoffe([(1.8, c, .13, .07), (1.45, c, .118, .09), (.78, c, .2, .115)], br, 3, .008, .068)
+    ca = [(1.9, c, .062, .045), (1.85, c, .07, .05), (1.8, c, .165, .075), (1.68, c, .205, .08), (1.52, c, .225, .085)]; etoffe(ca, ve, 3, .005, .085)
+    for k in range(30): u = -.97 + k * .0669; px = c + u * .225; y = .092 + .085 * math.sqrt(max(0, 1 - u * u)) + .005 * math.sin(u * 3 * math.pi + .5 * math.sin(u * 5)); barre((px - .002, y, 1.521), (px + .002, y, 1.538), .0022, fi)
+    for k in range(13):
+        z = 1.86 - k * .026; l = .009
+        for s in (-1, 1): y = .085 + (.05 if z > 1.83 else .078 if z > 1.72 else .09) + .006; barre((c + .045 - s * l, y, z), (c + .045 + s * l, y, z - .022), .0022, fi)
+    # robe d'apparât : bordeaux et écru, galons rouille et or, lacet croisé à longs cordons, ceinture de médaillons
+    c = x + pas; bo = ti(335, 56, 23); la = uni(335, 52, 24, .7); ec = ti(42, 34, 88); ga = image('a-galon.png', rough=.6)
+    for s in (-1, 1):
+        etoffe([(1.8, c + s * .135, .045, .035), (1.52, c + s * .178, .05, .045), (1.36, c + s * .19, .056, .045), (1.14, c + s * .195, .092, .05)], ec, 2, .006, .05, 36, 40, pente=s * .02)
+        etoffe([(1.815, c + s * .142, .04, .04), (1.69, c + s * .152, .052, .05)], bo, 0, 0, .056, 24, 16); etoffe([(1.525, c + s * .178, .053, .05), (1.485, c + s * .181, .054, .05)], ga, 0, 0, .054, 24, 4)
+    etoffe([(1.84, c, .1, .035), (1.79, c, .165, .07), (1.62, c, .138, .09), (1.38, c, .108, .085), (1.2, c, .15, .1), (.62, c, .225, .12)], image('a-robe.png', rough=.9), 7, .009, .06)
+    y = .152
+    for k in range(5):
+        z = 1.585 - k * .044; l = .062 - k * .004
+        for s in (-1, 1): tube([(c - s * l, y + .004, z), (c, y + .012, z - .022), (c + s * l, y + .004, z - .044)], .0046, la)
+    for s in (-1, 1): tube([(c + s * .038, .152, 1.365), (c + s * .004, .17, 1.315), (c + s * .007, .176, 1.15), (c + s * .008, .186, 1.0), (c + s * .014, .192, .8)], .0045, la)
+    balle(c, .172, 1.312, .009, la)
+    for k in range(-3, 4): u = k / 3.3; px = c + u * .112; dy = .072 + .087 * math.sqrt(1 - u * u); z = 1.385 - .006 * (3 - abs(k)); cyl(px, dy + .004, z, .0175, .005, uni(220, 5, 74, .35, .7), rot=(90, 0, 0)); anneau(px, dy + .007, z, .011, .0025, uni(220, 5, 40, .4, .7)); balle(px, dy + .007, z, .004, uni(220, 5, 40, .4, .7))
 def cabinet():
     mur(204, 34, 83, 'chene'); sol('chene')
-    for z, f, c in ((2.07, 'c-fce.png', 'miel'), (1.79, 'c-dele.png', 'miel'), (1.51, 'c-cles.png', 'miel'), (1.23, 'papillons.png', 'noyer')): cadre(1.36, 0, z, .33, .235, f, c, .026)
-    cadre(1.98, 0, 2.02, .76, .304, 'a-langues.png', 'chene', .03); n = len(objets); tenues(1.95); bpy.context.view_layer.update()
-    for o in objets[n:]: o = o.get('o', o) if isinstance(o, dict) else o; o.matrix_world = Matrix.Translation((0, 0, -.1)) @ o.matrix_world
+    for x, z, f, c in ((1.27, 2.15, 'c-fce.png', 'miel'), (1.55, 2.15, 'c-dele.png', 'miel'), (1.27, 1.94, 'c-cles.png', 'miel'), (1.55, 1.94, 'papillons.png', 'noyer')): cadre(x, 0, z, .25, .178, f, c, .02)
+    cadre(2.11, 0, 1.97, .6, .36, 'a-langues.png', 'chene', .03); n = len(objets); tenues(1.785); bpy.context.view_layer.update()
+    for o in objets[n:]: o.matrix_world = Matrix.Translation((0, 0, -.1)) @ o.matrix_world
     tapis(1.45, 1.15, 1.75, .9, ton=(212, 34, 36), bord=(40, 44, 80))
     groupe('fond'); x = .6; b = 'miel'; zs, h = meuble_biblio(x, 0, 1.0, .34, 2.05, 5, b)               # vitrine
     LG = [(212, 50, 34), (4, 55, 42), (44, 66, 54), (24, 66, 50), (2, 60, 38), (140, 34, 32)]                       # dictionnaires
@@ -363,9 +374,9 @@ def grenier():
     def tapis_gym(x, d, l, p, t): groupe('sol'); boite(x, d, 0, l, p, .018, uni(*t, .95, grain=.6), bis=.006)
     0 and tapis_gym(c - 2.6, .86, 1.75, .56, (186, 38, 46)); 0 and tapis_gym(c + 2.4, .9, 1.7, .56, (330, 34, 60))
     groupe('planning'); x = c - 1.1; ro = uni(38, 30, 58, .95)      # pancarte : une planche peinte par sport, deux cordes
-    for s in (-1, 1): barre((x + s * .3, .035, .95), (x + s * .3, .035, 2.02), .011, ro); barre((x + s * .3, .035, 2.02), (x, .035, 2.14), .011, ro)
+    for s in (-1, 1): barre((x + s * .3, .035, .85), (x + s * .3, .035, 2.02), .011, ro); barre((x + s * .3, .035, 2.02), (x, .035, 2.14), .011, ro)
     balle(x, .05, 2.14, .026, FER())
-    for k in range(5): z = 1.83 - k * .2; boite(x, .035, z, .8, .03, .178, bois('miel', 'x'), bis=.008); plaque(x, .053, z + .006, .785, .166, image(f'a-sport{k}.png'))
+    for k in range(6): z = 1.83 - k * .2; boite(x, .035, z, .8, .03, .178, bois('miel', 'x'), bis=.008); plaque(x, .053, z + .006, .785, .166, image(f'a-sport{k}.png'))
     groupe('espalier'); x = c - 2.35; b = 'miel'                          # espalier de bois
     for s in (-1, 0, 1): boite(x + s * .52, .07, 0, .05, .12, 1.72 + (0 if s else 0), bois(b, 'z'))
     for k in range(9): barre((x - .54, .13, .16 + k * .18), (x + .54, .13, .16 + k * .18), .018, bois('clair', 'x'))
