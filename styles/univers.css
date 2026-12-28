@@ -1350,9 +1350,6 @@
 .meuble-fauteuil-gauche { left: 45.1%; transform: translateZ(calc(var(--p) * var(--z) * -1)) scaleX(-1); }
 .meuble-fauteuil-droite { right: 16%; --z: 0.3; }   /* la porte, plus large, reste libre (#461) */
 @media (min-width: 40em) {   /* le coin fauteuils, glissé vers la gauche (#380), prend la place de l'icône et de l'étiquette */
-  .piece-commune .face-fond > * { position: absolute; left: 48.5%; top: 25%; translate: -50% -50%; }   /* entre la cheminée et les dossiers */
-  .piece-commune .face-fond > .piece-picto { width: 1.6rem; }
-  .piece-commune .face-fond > .pastille-bientot { top: 45%; font-size: 0.55rem; white-space: nowrap; }
   .piece-sellerie .piece-plaque { translate: 0 0.95rem; }      /* de même : les photos du bas restent visibles (#461) */
   .piece-commune .piece-plaque { translate: -7vw 0.95rem; }   /* sur la poutre : le pied de la cheminée reste visible */
 }
@@ -1593,9 +1590,13 @@
   :root[data-saison="hiver"] .piece-commune .plafonnier::after { display: none; }
   :root[data-saison="hiver"] .cheminee-portrait { top: 30%; }
 }
-@media (min-width: 40em) {   /* l'icône et l'étiquette laissent la place au lustre */
-  :root[data-saison="hiver"] .piece-commune .face-fond > .piece-picto { left: 78.5%; top: 20%; }
-  :root[data-saison="hiver"] .piece-commune .face-fond > .pastille-bientot { left: 78.5%; top: 41%; }
+/* Panneau d'affichage de la salle commune, sans calque de plus : à plat sur le mur, entre le lustre et la porte ;
+   sur téléphone, où le mur est pris, accroché à la porte, sous la couronne */
+.panneau-commune { position: absolute; left: 79%; top: 6%; width: 12%; height: auto; translate: -50% 0; filter: drop-shadow(0 2px 2px hsl(20 40% 10% / 0.45)); }
+:root[data-theme="sombre"] .panneau-commune { filter: drop-shadow(0 2px 2px hsl(20 40% 10% / 0.45)) brightness(0.86); }
+@media (max-width: 39.99em) {
+  .panneau-commune { display: none; }
+  .piece-commune .porte-fond::before { content: ""; position: absolute; left: 12%; top: 38%; width: 76%; aspect-ratio: 500 / 380; background: url("../medias/univers/panneau-commune.webp?v=1") 0 0 / 100% 100% no-repeat; box-shadow: 0 1px 3px hsl(20 40% 10% / 0.5); }
 }
 
 /* ---------- Salles aménagées (#464) ----------
@@ -1614,7 +1615,7 @@
 /* pastilles et indices : même repère que les meubles, devant eux */
 .piece[data-meublee] .piece-calque { right: auto; width: calc(var(--etage-h, 8rem) * 5 / 3); transform: translateZ(calc(var(--p) * -0.08)); }
 .piece-grenier[data-meublee] .piece-calque { top: auto; left: calc(50% - var(--etage-h, 8rem) * 2); width: calc(var(--etage-h, 8rem) * 4); height: var(--etage-h, 8rem); }
-@media (max-width: 39.99em) { .mobilier-planning { bottom: calc(var(--etage-h, 8rem) * 0.3); } }
+@media (max-width: 39.99em) { .mobilier-planning { bottom: calc(var(--etage-h, 8rem) * 0.25); } }
 @media (max-width: 39.99em) { .piece-grenier .piece-calque > * { left: var(--xt, var(--x)); top: var(--yt, var(--y)); } }
 /* l'étiquette descend sur la poutre : le pied des meubles reste visible */
 .piece[data-meublee] .piece-plaque { translate: 0 0.95rem; white-space: nowrap; }

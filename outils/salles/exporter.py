@@ -4,11 +4,11 @@ import sys, os, glob, math
 from PIL import Image, ImageStat, ImageChops, ImageFilter
 src, dst = sys.argv[1:3]; JS = sys.argv[3] if len(sys.argv) > 3 else None
 PPM, M, PL, H = 230, .5, math.radians(10), 2.6                        # comme dans lib.rendre ; H : hauteur d'un étage, en mètres
-RECUL = {'piste': .12, 'jeux': .1, 'cabinet': .17}                                 # mètres : salles vues de la gauche, meuble d'appoint écarté de la porte
+RECUL = {'piste': .12, 'jeux': .1, 'cabinet': .13}                                 # mètres : salles vues de la gauche, meuble d'appoint écarté de la porte
 COUPE = 2.4                                                            # téléphone : au-delà, c'est la porte
 GRENIER = {'gauche': (['planning', 'espalier', 'ballon', 'velo'], 'pc'), 'droite': (['halteres', 'banc', 'poids', 'panier', 'bouton'], 'pc'),
            # sous la pente étroite du téléphone, quatre objets à part : [x, échelle]
-           'planning': (['planning'], (-.355, .72)), 'ballon': (['ballon'], (-.44, .7)), 'panier': (['panier'], (.2, .8)), 'bouton': (['bouton'], (.37, .8))}
+           'planning': (['planning'], (-.365, .62)), 'ballon': (['ballon'], (-.44, .7)), 'panier': (['panier'], (.2, .8)), 'bouton': (['bouton'], (.37, .8))}
 def eclaircir(im, papier=None):
     """Derrière un meuble posé contre le mur, l'image calculée est noire : vu de biais, ce noir dépasserait.
     On y remet la teinte du mur, prise sur la même rangée (ou le papier peint), un peu ombrée."""
@@ -53,7 +53,7 @@ for salle, g in groupes.items():
         (x0, y0, x1, y1), d = pied(im, haut); im.crop((x0, y0, x1, y1)).save(f'{dst}/{salle}-{nom}.webp', quality=84, method=6, alpha_quality=90)
         z = min(.96, max(.03, 1 - (1 if ou == 'pc' else 1.25 if gr else d) / prof))
         x = x0 / PPM - M - (larg / 2 if gr else 0); h = (y1 - y0) / PPM / H; tel = 1                       # tel : 1 = pareil sur téléphone
-        if nom == 'fond' and 'appoint' in parts: tel = round((COUPE - {'piste': .03, 'bibliotheque': .07}.get(salle, RECUL.get(salle, 0)) - x) * PPM / (x1 - x0), 4)              # part de l'image gardée
+        if nom == 'fond' and 'appoint' in parts: tel = round((COUPE - {'piste': .03, 'bibliotheque': .07, 'cabinet': .21}.get(salle, RECUL.get(salle, 0)) - x) * PPM / (x1 - x0), 4)              # part de l'image gardée
         if ou == 'pc': tel = 0
         elif ou: x, h = ou[0] * H, h * ou[1]; tel = -1                                                    # téléphone seulement
         P.setdefault(salle, []).append((nom, round(x / H, 4), round(h, 4), f'{x1 - x0} / {y1 - y0}', round(z, 3), tel)); print(salle, P[salle][-1])
