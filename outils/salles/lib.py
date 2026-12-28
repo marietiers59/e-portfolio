@@ -288,13 +288,13 @@ def camera(loc, rot, larg):
     c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = larg; c.clip_end = 100; o = bpy.data.objects.new('c', c); bpy.context.scene.collection.objects.link(o)
     o.location = loc; o.rotation_euler = [math.radians(a) for a in rot]; return o
 def rendre(nom, sortie, ppm=250, ns=48, larg=W, haut=H, prof=D, parties=None, plonge=10, ombres=True):
-    """mur, sol, puis chaque groupe de meubles détouré ; écrit aussi les places (mètres) dans nom.json"""
+    """mur, sol, puis chaque groupe de meubles détouré (ombres : les groupes qui en jettent sur le mur) ; écrit aussi les places (mètres) dans nom.json"""
     eclairer(larg, haut); os.makedirs(sortie, exist_ok=True); gs = sorted({o['g'] for o in objets}); info = {}
     def voir(visible, present):
         for o in objets: o.hide_render = o['g'] not in present; o.visible_camera = o['g'] in visible
     tous = set(gs)
     if not parties or 'mur' in parties:
-        voir({'mur'}, tous if ombres else {'mur', 'sol'}); _rendu(f'{sortie}/{nom}-mur.png', camera((larg / 2, -20, haut / 2), (90, 0, 0), larg), larg * ppm, haut * ppm, 1, ns, False)
+        voir({'mur'}, ombres if isinstance(ombres, set) else tous if ombres else {'mur', 'sol'}); _rendu(f'{sortie}/{nom}-mur.png', camera((larg / 2, -20, haut / 2), (90, 0, 0), larg), larg * ppm, haut * ppm, 1, ns, False)
     if not parties or 'sol' in parties:
         voir({'sol'}, tous if ombres else {'mur', 'sol'}); m = max(larg, prof); _rendu(f'{sortie}/{nom}-sol.png', camera((larg / 2, -prof / 2, 20), (0, 0, 0), m), larg * ppm, prof * ppm, 1, max(8, ns * 2 // 3), False)
     pl = math.radians(plonge); marge = .5

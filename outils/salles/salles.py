@@ -16,7 +16,7 @@ def meuble_biblio(x, d, l, p, h, rayons, b='chene', fond='noyer'):
 
 def bibliotheque():
     mur(118, 20, 78, ('lambris', 'chene')); sol('chene')
-    cadre(1.94, 0, 1.6, .5, .38, 'peinture.png', 'miel', marge=.05); cadre(1.44, 0, 1.63, .24, .32, 'sonnet.png', 'noyer')
+    cadre(1.8, 0, 1.54, .72, .878, 'a-lectures.png', 'miel', .045); cadre(1.28, 0, 1.66, .2, .272, 'sonnet.png', 'noyer', .03)
     tapis(1.55, 1.15, 1.7, .95, ton=(6, 42, 42), bord=(40, 42, 80))
     groupe('fond'); x = .66
     zs, h = meuble_biblio(x, 0, .98, .32, 2.12, 6)
@@ -87,7 +87,7 @@ def projection():
 
 def jeux():
     mur(0, 0, 97, 'chene'); plaque(W / 2, .002, -.1, 4.94, 2.9, image('gouttelettes.png', rough=.95)); sol('tomettes')      # papier peint à gouttelettes
-    x0 = 1.98; cadre(1.82, 0, 1.55, .42, .42, 'timbre.png', 'miel', marge=.05)
+    x0 = 1.98; cadre(1.87, 0, 1.36, .84, .98, 'a-jeux.png', 'miel', .045)
     tapis_rond(1.5, 1.15, .82, [(66, 30, 58), (42, 44, 76), (24, 45, 56)])
     groupe('fond'); x = .82; zs, h = meuble_biblio(x, 0, 1.24, .36, 1.62, 4, 'miel')
     def bt(bx, z, l, h_, k, dd=.2): boite(bx, dd, z, l, .27, h_, uni(*[(6, 48, 48), (200, 38, 40), (104, 24, 40), (300, 24, 34), (34, 66, 52), (218, 36, 32)][k], .6), bis=.006); plaque(bx, dd + .137, z + .006, l - .02, h_ - .012, image(f'jeu{k}.png'))
@@ -117,7 +117,7 @@ def jeux():
 
 def piste():
     mur(342, 34, 82, ('lambris', 'miel')); sol('miel')
-    cadre(1.08, 0, 1.72, .52, .24, 'billet.png', 'noyer')
+    cadre(1.12, 0, 1.45, .96, .9, 'a-musique.png', 'miel', .045); cadre(1.98, 0, 2.2, .5, .23, 'billet.png', 'noyer')
     # violon et archet au mur
     vx, vz = 1.86, 1.5; mv = uni(18, 66, 34, .25)
     for a, b, l in ((.0, .1, .1), (0, .27, .082)): tour(vx, .045, vz + a + b, [(0, 0), (l - .01, 0), (l, .006), (l, .036), (l - .01, .042), (0, .05)], mv, rot=(90, 0, 0), ech=(1, 1.05, 1))
@@ -175,15 +175,15 @@ def atelier():
     n = len(objets); cr = uni(46, 78, 55, .35); tour(0, 0, .12, [(0, 0), (.062, 0), (.062, 1.86), (.012, 2.1), (0, 2.1)], cr, 6); tour(0, 0, 1.97, [(.0625, 0), (.0165, .19), (0, .19)], bois('blanchi', 'z'), 24); tour(0, 0, 2.14, [(.02, 0), (0, .09)], uni(240, 6, 18, .4), 24)
     cyl(0, 0, .06, .066, .1, uni(42, 30, 68, .3, .9)); cyl(0, 0, 0, .06, .07, uni(350, 50, 66, .9)); tourner(objets[n:], 2.2, .5, 0); M = Matrix.Translation((2.2, -.5, 0)) @ Matrix.Rotation(math.radians(2.5), 4, 'Y') @ Matrix.Rotation(math.radians(-9), 4, 'X') @ Matrix.Translation((-2.2, .5, 0)); bpy.context.view_layer.update()
     for o in objets[n:]: o.matrix_world = M @ o.matrix_world
-    groupe('avant'); chevalet(1.86, 1.15); groupe('siege'); tabouret(1.22, 1.38, .5, .17, 'clair'); plaque(1.22, 1.52, .515, .34, .24, image('carnet.png'), rot=(-88, 0, 12)); barre((1.28, 1.42, .525), (1.38, 1.48, .525), .007, uni(4, 60, 48))
+    groupe('avant'); chevalet(1.86, 1.15, 'a-dessin.png', .72, .853); groupe('siege'); tabouret(1.22, 1.38, .5, .17, 'clair'); plaque(1.22, 1.52, .515, .34, .24, image('carnet.png'), rot=(-88, 0, 12)); barre((1.28, 1.42, .525), (1.38, 1.48, .525), .007, uni(4, 60, 48))
     groupe('appoint'); x = 2.78; d = .4; tour(x, d, 0, [(0, 0), (.15, 0), (.19, .48), (.175, .48), (.14, .03), (0, .03)], uni(38, 26, 78, .7))
     for k in range(6): a = R.uniform(0, 6.3); e = R.uniform(.03, .13); n = len(objets); cyl(x + math.cos(a) * e, d + math.sin(a) * e, .05, .034, R.uniform(.72, 1.0), uni(44, 24, 93, .9), rot=(R.uniform(-6, 6), R.uniform(-8, 8), 0))
     boite(x, d - .28, .0, .5, .03, .7, uni(40, 20, 92, .9), rot=(-10, 0, 0))
-def chevalet(x, d, f='peinture.png'):
+def chevalet(x, d, f='peinture.png', l=.715, h=.555):
     b = bois('chene', 'z')
     for s in (-1, 1): barre((x + s * .3, d + .1, 0), (x + s * .05, d - .06, 1.62), .019, b)
-    barre((x, d - .34, 0), (x, d - .06, 1.5), .017, b); boite(x, d + .05, .62, .62, .07, .035, bois('chene', 'x')); boite(x, d, 1.28, .2, .04, .035, bois('chene', 'x'))
-    boite(x, d + .035, .655, .72, .025, .56, uni(42, 24, 90, .9), rot=(-6, 0, 0)); plaque(x, d + .05, .657, .715, .555, image(f), rot=(-6, 0, 0))
+    barre((x, d - .34, 0), (x, d - .06, 1.5), .017, b); boite(x, d + .09, .62, .62, .13, .035, bois('chene', 'x')); boite(x, d, 1.28, .2, .04, .035, bois('chene', 'x'))
+    boite(x, d + .125, .655, l + .005, .02, h + .005, uni(42, 24, 90, .9), rot=(-5, 0, 0)); plaque(x, d + .14, .657, l, h, image(f), rot=(-5, 0, 0))
 
 def etabli():
     mur(40, 22, 84, ('planches', 'blanchi')); sol('dalles')
@@ -198,7 +198,8 @@ def etabli():
         if k == 'equerre': boite(px, y, z, .03, .012, .3, ac); boite(px + .09, y, z, .2, .016, .035, m)
     def plaque_tri(px, z):
         bm = bmesh.new(); v = [bm.verts.new(p) for p in ((-.12, 0, .01), (.3, 0, .07), (.3, 0, .11), (-.12, 0, .15))]; bm.faces.new(v); me = bpy.data.meshes.new('s'); bm.to_mesh(me); bm.free(); lib._pose(me, ac, (px, y, z), (0, 0, 0))
-    for px, z, k in ((.86, 1.72, 'marteau'), (1.03, 1.76, 'cle'), (1.13, 1.76, 'cle'), (1.26, 1.74, 'tournevis'), (1.35, 1.74, 'tournevis'), (1.44, 1.74, 'tournevis'), (1.6, 1.76, 'pince'), (1.76, 1.76, 'pince'), (1.93, 1.74, 'equerre'), (1.06, 1.42, 'scie'), (1.62, 1.44, 'scie')): out(px, z, k)
+    for px, z, k in ((.8, 1.72, 'marteau'), (.93, 1.76, 'cle'), (1.03, 1.76, 'tournevis'), (1.11, 1.76, 'tournevis'), (1.21, 1.76, 'pince'), (.93, 1.42, 'scie')): out(px, z, k)
+    cadre(1.77, .04, 1.27, .82, .915, 'a-plan.png', 'noyer', .03)      # le plan des inventions
     groupe('fond'); x = 1.35; d = .36                      # établi massif, étau-pince à linge, fer à souder, carnet
     boite(x, d, .78, 1.72, .56, .09, bois('chene', 'x'), bis=.012); pieds(x, d, 1.6, .5, .78, .11, 'chene'); boite(x, d, .2, 1.5, .44, .04, bois('chene', 'x')); boite(x, d + .2, .66, 1.46, .03, .1, bois('chene', 'x'))
     for k, t in enumerate(((8, 45, 46), (200, 30, 46), (42, 45, 60))): boite(x - .5 + k * .42, d, .24, .36, .36, .24, bois('miel', 'x')); boite(x - .5 + k * .42, d + .185, .34, .1, .01, .05, uni(*t, .6))
@@ -222,8 +223,9 @@ def etabli():
 
 def refuge():
     mur(96, 18, 80, ('pierre',), hs=.95); sol('chene')
-    x = 1.08; cadre(x, 0, 1.3, 1.24, .82, 'carte.png', 'chene', e=.045)
+    x = 1.08; cadre(x, 0, 1.24, 1.2, .79, 'carte.png', 'chene', e=.045)
     cadre(1.98, 0, 1.52, .3, .42, 'herbier.png', 'miel', marge=.03)
+    cadre(x, 0, 2.12, 1.0, .242, 'a-voyages.png', 'chene', .03)
     tapis(1.45, 1.2, 1.7, .8, ton=(140, 22, 36), bord=(36, 42, 72))
     groupe('fond'); x = 1.24; d = .32                      # coffre-banc : jumelles, loupe, appareil photo, bottes
     boite(x, d, .06, 1.2, .46, .4, bois('chene', 'x'), bis=.012); boite(x, d, .46, 1.26, .5, .05, bois('chene', 'x'), bis=.014); [boite(x + s * .45, d + .235, .06, .05, .012, .44, FER()) for s in (-1, 1)]; boite(x, d + .24, .38, .1, .015, .1, LAITON()); pieds(x, d, 1.1, .4, .06, .08, 'noyer')
@@ -250,12 +252,70 @@ def refuge():
     groupe('appoint'); x = 2.78; d = .36; tour(x, d, 0, [(0, 0), (.13, 0), (.15, .5), (.138, .5), (.12, .02), (0, .02)], uni(26, 40, 40, .7, grain=.4)); [tube([(x + a, d, .05), (x + a * 1.4, d + .01, .7), (x + a * 1.9, d + .02, 1.18 + .08 * (k % 2))], .014, bois(['miel', 'noyer', 'gris'][k], 'z')) for k, a in enumerate((-.06, .02, .09))]
     for k in range(3): feuille((x - .02, d, .45), 2 + k * 1.7, .5, .2, uni(110, 26, 30), .08)
 
+def etoffe(pts, mat, plis=0, amp=.012, d=.06, nu=90, nv=60, ph=0, pente=0, motif=None):
+    """tissu suspendu : pts = [(hauteur, milieu, demi-largeur, bombé)…] de haut en bas ; plis de plus en plus marqués vers le bas ;
+    pente : le bas descend d'un côté ; motif : largeur en mètres d'un motif répété, ou 0 pour étirer l'image"""
+    bm = bmesh.new(); g = []; uv = bm.loops.layers.uv.new(); lm = max(p[2] for p in pts)
+    for j in range(nv + 1):
+        z = pts[0][0] + (pts[-1][0] - pts[0][0]) * j / nv; k = next((i for i in range(len(pts) - 1) if pts[i + 1][0] <= z + 1e-9), len(pts) - 2)
+        a, b = pts[k], pts[k + 1]; t = (z - a[0]) / (b[0] - a[0]); t = t * t * (3 - 2 * t); c, l, e = (a[i] + (b[i] - a[i]) * t for i in (1, 2, 3)); v = j / nv; rg = []
+        for i in range(nu + 1):
+            u = i / nu * 2 - 1; pl = math.sin(u * plis * math.pi + ph + .5 * math.sin(u * 5)) * amp * (.25 + v) if plis else 0
+            rg.append(bm.verts.new((c + u * l + pl * .3, -(d + e * math.sqrt(max(0, 1 - u * u)) + pl), z + .006 * math.cos(u * plis * math.pi) * v + pente * u * v)))
+        g.append(rg)
+    for j in range(nv):
+        for i in range(nu):
+            f = bm.faces.new((g[j + 1][i], g[j + 1][i + 1], g[j][i + 1], g[j][i]))
+            for b, (a, e) in zip(f.loops, ((i, j + 1), (i + 1, j + 1), (i + 1, j), (i, j))): b[uv].uv = (a / nu * 2 * lm / motif, (pts[0][0] - pts[-1][0]) * (1 - e / nv) / motif) if motif else (a / nu, 1 - e / nv)
+    me = bpy.data.meshes.new('e'); bm.to_mesh(me); bm.free(); lib._pose(me, mat, (0, 0, 0), (0, 0, 0), True)
+def sabot(x, d, z):
+    """sabot de bois de profil, pointe relevée vers la droite, bride de cuir"""
+    m = bois('miel', 'x'); tour(x - .1, d, z + .045, [(0, 0), (.034, .012), (.046, .05), (.046, .1), (.05, .15), (.036, .2), (.014, .235), (0, .245)], m, rot=(0, 86, 0), ech=(.95, 1, 1))
+    balle(x - .062, d, z + .058, .046, m, (1, 1, .95)); balle(x - .045, d + .006, z + .094, .04, uni(26, 40, 14, .9), (1.25, .95, .28)); balle(x + .137, d, z + .068, .016, m, (1.2, 1, 1.1))
+    tube([(x + .015, d + .05, z + .03), (x + .022, d + .042, z + .085), (x + .025, d, z + .108), (x + .022, d - .042, z + .085)], .013, uni(20, 58, 24, .6))
+def tenues(x):
+    """patère : tenue franc-comtoise (danse folklorique) et robe médiévale à lacet ; la première dessinée d'après des photos de Marie, la seconde provisoire"""
+    boite(x, .015, 1.9, .82, .03, .1, bois('chene', 'x'), bis=.008)
+    def ti(h, s, l): return uni(h, s, l, .95, grain=.8)
+    for px in (x - .185, x + .185):
+        barre((px, .02, 1.945), (px, .1, 1.965), .011, bois('noyer', 'y')); balle(px, .105, 1.967, .02, bois('noyer', 'y'))
+        tube([(px, .1, 1.95), (px + .02, .1, 1.92), (px, .1, 1.89), (px, .1, 1.865)], .005, ACIER()); tube([(px - .15, .07, 1.8), (px, .09, 1.865), (px + .15, .07, 1.8)], .011, bois('miel', 'x'))
+    # tenue franc-comtoise, d'après celle de Marie : coiffe à volant, col de dentelle, châle cachemire frangé, chemise, tablier à bavette fleuri, jupe vieux rose foncé
+    c = x - .185; bl = ti(40, 16, 93); ta = image('a-tablier.png', rough=.95); fr = ti(8, 28, 13)
+    for s in (-1, 1): etoffe([(1.8, c + s * .125, .04, .035), (1.6, c + s * .185, .058, .055), (1.3, c + s * .195, .055, .05), (1.24, c + s * .195, .03, .03), (1.21, c + s * .195, .04, .035)], bl, 3, .007, .05, 36, 40)
+    etoffe([(1.84, c, .075, .03), (1.79, c, .15, .06), (1.6, c, .13, .08), (1.34, c, .1, .08)], bl, 0, 0, .06)
+    etoffe([(1.37, c, .105, .09), (1.2, c, .165, .11), (.62, c, .22, .12)], ti(346, 34, 44), 9, .012, .055)
+    etoffe([(1.56, c, .08, .05), (1.37, c, .088, .06)], ta, 2, .003, .1, 40, 30, motif=.16)
+    etoffe([(1.375, c, .095, .06), (1.2, c, .14, .075), (.76, c, .178, .088)], ta, 7, .009, .124, motif=.16); etoffe([(1.385, c, .1, .062), (1.36, c, .1, .062)], bl, 0, 0, .118, 30, 4)
+    for s in (-1, 1):
+        ch = [(1.835, c + s * .085, .04, .03), (1.76, c + s * .105, .075, .05), (1.6, c + s * .108, .108, .06), (1.5, c + s * .11, .112, .055)]
+        etoffe(ch, image('a-chale.png', rough=.95), 3, .004, .1, 50, 40, pente=-s * .045)
+        for k in range(26): u = -1 + (k + .5) / 13; fx = c + s * .11 + u * .11; fz = 1.5 - s * .045 * u; fy = .1 + .055 * math.sqrt(max(0, 1 - u * u)); barre((fx, fy, fz + .004), (fx + .002 * math.sin(k * 3), fy + .004, fz - .016 - .005 * math.sin(k * 5)), .0018, fr)
+        etoffe([(1.855, c + s * .04, .03, .02), (1.785, c + s * .062, .062, .03)], bl, 5, .006, .155, 60, 20, pente=s * .02)
+        tube([(c + s * .008, .19, 1.82), (c + s * .02, .195, 1.74), (c + s * .012, .19, 1.66)], .004, bl)
+    # coiffe blanche à volant, brodée, accrochée à la patère
+    balle(c, .1, 2.025, .085, bl, (1, .75, .92)); vo = [(c + (.088 + .007 * math.sin(k * 1.57)) * math.cos(k * math.pi / 40), .15 + .006 * math.cos(k * 1.57), 2.02 + (.084 + .007 * math.sin(k * 1.57)) * math.sin(k * math.pi / 40)) for k in range(80)]; tube(vo, .009, bl, ferme=True)
+    for k in range(24): a = k * 2.4; q = .068 * math.sqrt((k + .5) / 24); balle(c + q * math.cos(a), .1 + .064 * math.sqrt(1 - (q / .085) ** 2), 2.025 + q * math.sin(a), .0036, uni(262, 20, 66, .8))
+    for s in (-1, 1): tube([(c + s * .06, .15, 1.965), (c + s * .075, .155, 1.92), (c + s * .06, .15, 1.87)], .006, bl)
+    # robe médiévale : cotte claire dessous, surcot vert à larges manches, lacet croisé
+    c = x + .185; ve = ti(150, 34, 24); cr = ti(40, 34, 82); la = uni(42, 40, 84, .8); gal = uni(42, 52, 52, .5, .3)
+    etoffe([(1.84, c, .07, .03), (1.7, c, .1, .07), (1.3, c, .1, .09), (.66, c, .17, .1)], cr, 6, .01, .06)
+    for s in (-1, 1): etoffe([(1.81, c + s * .13, .035, .03), (1.6, c + s * .165, .045, .045), (1.36, c + s * .185, .075, .05), (1.06, c + s * .18, .02, .02)], ve, 2, .007, .07, 30, 30); tube([(c + s * .245, .1, 1.35), (c + s * .19, .13, 1.2), (c + s * .165, .1, 1.07)], .005, gal)
+    etoffe([(1.72, c, .125, .075), (1.45, c, .105, .09), (1.3, c, .135, .1), (.7, c, .215, .12)], ve, 8, .013, .068)
+    for s in (-1, 1): etoffe([(1.84, c + s * .1, .035, .03), (1.7, c + s * .09, .04, .05)], ve, 0, 0, .075, 20, 20)
+    etoffe([(1.7, c, .034, .02), (1.42, c, .02, .015)], cr, 0, 0, .152, 20, 20)
+    for k in range(6):
+        z = 1.69 - k * .046; l = .042 - k * .003
+        for s in (-1, 1): tube([(c - s * l, .172, z), (c, .182, z - .023), (c + s * l, .176, z - .046)], .0042, la); balle(c + s * l, .174, z, .006, LAITON())
+    tube([(c, .18, 1.41), (c - .03, .185, 1.36), (c - .035, .19, 1.27)], .0042, la); tube([(c, .18, 1.41), (c + .025, .185, 1.35), (c + .035, .19, 1.24)], .0042, la)
+    tube([(c + a * .0268, .2 - abs(a) * .012, .71 + .003 * (a % 2)) for a in range(-7, 8)], .007, gal)
 def cabinet():
     mur(204, 34, 83, 'chene'); sol('chene')
-    for x, z, f, l in ((1.5, 1.78, 'c-fce.png', .36), (1.94, 1.78, 'c-dele.png', .36), (1.5, 1.38, 'c-cles.png', .36)): cadre(x, 0, z, l, l * .725, f, 'miel')
-    cadre(1.94, 0, 1.38, .36, .265, 'papillons.png', 'noyer')
+    for z, f, c in ((2.07, 'c-fce.png', 'miel'), (1.79, 'c-dele.png', 'miel'), (1.51, 'c-cles.png', 'miel'), (1.23, 'papillons.png', 'noyer')): cadre(1.36, 0, z, .33, .235, f, c, .026)
+    cadre(1.98, 0, 2.02, .76, .304, 'a-langues.png', 'chene', .03); n = len(objets); tenues(1.95); bpy.context.view_layer.update()
+    for o in objets[n:]: o = o.get('o', o) if isinstance(o, dict) else o; o.matrix_world = Matrix.Translation((0, 0, -.1)) @ o.matrix_world
     tapis(1.45, 1.15, 1.75, .9, ton=(212, 34, 36), bord=(40, 44, 80))
-    groupe('fond'); x = .68; b = 'miel'; zs, h = meuble_biblio(x, 0, 1.0, .34, 2.05, 5, b)               # vitrine
+    groupe('fond'); x = .6; b = 'miel'; zs, h = meuble_biblio(x, 0, 1.0, .34, 2.05, 5, b)               # vitrine
     LG = [(212, 50, 34), (4, 55, 42), (44, 66, 54), (24, 66, 50), (2, 60, 38), (140, 34, 32)]                       # dictionnaires
     for i, z in enumerate(zs):
         if i == 2:
@@ -278,11 +338,12 @@ def cabinet():
         for e in (-1, 1): boite(x + s * .245 + e * .225, .357, .09, .035, .02, 1.95, bois(b, 'z'))
         for z in (.09, 2.01): boite(x + s * .245, .357, z, .47, .02, .035, bois(b, 'x'))
         balle(x + s * .035, .375, 1.0, .018, LAITON())
+    sabot(x - .1, .16, 2.1); sabot(x + .12, .24, 2.1)      # les sabots de la tenue franc-comtoise, sur la vitrine
     # la pièce de un euro, grande comme un tableau
     n = len(objets); cyl(0, 0, 0, .34, .035, uni(42, 55, 58, .35, .8), rot=(90, 0, 0), n=96); plaque(0, .04, -.34, .68, .68, image('euro.png', rough=.4)); m = lib._mat[('i', 'euro.png', 0)]; t = m.node_tree; im_ = [q for q in t.nodes if q.type == 'TEX_IMAGE'][0]; t.links.new(im_.outputs['Alpha'], t.nodes['Principled BSDF'].inputs['Alpha']); t.nodes['Principled BSDF'].inputs['Metallic'].default_value = .5
-    bpy.context.view_layer.update(); M = Matrix.Translation((1.6, -.26, .34)) @ Matrix.Rotation(math.radians(-13), 4, 'X') @ Matrix.Rotation(math.radians(6), 4, 'Y')
-    for o in objets[n:]: o.matrix_world = M @ o.matrix_world
-    groupe('avant'); x = 2.0; d = 1.0                      # grand globe sur pied
+    bpy.context.view_layer.update(); M = Matrix.Translation((1.86, -.26, .34)) @ Matrix.Rotation(math.radians(-13), 4, 'X') @ Matrix.Rotation(math.radians(6), 4, 'Y')
+    for o in objets[n:]: o.matrix_world = M @ o.matrix_world; o.visible_shadow = o.visible_diffuse = False      # pas d'ombre sur le bas des tenues
+    groupe('avant'); x = 1.27; d = 1.0                     # grand globe sur pied
     b = 'noyer'
     for a in (90, 210, 330): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); tube([(x, d, .36), (x + c * .12, d + s * .1, .3), (x + c * .24, d + s * .2, 0)], .022, b)
     tour(x, d, .3, [(0, 0), (.035, 0), (.05, .1), (.03, .2), (.045, .26), (0, .26)], b); anneau(x, d, .86, .335, .014, LAITON(), rot=(90, 0, 0)); anneau(x, d, .86, .36, .022, bois(b, 'x'), rot=(0, 0, 0))
@@ -291,7 +352,7 @@ def cabinet():
         us = [(math.atan2(l.vert.co.y, l.vert.co.x) / (2 * math.pi)) % 1 for l in f.loops]; mx = max(us)
         for l, u in zip(f.loops, us): l[uv].uv = (u + (1 if mx - u > .5 else 0), .5 + math.asin(max(-1, min(1, l.vert.co.z / .31))) / math.pi)
     me = bpy.data.meshes.new('g'); bm.to_mesh(me); bm.free(); lib._pose(me, image('globe.png', rough=.35), (x, d, .86), (16, 14, 100), True)
-    groupe('siege'); x = 1.02; d = 1.22; table(x, d, .72, .44, .58, 'chene', .04, .05); pile(x - .18, d, .58, 3, .24, .18); plaque(x + .16, d + .13, .586, .3, .22, image('manuscrit.png'), rot=(-86, 0, -8)); cyl(x + .3, d - .1, .58, .06, .02, LAITON()); 
+    groupe('siege'); x = .63; d = 1.22; table(x, d, .72, .44, .58, 'chene', .04, .05); pile(x - .18, d, .58, 3, .24, .18); boite(x + .16, d + .02, .582, .31, .03, .43, uni(96, 26, 30, .7), rot=(-12, 0, 0)); plaque(x + .16, d + .04, .588, .297, .42, image('a-herbier.png'), rot=(-12, 0, 0)); boite(x + .16, d + .07, .58, .34, .05, .025, bois('noyer', 'x'))      # herbier A3 sur son lutrin
     groupe('appoint'); fauteuil(2.74, .55, (40, 34, 60))
 
 GL, GH, GD = 17.0, 4.25, 1.28
@@ -301,7 +362,10 @@ def grenier():
     sol('clair', larg, 1.5)
     def tapis_gym(x, d, l, p, t): groupe('sol'); boite(x, d, 0, l, p, .018, uni(*t, .95, grain=.6), bis=.006)
     0 and tapis_gym(c - 2.6, .86, 1.75, .56, (186, 38, 46)); 0 and tapis_gym(c + 2.4, .9, 1.7, .56, (330, 34, 60))
-    groupe('planning'); cadre(c - 1.05, .022, 1.12, .44, .57, 'planning.png', 'miel')
+    groupe('planning'); x = c - 1.1; ro = uni(38, 30, 58, .95)      # pancarte : une planche peinte par sport, deux cordes
+    for s in (-1, 1): barre((x + s * .3, .035, .95), (x + s * .3, .035, 2.02), .011, ro); barre((x + s * .3, .035, 2.02), (x, .035, 2.14), .011, ro)
+    balle(x, .05, 2.14, .026, FER())
+    for k in range(5): z = 1.83 - k * .2; boite(x, .035, z, .8, .03, .178, bois('miel', 'x'), bis=.008); plaque(x, .053, z + .006, .785, .166, image(f'a-sport{k}.png'))
     groupe('espalier'); x = c - 2.35; b = 'miel'                          # espalier de bois
     for s in (-1, 0, 1): boite(x + s * .52, .07, 0, .05, .12, 1.72 + (0 if s else 0), bois(b, 'z'))
     for k in range(9): barre((x - .54, .13, .16 + k * .18), (x + .54, .13, .16 + k * .18), .018, bois('clair', 'x'))
@@ -338,5 +402,5 @@ if __name__ == '__main__':
     for n in (SALLES if qui == 'toutes' else qui.split(',')):
         neuf(); g = SALLES[n]()
         if n == 'grenier': rendre(n, s, ppm, ns, g, 2.9, 1.5, pa, ombres=False)
-        else: rendre(n, s, ppm, ns, parties=pa)
+        else: rendre(n, s, ppm, ns, parties=pa, ombres={'mur', 'sol', 'fond'} if n == 'cabinet' else True)      # cabinet : l'ombre du fauteuil couperait les tenues
         print('FAIT', n, sorted({o['g'] for o in objets}), flush=True)
