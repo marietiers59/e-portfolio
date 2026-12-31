@@ -35,9 +35,9 @@ for (const [fr, en] of PAIRES) {
   test(`le drapeau mène de ${fr} à ${en}, et retour`, async ({ page }) => {
     await page.goto(fr);
     await page.locator('a.langue').click();
-    await expect(page).toHaveURL(new RegExp(`/e-portfolio/${en}$`));
+    await expect(page).toHaveURL(new RegExp(`/${en}$`));
     await page.locator('a.langue').click();
-    await expect(page).toHaveURL(new RegExp(`/e-portfolio/${fr}$`));
+    await expect(page).toHaveURL(new RegExp(`/${fr}$`));
   });
 }
 

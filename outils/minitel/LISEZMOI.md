@@ -43,11 +43,11 @@ GitHub Pages refuse le POST (erreur `ERR #03 Réponse non JSON`, `405 Not Allowe
 toujours passer par l'**interpréteur XMLint** de MiniPavi, avec l'adresse du fichier en paramètre `xurl` :
 
 ```
-http://www.minipavi.fr/XMLint/?xurl=https://marietiers59.github.io/e-portfolio/minitel/tiers.xml
+http://www.minipavi.fr/XMLint/?xurl=https://marietiers.eu/minitel/tiers.xml
 ```
 
 - **Émulateur en ligne** (testé le 08/12/2026) :
-  <https://www.minipavi.fr/emulminitel/index.php?url=http%3A%2F%2Fwww.minipavi.fr%2FXMLint%2F%3Fxurl%3Dhttps%3A%2F%2Fmarietiers59.github.io%2Fe-portfolio%2Fminitel%2Ftiers.xml>
+  <https://www.minipavi.fr/emulminitel/index.php?url=http%3A%2F%2Fwww.minipavi.fr%2FXMLint%2F%3Fxurl%3Dhttps%3A%2F%2Fmarietiers.eu%2Fminitel%2Ftiers.xml>
   (`tiers-en.xml` pour l'anglais).
 - **Minitel sur une ligne fixe** : composer le 09 72 10 17 21, appuyer sur Connexion/Fin, taper le code
   `XML` puis Envoi (accueil de l'interpréteur XMLint), puis l'adresse du fichier XML et Envoi.

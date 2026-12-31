@@ -2,7 +2,7 @@
 
 Les tests ouvrent le site dans un vrai navigateur (Chromium, avec **Playwright**) et vérifient ce
 qu'un visiteur verrait. Ils tournent sur un petit serveur local (`tests/serveur.mjs`), qui sert le
-dépôt sous `/e-portfolio/` comme GitHub Pages, **sans aucun appel réseau extérieur** : polices,
+dépôt à la racine comme `https://marietiers.eu/`, **sans aucun appel réseau extérieur** : polices,
 GoatCounter, ipapi.is et dns.google sont interceptés (`tests/fixtures.mjs`).
 
 | fichier | ce qui est vérifié |

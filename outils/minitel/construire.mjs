@@ -331,7 +331,7 @@ const FR = {
         ecran: [
           bloc(5, ['Le Minitel ne sait pas envoyer', 'd\'e-mail : écrivez-moi depuis le', 'formulaire de mon portfolio.']),
           ligne(9, 2, ' Site ', { couleur: 'jaune', inverse: true }),
-          ligne(10, 3, 'marietiers59.github.io/e-portfolio', { couleur: 'cyan' }),
+          ligne(10, 3, 'marietiers.eu', { couleur: 'cyan' }),
           ligne(12, 2, ' LinkedIn ', { couleur: 'jaune', inverse: true }),
           bloc(13, ['linkedin.com/in/', 'marie-tiers-1991-59-France'], { col: 3, couleur: 'cyan' }),
           ligne(16, 2, ' GitHub ', { couleur: 'jaune', inverse: true }),
@@ -523,7 +523,7 @@ const EN = {
         ecran: [
           bloc(5, ['A Minitel cannot send e-mails: write', 'to me through the form on my', 'portfolio.']),
           ligne(9, 2, ' Website ', { couleur: 'jaune', inverse: true }),
-          ligne(10, 3, 'marietiers59.github.io/e-portfolio', { couleur: 'cyan' }),
+          ligne(10, 3, 'marietiers.eu', { couleur: 'cyan' }),
           ligne(12, 2, ' LinkedIn ', { couleur: 'jaune', inverse: true }),
           bloc(13, ['linkedin.com/in/', 'marie-tiers-1991-59-France'], { col: 3, couleur: 'cyan' }),
           ligne(16, 2, ' GitHub ', { couleur: 'jaune', inverse: true }),

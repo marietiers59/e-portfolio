@@ -9,7 +9,7 @@
      · chaque ligne est un lien.
    Le même relevé produit sitemap.xml, limité aux pages indexables.
    ===================================================================== */
-export const SITE = 'https://marietiers59.github.io/e-portfolio/';
+export const SITE = 'https://marietiers.eu/';
 const DEPOT = 'https://github.com/marietiers59/e-portfolio/blob/main/';
 export const NOM = / · Marie Tiers$/;
 

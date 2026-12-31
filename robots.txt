@@ -1,0 +1,5 @@
+# Tout le site peut être exploré ; les pages à ne pas proposer portent « noindex »
+User-agent: *
+Allow: /
+
+Sitemap: https://marietiers.eu/sitemap.xml

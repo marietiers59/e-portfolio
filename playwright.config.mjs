@@ -18,13 +18,13 @@ export default defineConfig({
         outputDir: 'couverture',
         reports: ['lcovonly', 'v8', 'console-summary'],
         inline: true,                    // page de couverture autonome : pas de dossier assets/ à la racine
-        entryFilter: (entree) => entree.url.includes('/e-portfolio/scripts/') && !entree.url.includes('/vendor/'),
-        sourcePath: (chemin) => chemin.replace(/^.*?e-portfolio\//, ''),   // chemin dans le dépôt
+        entryFilter: (entree) => entree.url.includes(`:${PORT}/scripts/`) && !entree.url.includes('/vendor/'),
+        sourcePath: (chemin) => chemin.replace(/^.*?(?=scripts\/)/, ''),   // chemin dans le dépôt
       },
     }],
   ],
   use: {
-    baseURL: `http://127.0.0.1:${PORT}/e-portfolio/`,
+    baseURL: `http://127.0.0.1:${PORT}/`,
     trace: 'retain-on-failure',
     // Navigateur : celui de Playwright (npx playwright install chromium), ou un Chrome déjà installé
     launchOptions: process.env.CHROME ? { executablePath: process.env.CHROME } : {},
@@ -36,7 +36,7 @@ export default defineConfig({
   webServer: {
     command: `node tests/serveur.mjs`,
     env: { PORT: String(PORT) },
-    url: `http://127.0.0.1:${PORT}/e-portfolio/`,
+    url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: !process.env.CI,
   },
 });
