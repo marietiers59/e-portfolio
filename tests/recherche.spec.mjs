@@ -41,7 +41,7 @@ test('en anglais, depuis une sous-page', async ({ page }) => {
   await saisie(page).fill('internship');
   await expect(page.locator('.recherche-bilan')).toContainText('results');
   for (const lien of await liens(page).evaluateAll((as) => as.map((a) => a.getAttribute('href')))) {
-    expect(lien).toMatch(/\/e-portfolio\/(en\/|medias\/|cv-)/);
+    expect(lien).toMatch(/:\d+\/(en\/|medias\/|cv-)/);
   }
 });
 

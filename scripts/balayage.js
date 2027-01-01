@@ -29,7 +29,7 @@
   const racine = new URL('../', ceScript.src);
   const adresse = (i) => new URL(PAGES[i][0], racine).href;
 
-  // Page actuelle dans la boucle ? (« …/e-portfolio/ » et « …/en/ » valent index.html)
+  // Page actuelle dans la boucle ? (« / » et « /en/ » valent index.html)
   let chemin = location.pathname;
   if (chemin.endsWith('/')) chemin += 'index.html';
   const courante = PAGES.findIndex(([p]) => new URL(p, racine).pathname === chemin);

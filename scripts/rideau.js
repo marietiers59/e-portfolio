@@ -43,7 +43,7 @@
   /* ---------- 2. Outils ---------- */
   try { localStorage.removeItem(CLE_STOCKAGE); } catch { /* ancienne mémorisation de 30 jours : effacée */ }
 
-  const RACINE_SITE = new URL('../', document.currentScript.src).pathname;   // /e-portfolio/ en ligne
+  const RACINE_SITE = new URL('../', document.currentScript.src).pathname;   // « / » en ligne
   const SECURISE = location.protocol === 'https:' ? '; Secure' : '';
   function lireStockage() {
     const morceau = document.cookie.split('; ').find((c) => c.startsWith(`${CLE_STOCKAGE}=`));

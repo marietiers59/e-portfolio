@@ -1,11 +1,11 @@
-/* Petit serveur statique pour les tests : sert le dépôt sous /e-portfolio/, comme GitHub Pages. */
+/* Petit serveur statique pour les tests : sert le dépôt à la racine, comme https://marietiers.eu/ (GitHub Pages). */
 import { createServer } from 'node:http';
 import { createReadStream, statSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RACINE = fileURLToPath(new URL('..', import.meta.url));
-const PREFIXE = '/e-portfolio/';
+const PREFIXE = '/';
 const PORT = Number(process.env.PORT ?? 4173);
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -17,10 +17,6 @@ const TYPES = {
 
 createServer((requete, reponse) => {
   const chemin = decodeURIComponent(new URL(requete.url, 'http://localhost').pathname);
-  if (!chemin.startsWith(PREFIXE)) {
-    reponse.writeHead(302, { Location: PREFIXE }).end();
-    return;
-  }
   let fichier = normalize(join(RACINE, chemin.slice(PREFIXE.length)));
   if (!fichier.startsWith(RACINE) || fichier.split(sep).includes('.git')) {
     reponse.writeHead(403).end();

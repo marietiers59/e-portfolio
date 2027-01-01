@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, PAGES } from './fixtures.mjs';
 
-const SITE = 'https://marietiers59.github.io/e-portfolio/';
+const SITE = 'https://marietiers.eu/';
 const lire = (chemin) => readFileSync(new URL(`../${chemin}`, import.meta.url), 'utf8');
 const publique = (url) => SITE + url.replace(/index\.html$/, '');
 const toutes = [...PAGES.fr, ...PAGES.en];
@@ -23,7 +23,7 @@ test('le plan du site liste exactement les pages indexables', () => {
 for (const url of ['index.html', 'en/index.html']) {
   test(`${url} : fiche d'identité valide, sans coordonnées`, async ({ page }) => {
     await page.goto(url);
-    const texte = await page.locator('script[type="application/ld+json"]').textContent();
+    const texte = await page.locator('#fiche-identite').textContent();
     const fiche = JSON.parse(texte);
     expect(fiche['@type']).toBe('ProfilePage');
     expect(fiche.url).toBe(publique(url));
@@ -33,3 +33,12 @@ for (const url of ['index.html', 'en/index.html']) {
     await expect(page.locator('.une-surtitre')).toContainText('Marie Tiers');
   });
 }
+
+test('nom du site, icône et robots.txt annoncés à Google à la racine du domaine', async ({ page, request }) => {
+  await page.goto('index.html');
+  const site = JSON.parse(await page.locator('#nom-du-site').textContent());
+  expect(site).toMatchObject({ '@type': 'WebSite', name: 'Marie Tiers', url: SITE });
+  const icone = await page.locator('link[rel="icon"]').evaluate((lien) => lien.href);
+  expect((await request.get(icone)).headers()['content-type']).toContain('image/png');
+  expect(lire('robots.txt')).toContain(`Sitemap: ${SITE}sitemap.xml`);
+});

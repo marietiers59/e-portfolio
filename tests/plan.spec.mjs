@@ -27,7 +27,7 @@ for (const [langue, plan, projets] of [['fr', 'pages/plan-du-site.html', 'pages/
 
   test(`${plan} : toutes les pages publiques et tous les projets y sont`, async ({ page }) => {
     await page.goto(plan);
-    const liens = await page.locator('.arbre a').evaluateAll((as) => as.map((a) => a.href.split('/e-portfolio/')[1]));
+    const liens = await page.locator('.arbre a').evaluateAll((as) => as.map((a) => a.href.slice(location.origin.length + 1)));
     for (const attendue of pages.filter((p) => p.plan !== false && p[langue])) {
       expect(liens).toContain(attendue[langue]);
     }

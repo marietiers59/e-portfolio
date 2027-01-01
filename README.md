@@ -3,7 +3,7 @@
 Portfolio d'une étudiante en 2ᵉ année de **BUT informatique** à l'IUT de Lens (Université d'Artois),
 parcours *réalisation d'applications*, certifiée **ISTQB Foundation**.
 
-→ **[voir le site](https://marietiers59.github.io/e-portfolio/)** · [*English version*](https://marietiers59.github.io/e-portfolio/en/)
+→ **[voir le site](https://marietiers.eu/)** · [*English version*](https://marietiers.eu/en/)
 
 Je recherche un **stage** de 8 à 10 semaines à partir du 26 avril 2027, puis une **alternance**
 en **développement *full-stack*** (web ou web mobile) ou en **test logiciel automatisé** (*QA engineer*).
@@ -51,14 +51,14 @@ imite l'écran et le clavier d'époque.
 
 | page | français | anglais | rôle |
 | --- | --- | --- | --- |
-| accueil | [index.html](https://marietiers59.github.io/e-portfolio/) | [en/index.html](https://marietiers59.github.io/e-portfolio/en/) | brèves, piliers, aperçu des compétences, frise du parcours, calendrier du stage, contact |
-| projets | [pages/projets.html](https://marietiers59.github.io/e-portfolio/pages/projets.html) | [en/projects.html](https://marietiers59.github.io/e-portfolio/en/projects.html) | cartes filtrables et triables, études de cas, liens vers les dépôts |
-| compétences | [pages/competences.html](https://marietiers59.github.io/e-portfolio/pages/competences.html) | [en/skills.html](https://marietiers59.github.io/e-portfolio/en/skills.html) | compétences par catégories, nuage Gephi en 3D et sa version texte |
-| CV vidéo | [pages/cv-video.html](https://marietiers59.github.io/e-portfolio/pages/cv-video.html) | [en/video-cv.html](https://marietiers59.github.io/e-portfolio/en/video-cv.html) | en construction |
-| accessibilité | [pages/accessibilite.html](https://marietiers59.github.io/e-portfolio/pages/accessibilite.html) | [en/accessibility.html](https://marietiers59.github.io/e-portfolio/en/accessibility.html) | déclaration et grille RGAA |
-| plan du site | [pages/plan-du-site.html](https://marietiers59.github.io/e-portfolio/pages/plan-du-site.html) | [en/site-map.html](https://marietiers59.github.io/e-portfolio/en/site-map.html) | arborescence façon `tree`, générée avec les pages |
-| 3615 TIERS | [pages/minitel.html](https://marietiers59.github.io/e-portfolio/pages/minitel.html) | [en/minitel.html](https://marietiers59.github.io/e-portfolio/en/minitel.html) | le portfolio sur Minitel, ici ou sur un vrai Minitel via [MiniPavi](https://www.minipavi.fr) |
-| CV | [cv-marie-tiers.pdf](https://marietiers59.github.io/e-portfolio/cv-marie-tiers.pdf) | [cv-marie-tiers-en.pdf](https://marietiers59.github.io/e-portfolio/cv-marie-tiers-en.pdf) | CV au format PDF |
+| accueil | [index.html](https://marietiers.eu/) | [en/index.html](https://marietiers.eu/en/) | brèves, piliers, aperçu des compétences, frise du parcours, calendrier du stage, contact |
+| projets | [pages/projets.html](https://marietiers.eu/pages/projets.html) | [en/projects.html](https://marietiers.eu/en/projects.html) | cartes filtrables et triables, études de cas, liens vers les dépôts |
+| compétences | [pages/competences.html](https://marietiers.eu/pages/competences.html) | [en/skills.html](https://marietiers.eu/en/skills.html) | compétences par catégories, nuage Gephi en 3D et sa version texte |
+| CV vidéo | [pages/cv-video.html](https://marietiers.eu/pages/cv-video.html) | [en/video-cv.html](https://marietiers.eu/en/video-cv.html) | en construction |
+| accessibilité | [pages/accessibilite.html](https://marietiers.eu/pages/accessibilite.html) | [en/accessibility.html](https://marietiers.eu/en/accessibility.html) | déclaration et grille RGAA |
+| plan du site | [pages/plan-du-site.html](https://marietiers.eu/pages/plan-du-site.html) | [en/site-map.html](https://marietiers.eu/en/site-map.html) | arborescence façon `tree`, générée avec les pages |
+| 3615 TIERS | [pages/minitel.html](https://marietiers.eu/pages/minitel.html) | [en/minitel.html](https://marietiers.eu/en/minitel.html) | le portfolio sur Minitel, ici ou sur un vrai Minitel via [MiniPavi](https://www.minipavi.fr) |
+| CV | [cv-marie-tiers.pdf](https://marietiers.eu/cv-marie-tiers.pdf) | [cv-marie-tiers-en.pdf](https://marietiers.eu/cv-marie-tiers-en.pdf) | CV au format PDF |
 
 ## choix de réalisation
 
@@ -155,4 +155,4 @@ comme l'indique le pied de page du site.
 
 ## contact
 
-[Me contacter](https://marietiers59.github.io/e-portfolio/#contact) · [LinkedIn](https://www.linkedin.com/in/marie-tiers-1991-59-France)
+[Me contacter](https://marietiers.eu/#contact) · [LinkedIn](https://www.linkedin.com/in/marie-tiers-1991-59-France)
