@@ -633,7 +633,8 @@ html { font-size: calc(var(--zoom-page, 1) * 100%); }
 .recherche-extrait { display: block; font-size: 0.88rem; }
 .recherche-lien mark { padding: 0; background: none; color: inherit; font-weight: 700; box-shadow: inset 0 -0.45em var(--turquoise-200); }
 @container barre (max-width: 47.99rem) {
-  .recherche { flex: 1 1 0; max-width: 15rem; margin-inline: 0.35rem 0.1rem; }
+  .recherche { flex: 1 1 0; max-width: 15rem; margin-inline: 0.75rem 0.1rem; }   /* détaché de l'Union Jack */
+  .recherche:not(.ouverte) .recherche-saisie { margin-left: -0.25rem; padding-right: 0; } /* « Rechercher » reste entier et centré */
   .recherche.ouverte {
     position: absolute;
     inset: 0;
