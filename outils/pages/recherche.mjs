@@ -16,7 +16,7 @@ import { TEXTES as PLAN, SITE, NOM } from './plan.mjs';
 const SANS_FIN = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const EXCLUES = new Set(['head', 'script', 'style', 'svg', 'dialog', 'button', 'form', 'nav', 'template', 'video', 'noscript', 'canvas']);
 const EN_LIGNE = new Set(['a', 'abbr', 'b', 'em', 'i', 'strong', 'sup', 'sub', 'time', 'cite', 'small', 'code', 'kbd', 'mark']);
-const CLASSES_EXCLUES = /(?:^|\s)(?:masque|evitement|barre|entete-nav|notice-recruteur|pied-mentions|terminal|competence-mono|frise-nature|cadre-court|cartel-num|chantier)(?=\s|$)/;
+const CLASSES_EXCLUES = /(?:^|\s)(?:masque|evitement|barre|entete-nav|notice-recruteur|pied-mentions|terminal|competence-mono|frise-nature|cadre-court|cartel-num|chantier|documents-stage)(?=\s|$)/;
 
 const ENTITES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: '\u00a0' };
 const decoder = (texte) => texte.replace(/&(?:#x([\da-f]+)|#(\d+)|([a-z]+));/gi, (tout, hexa, decimal, nom) => {

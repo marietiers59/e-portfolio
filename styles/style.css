@@ -791,6 +791,7 @@ html { font-size: calc(var(--zoom-page, 1) * 100%); }
   gap: 0.4rem;
 }
 .breve-court { display: none; }
+.documents-stage { display: none; }      /* grand écran : les deux documents sont dans la brève « Stage » */
 @media (max-width: 47.99em) {
   .breve-plein, .breve .lien-a-venir { display: none; }
   .breve-court { display: inline; }
@@ -804,7 +805,39 @@ html { font-size: calc(var(--zoom-page, 1) * 100%); }
   .breves .date-calendrier, .breves .lieu-carte { display: inline; }   /* le texte court peut passer à la ligne */
   .breves .date-calendrier::after, .breves .lieu-carte::after { display: none; }
   .une { padding-top: 1.25rem; }
-  .une-grille { row-gap: 1rem; }
+  .une-grille {
+    row-gap: 1rem;
+    grid-template-areas:
+      "portrait  entete"
+      "breves    breves"
+      "documents documents"
+      "corps     corps";
+  }
+  /* Calendriers et formulaire de convention : deux boutons côte à côte, assez hauts pour le doigt */
+  .documents-stage {
+    grid-area: documents;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin: -0.5rem 0 0;                 /* rapprochés des brèves, qu'ils complètent */
+    padding: 0;
+    list-style: none;
+  }
+  .documents-stage a {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--indigo-200);
+    border-radius: 1rem;
+    background: var(--carte);
+    font: 700 0.85rem/1.25 var(--police-interface);
+    text-align: center;
+    text-decoration: none;
+    box-shadow: var(--ombre-legere);
+  }
+  .documents-stage a:active { transform: translateY(1px); box-shadow: var(--ombre-appui); }
 }
 /* Verre dépoli : l'image transparaît, floutée, sous un blanc translucide */
 .breve {
@@ -3253,13 +3286,17 @@ html.apparition-attente :is(.une, body > main, body > footer) { opacity: 0; }
   cursor: pointer;
   transition: background-color var(--duree), transform var(--duree);
 }
+/* Écarts égaux à l'œil : recherche, visite guidée, plan du site, « Menu » */
+.barre-haut .visite-lancer-barre { margin-inline-start: 0.5rem; }
+.barre-haut .plan-lien { margin-inline: 0.5rem 0.7rem; }
 .visite-lancer-barre:hover, .plan-lien:hover { background: var(--bleu-100); }
 .visite-lancer-barre:active, .plan-lien:active { transform: translateY(1px); }
 
 /* Petits écrans (ou page zoomée) : les deux bandes se resserrent pour que tous les outils tiennent */
 @container barre (max-width: 23rem) {
   .barre-haut .langue { gap: 0.25rem; padding-inline: 0.1rem; }
-  .barre-haut :is(.visite-lancer-barre, .plan-lien) { margin-inline-start: 0.1rem; padding: 0.2rem; }
+  .barre-haut .visite-lancer-barre { margin-inline-start: 0.2rem; padding: 0.2rem; }
+  .barre-haut .plan-lien { margin-inline: 0.2rem 0.4rem; padding: 0.2rem; }
 }
 @container barre (max-width: 27rem) {
   .barre-bas .zoom { --zoom-demi: 0.9rem; }
