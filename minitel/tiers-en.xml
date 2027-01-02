@@ -19,7 +19,7 @@
 <position ligne="8" col="3"/><couleur texte="blanc"/><ecrit texte="Hello, I am Marie: I design, develop"/>
 <position ligne="9" col="3"/><couleur texte="blanc"/><ecrit texte="and test applications."/>
 <position ligne="11" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 1 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" Who am I?"/>
-<position ligne="12" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 2 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" What I am looking for"/>
+<position ligne="12" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 2 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" My internship and beyond"/>
 <position ligne="13" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 3 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" My skills"/>
 <position ligne="14" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 4 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" My journey"/>
 <position ligne="15" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 5 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" My projects"/>
@@ -105,13 +105,12 @@
 <efface/>
 <rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
 <position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
-<position ligne="2" col="28"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Looking for "/>
+<position ligne="2" col="32"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" My goal "/>
 <position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
-<position ligne="5" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="An internship"/>
-<position ligne="6" col="2"/><couleur texte="blanc"/><ecrit texte="of 8 to 10 weeks from 26 April 2027,"/>
-<position ligne="7" col="2"/><couleur texte="blanc"/><ecrit texte="in full-stack development (web or"/>
-<position ligne="8" col="2"/><couleur texte="blanc"/><ecrit texte="mobile web) or automated testing."/>
-<position ligne="11" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="Then a work-study contract"/>
+<position ligne="5" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="I have found my internship"/>
+<position ligne="6" col="2"/><couleur texte="blanc"/><ecrit texte="It lasts 8 to 10 weeks and starts"/>
+<position ligne="7" col="2"/><couleur texte="blanc"/><ecrit texte="on 26 April 2027."/>
+<position ligne="11" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="Next, a work-study contract"/>
 <position ligne="12" col="2"/><couleur texte="blanc"/><ecrit texte="(contrat de professionnalisation),"/>
 <position ligne="13" col="2"/><couleur texte="blanc"/><ecrit texte="and a permanent job in the same firm."/>
 <position ligne="15" col="2"/><couleur texte="cyan"/><ecrit texte="This internship will be our mutual"/>

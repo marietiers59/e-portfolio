@@ -5,8 +5,8 @@ parcours *réalisation d'applications*, certifiée **ISTQB Foundation**.
 
 → **[voir le site](https://marietiers.eu/)** · [*English version*](https://marietiers.eu/en/)
 
-Je recherche un **stage** de 8 à 10 semaines à partir du 26 avril 2027, puis une **alternance**
-en **développement *full-stack*** (web ou web mobile) ou en **test logiciel automatisé** (*QA engineer*).
+Mon **stage** de deuxième année, à partir du 26 avril 2027, est trouvé. Je vise ensuite une **alternance**
+en contrat de professionnalisation, en troisième année.
 
 ## l'histoire du projet
 
