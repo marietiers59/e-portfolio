@@ -19,7 +19,7 @@
 <position ligne="8" col="3"/><couleur texte="blanc"/><ecrit texte="Bonjour, je suis Marie : je conçois,"/>
 <position ligne="9" col="3"/><couleur texte="blanc"/><ecrit texte="développe et teste des applications."/>
 <position ligne="11" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 1 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" Qui suis-je ?"/>
-<position ligne="12" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 2 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" Ce que je recherche"/>
+<position ligne="12" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 2 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" Mon stage et la suite"/>
 <position ligne="13" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 3 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" Mes compétences"/>
 <position ligne="14" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 4 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" Mon parcours"/>
 <position ligne="15" col="5"/><couleur texte="jaune"/><inversion mode="actif"/><ecrit texte=" 5 "/><inversion mode="inactif"/><couleur texte="blanc"/><ecrit texte=" Mes projets"/>
@@ -105,13 +105,12 @@
 <efface/>
 <rectangle ligne="1" col="1" largeur="40" hauteur="2" couleur="bleu"/>
 <position ligne="2" col="2"/><couleur texte="jaune" fond="bleu"/><doublehauteur/><ecrit texte=" 3615 TIERS "/>
-<position ligne="2" col="27"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Ma recherche "/>
+<position ligne="2" col="27"/><couleur texte="blanc" fond="bleu"/><ecrit texte=" Mon objectif "/>
 <position ligne="3" col="1"/><graphique/><couleur texte="bleu"/><repete caractere="#" nombre="40"/><texte/>
-<position ligne="5" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="Un stage"/>
-<position ligne="6" col="2"/><couleur texte="blanc"/><ecrit texte="de 8 à 10 semaines dès le 26/04/2027,"/>
-<position ligne="7" col="2"/><couleur texte="blanc"/><ecrit texte="en développement full-stack (web ou"/>
-<position ligne="8" col="2"/><couleur texte="blanc"/><ecrit texte="web mobile) ou en test automatisé."/>
-<position ligne="11" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="Puis une alternance"/>
+<position ligne="5" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="Mon stage est trouvé"/>
+<position ligne="6" col="2"/><couleur texte="blanc"/><ecrit texte="Il dure de 8 à 10 semaines et"/>
+<position ligne="7" col="2"/><couleur texte="blanc"/><ecrit texte="commence le 26 avril 2027."/>
+<position ligne="11" col="2"/><couleur texte="jaune"/><doublehauteur/><ecrit texte="Ensuite, une alternance"/>
 <position ligne="12" col="2"/><couleur texte="blanc"/><ecrit texte="en contrat de professionnalisation,"/>
 <position ligne="13" col="2"/><couleur texte="blanc"/><ecrit texte="et un CDI dans la même entreprise."/>
 <position ligne="15" col="2"/><couleur texte="cyan"/><ecrit texte="Ce stage sera notre période d'essai"/>

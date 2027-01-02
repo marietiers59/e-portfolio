@@ -234,17 +234,16 @@ const FR = {
       }],
     },
     {
-      menu: 'Ce que je recherche', titre: 'Ma recherche',
+      menu: 'Mon stage et la suite', titre: 'Mon objectif',
       pages: [{
         nom: 'recherche',
         ecran: [
-          ligne(5, 2, 'Un stage', { couleur: 'jaune', taille: 'dh' }),
+          ligne(5, 2, 'Mon stage est trouvé', { couleur: 'jaune', taille: 'dh' }),
           bloc(6, [
-            'de 8 à 10 semaines dès le 26/04/2027,',
-            'en développement full-stack (web ou',
-            'web mobile) ou en test automatisé.',
+            'Il dure de 8 à 10 semaines et',
+            'commence le 26 avril 2027.',
           ]),
-          ligne(11, 2, 'Puis une alternance', { couleur: 'jaune', taille: 'dh' }),
+          ligne(11, 2, 'Ensuite, une alternance', { couleur: 'jaune', taille: 'dh' }),
           bloc(12, [
             'en contrat de professionnalisation,',
             'et un CDI dans la même entreprise.',
@@ -425,17 +424,16 @@ const EN = {
       }],
     },
     {
-      menu: 'What I am looking for', titre: 'Looking for',
+      menu: 'My internship and beyond', titre: 'My goal',
       pages: [{
         nom: 'recherche',
         ecran: [
-          ligne(5, 2, 'An internship', { couleur: 'jaune', taille: 'dh' }),
+          ligne(5, 2, 'I have found my internship', { couleur: 'jaune', taille: 'dh' }),
           bloc(6, [
-            'of 8 to 10 weeks from 26 April 2027,',
-            'in full-stack development (web or',
-            'mobile web) or automated testing.',
+            'It lasts 8 to 10 weeks and starts',
+            'on 26 April 2027.',
           ]),
-          ligne(11, 2, 'Then a work-study contract', { couleur: 'jaune', taille: 'dh' }),
+          ligne(11, 2, 'Next, a work-study contract', { couleur: 'jaune', taille: 'dh' }),
           bloc(12, [
             '(contrat de professionnalisation),',
             'and a permanent job in the same firm.',

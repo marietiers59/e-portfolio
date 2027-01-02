@@ -24,7 +24,7 @@
   bulle.className = 'carte-zone';
   bulle.id = 'carte-zone';
   bulle.hidden = true;
-  const alt = t('Carte de la zone où je recherche un stage', 'Map of the area where I am looking for an internship');
+  const alt = t('Carte des villes où je peux travailler', 'Map of the towns where I can work');
   bulle.innerHTML = `
     <img class="carte-zone-clair" src="${new URL('medias/zone-recherche-clair.webp', racine)}" width="640" height="734" alt="${alt}" loading="lazy" decoding="async">
     <img class="carte-zone-sombre" src="${new URL('medias/zone-recherche-sombre.webp', racine)}" width="640" height="734" alt="${alt}" loading="lazy" decoding="async">
